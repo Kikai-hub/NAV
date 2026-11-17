@@ -11,7 +11,18 @@
             <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--6" picking-mode="Ignore" />
             <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--7" picking-mode="Ignore" />
             <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--8" picking-mode="Ignore" />
-        </ui:VisualElement>
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--9" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--10" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--11" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--12" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--13" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--14" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--15" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--16" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--17" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--18" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--19" picking-mode="Ignore" />
+            <ui:VisualElement class="main-menu-shade__band main-menu-shade__band--20" picking-mode="Ignore" />        </ui:VisualElement>
         <ui:VisualElement name="main-menu-panel" class="main-menu-panel">
             <ui:VisualElement name="main-menu-logo" class="main-menu-logo" picking-mode="Ignore" />
             <ui:Button name="play-button" text="Play" class="main-menu-button nav-button" />
@@ -80,8 +91,69 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="character-select-panel" class="character-panel nav-window nav-window--parchment">
+            <ui:Label text="Your Character" class="nav-title" />
+            <ui:VisualElement class="character-cycle">
+                <ui:Button name="character-prev-button" text="&lt;" class="character-arrow nav-button" />
+                <ui:Label name="character-name-label" class="character-cycle__name" />
+                <ui:Button name="character-next-button" text="&gt;" class="character-arrow nav-button" />
+            </ui:VisualElement>
+            <ui:Label name="character-count-label" class="character-count" />
+            <ui:Button name="character-start-button" text="Start" class="character-start-button nav-button" />
+            <ui:VisualElement class="character-button-row">
+                <ui:Button name="character-new-button" text="New Character" class="character-small-button nav-button" />
+                <ui:Button name="character-delete-button" text="Delete" class="character-small-button nav-button nav-button--danger" />
+            </ui:VisualElement>
+            <ui:Button name="character-select-back-button" text="Back" class="character-back-button nav-button" />
+            <ui:Label text="Drag to turn the character" class="character-hint" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="character-create-panel" class="character-panel nav-window nav-window--parchment">
+            <ui:Label text="New Character" class="nav-title" />
+            <ui:VisualElement class="create-world-field">
+                <ui:Label text="Name" class="create-world-field__label" />
+                <ui:TextField name="character-name-field" class="create-world-field__input nav-input" />
+            </ui:VisualElement>
+            <ui:VisualElement name="character-body-row" class="character-option">
+                <ui:Label text="Body" class="create-world-field__label" />
+                <ui:VisualElement class="character-cycle character-cycle--small">
+                    <ui:Button name="character-body-prev-button" text="&lt;" class="character-arrow nav-button" />
+                    <ui:Label name="character-body-value" class="character-cycle__value" />
+                    <ui:Button name="character-body-next-button" text="&gt;" class="character-arrow nav-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="character-option">
+                <ui:Label text="Skin" class="create-world-field__label" />
+                <ui:VisualElement name="character-skin-swatches" class="character-swatches" />
+            </ui:VisualElement>
+            <ui:VisualElement name="character-hair-row" class="character-option">
+                <ui:Label text="Hair" class="create-world-field__label" />
+                <ui:VisualElement class="character-cycle character-cycle--small">
+                    <ui:Button name="character-hair-prev-button" text="&lt;" class="character-arrow nav-button" />
+                    <ui:Label name="character-hair-value" class="character-cycle__value" />
+                    <ui:Button name="character-hair-next-button" text="&gt;" class="character-arrow nav-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="character-beard-row" class="character-option">
+                <ui:Label text="Beard" class="create-world-field__label" />
+                <ui:VisualElement class="character-cycle character-cycle--small">
+                    <ui:Button name="character-beard-prev-button" text="&lt;" class="character-arrow nav-button" />
+                    <ui:Label name="character-beard-value" class="character-cycle__value" />
+                    <ui:Button name="character-beard-next-button" text="&gt;" class="character-arrow nav-button" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="character-hair-color-row" class="character-option">
+                <ui:Label text="Hair Colour" class="create-world-field__label" />
+                <ui:VisualElement name="character-hair-swatches" class="character-swatches" />
+            </ui:VisualElement>
+            <ui:Label name="character-create-status" class="create-world-status" />
+            <ui:Button name="character-create-button" text="Create" class="character-start-button nav-button" />
+            <ui:Button name="character-create-cancel-button" text="Cancel" class="character-back-button nav-button" />
+        </ui:VisualElement>
+
         <ui:VisualElement name="load-game-panel" class="load-game-panel nav-window">
-            <ui:Label text="Load Game" class="nav-title" />
+            <ui:Label name="load-title-label" text="Load Game" class="nav-title" />
+            <ui:Button name="load-new-world-button" text="New World" class="load-new-world-button nav-button" />
             <ui:ScrollView name="save-list" class="save-list" />
             <ui:VisualElement name="save-list-empty-label" class="save-list-empty">
                 <ui:VisualElement class="save-list-empty__icon" />

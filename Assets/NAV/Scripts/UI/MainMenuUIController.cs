@@ -28,6 +28,8 @@ namespace NAV.UI
         [SerializeField] private SettingsUIController _settings;
         [Tooltip("Optional - the online parts (Multiplayer window, Create World's Online toggle); without it the Multiplayer button is hidden.")]
         [SerializeField] private MultiplayerMenuUIController _multiplayer;
+        [Tooltip("Optional - the character screen at the campfire (2026-11-17). With it Play goes campfire -> character -> world; without it straight to Create World as before.")]
+        [SerializeField] private CharacterMenuController _characters;
 
         private UIDocument _document;
         private VisualElement _root;
@@ -38,6 +40,15 @@ namespace NAV.UI
         private VisualElement _loadGamePanel;
         private ScrollView _saveListView;
         private VisualElement _saveListEmptyLabel;
+        private Label _loadTitleLabel;
+        private Button _loadNewWorldButton;
+
+        // True while the world list is the step after the character (Valheim-style: pick a world
+        // or make a new one), false for the title screen's Load.
+        private bool _choosingWorld;
+
+        // Create World's Back returns to the world list when it was opened from there.
+        private bool _createFromWorldList;
         private VisualElement _confirmDialogRoot;
         private Label _confirmDialogMessage;
         private Button _confirmConfirmButton;
@@ -111,12 +122,28 @@ namespace NAV.UI
                 return;
             }
 
-            playButton.clicked += ShowCreateWorldPanel;
+            _loadTitleLabel = documentRoot.Q<Label>("load-title-label");
+            _loadNewWorldButton = documentRoot.Q<Button>("load-new-world-button");
+            if (_loadNewWorldButton != null)
+            {
+                _loadNewWorldButton.clicked += () =>
+                {
+                    _createFromWorldList = true;
+                    ShowCreateWorldPanel();
+                };
+            }
+
+            if (_characters != null && !_characters.Bind(documentRoot, ShowConfirm))
+            {
+                _characters = null;
+            }
+
+            playButton.clicked += HandlePlayClicked;
             createWorldButton.clicked += HandleCreateWorldClicked;
-            createWorldBackButton.clicked += ShowMainMenuPanel;
+            createWorldBackButton.clicked += HandleCreateWorldBack;
             randomizeSeedButton.clicked += HandleRandomizeSeedClicked;
             loadButton.clicked += HandleLoadClicked;
-            loadBackButton.clicked += ShowMainMenuPanel;
+            loadBackButton.clicked += HandleLoadBack;
             quitButton.clicked += HandleQuitClicked;
 
             var settingsButton = documentRoot.Q<Button>("settings-button");
@@ -151,11 +178,87 @@ namespace NAV.UI
 
         private void HandleLoadClicked()
         {
+            _choosingWorld = false;
             ShowLoadGamePanel();
+        }
+
+        // ---- Play: campfire -> character -> world (2026-11-17) ----
+
+        // True from Play (campfire) until back on the title screen.
+        private bool _inCharacterFlow;
+
+        private void HandlePlayClicked()
+        {
+            if (_characters == null)
+            {
+                _createFromWorldList = false;
+                ShowCreateWorldPanel();
+                return;
+            }
+
+            HideAllPanels();
+            _inCharacterFlow = true;
+            _characters.Open(_ => ShowWorldChoice(), ShowMainMenuPanel);
+        }
+
+        /// <summary>After the character: the player's worlds and a New World button (straight to
+        /// Create World when there are none yet).</summary>
+        private void ShowWorldChoice()
+        {
+            _choosingWorld = true;
+            if (SaveSystem.ListSaves().Count == 0)
+            {
+                _createFromWorldList = false;
+                ShowCreateWorldPanel();
+                return;
+            }
+
+            ShowLoadGamePanel();
+        }
+
+        private void HandleCreateWorldBack()
+        {
+            if (!_inCharacterFlow)
+            {
+                ShowMainMenuPanel();
+            }
+            else if (_createFromWorldList)
+            {
+                ShowLoadGamePanel();
+            }
+            else
+            {
+                BackToCharacters();
+            }
+        }
+
+        private void HandleLoadBack()
+        {
+            if (_inCharacterFlow && _choosingWorld)
+            {
+                BackToCharacters();
+            }
+            else
+            {
+                ShowMainMenuPanel();
+            }
+        }
+
+        private void BackToCharacters()
+        {
+            HideAllPanels();
+            _characters.Reopen();
         }
 
         private void ShowMainMenuPanel()
         {
+            if (_inCharacterFlow && _characters != null)
+            {
+                _characters.Close();
+            }
+
+            _inCharacterFlow = false;
+            _choosingWorld = false;
             _mainMenuPanel.style.display = DisplayStyle.Flex;
             _createWorldPanel.style.display = DisplayStyle.None;
             _loadGamePanel.style.display = DisplayStyle.None;
@@ -176,6 +279,12 @@ namespace NAV.UI
         /// online flow once a room is created or joined (its seed from the room).</summary>
         public void LaunchNewGame(string worldName, int seed)
         {
+            if (_characters != null && NAV.Core.Characters.CharacterProfileStore.Current == null)
+            {
+                // The online flow can start a world without passing the campfire.
+                NAV.Core.Characters.CharacterProfileStore.Current = NAV.Core.Characters.CharacterProfileStore.Load(NAV.Core.Characters.CharacterProfileStore.SelectedId);
+            }
+
             SaveSystem.PendingLoadSaveId = null;
             SaveSystem.PendingNewGameName = worldName;
             SaveSystem.PendingNewGameSeed = seed;
@@ -185,6 +294,7 @@ namespace NAV.UI
         private void ShowCreateWorldPanel()
         {
             _mainMenuPanel.style.display = DisplayStyle.None;
+            _loadGamePanel.style.display = DisplayStyle.None;
             _createWorldPanel.style.display = DisplayStyle.Flex;
 
             _worldNameField.value = "New World";
@@ -249,7 +359,17 @@ namespace NAV.UI
         private void ShowLoadGamePanel()
         {
             _mainMenuPanel.style.display = DisplayStyle.None;
+            _createWorldPanel.style.display = DisplayStyle.None;
             _loadGamePanel.style.display = DisplayStyle.Flex;
+            if (_loadTitleLabel != null)
+            {
+                _loadTitleLabel.text = _choosingWorld ? NAV.Core.Localization.Loc.T("Choose a World") : NAV.Core.Localization.Loc.T("Load Game");
+            }
+
+            if (_loadNewWorldButton != null)
+            {
+                _loadNewWorldButton.style.display = _choosingWorld ? DisplayStyle.Flex : DisplayStyle.None;
+            }
 
             BuildSaveList();
         }
@@ -276,7 +396,15 @@ namespace NAV.UI
                 nameLabel.AddToClassList("save-list-item__name");
                 info.Add(nameLabel);
 
-                var seedLabel = new Label(NAV.Core.Localization.Loc.F("Seed: {0}", save.WorldSeed));
+                // On the title screen's Load the world opens with its last character - say whose.
+                string seedText = NAV.Core.Localization.Loc.F("Seed: {0}", save.WorldSeed);
+                NAV.Core.Characters.CharacterProfile lastCharacter = !_choosingWorld && _characters != null ? NAV.Core.Characters.CharacterProfileStore.Load(save.CharacterId) : null;
+                if (lastCharacter != null)
+                {
+                    seedText += "   |   " + lastCharacter.Name;
+                }
+
+                var seedLabel = new Label(seedText);
                 seedLabel.AddToClassList("save-list-item__seed");
                 info.Add(seedLabel);
 
@@ -300,7 +428,8 @@ namespace NAV.UI
 
                 string capturedId = save.SaveId;
                 string capturedName = displayName;
-                info.RegisterCallback<ClickEvent>(_ => HandleSaveEntryClicked(capturedId, capturedName, fromNewerGame, outdatedWorld));
+                string capturedCharacterId = save.CharacterId;
+                info.RegisterCallback<ClickEvent>(_ => HandleSaveEntryClicked(capturedId, capturedName, capturedCharacterId, fromNewerGame, outdatedWorld));
                 item.Add(info);
 
                 var deleteButton = new Button(() => HandleDeleteClicked(capturedId, capturedName)) { text = string.Empty, tooltip = NAV.Core.Localization.Loc.T("Delete") };
@@ -311,7 +440,7 @@ namespace NAV.UI
             }
         }
 
-        private void HandleSaveEntryClicked(string saveId, string worldName, bool fromNewerGame, bool outdatedWorld)
+        private void HandleSaveEntryClicked(string saveId, string worldName, string characterId, bool fromNewerGame, bool outdatedWorld)
         {
             if (fromNewerGame)
             {
@@ -323,11 +452,41 @@ namespace NAV.UI
             string message = outdatedWorld
                 ? $"Load '{worldName}'? It was made with an older world version: the terrain may have changed, buildings may be out of place and gathered resources will grow back."
                 : NAV.Core.Localization.Loc.F("Load '{0}'?", worldName);
-            ShowConfirm(message, () =>
+            ShowConfirm(message, () => LoadWorld(saveId, characterId));
+        }
+
+        /// <summary>Loads a world. After the campfire it is played with the character just picked;
+        /// from the title screen's Load with its last character (or the last picked one) - and
+        /// with no character made yet, the campfire comes first.</summary>
+        private void LoadWorld(string saveId, string characterId)
+        {
+            if (_characters != null && !_inCharacterFlow)
             {
-                SaveSystem.PendingLoadSaveId = saveId;
-                StartLoadingGameScene();
-            });
+                var profile = NAV.Core.Characters.CharacterProfileStore.Load(characterId)
+                    ?? NAV.Core.Characters.CharacterProfileStore.Load(NAV.Core.Characters.CharacterProfileStore.SelectedId);
+                if (profile == null)
+                {
+                    var all = NAV.Core.Characters.CharacterProfileStore.List();
+                    if (all.Count == 0)
+                    {
+                        HideAllPanels();
+                        _inCharacterFlow = true;
+                        _characters.Open(_ =>
+                        {
+                            SaveSystem.PendingLoadSaveId = saveId;
+                            StartLoadingGameScene();
+                        }, ShowMainMenuPanel);
+                        return;
+                    }
+
+                    profile = all[0];
+                }
+
+                NAV.Core.Characters.CharacterProfileStore.Current = profile;
+            }
+
+            SaveSystem.PendingLoadSaveId = saveId;
+            StartLoadingGameScene();
         }
 
         private void HandleDeleteClicked(string saveId, string worldName)

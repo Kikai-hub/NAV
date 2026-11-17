@@ -398,9 +398,17 @@ namespace NAV.Gameplay.AI
             Vector3 aim = target.position + Vector3.up * TargetChestHeight;
             Vector3 toTarget = aim - eye;
             float distance = toTarget.magnitude;
-            if (distance <= _definition.AlwaysNoticeDistance)
+            // A crouching player (IStealthTarget) is heard and seen only from closer.
+            IStealthTarget stealthy = target.GetComponentInParent<IStealthTarget>();
+            float visibility = stealthy != null ? UnityEngine.Mathf.Clamp01(stealthy.Visibility) : 1f;
+            if (distance <= _definition.AlwaysNoticeDistance * visibility)
             {
                 return true;
+            }
+
+            if (visibility < 1f && distance > _definition.DetectionRadius * visibility)
+            {
+                return false;
             }
 
             Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);

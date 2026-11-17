@@ -50,6 +50,7 @@ namespace NAV.Dev
         private UnityEngine.Camera _camera;
         private PropertyInfo _moveInput;
         private PropertyInfo _sprintHeld;
+        private PropertyInfo _crouchHeld;
         private Action _attack;
 
         private bool _setUp;
@@ -181,6 +182,7 @@ namespace NAV.Dev
             // Replaces the real input for the clip: Update here sets what PlayerMotor reads.
             _moveInput = typeof(PlayerInputHandler).GetProperty(nameof(PlayerInputHandler.MoveInput), Any);
             _sprintHeld = typeof(PlayerInputHandler).GetProperty(nameof(PlayerInputHandler.SprintHeld), Any);
+            _crouchHeld = typeof(PlayerInputHandler).GetProperty(nameof(PlayerInputHandler.CrouchHeld), Any);
             var attackField = typeof(PlayerInputHandler).GetField(nameof(PlayerInputHandler.AttackPerformed), Any);
             _attack = () => (attackField.GetValue(_input) as Action)?.Invoke();
             _input.enabled = false;
@@ -269,7 +271,11 @@ namespace NAV.Dev
                     float x = spawn.x + Mathf.Cos(angle) * radius;
                     float z = spawn.z + Mathf.Sin(angle) * radius;
                     WorldPoint point = _world.Shape.Sample(x, z);
-                    if (water && point.Height < WorldGenerator.SeaLevel - 3f)
+                    // depth=D picks water of about that depth (half a metre either way).
+                    bool deepEnough = _clip.ContainsKey("depth")
+                        ? Mathf.Abs(WorldGenerator.SeaLevel - point.Height - F("depth")) < 0.5f
+                        : point.Height < WorldGenerator.SeaLevel - 3f;
+                    if (water && deepEnough)
                     {
                         return new Vector3(x, WorldGenerator.SeaLevel, z);
                     }
@@ -295,6 +301,23 @@ namespace NAV.Dev
             if (_clip.ContainsKey("hp"))
             {
                 _health.SetHealth(F("hp"));
+            }
+
+            string leshy = S("leshy");
+            if (leshy.Length > 0)
+            {
+                // leshy=angry|peaceful: the real encounter - omen, silence, he steps out 26-40 m away.
+                var wrath = FindAnyObjectByType<NAV.World.Encounters.ForestWrath>();
+                bool peaceful = leshy.StartsWith("p", StringComparison.OrdinalIgnoreCase);
+                wrath.AddWrath(peaceful ? -wrath.Wrath : 24f - wrath.Wrath);
+                wrath.SummonNow();
+            }
+
+            if (_clip.ContainsKey("stamina"))
+            {
+                var stamina = _motor.GetComponent<PlayerStamina>();
+                typeof(PlayerStamina).GetProperty(nameof(PlayerStamina.CurrentStamina), Any)
+                    .SetValue(stamina, Mathf.Min(F("stamina"), stamina.MaxStamina));
             }
 
             if (On("hide"))
@@ -503,7 +526,9 @@ namespace NAV.Dev
             }
 
             string[] parts = spawn.Split(':');
-            var prefab = LoadAsset<GameObject>("Assets/NAV/Prefabs/Creatures/" + parts[0] + ".prefab");
+            // A name with a folder (Bosses/Leshy) is under Prefabs; a bare name is a creature.
+            string folder = parts[0].Contains("/") ? "Assets/NAV/Prefabs/" : "Assets/NAV/Prefabs/Creatures/";
+            var prefab = LoadAsset<GameObject>(folder + parts[0] + ".prefab");
             int count = parts.Length > 1 ? int.Parse(parts[1], CultureInfo.InvariantCulture) : 1;
             float distance = parts.Length > 2 ? float.Parse(parts[2], CultureInfo.InvariantCulture) : 10f;
             Vector3 front = _motor.transform.position + _motor.transform.forward * distance;
@@ -523,6 +548,41 @@ namespace NAV.Dev
                     {
                         creature.GetComponent<Creature>().enabled = false;
                         creature.GetComponent<NavMeshAgent>().enabled = false;
+                    }
+
+                    if (On("oldDeath"))
+                    {
+                        // Reconstruction of the death before the ragdolls (6 Nov): with no Ragdoll
+                        // CreatureAnimator falls back to the old 90° side roll.
+                        var animator = creature.GetComponentInChildren<NAV.Presentation.Animation.CreatureAnimator>();
+                        typeof(NAV.Presentation.Animation.CreatureAnimator)
+                            .GetField("_ragdoll", BindingFlags.NonPublic | BindingFlags.Instance)
+                            ?.SetValue(animator, null);
+                    }
+
+                    if (On("peaceful"))
+                    {
+                        creature.GetComponent<Creature>().MakePeaceful();
+                    }
+
+                    if (On("tpose"))
+                    {
+                        // Reconstruction of the Leshy's first entrance (6 Nov): no animator controller,
+                        // so the skeleton stays in its bind pose while he walks.
+                        foreach (Animator body in creature.GetComponentsInChildren<Animator>())
+                        {
+                            body.runtimeAnimatorController = null;
+                        }
+                    }
+
+                    if (On("noGrounding"))
+                    {
+                        // Reconstruction of the hovering Leshy: without the foot IK the body keeps
+                        // the NavMesh's ~0.2 m height above the ground.
+                        foreach (var grounding in creature.GetComponentsInChildren<NAV.Presentation.Animation.LegGrounding>())
+                        {
+                            grounding.enabled = false;
+                        }
                     }
                 }
                 else
@@ -554,6 +614,7 @@ namespace NAV.Dev
             Vector3 right = Vector3.Cross(Vector3.up, forward);
             _moveInput.SetValue(_input, new Vector2(Vector3.Dot(direction, right), Vector3.Dot(direction, forward)));
             _sprintHeld.SetValue(_input, On("sprint"));
+            _crouchHeld.SetValue(_input, On("crouch"));
 
             float swing = F("swing");
             if (swing > 0f && ClipSeconds >= _nextSwing && (inReach || !_clip.ContainsKey("fight")))

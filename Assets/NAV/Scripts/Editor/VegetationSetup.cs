@@ -711,7 +711,8 @@ namespace NAV.Editor
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
-        /// <summary>Forest floor: Nature Starter Kit 2's olive ground instead of bare dirt.</summary>
+        /// <summary>Forest floor: Nature Starter Kit 2's olive ground instead of bare dirt. (A grassy
+        /// floor was tried on 2026-11-16 and turned down by the developer - keep this one.)</summary>
         private static TerrainLayer GetOrCreateForestLayer()
         {
             var layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(ForestLayerPath);

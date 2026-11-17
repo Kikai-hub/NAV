@@ -83,6 +83,20 @@ namespace NAV.Gameplay.Player
             return sprinting;
         }
 
+        /// <summary>One frame in deep water (instead of TickSprint): swimming costs stamina slowly
+        /// (less while just keeping afloat) and nothing regenerates until the player is out.</summary>
+        public void TickSwim(bool isMoving, float deltaTime)
+        {
+            float drain = isMoving ? _stats.SwimDrainPerSecond : _stats.SwimIdleDrainPerSecond;
+            CurrentStamina = Mathf.Max(0f, CurrentStamina - drain * deltaTime);
+            _regenDelayTimer = _stats.RegenDelay;
+            IsDraining = drain > 0f;
+            if (CurrentStamina <= 0f)
+            {
+                CanSprint = false;
+            }
+        }
+
         /// <summary>Extra max stamina on top of Stats.MaxStamina (food - see PlayerFood). Current
         /// stamina is clamped down when the bonus shrinks and regenerates into new headroom when
         /// it grows - same rule as PlayerHealth.SetBonusMaxHealth.</summary>

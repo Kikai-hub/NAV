@@ -57,6 +57,32 @@ namespace NAV.World.Generation.Hybrid
         [Tooltip("Metres the local relief moves the ground up or down at Height Variation 1.")]
         [SerializeField, Min(0f)] private float _localReliefHeight = 6f;
 
+        [Header("Hills (world generation v15)")]
+        [Tooltip("The middle scale between the continent swell and the walking bumps: hills, ridges and hollows a few hundred metres across.")]
+        [SerializeField] private NoiseLayer _hillNoise = new(420f, 4, 2.1f, 0.5f);
+        [Tooltip("Metres the hills rise at full ruggedness.")]
+        [SerializeField, Min(0f)] private float _hillHeight = 26f;
+        [Tooltip("Where the land is hilly and where it is calm: very large patches.")]
+        [SerializeField] private NoiseLayer _ruggednessNoise = new(2200f, 2);
+        [Tooltip("Share of the hill height left in the calmest land (1 = everywhere equally hilly).")]
+        [SerializeField, Range(0f, 1f)] private float _calmHillShare = 0.25f;
+        [Tooltip("Bends the hill noise sideways so hills don't come out as round blobs: metres of warp.")]
+        [SerializeField, Min(0f)] private float _hillWarp = 110f;
+        [SerializeField] private NoiseLayer _hillWarpNoise = new(700f, 2);
+        [Tooltip("Height of one ledge in rugged land: hills step up in shelves with steeper risers (rocky outcrops, small cliffs). 0 = off.")]
+        [SerializeField, Min(0f)] private float _terraceStep = 5f;
+        [Tooltip("How much of the ledge shape is mixed in at full ruggedness.")]
+        [SerializeField, Range(0f, 1f)] private float _terraceStrength = 0.5f;
+        [Tooltip("Hills start this many metres above the sea (lowlands, beaches and swamps stay flat) and reach full height over Hill Shore Fade more.")]
+        [SerializeField, Min(0f)] private float _hillShoreStart = 4f;
+        [SerializeField, Min(0.1f)] private float _hillShoreFade = 12f;
+
+        [Header("Cliffs")]
+        [Tooltip("Ground layer for steep slopes - bare rock shows through any biome's ground where the slope is steep.")]
+        [SerializeField] private TerrainLayer _cliffLayer;
+        [Tooltip("Slope in degrees where rock starts to show and where it covers the ground fully.")]
+        [SerializeField] private Vector2 _cliffSlope = new(27f, 38f);
+
         [Header("Climate (radial zones)")]
         [Tooltip("From the safe centre outwards. A land point takes the first band whose Up To is beyond its (noisy) distance.")]
         [SerializeField] private List<ClimateBand> _climateBands = new();
@@ -64,8 +90,18 @@ namespace NAV.World.Generation.Hybrid
         [SerializeField] private NoiseLayer _climateBorderNoise = new(1600f, 3);
         [Tooltip("How far (fraction of radius) the border noise can shift a zone edge.")]
         [SerializeField, Range(0f, 0.4f)] private float _climateBorderBlur = 0.12f;
+        [Tooltip("Border noise: small wobble on top of the large one - ragged, fractal zone edges with tongues and islands of the neighbour (v15).")]
+        [SerializeField] private NoiseLayer _climateBorderDetailNoise = new(240f, 3);
+        [Tooltip("How far (fraction of radius) the small border noise shifts a zone edge.")]
+        [SerializeField, Range(0f, 0.05f)] private float _climateBorderDetailBlur = 0.007f;
+        [Tooltip("How far (fraction of radius) the hills push the wilder zone towards the centre: borders follow the terrain - the forest takes the hills first, the open land keeps the hollows (v15).")]
+        [SerializeField, Range(0f, 0.05f)] private float _terrainClimateInfluence = 0.012f;
         [Tooltip("Patches of a band's Mix Biome (copses in the plains): size of a patch.")]
         [SerializeField] private NoiseLayer _bandMixNoise = new(300f, 3);
+        [Tooltip("Ragged copse edges: how much fine noise is added to the mix value (v15).")]
+        [SerializeField, Range(0f, 0.5f)] private float _mixEdgeJitter = 0.12f;
+        [Tooltip("Copses take the hills: how much the hill height adds to the mix value (v15).")]
+        [SerializeField, Range(0f, 0.5f)] private float _mixTerrainInfluence = 0.08f;
 
         [Header("Polar caps (by latitude, world Z)")]
         [SerializeField] private BiomeDefinition _northPolarBiome;
@@ -106,6 +142,23 @@ namespace NAV.World.Generation.Hybrid
         public float MountainHeight => _mountainHeight;
         public NoiseLayer LocalReliefNoise => _localReliefNoise;
         public float LocalReliefHeight => _localReliefHeight;
+        public NoiseLayer HillNoise => _hillNoise;
+        public float HillHeight => _hillHeight;
+        public NoiseLayer RuggednessNoise => _ruggednessNoise;
+        public float CalmHillShare => _calmHillShare;
+        public float HillWarp => _hillWarp;
+        public NoiseLayer HillWarpNoise => _hillWarpNoise;
+        public float TerraceStep => _terraceStep;
+        public float TerraceStrength => _terraceStrength;
+        public float HillShoreStart => _hillShoreStart;
+        public float HillShoreFade => _hillShoreFade;
+        public TerrainLayer CliffLayer => _cliffLayer;
+        public Vector2 CliffSlope => _cliffSlope;
+        public NoiseLayer ClimateBorderDetailNoise => _climateBorderDetailNoise;
+        public float ClimateBorderDetailBlur => _climateBorderDetailBlur;
+        public float TerrainClimateInfluence => _terrainClimateInfluence;
+        public float MixEdgeJitter => _mixEdgeJitter;
+        public float MixTerrainInfluence => _mixTerrainInfluence;
         public IReadOnlyList<ClimateBand> ClimateBands => _climateBands;
         public NoiseLayer ClimateBorderNoise => _climateBorderNoise;
         public float ClimateBorderBlur => _climateBorderBlur;

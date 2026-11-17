@@ -74,6 +74,7 @@ namespace NAV.UI
         private PlayerPoison _poison;
         // Found on the health's object - optional (frost tint, "Cold" line).
         private PlayerCold _cold;
+        private PlayerDrowning _drowning;
         // Found on the combat's object - optional (bow draw on the crosshair, arrow count).
         private PlayerArchery _archery;
         private float _noArrowsUntil;
@@ -141,6 +142,7 @@ namespace NAV.UI
             _health.Changed += RefreshHealth;
             _poison = _health.GetComponent<PlayerPoison>();
             _cold = _health.GetComponent<PlayerCold>();
+            _drowning = _health.GetComponent<PlayerDrowning>();
             if (_cold != null)
             {
                 _cold.Changed += RefreshHealth;
@@ -264,6 +266,10 @@ namespace NAV.UI
             {
                 // Which arrows the bow will loose, and how many are left.
                 prompt = $"{_archery.CurrentAmmo.DisplayName} x{_archery.AmmoCount}";
+            }
+            else if (_drowning != null && _drowning.IsDrowning)
+            {
+                prompt = NAV.Core.Localization.Loc.T("Drowning! Get out of the water");
             }
             else if (_cold != null && _cold.State == PlayerCold.ColdState.Freezing)
             {

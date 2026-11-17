@@ -19,6 +19,15 @@ namespace NAV.Gameplay.Player
         [Header("Overload")]
         [SerializeField] private float _overloadDrainPerSecond = 5f;
 
+        [Header("Swimming (2026-11-14)")]
+        [Tooltip("Stamina per second while swimming along. No regeneration in deep water; at 0 the player starts to drown (PlayerDrowning).")]
+        [SerializeField] private float _swimDrainPerSecond = 3f;
+        [Tooltip("Stamina per second while just keeping afloat.")]
+        [SerializeField] private float _swimIdleDrainPerSecond = 1f;
+
+        public float SwimDrainPerSecond => _swimDrainPerSecond;
+        public float SwimIdleDrainPerSecond => _swimIdleDrainPerSecond;
+
         public float MaxStamina => _maxStamina;
         public float SprintDrainPerSecond => _sprintDrainPerSecond;
         public float RegenPerSecond => _regenPerSecond;

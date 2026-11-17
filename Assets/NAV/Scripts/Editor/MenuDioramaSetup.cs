@@ -229,7 +229,7 @@ namespace NAV.Editor
 
                     string full = component.GetType().FullName ?? string.Empty;
                     bool gameplay = Array.Exists(StripNamespaces, ns => full.StartsWith(ns, StringComparison.Ordinal));
-                    if (gameplay || (pass > 0 && component is Rigidbody) || component is UnityEngine.AI.NavMeshObstacle)
+                    if (gameplay || (pass > 0 && (component is Rigidbody || component is Collider)) || component is UnityEngine.AI.NavMeshObstacle)
                     {
                         Object.DestroyImmediate(component);
                     }
@@ -517,12 +517,103 @@ namespace NAV.Editor
             DynamicGI.UpdateEnvironment();
 
             // Golden-hour grading and its strong sun shafts (SunShaftsVolume) suit the sunset scene.
-            var volume = Object.FindAnyObjectByType<UnityEngine.Rendering.Volume>();
+            UnityEngine.Rendering.Volume volume = null;
+            foreach (var candidate in Object.FindObjectsByType<UnityEngine.Rendering.Volume>(FindObjectsInactive.Include))
+            {
+                if (candidate.name != MenuMistObjectName)
+                {
+                    volume = candidate;
+                    break;
+                }
+            }
+
             var golden = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>("Assets/NAV/Settings/PostProcess/NAV_GoldenHour.asset");
             if (volume != null && golden != null)
             {
                 volume.sharedProfile = golden;
             }
+
+            SetUpMenuMist();
+        }
+
+        // ---- Menu-only valley mist ----
+
+        private const string MenuMistObjectName = "MenuMist";
+        private const string MenuMistProfilePath = "Assets/NAV/Settings/PostProcess/NAV_MenuMist.asset";
+
+        /// <summary>How far below the clearing the valley mist starts in the menu (m). The golden-hour
+        /// profile's ValleyMist lies at sea level, and the whole diorama is built at sea level - so the
+        /// clearing stood in the thickest mist and the forest behind it was 50-80 % hidden. The
+        /// developer (2026-11-17): lower it by 20 m - the clearing is like a hillside in the game, the
+        /// lake (-12.5 m) still sits in the mist.</summary>
+        private const float MenuMistBaseHeight = -20f;
+
+        /// <summary>A global Volume "MenuMist" (priority 10, profile NAV_MenuMist) that overrides only
+        /// the valley mist's base height for the menu; the shared NAV_GoldenHour profile, and so the
+        /// game, are unchanged.</summary>
+        private static void SetUpMenuMist()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<UnityEngine.Rendering.VolumeProfile>(MenuMistProfilePath);
+            if (profile == null)
+            {
+                profile = ScriptableObject.CreateInstance<UnityEngine.Rendering.VolumeProfile>();
+                AssetDatabase.CreateAsset(profile, MenuMistProfilePath);
+            }
+
+            if (!profile.TryGet(out NAV.Presentation.Lighting.ValleyMistVolume mist))
+            {
+                mist = profile.Add<NAV.Presentation.Lighting.ValleyMistVolume>(false);
+                mist.name = nameof(NAV.Presentation.Lighting.ValleyMistVolume);
+                AssetDatabase.AddObjectToAsset(mist, profile);
+            }
+
+            mist.active = true;
+            mist.baseHeight.overrideState = true;
+            mist.baseHeight.value = MenuMistBaseHeight;
+            EditorUtility.SetDirty(mist);
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssets();
+
+            // Explicit null checks: Unity's fake-null objects slip past "??".
+            GameObject holder = GameObject.Find(MenuMistObjectName);
+            if (holder == null)
+            {
+                holder = new GameObject(MenuMistObjectName);
+            }
+
+            var volume = holder.GetComponent<UnityEngine.Rendering.Volume>();
+            if (volume == null)
+            {
+                volume = holder.AddComponent<UnityEngine.Rendering.Volume>();
+            }
+
+            volume.isGlobal = true;
+            volume.priority = 10f;
+            volume.weight = 1f;
+            volume.sharedProfile = profile;
+        }
+
+        /// <summary>Adds (or updates) only the menu's valley-mist override, without rebuilding the
+        /// diorama.</summary>
+        [MenuItem("NAV/UI/Set Up Menu Mist")]
+        private static void SetUpMenuMistOnly()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogError("MenuDioramaSetup: leave Play Mode first.");
+                return;
+            }
+
+            if (EditorSceneManager.GetActiveScene().path != ScenePath)
+            {
+                EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo();
+                EditorSceneManager.OpenScene(ScenePath);
+            }
+
+            SetUpMenuMist();
+            EditorSceneManager.MarkSceneDirty(EditorSceneManager.GetActiveScene());
+            EditorSceneManager.SaveScene(EditorSceneManager.GetActiveScene());
+            Debug.Log($"MenuDioramaSetup: menu valley mist lowered to {MenuMistBaseHeight} m, scene saved.");
         }
 
         private static string FindSky(string name)

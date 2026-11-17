@@ -33,6 +33,8 @@ namespace NAV.Network
         public const string LockedKey = "lock";
         public const string PasswordHashKey = "pwh";
         public const string EquipmentKey = "eq";
+        /// <summary>Player property: the character's look (CharacterAppearance.ToCompactString).</summary>
+        public const string AppearanceKey = "look";
         public const string ClockKey = "clk";
         public const string WeatherKey = "wth";
         private const string NicknamePref = "nav.nickname";

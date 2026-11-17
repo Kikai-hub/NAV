@@ -170,6 +170,14 @@ altar + ritual items; - bosses tied to progression.
 
 ## Technical Debt
 
+-   **Character creation - done without the models (2026-11-17, Change Log entry of that day):** the campfire
+    screen, profiles carrying the things between worlds, skin tones and the Old Belongings migration work in the
+    editor. Still open: **no female body, haircut or beard models** - the developer decides where they come from
+    (`CHARACTER_CREATION_PLAN.md`); add them to `Resources/CharacterAppearanceCatalog` (female body skinned to the
+    hero's skeleton; hair/beards as head-bone models) and the choices show up. Not checked: a build, multiplayer
+    (`look` property), death with a character, gamepad navigation; a helmet doesn't hide hair yet (no hair exists).
+    The Old Belongings stone uses the gravestone model.
+
 -   **Performance in builds (2026-11-12, smoke test):** a ~55-73 ms hitch every ~90 m of travel (cause not found -
     not NavMesh collection, not the streaming Update) and a ~2.1 s first frame after every world load. Profile a
     Development Build before the demo. Details: Change Log 2026-11-12 "Steam demo: far biomes off...".
@@ -6525,3 +6533,282 @@ rewrite, the map's save/load round trip in a real save, the fog in a build.
     LooseBranch pickups by the fire removed (they read as red sticks).
 -   Not measured yet: the cost of the shafts and of campfire point-light shadows in the game world (perf work is
     paused by the developer). The fire's shadows are subtle in the menu's sunset light - they show at dusk/night.
+
+### v0.1 --- 2026-11-14 (In-game check of shafts and campfire; console clean-up)
+
+-   Checked in the game world (WorldGenTest Play Mode, 19:00 and 23:30): sun shafts cut through the spruces at
+    sunset (golden-hour volume weight 0.32 -> shafts 0.92); at night a campfire's light lights the ground round it
+    and grass/stones cast its shadows. Test world deleted.
+-   Menu diorama: placed copies also lose their colliders (the menu needs no physics) - this removed the
+    "Couldn't create a Convex Mesh ... SM_Rocks_03" warning there.
+-   `ThirdPersonCameraController`: `layerCullSpherical` is only set under the built-in renderer - under URP it did
+    nothing and logged "You can use Camera.layerCullSpherical only with the built-in renderer" on every apply.
+-   Console otherwise: Unity's own "Token Exchange failed" / CrashReporter asserts (editor services, not the project)
+    and the known "7 of 15 shipwreck points of interest found no valid spot" warning.
+-   Tech debt: `Prefabs/World/SM_Rocks_03` has a convex MeshCollider over a 1438-triangle mesh (no Rigidbody) - Unity
+    falls back to a partial 256-poly hull and warns in the game too. Needs a simple collider (box/capsule or a
+    low-poly hull); not changed now because LeshyBoss calls ClosestPoint on hit colliders, which needs convex.
+
+### v0.1 --- 2026-11-14 (Demo build check)
+
+-   Demo build (DemoConfig on for the build only, reset to off after) `Builds/SmokeTest/NAV.exe`, Release, 397 MB,
+    12.5 min (shader variants after the new SunShafts shader), 0 errors.
+-   `BuildSmokeTest` got `-navSmokeShots <dir>`: screenshots of the main menu, of 19:00 looking into the sun and of a
+    campfire at 23:30 (new-world run). Both runs, new world and `-navSmokeLoad`, finished with **0 fails**: world in
+    3.9 s, hammer/workbench under a roof/stone axe and pickaxe crafted, eating, death -> gravestone, respawn, save;
+    load brought back 2 pieces, the gravestone with 9 stacks and the inventory.
+-   In the build: menu over the 3D diorama with sun shafts, multiplayer hidden (demo); in-game shafts at sunset;
+    campfire at night lights the ground, stones/posts cast flickering soft shadows (light 1.84, FireFlicker on).
+-   Frame times are vsync-bound (the developer's settings.json: VSync on, fullscreen window 1920x1080, Ultra -
+    the `-screen-*` arguments are overridden by GameSettings): ~91-105 fps, p99 12-20 ms. Still there: ~2.2 s first
+    frame after load, 50-80 ms hitch about every 3 s at 30 m/s (perf work paused).
+-   Menu: the left shade is now 20 bands (was 8 - the steps showed as stripes at 1080p).
+-   Seen, not fixed: the sunset shot's camera ended inside a spruce crown at the spawn (test framing only); the
+    flame mesh reads pale beige at night; loose branches on the ground look like red crayons.
+
+### v0.1 --- 2026-11-14 (World generation v15, wind-driven water, spawn safety, branches/flame, pack scenes)
+
+-   **World generation v15** (developer: "too smooth - transitions between biomes and heights aren't real"):
+    `HybridWorldShape.Hills` - a middle scale between the continent swell and the walking bumps: warped hills ~340 m
+    across, up to 40 m (Ruggedness noise: calm regions 60 %, rugged ones full, sharper/ridged and stepped into 5 m
+    ledges at 35 %); zero below 4 m above the sea (beaches, swamps unchanged). Local relief no longer jumps with the
+    biome (amplitude from ruggedness 0.55..1 x biome 0.6..1; it was a step at every biome border and near-flat plains).
+    Height rules (mountains 95 m+, snow peaks, swamps) read the height **without** hills - a hilltop doesn't become
+    mountains. Climate borders get a fine fractal wobble (240 m noise) and follow the terrain (TerrainClimateInfluence,
+    measured from HillMean so shares stay put); copse edges are ragged (MixEdgeJitter) and copses take the hills
+    (MixTerrainInfluence). Biome shares over 5 seeds: plains 7800 vs 7791, forest 2734 vs 2759, mountains equal.
+    All numbers in HybridWorldSettings ("Hills", "Cliffs", climate fields).
+-   **Cliffs**: TerrainTiles blends `Art/Terrain/CliffLayer` (rock copied out of the Fantasy Skybox demo textures,
+    tinted grey) over any biome's ground where the slope is 33..44 degrees; grass thins/vanishes there; trees,
+    nodes and decor don't spawn steeper than ~34 degrees (`WorldGenerator.TooSteep`). >45 degree ground went from 1.2 %
+    to ~2.4 % of land.
+-   `SaveSystem.WorldGenerationVersion = 15`, **frozen for the demo** (comment there). v14 worlds load with new terrain.
+-   **Spawn safety** (found while checking): in ~1 world of 5 cold mountains began 25 m from the start. New
+    `WorldGenerator._spawnSafeRadius` (250 m): no cold biome / height biome within it (36 shape samples after the
+    flatness check). 25 seeds: spawn always found, worst search ~1.1 s; nearest forest (Leshy can come) avg 68 m.
+-   **Wind-driven water**: `WeatherDefinition.Wind` (Clear 0.35, Rain 0.6, Heavy rain 0.85, Thunderstorm 1.25),
+    `NAV.Core.WorldWind` (strength + direction, set by OceanSurface: weather wind with gusts, direction wandering
+    +-70 degrees round the prevailing 70 degrees over ~6 min). WaveField: 8 waves 45 degrees apart; SetWind weights
+    each by how it lines up with the wind (against: 12 %), stronger wind = sharper crests; intensity = sea state x
+    0.55..1.35 by wind. Depth: a wave needs ~half its length of water (shallows 12 %), deep water (15..50 m) +35 %.
+    OceanSurface keeps a 2 km depth map round the camera (worker thread from the world shape) -> texture for the
+    shader (`_NAVSeaDepth`) and DepthAt for WaveField, so boats/swimming ride the same waves. Measured in a storm: wave
+    range 0.7 m at 1 m depth, 1.8 m at 6 m, ~3.4 m from 15 m. Shader global arrays renamed `_NAVWaveDirs8/_NAVWaveAmps8`
+    (Unity locks a global array's length at first set - an open editor kept the old 4) and k <= 0 guarded.
+-   Water no longer glows at night (day-baked reflection probe faded out with the ambient light).
+-   Campfire flame: Fire/FireCore materials HDR (2.4,1.05,0 / 2.6,1.8,0.35) - the night grading (blue filter,
+    -30 saturation) turned the flame beige; now it glows warm and blooms by day.
+-   LooseBranch: Stick_3 (forked) x1.6 in Workbench_material brown (was Broken log_1 in the pack's orange palette - read
+    as a red crayon). Wood drop (`Prefabs/Item/Broken log_1`): Small Log_3 firewood bundle x2, brown, BoxCollider.
+-   Icons: all 231 items have their own icon (no shared/placeholder) - nothing to render.
+-   35 pack demo scenes + 4 lighting folders deleted after a dependency check (build scenes + all of NAV/Settings/
+    Resources: none used). Pack prefabs/materials untouched.
+-   Tech debt: hide icon could be clearer; `HillMean` is a measured constant - re-measure if hill settings change
+    (after the demo); spawn search worst case ~1 s on load.
+
+### v0.1 --- 2026-11-14 (Footsteps, stamina, crouch, swimming, unarmed block, horizon fog)
+
+-   **Footsteps** (developer: out of step when running, too loud): `FootstepAudio` now finds the heel strike from
+    each foot's own recent lowest/highest point (up above half its stride range, step when back within 20 %), at
+    most one step per 0.12 s - checked sprinting: alternating L/R every ~0.27 s. Volumes 0.45/0.6/0.75 -> 0.22/0.3/0.4
+    (walk/sprint/landing), x0.45 while crouching (scene values set too).
+-   **Sprint stamina** halved: DefaultPlayerStaminaStats sprint drain 20 -> 10/s.
+-   **Crouch - hold Ctrl** (the actions asset's existing Crouch action, keyboard C -> leftCtrl): `PlayerInputHandler.
+    CrouchHeld`, `PlayerMotor.IsCrouching` (held and not sprinting; never in water), speed x0.5, `IStealthTarget.
+    Visibility` 0.5 -> `Creature.CanSee` notices a crouching player at half its Detection Radius / Always Notice
+    Distance. Animation: Unity's humanoid crouch clips shipped in Photon's demo assets, copied to
+    Animations/Player/Movement, 2D blend "Crouch" on the Base Layer (bool Crouching). Checked in Play Mode: state
+    Crouch, 1 m/s.
+-   **Swimming**: `PlayerStamina.TickSwim` (new stats: 3/s swimming, 1/s afloat, no regeneration in deep water);
+    `PlayerDrowning` (on the Player in WorldGenTest): out of stamina in deep water = 6 damage every second, HUD prompt
+    "Drowning! Get out of the water" (RU added) - checked: the player drowned and respawned. Animations authored from
+    muscle curves (no humanoid swim clip in the project - SUIMONO's are legacy): SwimTread (upright, sculling,
+    cycling legs), SwimStroke (tilted 38 degrees, breaststroke, frog kick), "Swim" 1D blend by MoveY entered from Any
+    State (bool Swimming); weapon stances (Upper Body layer) fade out in water.
+-   **Block - unarmed only** (the developer will add the weapon blocks): Brawler's Guard Idle as BlockUnarmed, an
+    Upper Body state entered while Blocking (PlayerCombat.IsBlocking) with HoldStyle 0. Weapon block poses were
+    generated (arm-muscle fitting to hand/weapon targets) and then removed at the developer's request.
+    `Editor/PlayerMovementAnimatorSetup` (NAV > Animation > Setup Crouch, Swim and Block) builds the clips and the
+    Base Layer states; `PlayerCombatAnimatorSetup` calls its AddBlockStates when rebuilding the Upper Body layer.
+-   **Fog matches the sky** (developer's screenshot: grey-blue hills against a pale sky): AtmosphereFog's horizon
+    sampler looked 4 degrees up with a 20 degree view - half of it was the skybox's dark lower hemisphere. Now its
+    bottom edge sits on the horizon and only the three rows nearest it count (weighted); Horizon Match 0.85 -> 0.95.
+    Checked at 13:00 and 19:30: distant hills fade into the horizon colour.
+-   Note: re-running Setup Player Combat Layers re-bakes the bow clips much smaller and Unity re-saved
+    FurnaceFire_material without _EMISSION - both reverted from git; watch for that when re-running the setup.
+
+### v0.1 --- 2026-11-16 (Concept look: valley mist, warm morning, lush forest floor)
+
+Developer's concept art (a warm, hazy 08:00 forest edge over a misty river valley, lush undergrowth): "растительность,
+свет и атмосфера". Before/after screenshots at 08:00 on the same spots: `Screenshots/polish_before/look_*_0800.jpg`,
+`Screenshots/polish_after/look6_a.jpg` (final, brown floor), `look3_*.jpg` (same look; look4/look5 show the rejected grassy floor). Everything is re-applied by **NAV > Visual > Apply
+Concept Look** (`Editor/ConceptLookSetup.cs`, re-runnable, sets values):
+-   **Valley mist** (new): `Presentation/Lighting/ValleyMistFeature` (URP renderer feature on PC_Renderer, after the
+    transparents) + `ValleyMistVolume` + `Shaders/ValleyMist.shader` - screen-space exponential height fog from the depth:
+    dense at sea level, thinning upwards (falloff 14 m), nothing in the first 30 m from the camera, max 80 %. Lakes (no
+    depth from the water: the ray reaches the bed), low valleys and the far hills sit in it. Its settings are on
+    **NAV_GoldenHour** only, so it comes and goes with the morning/evening grade.
+-   **Morning golden look**: `DayNightGrading._morningGoldenSpan` 4.5 h (new): after sunrise the golden-hour profile fades
+    over 4.5 h instead of 1.4 h - weight ~0.58 at 08:00 (was 0). Evening unchanged.
+-   **Morning ambient** (DefaultTimeOfDaySettings): the sunrise ambient keys brighter/warmer, the cool full-day ambient
+    from ~10:00 (was ~08:40) - 08:00 shadows read warm and open, not near black.
+-   **Haze**: AtmosphereFog morning haze 0.006 -> 0.01, lasting 4.5 h (was 3) - WorldGenTest saved.
+-   **Day grade** (NAV_Day): contrast 12 -> 7, saturation -4 -> -6.
+-   **Vegetation**: Forest grass 0.45 -> 1, flowers 0.02 -> 0.07, ferns 0.3/6 m -> 0.6/4 m, + dandelions and plantain
+    (new decor entries at the end of the list: existing scatter unchanged); Birch Grove grass 0.9/flowers 0.18; Plains grass
+    0.8/flowers 0.1. Decor/grass are not saved, resource node ids untouched, world generation v15 untouched.
+-   **Forest floor: unchanged.** A grassy floor (the UNS grass texture tinted olive) was tried and the developer turned it
+    down the same evening - `ForestLayer` restored from git (NSK2 ground03, remap 0.85/0.95/0.7, tile 4 m); the step was
+    removed from ConceptLookSetup and VegetationSetup notes not to bring it back.
+Checked in the editor (Play Mode captures at 08:00, 13:00, 19:00): mist over the lowlands and lake, distant hills fade,
+denser undergrowth, noon/dusk not broken. **Not checked:** a build, frame times (more grass instances in the forest + one
+fullscreen pass while the mist is on; perf work is paused), night. Still needs art, not code: the hero's shirt/hair, berry
+bushes, a village/church, more detailed spruces.
+
+### v0.1 --- 2026-11-16 (Rocks lie on slopes; creatures tilt with the ground)
+
+Developer: boulders float on slopes; animals and enemies stay level even climbing a slope.
+-   **Rocks** (`WorldGenerator.Chunks`: `LiesOnGround`, `SettleOnSlope`): pickaxe nodes (ResourceNode.Surface Stone - rock,
+    flint, copper/silver/bog iron/black ore) and rock/stone/log scenery are tilted to the ground normal (central differences
+    over 1 m, their yaw kept) and pushed 0.12 m into the ground (scenery 0.04 m). Pickups (loose stones/branches) are left
+    alone; trees, bushes, stumps and plants stay upright. Placement is done in PlaceNodes, so the real node, its leftover and
+    its impostor agree; ids, saves and world generation v15 are unchanged.
+-   **Creatures** (`CreatureAnimator` - wolf, deer, bog lurker, snow leopard, volkolak): the model pitches with the ground under
+    its front and back feet and rolls with half the side slope (`TickGroundTilt`: four short down-rays, own colliders and
+    physics bodies skipped; max 30 deg, eased at 8/s); the attack lunge is applied on top. Network copies do the same. The
+    Leshy has his own foot IK (LegGrounding) and is not affected.
+-   **Creatures walked on air** (developer: "чтоб они не летали а прям ходили по земле"): the NavMesh lies above the terrain,
+    and agents (base offset 0) walked on it - measured in Play Mode: root 0.05-0.31 m above the terrain, ~0.2 m on average.
+    `CreatureAnimator` now also lowers the model to the ground under the body's middle (`_groundDrop`, max 0.6 m, eased
+    at 15/s; the lunge is applied on top). The root, its hit volume and the NavMesh are unchanged. Measured after: model
+    -0.004..+0.004 m from the terrain standing and walking (16 creatures), at most 0.009 m running 2.5-3 m/s, while the
+    roots were 0.04-0.29 m up.
+Checked in Play Mode with captures (`Screenshots/slope_fix/`): SM_Rocks_03 / silver ore / copper ore on mountain and forest
+slopes sit flush; a snow leopard on a ~30 deg slope and a wolf running downhill follow the ground. Not checked: a build,
+cost with many creatures (4 raycasts each per frame), the tilt over buildings/rocks a creature walks across.
+
+### v0.1 --- 2026-11-17 (Character creation at the menu campfire; characters carry their things between worlds)
+
+Developer: "при нажатии на кнопку Играть камера подъезжает к костру и пользователю даётся возможность создать своего
+персонажа ... созданного персонажа можно использовать во всех мирах игрока как профиль", Valheim-style - the character
+carries the inventory between worlds. Female body, haircuts and beards have no models yet (the developer decides where they
+come from - plan in `CHARACTER_CREATION_PLAN.md`), so for now there is one male body without hair and only the skin tone
+can be chosen; the other choices appear on their own once the catalog has entries.
+-   **Profiles** (`Core/Characters`): `CharacterProfile` (id, name, look, `CharacterStateSaveData` = inventory, held/worn,
+    food, health, discovered items, station levels), `CharacterProfileStore` - one JSON per character in
+    `LocalLow/FakeStudios/NAV/Characters/` (next to `Saves/`), `selected.txt` = last picked, `Current` carries the pick into
+    the game scene. Crash-safe writes shared with world saves (`Core/Save/SafeFileWriter`, SaveSystem now uses it too).
+-   **Saves** (`SaveSystem.FormatVersion` 2): the world keeps `CharacterId` (last character, for the title screen's Load) and
+    `CharacterPlaces` (each character's last position). `SaveManager`: with a character, the things are applied from and
+    saved into the profile (also as an online guest - only the world isn't saved then), a character new to a world starts at
+    its spawn point. A world that holds the player's things itself (saves from before profiles, or WorldGenTest started
+    directly in the editor - that still works without a character, as before) gives them to an **"Old Belongings" stone**
+    (`Gravestone.OldBelongings`, saved in `GravestoneSaveData`) next to where its player stood the first time a character
+    enters it; recipes known there join the character's. Nothing is lost or copied. Station levels are recipe knowledge, so
+    they moved to the character too.
+-   **Look** (`Presentation/Character`): `CharacterAppearanceCatalog` (`Resources/CharacterAppearanceCatalog.asset`: bodies,
+    7 skin tones, 8 hair colours, hair/beard lists - empty), `CharacterAppearanceView` on `Player/Hero` (WorldGenTest, applies
+    the picked character), on NetworkPlayer's hero and on the menu hero. Skin tone: `Shaders/SkinTint.shader` tints the
+    masked skin of the base map into a render texture set as `_BaseMap` by a MaterialPropertyBlock (`Hero_Body.mat` is not
+    touched); the mask `Hero/Textures/Hero_SkinMask.png` = everything above the belt (from the T-pose height of each texel),
+    so trousers, belt, wraps and shoes keep their colour. Hair/beard models hang on the head bone in the hair colour.
+-   **Menu**: Play -> the camera glides (1.8 s, smootherstep, `MenuCameraDrift.MoveToCampfire`) to the campfire, where
+    `MenuCharacterCorner/MenuHero` stands behind the fire on its right (developer's correction: "за костром справа, а не
+    перед ним", camera close - "камера должна подходить поближе") -> pick a character with < > (or New Character: name +
+    skin swatches; Delete through the confirm dialog; drag on the free screen turns the hero) -> Start -> **Choose a World**
+    (the saves + New World; straight to Create World when there are none) -> the game. The title screen's Load shows each
+    world's last character and plays it with that one (or the last picked; with no characters at all the campfire comes
+    first). `CharacterMenuController` (UI), panels in `MainMenuPanel.uxml/.uss`; while at the campfire the world windows sit
+    on the left too.
+-   **Multiplayer**: the owner publishes the look as the `look` player property (`NetworkSession.AppearanceKey`),
+    `NetworkAvatar` applies it. Not tested (multiplayer is hidden in the demo).
+-   **Editor**: NAV > Character > Bake Hero Skin Mask / Build Character Catalog / Add Appearance To Heroes / Build Menu
+    Character Corner (all re-runnable; the corner is its own root, so NAV > UI > Build Main Menu Diorama doesn't remove it;
+    the camera spot is `CharacterSetup.CampfireCameraSpot`, or move `MenuCamera_Campfire` in the scene by hand). Strings
+    collected, RU filled in.
+Checked in editor Play Mode with captures: the glide, the creation screen (RU), skin tones on the menu hero (pale..dark,
+trousers unchanged), create -> select -> Start -> Create World -> in the game the hero has the tone and an empty inventory;
+items saved into the character file, the world save keeps only the place; an old-format save (FormatVersion 1, items in
+Player) loaded from the title screen with the character -> his own items in hand, the old items in the Old Belongings stone
+1.6 m away, re-saved as format 2 without them; the same character in the first world again -> same items, back at his place
+there. Test data left: saves `8c6cc54a-db79-42e2-adc7-f425451a53cd` ("Char Test A") and
+`9b6b2e87-639f-4e27-999a-4a3847b0476f` ("Old World Test"), character `7bddaeb2-...` ("Dobrynya"); `Assets/Screenshots/`
+(one capture) can be deleted. **Not checked:** a build, multiplayer, death -> gravestone with a character, gamepad/keyboard
+navigation of the new panels.
+
+### v0.1 --- 2026-11-17 (Gravestone stays where the player died; floats on water)
+
+Developer: "Сделай что б гроб всегда стоял на месте смерти, а если игрок умирает в воде, то он остается на плаву на воде".
+-   `PlayerDeath.SpawnGravestone`: the stone stands exactly at the death point (the old 1 m step forward and the
+    `_gravestoneOffset` field are gone), on the ground under it - `Gravestone.GroundBelow` (first solid, non-trigger
+    collider below, skipping the dying player, ragdolls, other stones and water), so a fatal fall or drowning no longer
+    leaves it hanging in the air or mid-water. Faces where the player looked (yaw only).
+-   `Gravestone`: excludes the `Ragdoll` layer from its colliders (`Collider.excludeLayers`), so the body that falls on the
+    spot passes through the stone instead of being thrown off it. Where water could cover its spot (`WaterBody`) it follows
+    the surface every frame, waves included: floats with its bottom `Float Draft` (0.35 m) under the surface and rocks
+    (`Rock Degrees`, 4°); in water too shallow to lift it, it stands on the bottom. Stones far above water don't update.
+-   Save: `GravestoneSaveData.Position/Rotation` are now the stone's resting place (`RestingPosition` - on the ground or
+    the sea bottom), not its bobbing pose; `Restore` treats the saved position as standing on its bottom, so a stone in the
+    sea floats again after loading, and older saves (stones saved standing) load unchanged. The Old Belongings stone gets
+    the same floating. No format change.
+Checked in editor Play Mode (WorldGenTest, captures in `Temp/Shots/grave_*.png`): death on land -> stone on the ground at
+0 m from the death point, the ragdoll lies beside it untouched; death swimming in the sea (bottom -4 m) -> stone afloat
+(centre +0.38, rocking), restored from its saved place -> afloat again. Console without new errors. **Not checked:** death
+inside a building (should land on the floor), a gravestone in a river/lake `WaterBody` with its own bounds.
+
+### v0.1 --- 2026-11-17 (The dead character's name above the gravestone)
+
+Developer: "сделай чтоб над ним писался ник (имя персонажа) который умер. Чтоб можно было издалека заметить".
+-   `Gravestone.OwnerName` (+ `OwnerNameChanged`): `PlayerDeath` sets it to the current character's name
+    (`CharacterProfileStore.Current`; without a character - WorldGenTest started directly - "Wanderer"/"Странник").
+    Saved as `GravestoneSaveData.OwnerName` (older saves: empty -> no name). The Old Belongings stone has none.
+-   `Presentation/Character/GravestoneNameLabel` (on `Prefabs/Player/Gravestone.prefab`, Font = `Art/Fonts/Kurale-Regular`,
+    Text Shader = `Shaders/WorldText.shader` "NAV/WorldText"): as in Valheim - a 3D text in gold with a dark shadow standing
+    0.25 m above the stone, letters 0.22 m tall, so it shrinks with distance like the stone; turned to the camera, upright
+    while the stone rocks on water. Only up close: fully visible to 15 m, fades out by 20 m. Trees, hills and walls hide it -
+    the font's own "GUI/Text Shader" draws over everything, so the text uses NAV/WorldText (unlit, font alpha x vertex
+    colour, ZTest LEqual) through a runtime material (refreshed on Font.textureRebuilt).
+    First version (same day) was a screen-space label seen from 300 m over everything - the developer: "надпись не должна
+    увеличиваться ... не должно быть видно издалека (того же размера как и надгробие) как в Valheim" - replaced.
+Checked in editor Play Mode (WorldGenTest, `Temp/Shots/grave_name3d_near.png`, `grave_name3d_12m_b.png`,
+`grave_name3d_occluded3.png`): the name above the stone at 5 m, small at 12 m, off at 25 m, hidden by a wall and by tree
+branches; the name goes into the save data and comes back on restore. Console without new errors. **Not checked:** the
+label over a floating stone, a build (the shader is referenced by the prefab, so it is included).
+
+### v0.1 --- 2026-11-17 (Demo build 1.2.4.a)
+
+Developer: "сделай сборку демо версии и собери её в архив и после этого сохрани проект".
+-   `PlayerSettings.bundleVersion` 1.2.3.a -> **1.2.4.a** (developer's choice). DemoConfig on for the build only, reset to
+    off after (checked in the .asset). `Builds/NAV_v1.2.4.a_Demo/NAV.exe` (MainMenu + WorldGenTest, Win64, Release):
+    succeeded, 0 errors, 43 warnings, 407 MB. `Builds/NAV_v1.2.4.a_Demo.zip` (120 MB, 201 files, without
+    `NAV_BurstDebugInformation_DoNotShip`, files at the archive root like 1.2.3.a). Contains the character creation at the
+    campfire, the gravestone at the death spot / floating on water, the name above the gravestone.
+-   Smoke test (`-navSmokeTest`, 1280x720, GTX 1660): new world **0 fails** - world in 4.6 s, ~84-94 fps, crafting,
+    workbench under a roof, eating, death -> gravestone with 11 stacks, respawn, save; menu shot shows v1.2.4.a, the hero
+    by the campfire, no multiplayer button. Load run (`-navSmokeLoad`): 2 pieces and the gravestone with 11 stacks back,
+    **1 fail "inventory not restored"** - a test gap, not a game bug: since character profiles the inventory lives in the
+    character file (the marker flint is there), but BuildSmokeTest loads through `StartLoadingGameScene` directly, skipping
+    `MainMenuUIController.LoadWorld`, so no character is picked. To fix in BuildSmokeTest: pick the world's character
+    (`CharacterProfileStore.Current`) before loading.
+-   Test data from the smoke runs: save `c39edf61-d3f1-4786-a6e8-0fb30f5c7d94` ("SmokeTest"); the test character
+    "Dobrynya" got the smoke run's things. Project saved (scenes, assets, File > Save Project). Not committed.
+-   `Assets/NAV/Art/Fonts/Kurale SDF.asset` (TMP dynamic atlas) changed again during the build; it already had
+    uncommitted changes before, so it was left as is.
+
+### v0.1 --- 2026-11-17 (Main menu: the valley mist no longer hides the forest)
+
+Developer: "почему в главном меню очень сильный задний туман, он перекрывает почти весь лес на заднем плане".
+-   Cause: the menu's global Volume uses `NAV_GoldenHour`, which carries the ValleyMist (base height = sea level, density
+    0.025, start 30 m, max 80 %). In the game the ground is mostly 20-80 m above the sea, so the mist only fills low
+    valleys - but the menu diorama is built at sea level, so the clearing stood in the thickest mist: ~50 % at 60 m,
+    80 % from 100 m. The scene fog (ExpSquared 0.0042) is weak and not the problem.
+-   Fix (developer's choice of three captured variants: now / mist 20 m lower / mist off): a menu-only override - global
+    Volume `MenuMist` (priority 10) in MainMenu with the new profile `Settings/PostProcess/NAV_MenuMist.asset`, which
+    overrides only ValleyMist Base Height = **-20 m**. The clearing is like a hillside in the game, the forest behind reads
+    as silhouettes, the lake (-12.5 m) still sits in the mist. `NAV_GoldenHour` and the game are unchanged.
+-   `Editor/MenuDioramaSetup`: NAV > UI > Build Main Menu Diorama now also sets up `MenuMist` (and picks the golden-hour
+    Volume by name, not "any Volume"); new NAV > UI > **Set Up Menu Mist** adds/updates only the override without
+    rebuilding the diorama (`MenuMistBaseHeight` in the script).
+Checked in editor Play Mode (`Temp/Shots/menu_mist_now.png`, `menu_mist_base-20.png`, `menu_mist_off.png`,
+`menu_mist_fixed.png`): the stack gives base -20, the forest behind the clearing is visible. Console clean. Not in a build
+yet (the 1.2.4.a demo build was made before this change).

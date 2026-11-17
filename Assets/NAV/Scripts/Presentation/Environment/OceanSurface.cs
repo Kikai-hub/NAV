@@ -39,20 +39,49 @@ namespace NAV.Presentation.Environment
             [Range(0f, 1f)] public float Steepness = 0.5f;
         }
 
-        [Header("Waves (calm sea; the weather's Sea State multiplies the height)")]
-        [SerializeField] private List<Wave> _waves = new()
-        {
-            new Wave { Direction = new Vector2(1f, 0.25f), Wavelength = 42f, Amplitude = 0.32f, Steepness = 0.55f },
-            new Wave { Direction = new Vector2(0.7f, 0.75f), Wavelength = 21f, Amplitude = 0.16f, Steepness = 0.6f },
-            new Wave { Direction = new Vector2(0.95f, -0.4f), Wavelength = 11f, Amplitude = 0.07f, Steepness = 0.5f },
-            new Wave { Direction = new Vector2(0.3f, 1f), Wavelength = 6f, Amplitude = 0.035f, Steepness = 0.4f },
-        };
+        [Header("Waves (full size, running with the wind, in deep water; the weather's Sea State and the wind scale them)")]
+        [Tooltip("Spread all round (v2, 2026-11-14): the wind picks which of them grow - see WaveField.")]
+        [SerializeField] private List<Wave> _waves = DefaultWaves();
 
-        [Header("Weather")]
-        [Tooltip("Optional - found in the scene when empty. Its Sea State scales the waves.")]
+        [Header("Weather and wind")]
+        [Tooltip("Optional - found in the scene when empty. Its Sea State and Wind scale the waves.")]
         [SerializeField] private WeatherSystem _weather;
         [Tooltip("How fast (per second) the sea follows a change of weather.")]
         [SerializeField, Min(0.01f)] private float _seaStateResponse = 0.05f;
+        [Tooltip("How fast (per second) the wind strength follows a change of weather.")]
+        [SerializeField, Min(0.01f)] private float _windResponse = 0.08f;
+        [Tooltip("The way the wind mostly blows (degrees, 0 = +Z north, 90 = +X east).")]
+        [SerializeField] private float _prevailingWindDegrees = 70f;
+        [Tooltip("How far (degrees) the wind wanders either side of the prevailing direction, over Wander Minutes.")]
+        [SerializeField, Range(0f, 180f)] private float _windWanderDegrees = 70f;
+        [SerializeField, Min(0.5f)] private float _windWanderMinutes = 6f;
+        [Tooltip("Gusts: share of the wind strength that comes and goes over a few seconds.")]
+        [SerializeField, Range(0f, 0.5f)] private float _gusts = 0.15f;
+
+        [Header("Depth (waves need deep water)")]
+        [Tooltip("Size (m) of the square depth map kept around the camera; outside it the water counts as deep.")]
+        [SerializeField, Min(256f)] private float _depthMapSize = 2048f;
+        [SerializeField, Range(32, 256)] private int _depthMapResolution = 128;
+
+        private static List<Wave> DefaultWaves()
+        {
+            // Eight directions 45 degrees apart, wavelengths mixed so the sea never looks regular.
+            float[] lengths = { 46f, 17f, 34f, 9f, 40f, 13f, 28f, 7f };
+            var waves = new List<Wave>();
+            for (int i = 0; i < lengths.Length; i++)
+            {
+                float angle = (i * 45f + 10f) * Mathf.Deg2Rad;
+                waves.Add(new Wave
+                {
+                    Direction = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle)),
+                    Wavelength = lengths[i],
+                    Amplitude = lengths[i] * 0.0085f,
+                    Steepness = lengths[i] > 20f ? 0.55f : 0.45f,
+                });
+            }
+
+            return waves;
+        }
 
         [Header("Mesh")]
         [Tooltip("Cell size (m) of the innermost ring; each further ring doubles it.")]
@@ -60,12 +89,14 @@ namespace NAV.Presentation.Environment
         [Tooltip("Rings around the camera. 6 rings of 1 m cells reach about 2 km.")]
         [SerializeField, Range(1, 8)] private int _rings = 6;
 
-        private static readonly int WaveDirsId = Shader.PropertyToID("_NAVWaveDirs");
-        private static readonly int WaveAmpsId = Shader.PropertyToID("_NAVWaveAmps");
+        private static readonly int WaveDirsId = Shader.PropertyToID("_NAVWaveDirs8");
+        private static readonly int WaveAmpsId = Shader.PropertyToID("_NAVWaveAmps8");
         private static readonly int WaveCountId = Shader.PropertyToID("_NAVWaveCount");
         private static readonly int WaveTimeId = Shader.PropertyToID("_NAVWaveTime");
         private static readonly int WaveCentreId = Shader.PropertyToID("_NAVWaveCentre");
         private static readonly int WaveMaxHeightId = Shader.PropertyToID("_NAVWaveMaxHeight");
+        private static readonly int SeaDepthId = Shader.PropertyToID("_NAVSeaDepth");
+        private static readonly int SeaDepthRectId = Shader.PropertyToID("_NAVSeaDepthRect");
 
         private readonly Vector4[] _shaderDirs = new Vector4[WaveField.MaxWaves];
         private readonly Vector4[] _shaderAmps = new Vector4[WaveField.MaxWaves];
@@ -73,6 +104,18 @@ namespace NAV.Presentation.Environment
         private Transform _root;
         private Renderer _plane;
         private float _seaState = 1f;
+        private float _wind = 0.35f;
+        private float _windSeed;
+
+        // Depth map: water depth (m) on a grid around the camera, from the world's own shape
+        // (computed off the main thread), shared by the shader (texture) and WaveField (array).
+        private NAV.World.Generation.WorldGenerator _world;
+        private Texture2D _depthTexture;
+        private float[] _depth;
+        private Vector2 _depthOrigin;
+        private float _depthCell;
+        private System.Threading.Tasks.Task<float[]> _depthJob;
+        private Vector2 _depthJobOrigin;
 
         private void Awake()
         {
@@ -84,6 +127,11 @@ namespace NAV.Presentation.Environment
             {
                 _weather = FindAnyObjectByType<WeatherSystem>();
             }
+
+            _world = FindAnyObjectByType<NAV.World.Generation.WorldGenerator>();
+            _windSeed = UnityEngine.Random.Range(0f, 1000f);
+            // Until the first depth map is ready the water counts as deep.
+            Shader.SetGlobalVector(SeaDepthRectId, Vector4.zero);
         }
 
         private void Start()
@@ -113,6 +161,12 @@ namespace NAV.Presentation.Environment
         {
             WaveField.Clear();
             Shader.SetGlobalFloat(WaveCountId, 0f);
+            Shader.SetGlobalVector(SeaDepthRectId, Vector4.zero);
+            if (_depthTexture != null)
+            {
+                Destroy(_depthTexture);
+            }
+
             foreach (Mesh mesh in _meshes)
             {
                 Destroy(mesh);
@@ -148,9 +202,147 @@ namespace NAV.Presentation.Environment
             {
                 float target = _weather.Evaluate(weather => weather.SeaState);
                 _seaState = Mathf.MoveTowards(_seaState, target, _seaStateResponse * Time.deltaTime);
+                float windTarget = _weather.Evaluate(weather => weather.Wind);
+                _wind = Mathf.MoveTowards(_wind, windTarget, _windResponse * Time.deltaTime);
             }
 
-            WaveField.Intensity = _seaState;
+            // The wind: the weather's strength with gusts, its direction wandering round the
+            // prevailing one (slowly - the waves turn by changing which of them are big).
+            float t = Time.time;
+            float gust = (Mathf.PerlinNoise(t * 0.12f, _windSeed) - 0.5f) * 2f * _gusts;
+            float strength = Mathf.Max(0f, _wind * (1f + gust));
+            float wander = (Mathf.PerlinNoise(_windSeed, t / (_windWanderMinutes * 60f)) - 0.5f) * 2f * _windWanderDegrees;
+            float angle = (_prevailingWindDegrees + wander) * Mathf.Deg2Rad;
+            var direction = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle));
+            WorldWind.Strength = strength;
+            WorldWind.Direction = direction;
+
+            WaveField.SetWind(direction, strength);
+            // Calm air flattens the sea, a gale piles it up (on top of the weather's own sea state).
+            WaveField.Intensity = _seaState * Mathf.Lerp(0.55f, 1.35f, Mathf.Clamp01(strength / 1.2f));
+
+            UpdateDepthMap();
+        }
+
+        // ---- Depth map ----
+
+        private void UpdateDepthMap()
+        {
+            if (_world == null || _world.Shape == null)
+            {
+                return;
+            }
+
+            if (_depthJob != null)
+            {
+                if (!_depthJob.IsCompleted)
+                {
+                    return;
+                }
+
+                if (_depthJob.Status == System.Threading.Tasks.TaskStatus.RanToCompletion)
+                {
+                    ApplyDepthMap(_depthJob.Result, _depthJobOrigin);
+                }
+                else if (_depthJob.Exception != null)
+                {
+                    Debug.LogError($"{nameof(OceanSurface)}: depth map failed: {_depthJob.Exception.GetBaseException().Message}", this);
+                }
+
+                _depthJob = null;
+            }
+
+            UnityEngine.Camera view = UnityEngine.Camera.main;
+            if (view == null)
+            {
+                return;
+            }
+
+            // A new map once the camera is a quarter of the map away from the current one's centre.
+            Vector2 eye = new Vector2(view.transform.position.x, view.transform.position.z);
+            Vector2 centre = _depth != null ? _depthOrigin + Vector2.one * (_depthMapSize * 0.5f) : new Vector2(float.MaxValue, float.MaxValue);
+            if (_depth != null && (eye - centre).sqrMagnitude < _depthMapSize * _depthMapSize / 16f)
+            {
+                return;
+            }
+
+            int resolution = _depthMapResolution;
+            float cell = _depthMapSize / (resolution - 1);
+            Vector2 origin = eye - Vector2.one * (_depthMapSize * 0.5f);
+            origin = new Vector2(Mathf.Round(origin.x / cell) * cell, Mathf.Round(origin.y / cell) * cell);
+            var shape = _world.Shape;
+            float waterY = transform.position.y;
+            _depthJobOrigin = origin;
+            _depthJob = System.Threading.Tasks.Task.Run(() =>
+            {
+                var depth = new float[resolution * resolution];
+                for (int z = 0; z < resolution; z++)
+                {
+                    for (int x = 0; x < resolution; x++)
+                    {
+                        float ground = shape.Sample(origin.x + x * cell, origin.y + z * cell).Height;
+                        depth[z * resolution + x] = Mathf.Max(0f, waterY - ground);
+                    }
+                }
+
+                return depth;
+            });
+        }
+
+        private void ApplyDepthMap(float[] depth, Vector2 origin)
+        {
+            int resolution = _depthMapResolution;
+            if (_depthTexture == null || _depthTexture.width != resolution)
+            {
+                if (_depthTexture != null)
+                {
+                    Destroy(_depthTexture);
+                }
+
+                _depthTexture = new Texture2D(resolution, resolution, TextureFormat.RFloat, false, true)
+                {
+                    name = "NAV Sea Depth",
+                    wrapMode = TextureWrapMode.Clamp,
+                    filterMode = FilterMode.Bilinear,
+                };
+            }
+
+            _depthTexture.SetPixelData(depth, 0);
+            _depthTexture.Apply(false, false);
+            _depth = depth;
+            _depthOrigin = origin;
+            _depthCell = _depthMapSize / (resolution - 1);
+            Shader.SetGlobalTexture(SeaDepthId, _depthTexture);
+            // xy: world XZ of texel 0's centre, z: map size between first and last texel centres, w: texels.
+            Shader.SetGlobalVector(SeaDepthRectId, new Vector4(origin.x, origin.y, _depthMapSize, resolution));
+            WaveField.DepthAt = DepthAt;
+        }
+
+        /// <summary>Water depth (m) at a world point - bilinear on the depth map, deep outside it.</summary>
+        private float DepthAt(float x, float z)
+        {
+            float[] depth = _depth;
+            if (depth == null)
+            {
+                return 1000f;
+            }
+
+            int resolution = _depthMapResolution;
+            float fx = (x - _depthOrigin.x) / _depthCell;
+            float fz = (z - _depthOrigin.y) / _depthCell;
+            if (fx < 0f || fz < 0f || fx > resolution - 1 || fz > resolution - 1)
+            {
+                return 1000f;
+            }
+
+            int ix = Mathf.Min((int)fx, resolution - 2);
+            int iz = Mathf.Min((int)fz, resolution - 2);
+            float tx = fx - ix;
+            float tz = fz - iz;
+            int i = iz * resolution + ix;
+            float bottom = Mathf.Lerp(depth[i], depth[i + 1], tx);
+            float top = Mathf.Lerp(depth[i + resolution], depth[i + resolution + 1], tx);
+            return Mathf.Lerp(bottom, top, tz);
         }
 
         private void LateUpdate()

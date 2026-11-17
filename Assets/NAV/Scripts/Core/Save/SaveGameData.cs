@@ -39,7 +39,21 @@ namespace NAV.Core.Save
         public string WeatherId;
         public float WeatherRemainingSeconds;
 
+        /// <summary>Since character profiles (2026-11-17) the player's things (inventory, food,
+        /// health, recipes) live in the character's own file (Characters/), not here. Player then
+        /// only keeps the last position; its item lists are filled only when the world is played
+        /// without a character (the gameplay scene started directly in the editor) or in saves
+        /// from before profiles - SaveManager moves those items into an "Old Belongings" stone the
+        /// first time a character enters the world.</summary>
         public PlayerSaveData Player = new();
+
+        /// <summary>CharacterProfile.Id of whoever played this world last (the Load list starts
+        /// the world with that character). Empty in older saves.</summary>
+        public string CharacterId;
+
+        /// <summary>Where each character that has been in this world last stood.</summary>
+        public List<CharacterPlaceSaveData> CharacterPlaces = new();
+
         public List<BuildingSaveData> Buildings = new();
 
         /// <summary>Spawn-index ids of resource nodes gathered until depleted (see
@@ -72,6 +86,15 @@ namespace NAV.Core.Save
         public Quaternion Rotation;
     }
 
+    /// <summary>A character's last position in one world (2026-11-17).</summary>
+    [Serializable]
+    public class CharacterPlaceSaveData
+    {
+        public string CharacterId;
+        public Vector3 Position;
+        public Quaternion Rotation;
+    }
+
     /// <summary>A gravestone left in the world with what it holds (2026-11-12).</summary>
     [Serializable]
     public class GravestoneSaveData
@@ -80,6 +103,13 @@ namespace NAV.Core.Save
         public Quaternion Rotation;
         public int Capacity;
         public List<InventorySlotSaveData> Slots = new();
+
+        /// <summary>True for the "Old Belongings" stone holding the things a world kept from
+        /// before character profiles (2026-11-17), false for a death's gravestone.</summary>
+        public bool OldBelongings;
+
+        /// <summary>Who died here - shown above the stone (empty in older saves).</summary>
+        public string OwnerName;
     }
 
     /// <summary>One explored map tile: its key and its cells' bits (Base64).</summary>

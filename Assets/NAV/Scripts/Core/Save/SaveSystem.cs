@@ -21,13 +21,14 @@ namespace NAV.Core.Save
     public static class SaveSystem
     {
         private const string SaveFolderName = "Saves";
-        private const string BackupSuffix = ".bak";
-        private const string TempSuffix = ".tmp";
+        private const string BackupSuffix = SafeFileWriter.BackupSuffix;
 
         /// <summary>Version of the SaveGameData layout. Bump it when a field is renamed, removed
         /// or changes meaning, and add the matching step to Migrate. Adding a new field with a safe
         /// default doesn't need a bump - JsonUtility leaves it at its default for older files.</summary>
-        public const int FormatVersion = 1;
+        // 2 (2026-11-17): character profiles - the player's things travel with the character
+        // (Characters/), the world keeps only where each character stands (CharacterPlaces).
+        public const int FormatVersion = 2;
 
         /// <summary>Version of world generation. The world isn't stored, it's regenerated from
         /// the seed, so ANY change that moves terrain or resources for the same seed (code in
@@ -35,7 +36,10 @@ namespace NAV.Core.Save
         /// bump this. Older saves then still load, but SaveManager treats their depleted resource
         /// ids as invalid and lifts the player back onto the ground, and the Load list warns that
         /// buildings may be out of place.</summary>
-        public const int WorldGenerationVersion = 14; // 2: birch groves (2026-10-22); 3: copper and bog iron ore (2026-10-24); 4: tin ore (2026-10-24); 5: old oaks (2026-10-24); 6: dense forest, ancient trees, denser forests, small trees and bushes on the plains (2026-10-24); 7: chunk streaming - per-chunk node ids (2026-10-25); 8: world 2.56 x 2.56 km, centred (2026-10-25); 9: round world in an endless sea, sea islands, tin only there (2026-10-25); 10: hybrid world - radius 15 km, continents + archipelagos, terrain tiles, sea level Y 0 (2026-10-25); 11: swamp content - bog iron only in the swamp, dead trees, sunken logs (2026-10-25); 12: wild rosemary in the swamp, swamp boss slot POI (2026-10-25); 13: mountains - silver veins, snowy peaks above 175 m, snow leopards (2026-10-25); 14: black forest - a climate band between the dense forest and the sea islands, bog oaks, black ore, volkolaks (2026-11-06)
+        // FROZEN for the Steam demo (2026-11-14): v15 is what the demo ships with - no changes to
+        // HybridWorldShape / HybridWorldSettings / biome rules / chunk placement until the demo is
+        // out, or the demo players' worlds change under their buildings.
+        public const int WorldGenerationVersion = 15; // 15: hills between the continent swell and the bumps, ledges and rock on steep slopes, ragged biome borders that follow the terrain (2026-11-14); 2: birch groves (2026-10-22); 3: copper and bog iron ore (2026-10-24); 4: tin ore (2026-10-24); 5: old oaks (2026-10-24); 6: dense forest, ancient trees, denser forests, small trees and bushes on the plains (2026-10-24); 7: chunk streaming - per-chunk node ids (2026-10-25); 8: world 2.56 x 2.56 km, centred (2026-10-25); 9: round world in an endless sea, sea islands, tin only there (2026-10-25); 10: hybrid world - radius 15 km, continents + archipelagos, terrain tiles, sea level Y 0 (2026-10-25); 11: swamp content - bog iron only in the swamp, dead trees, sunken logs (2026-10-25); 12: wild rosemary in the swamp, swamp boss slot POI (2026-10-25); 13: mountains - silver veins, snowy peaks above 175 m, snow leopards (2026-10-25); 14: black forest - a climate band between the dense forest and the sea islands, bog oaks, black ore, volkolaks (2026-11-06)
 
         /// <summary>Set by MainMenuUIController's Load list before loading the gameplay scene;
         /// null means "start a new game instead". SaveManager reads and immediately clears this
@@ -80,48 +84,15 @@ namespace NAV.Core.Save
             data.FormatVersion = FormatVersion;
             data.WorldGenerationVersion = WorldGenerationVersion;
 
-            Directory.CreateDirectory(SaveFolder);
-            string json = JsonUtility.ToJson(data, true);
-            string path = GetPath(data.SaveId);
-            string tempPath = path + TempSuffix;
-            string backupPath = path + BackupSuffix;
-
-            // Crash-safe write: the new save goes to a temp file first, then replaces the real one
-            // in a single step that keeps the previous save as .bak. A crash mid-write leaves at
-            // worst a broken .tmp - the real file and its backup are never half-written.
-            File.WriteAllText(tempPath, json);
-            if (File.Exists(path))
-            {
-                try
-                {
-                    File.Replace(tempPath, path, backupPath);
-                    return;
-                }
-                catch (Exception e) when (e is PlatformNotSupportedException || e is IOException)
-                {
-                    // File.Replace isn't available on every platform/file system - fall back to
-                    // copy-then-move, which still never leaves the real file half-written.
-                    Debug.LogWarning($"{nameof(SaveSystem)}: File.Replace failed ({e.Message}), using copy fallback.");
-                    File.Copy(path, backupPath, true);
-                    File.Delete(path);
-                }
-            }
-
-            File.Move(tempPath, path);
+            // Crash-safe write (temp file, then replace keeping the previous save as .bak).
+            SafeFileWriter.Write(GetPath(data.SaveId), JsonUtility.ToJson(data, true));
         }
 
         /// <summary>Permanently deletes one save (with its backup). Safe to call with an id that
         /// doesn't exist (no-op) - callers don't need to check File.Exists themselves first.</summary>
         public static void DeleteSave(string saveId)
         {
-            string path = GetPath(saveId);
-            foreach (string file in new[] { path, path + BackupSuffix, path + TempSuffix })
-            {
-                if (File.Exists(file))
-                {
-                    File.Delete(file);
-                }
-            }
+            SafeFileWriter.Delete(GetPath(saveId));
         }
 
         /// <summary>Reads a save, falling back to its .bak copy when the main file is missing or
@@ -171,6 +142,15 @@ namespace NAV.Core.Save
                 // then, i.e. version 1.
                 data.WorldGenerationVersion = 1;
                 data.FormatVersion = 1;
+            }
+
+            if (data.FormatVersion < 2)
+            {
+                // Before character profiles the world's Player held the player's things. Nothing to
+                // rewrite here: SaveManager moves them out the first time a character enters the world
+                // (into an "Old Belongings" stone next to where the player stood), so nothing is lost or
+                // copied. The bump only stops older builds from loading a save whose Player is empty.
+                data.FormatVersion = 2;
             }
         }
 

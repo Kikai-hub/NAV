@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using NAV.Core.Characters;
 using NAV.Gameplay.Building;
 using NAV.Gameplay.Equipment;
 using NAV.Gameplay.Inventory;
@@ -71,8 +72,25 @@ namespace NAV.Core.Save
             }
         }
 
+        // The character playing this world (picked at the menu campfire, 2026-11-17): their things,
+        // food, health and recipes are theirs and travel between worlds - saved to their own file in
+        // Characters/. Null when this scene was started directly (editor tests): the world then
+        // keeps the player's things itself in SaveGameData.Player, as before profiles.
+        private CharacterProfile _character;
+
+        // Where every character that has been here last stood (kept for the others while one plays).
+        private List<CharacterPlaceSaveData> _characterPlaces = new();
+
+        // The world's last character, kept as it was while no character plays (editor tests).
+        private string _worldCharacterId;
+
+        // A world from before profiles whose things could not be moved into an Old Belongings
+        // stone (no gravestone prefab) - written back into Player so nothing is lost.
+        private PlayerSaveData _unmovedOldPlayer;
+
         private void Start()
         {
+            _character = CharacterProfileStore.Current;
             string pendingId = SaveSystem.PendingLoadSaveId;
             SaveSystem.PendingLoadSaveId = null;
 
@@ -124,6 +142,10 @@ namespace NAV.Core.Save
             }
 
             ApplyRespawnPoint();
+            if (_character != null)
+            {
+                ApplyState(_character.State);
+            }
 
             SaveSystem.CurrentSaveId = Guid.NewGuid().ToString();
             SaveSystem.CurrentSeed = seed;
@@ -164,42 +186,28 @@ namespace NAV.Core.Save
                 _weatherSystem.Restore(data.WeatherId, data.WeatherRemainingSeconds);
             }
 
-            Vector3 playerPosition = data.Player.Position;
+            data.Player ??= new PlayerSaveData();
+            _characterPlaces = data.CharacterPlaces ?? new List<CharacterPlaceSaveData>();
+            _worldCharacterId = data.CharacterId;
+            ResolveStartPose(data, out Vector3 playerPosition, out Quaternion playerRotation);
             if (outdatedWorld)
             {
                 playerPosition = _worldGenerator.LiftAboveGround(playerPosition);
             }
 
-            _playerMotor.Teleport(playerPosition, data.Player.Rotation);
-            ApplyFoods(data.Player.ActiveFoods);
-            _playerHealth.SetHealth(data.Player.CurrentHealth);
-            ApplyInventory(data.Player.InventorySlots);
-            if (_playerEquipment != null && !string.IsNullOrEmpty(data.Player.MainHandItemId))
-            {
-                _playerEquipment.Restore(_itemDatabase.Get(data.Player.MainHandItemId));
-            }
-
-            if (_playerEquipment != null && data.Player.WornArmorItemIds != null)
-            {
-                _playerEquipment.RestoreArmor(data.Player.WornArmorItemIds.ConvertAll(id => _itemDatabase.Get(id)));
-            }
-
-            if (_playerCrafting != null)
-            {
-                var stations = new List<KeyValuePair<string, int>>();
-                if (data.Player.StationLevels != null)
-                {
-                    foreach (StationLevelSaveData station in data.Player.StationLevels)
-                    {
-                        stations.Add(new KeyValuePair<string, int>(station.StationId, station.Level));
-                    }
-                }
-
-                _playerCrafting.RestoreDiscovery(data.Player.DiscoveredItemIds, stations);
-            }
-
+            _playerMotor.Teleport(playerPosition, playerRotation);
             ApplyBuildings(data.Buildings);
             ApplyGravestones(data.Gravestones);
+            if (_character == null)
+            {
+                ApplyState(ToState(data.Player));
+            }
+            else
+            {
+                MoveOldBelongingsOut(data.Player);
+                ApplyState(_character.State);
+            }
+
             ApplyDroppedItems(data.DroppedItems);
             NAV.Gameplay.Tutorial.TutorialProgress.Restore(data.CompletedHints);
             if (_forestWrath != null)
@@ -219,11 +227,157 @@ namespace NAV.Core.Save
             Debug.Log($"{nameof(SaveManager)}: loaded save '{data.WorldName}' (seed {data.WorldSeed}).", this);
         }
 
-        private void ApplyInventory(List<InventorySlotSaveData> slots)
+        /// <summary>Where the player appears in a loaded world. Without a character: where the
+        /// player stood. With one: where that character last stood here; in a world from before
+        /// profiles (no character has been here yet) where its player stood; otherwise - a world
+        /// new to this character - at the world's spawn point.</summary>
+        private void ResolveStartPose(SaveGameData data, out Vector3 position, out Quaternion rotation)
         {
-            if (slots != null)
+            position = data.Player.Position;
+            rotation = data.Player.Rotation;
+            if (_character == null)
             {
-                ApplySlots(_playerInventory.Inventory, slots);
+                return;
+            }
+
+            CharacterPlaceSaveData place = _characterPlaces.Find(p => p.CharacterId == _character.Id);
+            if (place != null)
+            {
+                position = place.Position;
+                rotation = place.Rotation;
+            }
+            else if ((_characterPlaces.Count > 0 || data.Player.Position == Vector3.zero) && _worldGenerator.HasSpawnPoint)
+            {
+                position = _worldGenerator.SpawnPoint;
+                rotation = _playerMotor.transform.rotation;
+            }
+        }
+
+        /// <summary>The things the world itself kept for its player - a save from before character
+        /// profiles, or one played without a character (editor tests) - go into an "Old
+        /// Belongings" stone beside where that player stood, so the character entering the world
+        /// neither loses them nor gets a copy. Recipes learnt there join the character's.</summary>
+        private void MoveOldBelongingsOut(PlayerSaveData oldPlayer)
+        {
+            CharacterStateSaveData state = _character.State;
+            MergeDiscovery(state, oldPlayer);
+            if (oldPlayer.InventorySlots == null || oldPlayer.InventorySlots.Count == 0)
+            {
+                return;
+            }
+
+            Gravestone prefab = _playerDeath != null ? _playerDeath.GravestonePrefab : null;
+            if (prefab == null)
+            {
+                Debug.LogError($"{nameof(SaveManager)}: this world holds {oldPlayer.InventorySlots.Count} stack(s) from before character profiles, but there is no PlayerDeath gravestone prefab to put them in - they stay in the world's save.", this);
+                _unmovedOldPlayer = oldPlayer;
+                return;
+            }
+
+            var contents = new Inventory(_playerInventory.Inventory.Capacity);
+            ApplySlots(contents, oldPlayer.InventorySlots);
+            if (contents.IsEmpty)
+            {
+                return;
+            }
+
+            Quaternion facing = oldPlayer.Rotation == default ? Quaternion.identity : oldPlayer.Rotation;
+            Vector3 at = oldPlayer.Position + facing * Vector3.right * 1.3f;
+            at.y = _worldGenerator.GroundHeight(at.x, at.z);
+            Gravestone stone = Gravestone.Spawn(prefab, at, facing, contents);
+            stone.OldBelongings = true;
+            Debug.Log($"{nameof(SaveManager)}: moved {oldPlayer.InventorySlots.Count} stack(s) the world kept from before character profiles into an Old Belongings stone at {at}.", this);
+        }
+
+        private static void MergeDiscovery(CharacterStateSaveData state, PlayerSaveData oldPlayer)
+        {
+            if (oldPlayer.DiscoveredItemIds != null)
+            {
+                foreach (string id in oldPlayer.DiscoveredItemIds)
+                {
+                    if (!state.DiscoveredItemIds.Contains(id))
+                    {
+                        state.DiscoveredItemIds.Add(id);
+                    }
+                }
+            }
+
+            if (oldPlayer.StationLevels != null)
+            {
+                foreach (StationLevelSaveData station in oldPlayer.StationLevels)
+                {
+                    StationLevelSaveData known = state.StationLevels.Find(s => s.StationId == station.StationId);
+                    if (known == null)
+                    {
+                        state.StationLevels.Add(new StationLevelSaveData { StationId = station.StationId, Level = station.Level });
+                    }
+                    else if (station.Level > known.Level)
+                    {
+                        known.Level = station.Level;
+                    }
+                }
+            }
+        }
+
+        /// <summary>The world-kept player's things in the character's shape.</summary>
+        private static CharacterStateSaveData ToState(PlayerSaveData player)
+        {
+            return new CharacterStateSaveData
+            {
+                HasState = true,
+                CurrentHealth = player.CurrentHealth,
+                InventorySlots = player.InventorySlots,
+                ActiveFoods = player.ActiveFoods,
+                MainHandItemId = player.MainHandItemId,
+                WornArmorItemIds = player.WornArmorItemIds,
+                DiscoveredItemIds = player.DiscoveredItemIds,
+                StationLevels = player.StationLevels
+            };
+        }
+
+        /// <summary>Puts a character's things on the player: food before health (its max-health
+        /// bonus), inventory before what is held and worn (those must be in it). A character that
+        /// has never been saved from a world keeps the fresh player as it is.</summary>
+        private void ApplyState(CharacterStateSaveData state)
+        {
+            if (state == null)
+            {
+                return;
+            }
+
+            if (state.HasState)
+            {
+                ApplyFoods(state.ActiveFoods);
+                _playerHealth.SetHealth(state.CurrentHealth);
+            }
+
+            if (state.InventorySlots != null)
+            {
+                ApplySlots(_playerInventory.Inventory, state.InventorySlots);
+            }
+
+            if (_playerEquipment != null && !string.IsNullOrEmpty(state.MainHandItemId))
+            {
+                _playerEquipment.Restore(_itemDatabase.Get(state.MainHandItemId));
+            }
+
+            if (_playerEquipment != null && state.WornArmorItemIds != null)
+            {
+                _playerEquipment.RestoreArmor(state.WornArmorItemIds.ConvertAll(id => _itemDatabase.Get(id)));
+            }
+
+            if (_playerCrafting != null && (state.HasState || state.DiscoveredItemIds.Count > 0 || state.StationLevels.Count > 0))
+            {
+                var stations = new List<KeyValuePair<string, int>>();
+                if (state.StationLevels != null)
+                {
+                    foreach (StationLevelSaveData station in state.StationLevels)
+                    {
+                        stations.Add(new KeyValuePair<string, int>(station.StationId, station.Level));
+                    }
+                }
+
+                _playerCrafting.RestoreDiscovery(state.DiscoveredItemIds, stations);
             }
         }
 
@@ -386,8 +540,22 @@ namespace NAV.Core.Save
         /// Main Menu" (and any future manual Save button) can trigger the same thing on demand.</summary>
         public void Autosave()
         {
+            if (!_sessionReady)
+            {
+                return;
+            }
+
+            // The character first (also a guest's - their things are theirs), then the world.
+            if (_character != null)
+            {
+                _character.State = BuildState();
+                _character.LastPlayedUnixSeconds = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+                CharacterProfileStore.Save(_character);
+                UpdateCharacterPlace();
+            }
+
             // A guest in someone else's online world doesn't save it (the host does).
-            if (!_sessionReady || string.IsNullOrEmpty(SaveSystem.CurrentSaveId) || SaveSystem.SavingSuspended)
+            if (string.IsNullOrEmpty(SaveSystem.CurrentSaveId) || SaveSystem.SavingSuspended)
             {
                 return;
             }
@@ -403,6 +571,8 @@ namespace NAV.Core.Save
                 WeatherId = _weatherSystem != null && _weatherSystem.Current != null ? _weatherSystem.Current.Id : null,
                 WeatherRemainingSeconds = _weatherSystem != null ? _weatherSystem.RemainingSeconds : 0f,
                 Player = BuildPlayerData(),
+                CharacterId = _character != null ? _character.Id : _worldCharacterId,
+                CharacterPlaces = _characterPlaces,
                 Buildings = BuildBuildingsData(),
                 DepletedResourceIds = _worldGenerator.GetDepletedResourceIds(),
                 ForestWrath = _forestWrath != null ? _forestWrath.Wrath : 0f,
@@ -418,44 +588,74 @@ namespace NAV.Core.Save
             Debug.Log($"{nameof(SaveManager)}: autosaved '{data.SaveId}'.", this);
         }
 
+        /// <summary>The world's Player: the last position, and - only while no character plays
+        /// (editor tests), or for things that could not be moved out - the player's things.</summary>
         private PlayerSaveData BuildPlayerData()
         {
             var player = new PlayerSaveData
             {
                 Position = _playerMotor.transform.position,
-                Rotation = _playerMotor.transform.rotation,
-                CurrentHealth = _playerHealth.CurrentHealth
+                Rotation = _playerMotor.transform.rotation
             };
 
-            player.InventorySlots = BuildSlotsData(_playerInventory.Inventory);
+            CharacterStateSaveData state = _character == null ? BuildState() : _unmovedOldPlayer != null ? ToState(_unmovedOldPlayer) : null;
+            if (state != null)
+            {
+                player.CurrentHealth = state.CurrentHealth;
+                player.InventorySlots = state.InventorySlots;
+                player.ActiveFoods = state.ActiveFoods;
+                player.MainHandItemId = state.MainHandItemId;
+                player.WornArmorItemIds = state.WornArmorItemIds;
+                player.DiscoveredItemIds = state.DiscoveredItemIds;
+                player.StationLevels = state.StationLevels;
+            }
+
+            return player;
+        }
+
+        /// <summary>The player's things as they are now - what a character carries between worlds.</summary>
+        private CharacterStateSaveData BuildState()
+        {
+            var state = new CharacterStateSaveData
+            {
+                HasState = true,
+                CurrentHealth = _playerHealth.CurrentHealth,
+                InventorySlots = BuildSlotsData(_playerInventory.Inventory)
+            };
 
             if (_playerEquipment != null && _playerEquipment.MainHand != null)
             {
-                player.MainHandItemId = _playerEquipment.MainHand.Id;
+                state.MainHandItemId = _playerEquipment.MainHand.Id;
             }
 
             if (_playerEquipment != null)
             {
                 foreach (ItemDefinition worn in _playerEquipment.Worn.Values)
                 {
-                    player.WornArmorItemIds.Add(worn.Id);
+                    state.WornArmorItemIds.Add(worn.Id);
                 }
             }
 
             if (_playerCrafting != null)
             {
-                player.DiscoveredItemIds = new List<string>(_playerCrafting.DiscoveredItems);
+                state.DiscoveredItemIds = new List<string>(_playerCrafting.DiscoveredItems);
                 foreach (KeyValuePair<string, int> station in _playerCrafting.StationLevels)
                 {
-                    player.StationLevels.Add(new StationLevelSaveData { StationId = station.Key, Level = station.Value });
+                    state.StationLevels.Add(new StationLevelSaveData { StationId = station.Key, Level = station.Value });
                 }
+            }
+            else if (_character != null)
+            {
+                // Without a PlayerCrafting the scene can't change recipe knowledge - keep it.
+                state.DiscoveredItemIds = _character.State.DiscoveredItemIds;
+                state.StationLevels = _character.State.StationLevels;
             }
 
             if (_playerFood != null)
             {
                 foreach (PlayerFood.ActiveFood food in _playerFood.ActiveFoods)
                 {
-                    player.ActiveFoods.Add(new ActiveFoodSaveData
+                    state.ActiveFoods.Add(new ActiveFoodSaveData
                     {
                         ItemId = food.Item.Id,
                         RemainingSeconds = food.Remaining
@@ -463,7 +663,21 @@ namespace NAV.Core.Save
                 }
             }
 
-            return player;
+            return state;
+        }
+
+        /// <summary>Records where the playing character stands in this world.</summary>
+        private void UpdateCharacterPlace()
+        {
+            CharacterPlaceSaveData place = _characterPlaces.Find(p => p.CharacterId == _character.Id);
+            if (place == null)
+            {
+                place = new CharacterPlaceSaveData { CharacterId = _character.Id };
+                _characterPlaces.Add(place);
+            }
+
+            place.Position = _playerMotor.transform.position;
+            place.Rotation = _playerMotor.transform.rotation;
         }
 
         private List<GravestoneSaveData> BuildGravestonesData()
@@ -478,10 +692,14 @@ namespace NAV.Core.Save
 
                 stones.Add(new GravestoneSaveData
                 {
-                    Position = stone.transform.position,
-                    Rotation = stone.transform.rotation,
+                    // Where it stands, not where the waves carried it this frame - a stone over
+                    // water floats up again after loading (Gravestone.Restore).
+                    Position = stone.RestingPosition,
+                    Rotation = stone.RestingRotation,
                     Capacity = stone.Contents.Capacity,
-                    Slots = BuildSlotsData(stone.Contents)
+                    Slots = BuildSlotsData(stone.Contents),
+                    OldBelongings = stone.OldBelongings,
+                    OwnerName = stone.OwnerName
                 });
             }
 
@@ -512,7 +730,9 @@ namespace NAV.Core.Save
 
                 if (!contents.IsEmpty)
                 {
-                    Gravestone.Restore(prefab, saved.Position, saved.Rotation, contents);
+                    Gravestone stone = Gravestone.Restore(prefab, saved.Position, saved.Rotation, contents);
+                    stone.OldBelongings = saved.OldBelongings;
+                    stone.OwnerName = saved.OwnerName;
                 }
             }
         }

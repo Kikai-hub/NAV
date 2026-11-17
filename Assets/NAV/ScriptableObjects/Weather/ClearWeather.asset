@@ -29,6 +29,8 @@ MonoBehaviour:
   _skyExposureMultiplier: 1
   _overcast: 0
   _fogDensity: 0.0028
+  _seaState: 1
+  _wind: 0.35
   _hasLightning: 0
   _minLightningInterval: 6
   _maxLightningInterval: 16

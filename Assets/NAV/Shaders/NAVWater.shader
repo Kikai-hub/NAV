@@ -84,13 +84,25 @@ Shader "NAV/Water"
 
             // Waves (OceanSurface from NAV.Core.WaveField): per wave (dir.x, dir.z, wave number,
             // speed) and (amplitude, steepness, fade start, fade end); fade centre (camera) xz.
-            #define MAX_WAVES 4
-            float4 _NAVWaveDirs[MAX_WAVES];
-            float4 _NAVWaveAmps[MAX_WAVES];
+            // ("8" in the names: Unity fixes a global array's length the first time it is set, and
+            // the old 4-wave arrays kept that length in an open editor - new names, new arrays.)
+            #define MAX_WAVES 8
+            float4 _NAVWaveDirs8[MAX_WAVES];
+            float4 _NAVWaveAmps8[MAX_WAVES];
             float _NAVWaveCount;
             float _NAVWaveTime;
             float4 _NAVWaveCentre;
             float _NAVWaveMaxHeight;
+
+            // Water depth (m) around the camera (OceanSurface): xy = world XZ of the first texel
+            // centre, z = map size (first to last texel centre), w = texels; z <= 0 = no map (deep).
+            TEXTURE2D(_NAVSeaDepth); SAMPLER(sampler_NAVSeaDepth);
+            float4 _NAVSeaDepthRect;
+            // Must match NAV.Core.WaveField.DepthFactor.
+            #define WAVE_SHALLOW_SHARE 0.12
+            #define WAVE_DEEP_BOOST 1.35
+            #define WAVE_DEEP_FROM 15.0
+            #define WAVE_DEEP_TO 50.0
 
             CBUFFER_START(UnityPerMaterial)
                 half4 _ShallowColor;
@@ -135,6 +147,31 @@ Shader "NAV/Water"
                 half crest : TEXCOORD4;
             };
 
+            float SeaDepth(float2 xz)
+            {
+                if (_NAVSeaDepthRect.z <= 0)
+                {
+                    return 1000;
+                }
+
+                float2 uv = (xz - _NAVSeaDepthRect.xy) / _NAVSeaDepthRect.z;
+                if (any(uv < 0) || any(uv > 1))
+                {
+                    return 1000;
+                }
+
+                float texels = _NAVSeaDepthRect.w;
+                return SAMPLE_TEXTURE2D_LOD(_NAVSeaDepth, sampler_NAVSeaDepth, (0.5 + uv * (texels - 1)) / texels, 0).r;
+            }
+
+            // A wave needs water about half its length deep; deep water carries a little more.
+            float DepthFactor(float depth, float wavelength)
+            {
+                float full = smoothstep(0, 1, saturate(depth / (wavelength * 0.5)));
+                float deep = smoothstep(0, 1, saturate((depth - WAVE_DEEP_FROM) / (WAVE_DEEP_TO - WAVE_DEEP_FROM)));
+                return lerp(WAVE_SHALLOW_SHARE, 1, full) * lerp(1, WAVE_DEEP_BOOST, deep);
+            }
+
             // Must match NAV.Core.WaveField.Displacement. xyz: offset, w: unused.
             // normalTerms: (sum dir.x*A*k*cos, sum h*k*sin, sum dir.z*A*k*cos) for the normal.
             float3 WaveDisplacement(float2 xz, out float3 normalTerms)
@@ -143,6 +180,7 @@ Shader "NAV/Water"
                 normalTerms = 0;
                 float count = max(_NAVWaveCount, 1);
                 float distance = length(xz - _NAVWaveCentre.xy);
+                float depth = SeaDepth(xz);
                 for (int i = 0; i < MAX_WAVES; i++)
                 {
                     if (i >= (int)_NAVWaveCount)
@@ -150,11 +188,16 @@ Shader "NAV/Water"
                         break;
                     }
 
-                    float4 dirs = _NAVWaveDirs[i];
-                    float4 amps = _NAVWaveAmps[i];
+                    float4 dirs = _NAVWaveDirs8[i];
+                    float4 amps = _NAVWaveAmps8[i];
                     float fade = 1 - smoothstep(0, 1, saturate((distance - amps.z) / max(amps.w - amps.z, 0.001)));
-                    float amplitude = amps.x * fade;
                     float k = dirs.z;
+                    if (k <= 0)
+                    {
+                        continue;
+                    }
+
+                    float amplitude = amps.x * fade * DepthFactor(depth, 6.2831853 / k);
                     float phase = k * (dot(dirs.xy, xz) - dirs.w * _NAVWaveTime);
                     float c = cos(phase);
                     float s = sin(phase);
@@ -298,7 +341,9 @@ Shader "NAV/Water"
                 half3 probe = GlossyEnvironmentReflection(reflectDir, 0.08, 1);
                 half3 skyAmbient = SampleSH(reflectDir);
                 half dayLight = saturate(Luminance(ambient) * 2.5);
-                half3 sky = lerp(skyAmbient, probe, 0.75) * lerp(0.25, 1, dayLight);
+                // At night the day-baked probe mustn't show (the water glowed): the dim ambient
+                // sky takes over and the whole reflection goes nearly dark.
+                half3 sky = lerp(skyAmbient, probe, 0.75 * dayLight) * lerp(0.06, 1, dayLight * dayLight);
                 color = lerp(color, sky, saturate(fresnel * _ReflectionStrength));
 
                 half3 halfDir = SafeNormalize(mainLight.direction + viewDirWS);

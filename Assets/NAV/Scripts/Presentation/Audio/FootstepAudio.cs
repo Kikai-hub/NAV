@@ -21,28 +21,39 @@ namespace NAV.Presentation.Audio
     public class FootstepAudio : MonoBehaviour
     {
         [SerializeField] private FootstepProfile _profile;
-        [Tooltip("A foot must come down at least this far (m) for its stop to count as a step.")]
-        [SerializeField, Min(0.01f)] private float _liftHeight = 0.08f;
-        [Tooltip("...falling at least this fast (m/s) on the way - a shuffle isn't a step.")]
-        [SerializeField, Min(0.05f)] private float _minDescentSpeed = 0.6f;
+        [Tooltip("A foot's stride must lift it at least this far (m) above its lowest point for steps to count - a shuffle isn't a step.")]
+        [SerializeField, Min(0.01f)] private float _liftHeight = 0.06f;
 
-        // The step sounds when the foot's fall has slowed below this share of its fastest.
-        private const float StrikeSlowdown = 0.3f;
+        // Contact detection (2026-11-14, steps were out of time when running): each foot's
+        // height is tracked against its own recent lowest and highest point; the foot is "up"
+        // once it rises above ArmShare of that range and steps when it comes back down below
+        // StrikeShare of it. Works the same at any speed, on slopes and with any rig height.
+        private const float ArmShare = 0.5f;
+        private const float StrikeShare = 0.2f;
+        // How fast (m/s) the remembered lowest/highest points drift back towards the current height.
+        private const float EnvelopeDrift = 0.35f;
+        // No two steps closer together than this (s) - a foot bouncing on contact isn't a second step.
+        private const float MinStepGap = 0.12f;
         [Tooltip("No humanoid rig: seconds between steps while moving.")]
         [SerializeField, Min(0.1f)] private float _strideSeconds = 0.5f;
-        [SerializeField, Range(0f, 1f)] private float _volume = 0.45f;
-        [SerializeField, Range(0f, 1f)] private float _sprintVolume = 0.6f;
-        [SerializeField, Range(0f, 1f)] private float _landingVolume = 0.75f;
+        [SerializeField, Range(0f, 1f)] private float _volume = 0.22f;
+        [SerializeField, Range(0f, 1f)] private float _sprintVolume = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float _landingVolume = 0.4f;
+        [Tooltip("Share of the volume while crouching (sneaking is quiet).")]
+        [SerializeField, Range(0f, 1f)] private float _crouchShare = 0.45f;
         [Tooltip("Water deeper than this (m) at the feet counts as wading.")]
         [SerializeField, Min(0f)] private float _wadeDepth = 0.08f;
 
         private class Foot
         {
             public Transform Bone;
-            public float Previous = float.NaN;
-            public float Peak = float.MinValue;
-            public float FastestDescent;
+            public bool Started;
+            public float Low;
+            public float High;
+            public bool Up;
         }
+
+        private float _lastStepTime = -1f;
 
         private PlayerMotor _motor;
         private AudioSource _source;
@@ -102,7 +113,7 @@ namespace NAV.Presentation.Audio
 
             _airTime = 0f;
             bool moving = _motor.CurrentSpeed >= 0.3f;
-            float volume = _motor.IsSprinting ? _sprintVolume : _volume;
+            float volume = (_motor.IsSprinting ? _sprintVolume : _volume) * (_motor.IsCrouching ? _crouchShare : 1f);
 
             if (_feet == null || _feet[0].Bone == null || _feet[1].Bone == null)
             {
@@ -117,32 +128,41 @@ namespace NAV.Presentation.Audio
             }
 
             float root = transform.position.y;
-            float deltaTime = Mathf.Max(Time.deltaTime, 1e-4f);
+            float drift = EnvelopeDrift * Time.deltaTime;
             foreach (Foot foot in _feet)
             {
                 float height = foot.Bone.position.y - root;
-                if (float.IsNaN(foot.Previous))
+                if (!foot.Started)
                 {
-                    foot.Previous = height;
-                    foot.Peak = height;
+                    foot.Started = true;
+                    foot.Low = height;
+                    foot.High = height;
                     continue;
                 }
 
-                float velocity = (height - foot.Previous) / deltaTime;
-                foot.Previous = height;
-                foot.Peak = Mathf.Max(foot.Peak, height);
-                foot.FastestDescent = Mathf.Min(foot.FastestDescent, velocity);
-
-                // Heel strike: a foot that came down from at least LiftHeight above where it is
-                // now suddenly stops falling (below a third of its fastest descent). Height-free,
-                // so walk, sprint and slopes - where the feet rest at different heights - all work.
-                bool cameDown = foot.Peak - height >= _liftHeight && foot.FastestDescent < -_minDescentSpeed;
-                if (cameDown && velocity > foot.FastestDescent * StrikeSlowdown)
+                // The remembered lowest/highest points follow the stride and slowly let go.
+                foot.Low = Mathf.Min(foot.Low + drift, height);
+                foot.High = Mathf.Max(foot.High - drift, height);
+                float range = foot.High - foot.Low;
+                if (range < _liftHeight)
                 {
-                    foot.Peak = height;
-                    foot.FastestDescent = 0f;
-                    if (moving)
+                    foot.Up = false;
+                    continue;
+                }
+
+                if (!foot.Up)
+                {
+                    foot.Up = height > foot.Low + range * ArmShare;
+                    continue;
+                }
+
+                // Heel strike: a lifted foot is back down near its lowest point.
+                if (height < foot.Low + range * StrikeShare)
+                {
+                    foot.Up = false;
+                    if (moving && Time.time - _lastStepTime >= MinStepGap)
                     {
+                        _lastStepTime = Time.time;
                         Play(volume);
                     }
                 }

@@ -12,7 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b09336601ef9cad469a80ef14dd96f8c, type: 3}
   m_Name: DemoConfig
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Demo.DemoConfig
-  _enabled: 0
+  _enabled: 1
   _stationCaps:
   - Station: {fileID: 11400000, guid: 88076d6efe864874a13bb414e213afdb, type: 2}
     MaxLevel: 3

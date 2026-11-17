@@ -37,7 +37,7 @@ touched. Files land in `F:/Dev/RebonkVideo/public/footage/nav/<id>.mp4`.
 | `hour` | | Holds the clock at this hour (0-24) |
 | `weather` | | `Clear`, `Rain`, `HeavyRain`, `Thunderstorm` |
 | `hold` | | Item asset in hand, e.g. `StoneSwordItem`, `StoneAxe`, `WoodHammer` |
-| `spawn` | | `Prefab:count:metres in front`: ForestWolf, Deer, BogLurker, SnowLeopard |
+| `spawn` | | `Prefab:count:metres in front`: ForestWolf, Deer, BogLurker, SnowLeopard, Volkolak; with a folder from Prefabs, e.g. `Bosses/Leshy` |
 | `cam` | `orbit` | `orbit` or `follow` (the game's own camera) |
 | `dist`, `dist2` | `6` | Camera distance, start and end |
 | `h`, `h2` | `2` | Camera height, start and end |
@@ -60,6 +60,14 @@ touched. Files land in `F:/Dev/RebonkVideo/public/footage/nav/<id>.mp4`.
 | `props` | | Set dressing: `Build/Forge:right:ahead:yaw:height`, separated by `\|`. Prefab under Assets/NAV/Prefabs, or `capsule`, `sphere` |
 | `level` | `0` | `1` = all props on one height, the highest ground under them. Needed for a building: its pieces stay aligned |
 | `calm` | `0` | `1` = spawned creatures stand still |
+| `crouch` | `0` | `1` = the player holds crouch (half speed, half the creatures' notice distance) |
+| `stamina` | | Player's stamina at the clip's start, e.g. to reach drowning sooner with `mortal=1` |
+| `depth` | | With `biome=Water`: water about this deep (metres, ±0.5) instead of any 3 m+ |
+| `peaceful` | `0` | `1` = spawned creatures start peaceful (`Creature.MakePeaceful`) until hit |
+| `tpose` | `0` | `1` = spawned creatures lose their animator controller (bind pose). Reconstruction of the Leshy's T-pose |
+| `noGrounding` | `0` | `1` = no foot IK on spawned creatures (the Leshy hovers ~0.2 m). Reconstruction |
+| `leshy` | | `angry` / `peaceful`: summons the real Leshy encounter at the clip start (omen, silence, he comes 26-40 m away) |
+| `oldDeath` | `0` | `1` = spawned creatures die the pre-ragdoll way (model rolls 90° onto its side). Reconstruction only: label it so in the video |
 | `hp` | | Player's health at the clip's start, with `mortal=1` |
 | `hide` | `0` | `1` = the player is invisible |
 | `pink` | `0` | `1` = reconstruction of the pink rain |

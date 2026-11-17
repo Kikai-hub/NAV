@@ -84,8 +84,8 @@ MonoBehaviour:
     _minSpacing: 30
     _scale: {x: 0.8, y: 1.1}
     _keepColliders: 1
-  _grassDensity: 0.85
-  _flowerDensity: 0.14
+  _grassDensity: 0.9
+  _flowerDensity: 0.18
   _creatureSpawns:
   - _prefab: {fileID: 3278574604635449654, guid: 629c4ab8949b6ef47936ac8e868c5957, type: 3}
     _count: 3
@@ -94,6 +94,8 @@ MonoBehaviour:
     _respawnSeconds: 150
   _fogDensity: 0
   _fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 0}
+  _twilight: 0
+  _cold: 0
   _dayAmbience: {fileID: 8300000, guid: bec1cfb465efc7a41bd5ccbac5b6f2a2, type: 3}
   _nightAmbience: {fileID: 8300000, guid: 21538f6160ff48040a8488deb4ed6d5e, type: 3}
   _ambienceVolume: 0.6

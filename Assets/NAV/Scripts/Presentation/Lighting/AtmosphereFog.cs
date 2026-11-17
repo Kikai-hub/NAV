@@ -62,6 +62,8 @@ namespace NAV.Presentation.Lighting
         [SerializeField, Min(0.05f)] private float _horizonSampleSeconds = 0.25f;
 
         private const int HorizonSampleSize = 8;
+        // Rows of the sample (from the horizon up) the fog colour is taken from.
+        private const int HorizonRows = 3;
 
         private float _biomeDensity;
         private Color _biomeColor = new(0.5f, 0.5f, 0.5f, 0f);
@@ -130,7 +132,10 @@ namespace NAV.Presentation.Lighting
             }
 
             _nextHorizonSample = Time.unscaledTime + _horizonSampleSeconds;
-            _skyCamera.transform.SetPositionAndRotation(_camera.position, Quaternion.Euler(-4f, _camera.eulerAngles.y, 0f));
+            // The view's bottom edge sits just above the horizon (2026-11-14: centred 4 degrees up,
+            // half the sample was the skybox's dark lower half, so the fog came out darker and bluer
+            // than the sky and distant hills stood out as grey walls).
+            _skyCamera.transform.SetPositionAndRotation(_camera.position, Quaternion.Euler(-(_skyCamera.fieldOfView * 0.5f + 0.5f), _camera.eulerAngles.y, 0f));
             _skyCamera.Render();
             UnityEngine.Rendering.AsyncGPUReadback.Request(_skyTexture, 0, request =>
             {
@@ -139,14 +144,26 @@ namespace NAV.Presentation.Lighting
                     return;
                 }
 
+                // Only the rows nearest the horizon (the bottom of the texture), weighted to it -
+                // the band the distant land is actually seen against.
                 Unity.Collections.NativeArray<Color32> pixels = request.GetData<Color32>();
                 Color sum = Color.black;
-                foreach (Color32 pixel in pixels)
+                float weights = 0f;
+                for (int row = 0; row < HorizonRows && row < HorizonSampleSize; row++)
                 {
-                    sum += (Color)pixel;
+                    float weight = HorizonRows - row;
+                    for (int x = 0; x < HorizonSampleSize; x++)
+                    {
+                        int i = row * HorizonSampleSize + x;
+                        if (i < pixels.Length)
+                        {
+                            sum += (Color)pixels[i] * weight;
+                            weights += weight;
+                        }
+                    }
                 }
 
-                _horizonTarget = sum / Mathf.Max(1, pixels.Length);
+                _horizonTarget = sum / Mathf.Max(0.001f, weights);
                 _horizonTarget.a = 1f;
                 if (!_hasHorizon)
                 {

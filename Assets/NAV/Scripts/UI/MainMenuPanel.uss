@@ -29,15 +29,26 @@
     flex-basis: 0;
 }
 
-.main-menu-shade__band--1 { background-color: rgba(14, 9, 5, 0.62); }
-.main-menu-shade__band--2 { background-color: rgba(14, 9, 5, 0.56); }
-.main-menu-shade__band--3 { background-color: rgba(14, 9, 5, 0.48); }
-.main-menu-shade__band--4 { background-color: rgba(14, 9, 5, 0.38); }
-.main-menu-shade__band--5 { background-color: rgba(14, 9, 5, 0.28); }
-.main-menu-shade__band--6 { background-color: rgba(14, 9, 5, 0.18); }
-.main-menu-shade__band--7 { background-color: rgba(14, 9, 5, 0.10); }
-.main-menu-shade__band--8 { background-color: rgba(14, 9, 5, 0.04); }
-
+.main-menu-shade__band--1 { background-color: rgba(14, 9, 5, 0.640); }
+.main-menu-shade__band--2 { background-color: rgba(14, 9, 5, 0.590); }
+.main-menu-shade__band--3 { background-color: rgba(14, 9, 5, 0.541); }
+.main-menu-shade__band--4 { background-color: rgba(14, 9, 5, 0.493); }
+.main-menu-shade__band--5 { background-color: rgba(14, 9, 5, 0.448); }
+.main-menu-shade__band--6 { background-color: rgba(14, 9, 5, 0.404); }
+.main-menu-shade__band--7 { background-color: rgba(14, 9, 5, 0.362); }
+.main-menu-shade__band--8 { background-color: rgba(14, 9, 5, 0.321); }
+.main-menu-shade__band--9 { background-color: rgba(14, 9, 5, 0.283); }
+.main-menu-shade__band--10 { background-color: rgba(14, 9, 5, 0.246); }
+.main-menu-shade__band--11 { background-color: rgba(14, 9, 5, 0.211); }
+.main-menu-shade__band--12 { background-color: rgba(14, 9, 5, 0.178); }
+.main-menu-shade__band--13 { background-color: rgba(14, 9, 5, 0.148); }
+.main-menu-shade__band--14 { background-color: rgba(14, 9, 5, 0.119); }
+.main-menu-shade__band--15 { background-color: rgba(14, 9, 5, 0.093); }
+.main-menu-shade__band--16 { background-color: rgba(14, 9, 5, 0.070); }
+.main-menu-shade__band--17 { background-color: rgba(14, 9, 5, 0.049); }
+.main-menu-shade__band--18 { background-color: rgba(14, 9, 5, 0.031); }
+.main-menu-shade__band--19 { background-color: rgba(14, 9, 5, 0.016); }
+.main-menu-shade__band--20 { background-color: rgba(14, 9, 5, 0.005); }
 /* --- Title screen --- */
 
 .main-menu-panel {
@@ -548,4 +559,163 @@
     width: 150px;
     height: 44px;
     margin: 0 4px;
+}
+
+/* --- Character at the campfire (2026-11-17) ---
+   The camera glides to the campfire; the hero stands right of centre, the panels sit on the left
+   over the shade. While there, the world windows move to the left as well
+   (main-menu-root--campfire) so they don't cover the hero. */
+
+.character-panel {
+    position: absolute;
+    left: 70px;
+    top: 90px;
+    width: 440px;
+    display: none;
+    align-items: stretch;
+    padding: 46px 36px 26px 36px;
+}
+
+.main-menu-root--campfire .create-world-panel,
+.main-menu-root--campfire .load-game-panel {
+    position: absolute;
+    left: 70px;
+    top: 90px;
+}
+
+.character-cycle {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4px;
+    flex-shrink: 0;
+}
+
+.character-arrow {
+    min-width: 0;
+    width: 56px;
+    height: 50px;
+    padding: 0 0 3px 0;
+    font-size: 22px;
+}
+
+.character-cycle__name {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    color: rgb(62, 38, 18);
+    font-size: 26px;
+    -unity-font-style: bold;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.character-cycle--small .character-arrow {
+    width: 48px;
+    height: 42px;
+    font-size: 18px;
+}
+
+.character-cycle__value {
+    flex-grow: 1;
+    -unity-text-align: middle-center;
+    color: rgb(62, 38, 18);
+    font-size: 17px;
+}
+
+.character-count {
+    -unity-text-align: middle-center;
+    color: rgb(110, 78, 48);
+    font-size: 13px;
+    margin-bottom: 12px;
+}
+
+.character-start-button {
+    align-self: center;
+    width: 250px;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.character-button-row {
+    flex-direction: row;
+    justify-content: center;
+    margin-bottom: 8px;
+    flex-shrink: 0;
+}
+
+.character-small-button {
+    min-width: 0;
+    width: 170px;
+    height: 46px;
+    margin: 0 4px;
+    font-size: 14px;
+}
+
+.character-back-button {
+    align-self: center;
+    width: 170px;
+    height: 50px;
+    font-size: 14px;
+}
+
+.character-hint {
+    -unity-text-align: middle-center;
+    color: rgb(120, 90, 60);
+    font-size: 12px;
+    margin-top: 10px;
+}
+
+.character-option {
+    margin-bottom: 12px;
+    flex-shrink: 0;
+}
+
+.character-swatches {
+    flex-direction: row;
+    flex-wrap: wrap;
+}
+
+/* A round colour chip with a dark rim; the chosen one has a gold rim. */
+.character-swatch {
+    width: 38px;
+    height: 38px;
+    min-width: 0;
+    margin: 0 6px 6px 0;
+    padding: 0;
+    background-image: none;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-top-width: 3px;
+    border-bottom-width: 3px;
+    border-left-color: rgb(70, 44, 22);
+    border-right-color: rgb(70, 44, 22);
+    border-top-color: rgb(70, 44, 22);
+    border-bottom-color: rgb(70, 44, 22);
+    border-top-left-radius: 19px;
+    border-top-right-radius: 19px;
+    border-bottom-left-radius: 19px;
+    border-bottom-right-radius: 19px;
+}
+
+.character-swatch:hover {
+    border-left-color: rgb(200, 150, 70);
+    border-right-color: rgb(200, 150, 70);
+    border-top-color: rgb(200, 150, 70);
+    border-bottom-color: rgb(200, 150, 70);
+}
+
+.character-swatch--selected {
+    border-left-color: rgb(250, 210, 110);
+    border-right-color: rgb(250, 210, 110);
+    border-top-color: rgb(250, 210, 110);
+    border-bottom-color: rgb(250, 210, 110);
+}
+
+/* The world list after the character: a "New World" button above the saves. */
+.load-new-world-button {
+    align-self: center;
+    width: 250px;
+    margin-bottom: 10px;
+    display: none;
 }

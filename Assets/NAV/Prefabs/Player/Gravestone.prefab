@@ -125,6 +125,7 @@ GameObject:
   - component: {fileID: 5117708449356548773}
   - component: {fileID: 6823936779561197867}
   - component: {fileID: 5340976678533722809}
+  - component: {fileID: 589915161865100955}
   m_Layer: 0
   m_Name: Gravestone
   m_TagString: Untagged
@@ -238,3 +239,25 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f90e4668f6fa8b846b0e07ee600c5202, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.Gravestone
+  _floatDraft: 0.35
+  _rockDegrees: 4
+--- !u!114 &589915161865100955
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1538381654921220731}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 22522f977b5da50439f58adc598f9dce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Character.GravestoneNameLabel
+  _font: {fileID: 12800000, guid: 7d5c756cbc756534b91f56b23a23f9c1, type: 3}
+  _textShader: {fileID: 4800000, guid: 961733aadfe974c4db17db1914213143, type: 3}
+  _color: {r: 1, g: 0.82, b: 0.45, a: 1}
+  _shadowColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.9}
+  _letterHeight: 0.22
+  _heightAboveStone: 0.25
+  _visibleDistance: 15
+  _fadeDistance: 5

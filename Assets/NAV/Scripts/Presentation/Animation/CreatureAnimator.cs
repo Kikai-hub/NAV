@@ -43,6 +43,18 @@ namespace NAV.Presentation.Animation
         [Tooltip("Head-down pitch at the middle of the lunge (degrees).")]
         [SerializeField] private float _lungePitch = 8f;
 
+        [Header("Ground Tilt")]
+        [Tooltip("Largest pitch/roll (degrees) the body takes from the slope under it.")]
+        [SerializeField, Range(0f, 45f)] private float _maxTilt = 30f;
+        [Tooltip("Share of the side slope the body leans into - animals keep their back flatter sideways than along.")]
+        [SerializeField, Range(0f, 1f)] private float _rollShare = 0.5f;
+        [Tooltip("How quickly the body follows the slope (per second).")]
+        [SerializeField, Min(0.1f)] private float _tiltRate = 8f;
+        [Tooltip("Largest distance (m) the model is moved down (or up) to meet the real ground under the NavMesh.")]
+        [SerializeField, Min(0f)] private float _maxGroundDrop = 0.6f;
+        [Tooltip("How quickly the model follows the ground height (per second) - fast, so feet don't sink or float on bumps.")]
+        [SerializeField, Min(0.1f)] private float _groundRate = 15f;
+
         [Header("Death")]
         [Tooltip("The body's ragdoll (NAV > Animation > Build Ragdolls). Empty = the old side roll.")]
         [SerializeField] private Ragdoll _ragdoll;
@@ -63,6 +75,12 @@ namespace NAV.Presentation.Animation
         private float _rollSide = 1f;
         private Vector3 _lastVelocity;
         private bool _ragdollPending;
+        private float _halfLength;
+        private float _halfSide;
+        private Quaternion _groundTilt = Quaternion.identity;
+        // How far the root (on the NavMesh) is above the real ground under the body - the model is lowered by it.
+        private float _groundDrop;
+        private readonly RaycastHit[] _groundHits = new RaycastHit[6];
 
         private void Awake()
         {
@@ -79,6 +97,12 @@ namespace NAV.Presentation.Animation
 
             var renderer = _model.GetComponentInChildren<Renderer>();
             _halfWidth = renderer != null ? renderer.bounds.extents.x : 0.3f;
+
+            // Where the feet roughly are, for the ground tilt: the body's long and short half-extents
+            // (the prefab may face any way here, so the longer horizontal extent is taken as its length).
+            Vector3 extents = renderer != null ? renderer.bounds.extents : new Vector3(0.3f, 0.5f, 0.6f);
+            _halfLength = Mathf.Max(0.2f, Mathf.Max(extents.x, extents.z) * 0.75f);
+            _halfSide = Mathf.Max(0.1f, Mathf.Min(extents.x, extents.z) * 0.8f);
         }
 
         private void OnEnable()
@@ -146,7 +170,80 @@ namespace NAV.Presentation.Animation
             }
 
             TickLocomotion();
+            TickGroundTilt();
             TickLunge();
+        }
+
+        /// <summary>
+        /// 2026-11-16: the NavMeshAgent only turns the creature about the vertical, so on a hill the
+        /// body stayed level and its legs sank into the uphill side and hung over the downhill one.
+        /// Now the model pitches with the ground under its front and back feet and rolls with part of
+        /// the side slope (four short rays, its own colliders skipped), eased so steps don't jitter.
+        /// </summary>
+        private void TickGroundTilt()
+        {
+            Transform root = _model.parent;
+            Vector3 forward = Vector3.ProjectOnPlane(root.forward, Vector3.up).normalized;
+            Vector3 right = Vector3.Cross(Vector3.up, forward);
+            Vector3 centre = root.position;
+
+            float pitch = 0f;
+            float roll = 0f;
+            if (GroundHeight(centre + forward * _halfLength, out float front) && GroundHeight(centre - forward * _halfLength, out float back))
+            {
+                pitch = Mathf.Atan2(back - front, 2f * _halfLength) * Mathf.Rad2Deg;
+            }
+
+            if (GroundHeight(centre + right * _halfSide, out float rightHeight) && GroundHeight(centre - right * _halfSide, out float leftHeight))
+            {
+                roll = Mathf.Atan2(rightHeight - leftHeight, 2f * _halfSide) * Mathf.Rad2Deg * _rollShare;
+            }
+
+            Quaternion target = Quaternion.Euler(Mathf.Clamp(pitch, -_maxTilt, _maxTilt), 0f, Mathf.Clamp(roll, -_maxTilt, _maxTilt));
+            float ease = 1f - Mathf.Exp(-_tiltRate * Time.deltaTime);
+            _groundTilt = Quaternion.Slerp(_groundTilt, target, ease);
+
+            // The NavMesh is baked ~0.05-0.3 m above the terrain (measured 2026-11-16, ~0.2 on average), so
+            // an agent walked on air. The model is lowered to the ground under its middle instead.
+            if (GroundHeight(centre, out float ground))
+            {
+                float drop = Mathf.Clamp(centre.y - ground, -_maxGroundDrop, _maxGroundDrop);
+                _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));
+            }
+
+            if (_lungeStart < 0f)
+            {
+                _model.localRotation = _groundTilt * _modelBaseRotation;
+                _model.localPosition = GroundedBase;
+            }
+        }
+
+        /// <summary>The model's rest position put down on the ground (the root turns only about the vertical,
+        /// so its local down is the world's).</summary>
+        private Vector3 GroundedBase => _modelBasePosition + Vector3.down * _groundDrop;
+
+        /// <summary>The highest solid surface (not this creature, not a trigger) under a point.</summary>
+        private bool GroundHeight(Vector3 point, out float height)
+        {
+            height = 0f;
+            int count = Physics.RaycastNonAlloc(point + Vector3.up * 2f, Vector3.down, _groundHits, 4f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = _groundHits[i].collider;
+                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(_creature.transform))
+                {
+                    continue;
+                }
+
+                if (!found || _groundHits[i].point.y > height)
+                {
+                    height = _groundHits[i].point.y;
+                    found = true;
+                }
+            }
+
+            return found;
         }
 
         private void TickLocomotion()
@@ -183,16 +280,16 @@ namespace NAV.Presentation.Animation
             if (progress >= 1f)
             {
                 _lungeStart = -1f;
-                _model.localPosition = _modelBasePosition;
-                _model.localRotation = _modelBaseRotation;
+                _model.localPosition = GroundedBase;
+                _model.localRotation = _groundTilt * _modelBaseRotation;
                 return;
             }
 
             // Fast out, slower back.
             float amount = progress < 0.35f ? progress / 0.35f : 1f - (progress - 0.35f) / 0.65f;
             amount = Mathf.SmoothStep(0f, 1f, amount);
-            _model.localPosition = _modelBasePosition + Vector3.forward * (_lungeDistance * amount);
-            _model.localRotation = _modelBaseRotation * Quaternion.Euler(_lungePitch * amount, 0f, 0f);
+            _model.localPosition = GroundedBase + Vector3.forward * (_lungeDistance * amount);
+            _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(_lungePitch * amount, 0f, 0f);
         }
 
         private void TickDeath()

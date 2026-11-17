@@ -461,7 +461,7 @@ namespace NAV.World.Generation
 
                             var position = new Vector3(x, GroundHeight(x, z), z);
                             float aboveWater = position.y - SeaLevel;
-                            if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y)
+                            if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y || TooSteep(x, z))
                             {
                                 continue;
                             }
@@ -474,11 +474,17 @@ namespace NAV.World.Generation
                                 continue;
                             }
 
+                            Quaternion rotation = Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, 3) * 360f, 0f);
+                            if (LiesOnGround(spawn.Prefab))
+                            {
+                                SettleOnSlope(ref position, ref rotation, x, z);
+                            }
+
                             results.Add(new NodePlacement
                             {
                                 Spawn = spawn,
                                 Position = position,
-                                Rotation = Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, 3) * 360f, 0f),
+                                Rotation = rotation,
                                 Scale = Mathf.Lerp(spawn.MinScale, spawn.MaxScale, WorldHash.Value(_seed, kind, ix, iz, 4)),
                                 Id = id,
                             });
@@ -547,6 +553,55 @@ namespace NAV.World.Generation
 
         /// <summary>Decor (bushes, mushrooms, stumps, logs, pebbles) the same way, no ids - not
         /// gatherable, not saved. Walk-through unless Keep Colliders.</summary>
+        // Bare-rock slopes (v15 cliffs, about 34 degrees and steeper) grow no trees, bushes or nodes.
+        private const float MaxSpawnSlope = 0.67f;
+
+        private bool TooSteep(float x, float z)
+        {
+            const float d = 1.5f;
+            float dx = (GroundHeight(x + d, z) - GroundHeight(x - d, z)) / (2f * d);
+            float dz = (GroundHeight(x, z + d) - GroundHeight(x, z - d)) / (2f * d);
+            return dx * dx + dz * dz > MaxSpawnSlope * MaxSpawnSlope;
+        }
+
+        // How far a lying object (rock, ore, log) is pushed into the ground after tilting, so the
+        // bumps of the terrain between height samples don't leave a gap under its edges.
+        private const float SettleDepth = 0.12f;
+
+        private readonly Dictionary<GameObject, bool> _liesOnGround = new();
+
+        /// <summary>Things that lie on the ground rather than grow from it: pickaxe nodes (rock, flint,
+        /// ore - ResourceNode.Surface is Stone) and rock/log scenery; never pickups (loose stones and
+        /// branches keep their own placement). They follow the slope; trees,
+        /// bushes, stumps and plants stay upright. 2026-11-16: boulders used to stand level on the
+        /// slope with their downhill edge in the air.</summary>
+        private bool LiesOnGround(GameObject prefab)
+        {
+            if (!_liesOnGround.TryGetValue(prefab, out bool lies))
+            {
+                var node = prefab.GetComponent<NAV.Gameplay.Items.ResourceNode>();
+                string name = prefab.name;
+                lies = prefab.GetComponent<NAV.Gameplay.Items.ItemPickup>() != null ? false
+                    : node != null
+                    ? node.Surface == NAV.Gameplay.Combat.HitSurface.Stone
+                    : name.Contains("Rock") || name.Contains("Stone") || (name.Contains("Log") && !name.Contains("WoodNode"));
+                _liesOnGround[prefab] = lies;
+            }
+
+            return lies;
+        }
+
+        /// <summary>Tilts a lying object to the ground's slope (its yaw kept) and sinks it a little.</summary>
+        private void SettleOnSlope(ref Vector3 position, ref Quaternion rotation, float x, float z, float depth = SettleDepth)
+        {
+            const float d = 1f;
+            float dx = (GroundHeight(x + d, z) - GroundHeight(x - d, z)) / (2f * d);
+            float dz = (GroundHeight(x, z + d) - GroundHeight(x, z - d)) / (2f * d);
+            Vector3 normal = new Vector3(-dx, 1f, -dz).normalized;
+            rotation = Quaternion.FromToRotation(Vector3.up, normal) * rotation;
+            position.y -= depth;
+        }
+
         private void LoadDecor(Vector2Int c, BiomeDefinition biome, BiomeDecorSpawn spawn, int kind, float minX, float minZ, Transform parent)
         {
             if (spawn.Prefab == null || spawn.Density <= 0f || spawn.MinSpacing <= 0f || !NAV.Gameplay.Demo.DemoMode.AllowsDecor(spawn.Prefab))
@@ -567,13 +622,21 @@ namespace NAV.World.Generation
                     float z = (iz + WorldHash.Value(_seed, kind, ix, iz, 1)) * cell;
                     if (WorldHash.Value(_seed, kind, ix, iz, 2) > spawn.Density
                         || !ReferenceEquals(_tiles.BiomeAt(x, z), biome)
-                        || IsClearedForPoi(c, x, z))
+                        || IsClearedForPoi(c, x, z)
+                        || TooSteep(x, z))
                     {
                         continue;
                     }
 
                     var position = new Vector3(x, GroundHeight(x, z), z);
-                    GameObject instance = Instantiate(spawn.Prefab, position, Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, 3) * 360f, 0f), parent);
+                    Quaternion rotation = Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, 3) * 360f, 0f);
+                    if (LiesOnGround(spawn.Prefab))
+                    {
+                        // Scenery pebbles are small - only a touch into the ground.
+                        SettleOnSlope(ref position, ref rotation, x, z, SettleDepth * 0.35f);
+                    }
+
+                    GameObject instance = Instantiate(spawn.Prefab, position, rotation, parent);
                     instance.transform.localScale *= Mathf.Lerp(spawn.MinScale, spawn.MaxScale, WorldHash.Value(_seed, kind, ix, iz, 4));
                     if (!spawn.KeepColliders)
                     {

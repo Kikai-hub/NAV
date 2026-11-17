@@ -455,6 +455,12 @@ single-player.
     -   [x] Developer console (` key, Settings > Controls > Developer) (2026-11-10)
     -   [x] Multiplayer menu controls in the kit's style (2026-11-10)
     -   [ ] Map markers/pins (the player's own notes, boss places) - not requested yet
+    -   [x] Character creation at the menu campfire, Valheim-style (2026-11-17, without hair/beard/female models yet):
+        Play -> camera to the campfire -> create/pick a character (sex, skin, hair colour, haircut,
+        beard) -> world. The character is a profile in `Characters/` carrying inventory, equipment,
+        food, health and recipes across worlds; old saves' items go into an "old belongings"
+        container. Full plan: `CHARACTER_CREATION_PLAN.md`. Assets (female body, haircuts, beards)
+        still to be decided by the developer
     -   [ ] Check the fog in a build after the Fog Modes = Custom fix (2026-11-10)
 -   [x] Input rebinding (2026-10-22: keyboard/mouse, Settings window; gamepad not yet)
 -   [ ] Accessibility

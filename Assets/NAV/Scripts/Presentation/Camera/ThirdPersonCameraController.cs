@@ -133,7 +133,12 @@ namespace NAV.Presentation.Camera
                 float[] distances = camera.layerCullDistances;
                 distances[resourceLayer] = Mathf.Min(view, NAV.World.Generation.WorldGenerator.ResourceDrawDistance(GameSettings.Current));
                 camera.layerCullDistances = distances;
-                camera.layerCullSpherical = true;
+                // Only the built-in renderer supports spherical culling; under URP setting it just
+                // logs a warning every time (URP culls by plane distance either way).
+                if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline == null)
+                {
+                    camera.layerCullSpherical = true;
+                }
             }
         }
 

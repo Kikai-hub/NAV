@@ -58,6 +58,8 @@ namespace NAV.World.Weather
         [Header("Sea")]
         [Tooltip("Wave height multiplier on the sea (OceanSurface): 1 = calm swell, 2-3 = storm.")]
         [SerializeField, Range(0f, 4f)] private float _seaState = 1f;
+        [Tooltip("Wind strength (0 = still, 0.3 = breeze, 0.6 = fresh, 1 = strong, 1.5 = gale). Drives the waves (height, sharpness, which way they run - WorldWind/OceanSurface, 2026-11-14).")]
+        [SerializeField, Range(0f, 1.5f)] private float _wind = 0.35f;
 
         [Header("Lightning")]
         [SerializeField] private bool _hasLightning;
@@ -79,6 +81,7 @@ namespace NAV.World.Weather
         public float Overcast => _overcast;
         public float FogDensity => _fogDensity;
         public float SeaState => _seaState;
+        public float Wind => _wind;
         public bool HasLightning => _hasLightning;
         public float MinLightningInterval => _minLightningInterval;
         public float MaxLightningInterval => _maxLightningInterval;

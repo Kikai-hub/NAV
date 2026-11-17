@@ -56,6 +56,9 @@ namespace NAV.Gameplay.Player
         }
 
         public event Action JumpRequested;
+
+        /// <summary>Crouch key (Ctrl) held - the player crouches only while it is down.</summary>
+        public bool CrouchHeld { get; private set; }
         public event Action InteractPerformed;
         public event Action ToggleInventoryPerformed;
         public event Action ToggleCraftingPerformed;
@@ -99,6 +102,7 @@ namespace NAV.Gameplay.Player
         private InputAction _nextAction;
         private InputAction _previousAction;
         private InputAction _blockAction;
+        private InputAction _crouchAction;
         private InputAction _hotbarSlotAction;
         private InputActionAsset _actions;
 
@@ -139,6 +143,8 @@ namespace NAV.Gameplay.Player
             _nextAction = playerInput.actions["Player/Next"];
             _previousAction = playerInput.actions["Player/Previous"];
             _blockAction = playerInput.actions["Player/Block"];
+            // Optional: an old actions asset without Crouch just has no crouching.
+            _crouchAction = playerInput.actions.FindAction("Player/Crouch");
             _hotbarSlotAction = playerInput.actions["Player/HotbarSlot"];
 
             // The player's rebound keys (Settings window), now and whenever they change.
@@ -286,6 +292,7 @@ namespace NAV.Gameplay.Player
             LookInput = MenuOpen ? Vector2.zero : _lookAction.ReadValue<Vector2>();
             SprintHeld = !MenuOpen && _sprintAction.IsPressed();
             BlockHeld = !MenuOpen && _blockAction.IsPressed();
+            CrouchHeld = !MenuOpen && _crouchAction != null && _crouchAction.IsPressed();
             AttackHeld = !MenuOpen && _attackAction.IsPressed();
         }
 

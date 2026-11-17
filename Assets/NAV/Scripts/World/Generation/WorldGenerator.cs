@@ -60,6 +60,8 @@ namespace NAV.World.Generation
         [SerializeField, Min(0.05f)] private float _spawnMaxHeightDifference = 0.5f;
         [Tooltip("Radius (m) that must be free of colliders (trees, rocks) around the spawn point.")]
         [SerializeField, Min(0.1f)] private float _spawnClearRadius = 1.5f;
+        [Tooltip("No cold biome and no height biome (mountains, swamps) within this many metres of the spawn point - in about one world in five the mountains began 25 m from the start (2026-11-14).")]
+        [SerializeField, Min(0f)] private float _spawnSafeRadius = 250f;
 
         [Header("Starter Resources")]
         [Tooltip("Pickups scattered close to the spawn point so a new player can gather the wood/stone for their first tools (trees need an Axe, rock needs a Pickaxe). Tracked like resources - picked up ones stay gone after load.")]
@@ -281,6 +283,11 @@ namespace NAV.World.Generation
                 }
             }
 
+            if (!IsSafeSurrounding(candidate))
+            {
+                return false;
+            }
+
             ground = new Vector3(candidate.x, height, candidate.z);
             // Trees there exist only once their chunk is loaded.
             EnsureChunksAround(candidate);
@@ -295,6 +302,46 @@ namespace NAV.World.Generation
                 if (_spawnOverlapBuffer[i] is not TerrainCollider)
                 {
                     return false;
+                }
+            }
+
+            return true;
+        }
+
+        /// <summary>No cold land and no height biome (mountains, swamps) anywhere near: three rings
+        /// of 12 samples out to Spawn Safe Radius, read straight from the world shape (no tiles needed).</summary>
+        private bool IsSafeSurrounding(Vector3 candidate)
+        {
+            if (_spawnSafeRadius <= 0f)
+            {
+                return true;
+            }
+
+            var heightRules = _worldShape.HeightRules;
+            for (int ring = 1; ring <= 3; ring++)
+            {
+                float distance = _spawnSafeRadius * ring / 3f;
+                for (int i = 0; i < 12; i++)
+                {
+                    float angle = i * Mathf.PI / 6f;
+                    var point = _shape.Sample(candidate.x - WorldCentre.x + Mathf.Cos(angle) * distance, candidate.z - WorldCentre.z + Mathf.Sin(angle) * distance);
+                    if (!point.IsLand || point.Biome == null)
+                    {
+                        continue;
+                    }
+
+                    if (point.Biome.Cold > 0f)
+                    {
+                        return false;
+                    }
+
+                    for (int r = 0; r < heightRules.Count; r++)
+                    {
+                        if (ReferenceEquals(heightRules[r].Biome, point.Biome))
+                        {
+                            return false;
+                        }
+                    }
                 }
             }
 

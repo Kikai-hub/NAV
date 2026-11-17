@@ -1,0 +1,55 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8c5e40a9fe54f1c4184f847ecfd603e8, type: 3}
+  m_Name: CharacterAppearanceCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Character.CharacterAppearanceCatalog
+  _maleBody: {fileID: -6353328694612610988, guid: 05412db916351e14db8d677e47a2866b, type: 3}
+  _femaleBody: {fileID: 0}
+  _skinMask: {fileID: 2800000, guid: 5346a62930831c94c84d674c57f28ec7, type: 3}
+  _referenceSkinColor: {r: 0.5218256, g: 0.36688367, b: 0.27341318, a: 1}
+  _skinTintShader: {fileID: 4800000, guid: af77ee4f1fc31184887118a265faa5c0, type: 3}
+  _skinTones:
+  - Name: Pale
+    Color: {r: 0.9098039, g: 0.76862746, b: 0.6666667, a: 1}
+  - Name: Fair
+    Color: {r: 0.83137256, g: 0.6509804, b: 0.5254902, a: 1}
+  - Name: Light
+    Color: {r: 0.7294118, g: 0.53333336, b: 0.40784314, a: 1}
+  - Name: Sun-tanned
+    Color: {r: 0.5218256, g: 0.36688367, b: 0.27341318, a: 1}
+  - Name: Bronze
+    Color: {r: 0.4862745, g: 0.32941177, b: 0.22745098, a: 1}
+  - Name: Brown
+    Color: {r: 0.3764706, g: 0.24705882, b: 0.16470589, a: 1}
+  - Name: Dark
+    Color: {r: 0.25882354, g: 0.17254902, b: 0.12156863, a: 1}
+  _defaultSkinTone: 3
+  _hairColors:
+  - Name: Black
+    Color: {r: 0.101960786, g: 0.08235294, b: 0.07058824, a: 1}
+  - Name: Dark Brown
+    Color: {r: 0.21960784, g: 0.14117648, b: 0.09019608, a: 1}
+  - Name: Brown
+    Color: {r: 0.3764706, g: 0.24705882, b: 0.14901961, a: 1}
+  - Name: Chestnut
+    Color: {r: 0.5019608, g: 0.27450982, b: 0.14117648, a: 1}
+  - Name: Copper
+    Color: {r: 0.6117647, g: 0.27450982, b: 0.1254902, a: 1}
+  - Name: Wheat
+    Color: {r: 0.76862746, g: 0.627451, b: 0.4, a: 1}
+  - Name: Ash Grey
+    Color: {r: 0.54901963, g: 0.5254902, b: 0.5019608, a: 1}
+  - Name: White
+    Color: {r: 0.87058824, g: 0.84705883, b: 0.8, a: 1}
+  _defaultHairColor: 1
+  _hairStyles: []
+  _beards: []

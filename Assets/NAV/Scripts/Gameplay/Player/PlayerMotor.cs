@@ -5,7 +5,7 @@ using NAV.Gameplay.Inventory;
 namespace NAV.Gameplay.Player
 {
     [RequireComponent(typeof(CharacterController))]
-    public class PlayerMotor : MonoBehaviour
+    public class PlayerMotor : MonoBehaviour, NAV.Gameplay.AI.IStealthTarget
     {
         [SerializeField] private PlayerInputHandler _inputHandler;
         [SerializeField] private PlayerMovementStats _stats;
@@ -26,7 +26,18 @@ namespace NAV.Gameplay.Player
         [Tooltip("Jump out of the water (m/s up) - to climb onto a bank.")]
         [SerializeField, Min(0f)] private float _swimJumpSpeed = 3.5f;
 
+        [Header("Crouch (hold Ctrl, 2026-11-14)")]
+        [SerializeField, Range(0.2f, 1f)] private float _crouchSpeedMultiplier = 0.5f;
+        [Tooltip("How far creatures notice a crouching player, as a share of the usual distance.")]
+        [SerializeField, Range(0.1f, 1f)] private float _crouchVisibility = 0.5f;
+
         public bool IsGrounded { get; private set; }
+
+        /// <summary>Crouched: while Ctrl is held (sprinting or swimming stands up).</summary>
+        public bool IsCrouching { get; private set; }
+
+        /// <summary>Creatures notice the player at this share of their usual distances (IStealthTarget).</summary>
+        public float Visibility => IsCrouching ? _crouchVisibility : 1f;
 
         /// <summary>Floating in deep water (see Swim Depth).</summary>
         public bool IsSwimming { get; private set; }
@@ -132,7 +143,25 @@ namespace NAV.Gameplay.Player
 
             bool hasMoveInput = moveDirection.sqrMagnitude > 0.0001f;
             IsOverloaded = _inventory.Inventory != null && _inventory.Inventory.IsOverloaded;
-            IsSprinting = _stamina.TickSprint(_inputHandler.SprintHeld, hasMoveInput, IsOverloaded, Time.deltaTime);
+
+            bool hasWater = WaterBody.TryGetSurface(transform.position, out float waterSurface);
+            WaterDepth = hasWater ? Mathf.Max(0f, waterSurface - transform.position.y) : 0f;
+            IsSwimming = WaterDepth >= (IsSwimming ? _swimDepth - SwimExitHysteresis : _swimDepth);
+
+            // Swimming spends stamina slowly and never sprints (at 0 the player drowns - PlayerDrowning).
+            if (IsSwimming)
+            {
+                IsCrouching = false;
+                IsSprinting = false;
+                _stamina.TickSwim(hasMoveInput, Time.deltaTime);
+            }
+            else
+            {
+                // Crouched only while Ctrl is held (the developer, 2026-11-14); sprinting stands up.
+                IsCrouching = _inputHandler.CrouchHeld && !(_inputHandler.SprintHeld && hasMoveInput);
+
+                IsSprinting = _stamina.TickSprint(_inputHandler.SprintHeld && !IsCrouching, hasMoveInput, IsOverloaded, Time.deltaTime);
+            }
 
             float speedMultiplier = IsSprinting ? _stats.SprintSpeedMultiplier : 1f;
             if (IsOverloaded)
@@ -140,9 +169,10 @@ namespace NAV.Gameplay.Player
                 speedMultiplier *= _stats.OverloadSpeedMultiplier;
             }
 
-            bool hasWater = WaterBody.TryGetSurface(transform.position, out float waterSurface);
-            WaterDepth = hasWater ? Mathf.Max(0f, waterSurface - transform.position.y) : 0f;
-            IsSwimming = WaterDepth >= (IsSwimming ? _swimDepth - SwimExitHysteresis : _swimDepth);
+            if (IsCrouching)
+            {
+                speedMultiplier *= _crouchSpeedMultiplier;
+            }
 
             if (IsSwimming)
             {

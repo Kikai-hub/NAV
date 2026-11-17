@@ -29,9 +29,6 @@ namespace NAV.Gameplay.Player
         [Tooltip("Optional - only present once build mode exists on this player.")]
         [SerializeField] private PlayerBuilding _building;
 
-        [Tooltip("How far in front of where the player fell the gravestone stands (m). The body falls back as a ragdoll (PlayerRagdoll) - on the spot itself it would land on the stone.")]
-        [SerializeField, Min(0f)] private float _gravestoneOffset = 1f;
-
         private PlayerHealth _health;
         private Vector3 _respawnPosition;
         private Quaternion _respawnRotation;
@@ -105,10 +102,19 @@ namespace NAV.Gameplay.Player
                 return;
             }
 
+            // Exactly where the player died (developer, 2026-11-17), on the ground under that
+            // spot - not in the air after a fatal fall, not mid-water after drowning; over water
+            // the stone floats (Gravestone). The body's ragdoll passes through the stone.
+            Vector3 position = transform.position;
+            position.y = Gravestone.GroundBelow(position, transform);
             Vector3 forward = transform.forward;
             forward.y = 0f;
-            Vector3 position = transform.position + (forward.sqrMagnitude > 0.0001f ? forward.normalized : Vector3.zero) * _gravestoneOffset;
-            Gravestone.Spawn(_gravestonePrefab, position, transform.rotation, gravestoneContents);
+            Quaternion facing = forward.sqrMagnitude > 0.0001f ? Quaternion.LookRotation(forward.normalized, Vector3.up) : Quaternion.identity;
+            Gravestone stone = Gravestone.Spawn(_gravestonePrefab, position, facing, gravestoneContents);
+            // The character's name over the stone (without a character - WorldGenTest started
+            // directly - the default character name).
+            string owner = NAV.Core.Characters.CharacterProfileStore.Current?.Name;
+            stone.OwnerName = string.IsNullOrWhiteSpace(owner) ? NAV.Core.Localization.Loc.T("Wanderer") : owner;
         }
 
         /// <summary>Overrides where Respawn puts the player (default: the scene start position

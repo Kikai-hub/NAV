@@ -262,6 +262,9 @@ namespace NAV.Editor
 
             AddBowShot(upper, poses, bowLoad, bowHold, bowRelease);
 
+            // Held block poses per hold style (PlayerMovementAnimatorSetup builds the clips).
+            PlayerMovementAnimatorSetup.AddBlockStates(controller, upper, empty);
+
             // --- Hands: close the fist around a held item ---
             AddGripLayer(controller, RightHandLayer, rightHandMask, fist, "HoldingItem");
             AddGripLayer(controller, LeftHandLayer, leftHandMask, fist, "HoldingLeftItem");

@@ -113,7 +113,14 @@ namespace NAV.Presentation.Animation
         private static readonly int BowDrawingHash = Animator.StringToHash("BowDrawing");
         private static readonly int BowReleaseHash = Animator.StringToHash("BowRelease");
         private static readonly int BowDrawSpeedHash = Animator.StringToHash("BowDrawSpeed");
+        private static readonly int CrouchingHash = Animator.StringToHash("Crouching");
+        private static readonly int SwimmingHash = Animator.StringToHash("Swimming");
+        private static readonly int BlockingHash = Animator.StringToHash("Blocking");
+        private const string UpperBodyLayer = "Upper Body";
         private bool _hasBowParameters;
+        private bool _hasMovementParameters;
+        private int _upperBodyLayer = -1;
+        private float _upperBodyWeight = 1f;
 
         private Animator _animator;
         private Transform _spine;
@@ -145,7 +152,10 @@ namespace NAV.Presentation.Animation
                 _hasTwistParameter |= parameter.nameHash == AttackTwistHash;
                 _hasFullStanceTwist |= parameter.nameHash == FullStanceTwistHash;
                 _hasBowParameters |= parameter.nameHash == BowDrawingHash;
+                _hasMovementParameters |= parameter.nameHash == SwimmingHash;
             }
+
+            _upperBodyLayer = _animator.GetLayerIndex(UpperBodyLayer);
 
             if (_archery == null && _motor != null)
             {
@@ -429,9 +439,21 @@ namespace NAV.Presentation.Animation
             _animator.SetFloat(MoveXHash, move.x, _moveDampTime, Time.deltaTime);
             _animator.SetFloat(MoveYHash, move.y, _moveDampTime, Time.deltaTime);
             _animator.SetBool(SprintingHash, _motor.IsSprinting);
-            // A swimmer counts as grounded - it treads water with the locomotion clips (no swim
-            // animation yet) instead of being stuck in the fall pose.
+            // A swimmer counts as grounded (never the fall pose); the Swim state takes over.
             _animator.SetBool(GroundedHash, _motor.IsGrounded || _motor.IsSwimming);
+            if (_hasMovementParameters)
+            {
+                _animator.SetBool(CrouchingHash, _motor.IsCrouching);
+                _animator.SetBool(SwimmingHash, _motor.IsSwimming);
+                _animator.SetBool(BlockingHash, _combat != null && _combat.IsBlocking && !_motor.IsSwimming);
+            }
+
+            if (_upperBodyLayer >= 0)
+            {
+                // Swimming takes the whole body: the weapon stances fade out of the arms.
+                _upperBodyWeight = Mathf.MoveTowards(_upperBodyWeight, _motor.IsSwimming ? 0f : 1f, 4f * Time.deltaTime);
+                _animator.SetLayerWeight(_upperBodyLayer, _upperBodyWeight);
+            }
 
             if (_hasBowParameters && _archery != null)
             {
@@ -449,7 +471,7 @@ namespace NAV.Presentation.Animation
             {
                 // Full-body stance only when standing still on the ground with a weapon;
                 // walking keeps the locomotion legs (the upper-body stance stays).
-                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.IsGrounded;
+                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.IsGrounded && !_motor.IsCrouching && !_motor.IsSwimming;
                 _fullStanceWeight = Mathf.MoveTowards(_fullStanceWeight, standing ? 1f : 0f, _fullStanceFadeSpeed * Time.deltaTime);
                 _animator.SetLayerWeight(_fullStanceLayer, _fullStanceWeight);
             }

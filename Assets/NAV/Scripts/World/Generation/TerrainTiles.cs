@@ -52,6 +52,8 @@ namespace NAV.World.Generation
             public TerrainLayer[] Layers;
             public float[,,] Alphamap;
             public int[][,] Details;
+            // Per ground cell, 0..1: how much bare rock the slope shows (v15 cliffs).
+            public float[] Rock;
         }
 
         private readonly HybridWorldShape _shape;
@@ -397,12 +399,46 @@ namespace NAV.World.Generation
             return data;
         }
 
-        // One ground layer per cell (the biome's), only the layers this tile uses.
-        private static void ComputeGround(TileData data)
+        // One ground layer per cell (the biome's), only the layers this tile uses; steep cells blend
+        // into the cliff layer (bare rock on any biome's slopes, v15).
+        private void ComputeGround(TileData data)
         {
             const int g = GroundResolution;
             var layers = new List<TerrainLayer>();
             var cellLayer = new int[g * g];
+            TerrainLayer cliff = _shape.Settings.CliffLayer;
+            Vector2 cliffSlope = _shape.Settings.CliffSlope;
+            int cliffIndex = -1;
+            if (!(cliff is null))
+            {
+                // tan of the slope angles, compared with rise / run - no trig per cell.
+                float from = Mathf.Tan(Mathf.Clamp(cliffSlope.x, 1f, 89f) * Mathf.Deg2Rad);
+                float to = Mathf.Tan(Mathf.Clamp(Mathf.Max(cliffSlope.y, cliffSlope.x + 1f), 1f, 89f) * Mathf.Deg2Rad);
+                data.Rock = new float[g * g];
+                bool any = false;
+                for (int z = 0; z < g; z++)
+                {
+                    for (int x = 0; x < g; x++)
+                    {
+                        int i = z * HeightResolution + x;
+                        float dx = (data.Heights[i + 1] - data.Heights[i]) / CellSize;
+                        float dz = (data.Heights[i + HeightResolution] - data.Heights[i]) / CellSize;
+                        float rock = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(from, to, Mathf.Sqrt(dx * dx + dz * dz)));
+                        data.Rock[z * g + x] = rock;
+                        any |= rock > 0f;
+                    }
+                }
+
+                if (any)
+                {
+                    layers.Add(cliff);
+                    cliffIndex = 0;
+                }
+                else
+                {
+                    data.Rock = null;
+                }
+            }
             for (int z = 0; z < g; z++)
             {
                 for (int x = 0; x < g; x++)
@@ -446,7 +482,19 @@ namespace NAV.World.Generation
             {
                 for (int x = 0; x < g; x++)
                 {
-                    data.Alphamap[z, x, Mathf.Max(0, cellLayer[z * g + x])] = 1f;
+                    int cell = z * g + x;
+                    float rock = data.Rock != null ? data.Rock[cell] : 0f;
+                    int own = Mathf.Max(0, cellLayer[cell]);
+                    if (own == cliffIndex)
+                    {
+                        rock = 1f;
+                    }
+
+                    data.Alphamap[z, x, own] += 1f - rock;
+                    if (cliffIndex >= 0)
+                    {
+                        data.Alphamap[z, x, cliffIndex] += rock;
+                    }
                 }
             }
         }
@@ -476,10 +524,17 @@ namespace NAV.World.Generation
                     // Global cell numbers: the same cell gets the same grass from any tile build.
                     int cellX = key.x * g + x;
                     int cellZ = key.y * g + z;
+                    // Bare rock on steep slopes grows next to nothing.
+                    float bare = data.Rock != null ? data.Rock[z * g + x] : 0f;
+                    if (bare >= 0.95f)
+                    {
+                        continue;
+                    }
+
                     if (_grassKinds > 0 && biome.GrassDensity > 0f)
                     {
                         float patch = Mathf.Lerp(0.35f, 1.35f, _grassPatch.Sample(originX + x * GroundCellSize, originZ + z * GroundCellSize));
-                        float tufts = biome.GrassDensity * patch * MaxGrassPerCell * cellArea;
+                        float tufts = biome.GrassDensity * patch * MaxGrassPerCell * cellArea * (1f - bare);
                         int count = Mathf.FloorToInt(tufts) + (WorldHash.Value(_seed, DetailSalt, cellX, cellZ, 0) < tufts - Mathf.Floor(tufts) ? 1 : 0);
                         if (count > 0)
                         {
@@ -488,7 +543,7 @@ namespace NAV.World.Generation
                         }
                     }
 
-                    if (_flowerKinds > 0 && WorldHash.Value(_seed, DetailSalt, cellX, cellZ, 2) < biome.FlowerDensity * cellArea)
+                    if (_flowerKinds > 0 && bare < 0.3f && WorldHash.Value(_seed, DetailSalt, cellX, cellZ, 2) < biome.FlowerDensity * cellArea)
                     {
                         int kind = PrototypeOfKind(true, (int)(WorldHash.Value(_seed, DetailSalt, cellX, cellZ, 3) * _flowerKinds));
                         Layer(data, kind)[z, x] = 1;

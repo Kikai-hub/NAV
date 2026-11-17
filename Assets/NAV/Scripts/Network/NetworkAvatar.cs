@@ -46,6 +46,8 @@ namespace NAV.Network
         [Tooltip("The body others hit (PvP) and bump into.")]
         [SerializeField] private Collider _body;
         [SerializeField] private TextMesh _nameTag;
+        [Tooltip("Optional - the stand-in hero's look; shows the owner's character (their \"look\" player property). Empty = the one on the model, if any.")]
+        [SerializeField] private NAV.Presentation.Character.CharacterAppearanceView _appearance;
         [Tooltip("How quickly the avatar closes on the received position (1/s).")]
         [SerializeField, Min(1f)] private float _followSharpness = 12f;
         [Tooltip("Speed (m/s) of the push back a dying avatar falls with.")]
@@ -122,6 +124,11 @@ namespace NAV.Network
             _layerWeights = new float[layers];
             _layerStates = new int[layers];
             _layerTimes = new float[layers];
+            if (_appearance == null)
+            {
+                _appearance = _model.GetComponentInChildren<NAV.Presentation.Character.CharacterAppearanceView>(true);
+            }
+
             _spine = _animator.GetBoneTransform(HumanBodyBones.Spine);
             _chest = _animator.GetBoneTransform(HumanBodyBones.Chest);
             _upperChest = _animator.GetBoneTransform(HumanBodyBones.UpperChest);
@@ -150,6 +157,7 @@ namespace NAV.Network
             }
 
             ApplyEquipment(photonView.Owner);
+            ApplyAppearance(photonView.Owner);
         }
 
         private void OnDestroy()
@@ -192,6 +200,13 @@ namespace NAV.Network
                 _localEquipment.Changed += PublishEquipment;
                 PublishEquipment();
             }
+
+            // The character's look, once - it doesn't change during a session.
+            NAV.Core.Characters.CharacterProfile character = NAV.Core.Characters.CharacterProfileStore.Current;
+            if (character != null)
+            {
+                PhotonNetwork.LocalPlayer.SetCustomProperties(new Hashtable { { NetworkSession.AppearanceKey, character.Appearance.ToCompactString() } });
+            }
         }
 
         public override void OnDisable()
@@ -221,6 +236,25 @@ namespace NAV.Network
             if (!photonView.IsMine && targetPlayer == photonView.Owner && changedProps.ContainsKey(NetworkSession.EquipmentKey))
             {
                 ApplyEquipment(targetPlayer);
+            }
+
+            if (!photonView.IsMine && targetPlayer == photonView.Owner && changedProps.ContainsKey(NetworkSession.AppearanceKey))
+            {
+                ApplyAppearance(targetPlayer);
+            }
+        }
+
+        private void ApplyAppearance(Player owner)
+        {
+            if (_appearance == null || owner == null || !owner.CustomProperties.TryGetValue(NetworkSession.AppearanceKey, out object value) || value is not string text)
+            {
+                return;
+            }
+
+            NAV.Core.Characters.CharacterAppearance look = NAV.Core.Characters.CharacterAppearance.FromCompactString(text);
+            if (look != null)
+            {
+                _appearance.Apply(look);
             }
         }
 

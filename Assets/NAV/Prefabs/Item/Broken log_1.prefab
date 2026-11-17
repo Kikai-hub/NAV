@@ -9,6 +9,18 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
       propertyPath: m_LocalPosition.x
       value: -4.045964
       objectReference: {fileID: 0}
@@ -48,6 +60,14 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 62.649
       objectReference: {fileID: 0}
+    - target: {fileID: -7511558181221131132, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+      propertyPath: 'm_Materials.Array.data[0]'
+      value: 
+      objectReference: {fileID: 2100000, guid: 4a490c32e4fe3a7448a1fa3ad721a2b9, type: 2}
+    - target: {fileID: -5754084199372789682, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+      propertyPath: m_Mesh
+      value: 
+      objectReference: {fileID: -6992548888476865611, guid: 814e89ca822df8a4686fdf7ad745a492, type: 3}
     - target: {fileID: 919132149155446097, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
       propertyPath: m_Name
       value: Broken log_1
@@ -64,7 +84,7 @@ PrefabInstance:
       addedObject: {fileID: 6931263053805386759}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
       insertIndex: -1
-      addedObject: {fileID: 7368212752496404705}
+      addedObject: {fileID: 9191635828921723894}
   m_SourcePrefab: {fileID: 100100000, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
 --- !u!1 &6071631904141763935 stripped
 GameObject:
@@ -112,8 +132,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemPickup
   _definition: {fileID: 11400000, guid: ce1dc4f3b8a3bb7d6b450ff4280ae2b4, type: 2}
   _quantity: 5
---- !u!64 &7368212752496404705
-MeshCollider:
+--- !u!65 &9191635828921723894
+BoxCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -130,7 +150,6 @@ MeshCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 5
-  m_Convex: 1
-  m_CookingOptions: 30
-  m_Mesh: {fileID: -2005475787124032521, guid: bebdf9173cc73ac4db81443595b67938, type: 3}
+  serializedVersion: 3
+  m_Size: {x: 0.2862602, y: 0.17037307, z: 0.23536098}
+  m_Center: {x: -0.0017623007, y: 0.08614027, z: 0.0019539036}

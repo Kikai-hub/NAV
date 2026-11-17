@@ -47,6 +47,10 @@ namespace NAV.Dev
 
         private static bool Profiling => _profilePath != null;
 
+        // -navSmokeShots <dir> (2026-11-14): screenshots into <dir> - the main menu, then (new-world run)
+        // the sun shafts at 19:00 looking into the sun and a campfire at 23:30.
+        private static string _shotsDir;
+
         private static void StartProfile()
         {
             if (!Profiling)
@@ -87,6 +91,8 @@ namespace NAV.Dev
             string loadId = index >= 0 && index + 1 < args.Length ? args[index + 1] : null;
             int profile = Array.IndexOf(args, "-navSmokeProfile");
             _profilePath = profile >= 0 && profile + 1 < args.Length ? args[profile + 1] : null;
+            int shots = Array.IndexOf(args, "-navSmokeShots");
+            _shotsDir = shots >= 0 && shots + 1 < args.Length ? args[shots + 1] : null;
             var host = new GameObject(nameof(BuildSmokeTest));
             DontDestroyOnLoad(host);
             host.AddComponent<BuildSmokeTest>().StartCoroutine(host.GetComponent<BuildSmokeTest>().Run(loadId));
@@ -120,6 +126,12 @@ namespace NAV.Dev
             }
 
             yield return null;
+            if (_shotsDir != null)
+            {
+                yield return new WaitForSecondsRealtime(4f);
+                yield return Shot("menu");
+            }
+
             StartProfile();
             float loadStart = Time.realtimeSinceStartup;
             if (loadId == null)
@@ -171,6 +183,10 @@ namespace NAV.Dev
                 Teleport(player, home);
                 yield return Measure("back home", 5f, null);
                 yield return NewWorldChecks(player);
+                if (_shotsDir != null)
+                {
+                    yield return LightingShots(player);
+                }
             }
             else
             {
@@ -354,6 +370,83 @@ namespace NAV.Dev
 
             save.Autosave();
             Log($"saved {SaveSystem.CurrentSaveId}: {BuildingPiece.AllPieces.Count} pieces, {Gravestone.All.Count} gravestone(s). Next: -navSmokeTest -navSmokeLoad {SaveSystem.CurrentSaveId}");
+        }
+
+        // ---- Screenshots (-navSmokeShots) ----
+
+        private IEnumerator Shot(string name)
+        {
+            System.IO.Directory.CreateDirectory(_shotsDir);
+            string path = System.IO.Path.Combine(_shotsDir, name + ".png");
+            ScreenCapture.CaptureScreenshot(path);
+            for (int i = 0; i < 10; i++)
+            {
+                yield return null;
+            }
+
+            yield return new WaitForSecondsRealtime(0.5f);
+            Log($"shot {name}: {(System.IO.File.Exists(path) ? path : "NOT WRITTEN")}");
+            if (!System.IO.File.Exists(path))
+            {
+                Fail($"screenshot {name} not written");
+            }
+        }
+
+        private IEnumerator LightingShots(PlayerMotor player)
+        {
+            var clock = FindAnyObjectByType<NAV.World.TimeOfDay.WorldClock>();
+            UnityEngine.Camera camera = UnityEngine.Camera.main;
+            var follow = camera != null ? camera.GetComponent<NAV.Presentation.Camera.ThirdPersonCameraController>() : null;
+            if (clock == null || camera == null)
+            {
+                Fail("no clock or camera for the lighting shots");
+                yield break;
+            }
+
+            if (follow != null)
+            {
+                follow.enabled = false;
+            }
+
+            // Sunset: behind the player, looking into the low sun.
+            clock.SetTime(clock.Day, 19f);
+            yield return new WaitForSecondsRealtime(2.5f); // volumes and sky settle
+            Vector3 toSun = RenderSettings.sun != null ? -RenderSettings.sun.transform.forward : Vector3.forward;
+            Vector3 flat = Flat(toSun);
+            camera.transform.position = player.transform.position - flat * 6f + Vector3.up * 2.4f;
+            camera.transform.rotation = Quaternion.LookRotation(flat) * Quaternion.Euler(-3f, 0f, 0f);
+            yield return new WaitForSecondsRealtime(1f);
+            Log($"sunset: sun {(RenderSettings.sun != null ? RenderSettings.sun.intensity : 0f):0.00}, elevation {Mathf.Asin(toSun.y) * Mathf.Rad2Deg:0}, fog {RenderSettings.fog} {RenderSettings.fogDensity:0.0000}");
+            yield return Shot("sunset");
+
+            // Night: a campfire beside the player.
+            clock.SetTime(clock.Day, 23.5f);
+            var save = FindAnyObjectByType<SaveManager>();
+            var pieces = save != null ? (BuildingPieceDatabase)typeof(SaveManager).GetField("_buildingPieceDatabase", BindingFlags.NonPublic | BindingFlags.Instance).GetValue(save) : null;
+            Vector3 spot = player.transform.position + flat * 3f;
+            if (Physics.Raycast(spot + Vector3.up * 50f, Vector3.down, out RaycastHit hit, 100f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                spot = hit.point;
+            }
+
+            BuildingPiece fire = pieces != null ? Place(pieces, "CampfirePiece", spot + Vector3.up * 0.2f, Quaternion.identity) : null;
+            camera.transform.position = spot + Vector3.Cross(Vector3.up, flat) * 3.5f - flat * 1.5f + Vector3.up * 2f;
+            camera.transform.rotation = Quaternion.LookRotation(spot + Vector3.up * 0.3f - camera.transform.position);
+            yield return new WaitForSecondsRealtime(2.5f);
+            Light light = fire != null ? fire.GetComponentInChildren<Light>() : null;
+            Log($"campfire: placed {fire != null}, light {(light != null ? $"{light.intensity:0.00} shadows {light.shadows}" : "none")}, flicker {(light != null && light.GetComponent<NAV.Presentation.Lighting.FireFlicker>() != null)}");
+            yield return Shot("night_campfire");
+
+            if (fire != null)
+            {
+                Destroy(fire.gameObject);
+            }
+
+            clock.SetTime(clock.Day, 9f);
+            if (follow != null)
+            {
+                follow.enabled = true;
+            }
         }
 
         /// <summary>The player's component, wherever on the player it sits.</summary>

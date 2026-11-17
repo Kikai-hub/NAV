@@ -68,10 +68,18 @@ namespace NAV.World.Generation.Hybrid
         private const int PatchSalt = 106;
         private const int ReliefSalt = 107;
         private const int MixSalt = 108;
+        private const int HillSalt = 109;
+        private const int RuggednessSalt = 110;
+        private const int WarpXSalt = 111;
+        private const int WarpZSalt = 112;
+        private const int BorderDetailSalt = 113;
         // Samples used to find the noise level that leaves a band's Mix Share above it.
         private const int QuantileSamples = 4096;
         // Metres from the shoreline over which the local relief fades in - keeps coasts clean.
         private const float ReliefShoreFade = 3f;
+        // Typical hills / Hill Height over land: the terrain influence on borders is measured from
+        // it, so it moves borders onto the hills without changing how much land each biome gets.
+        private const float HillMean = 0.42f;
 
         private readonly NoiseField _continent;
         private readonly NoiseField _detail;
@@ -81,6 +89,22 @@ namespace NAV.World.Generation.Hybrid
         private readonly NoiseField _patch;
         private readonly NoiseField _relief;
         private readonly NoiseField _mix;
+        private readonly NoiseField _hills;
+        private readonly NoiseField _ruggedness;
+        private readonly NoiseField _warpX;
+        private readonly NoiseField _warpZ;
+        private readonly NoiseField _borderDetail;
+        private readonly float _hillHeight;
+        private readonly float _calmHillShare;
+        private readonly float _hillWarp;
+        private readonly float _terraceStep;
+        private readonly float _terraceStrength;
+        private readonly float _hillShoreStart;
+        private readonly float _hillShoreFade;
+        private readonly float _borderDetailBlur;
+        private readonly float _terrainClimateInfluence;
+        private readonly float _mixEdgeJitter;
+        private readonly float _mixTerrainInfluence;
         // Per climate band: mix noise at or above this is the band's Mix Biome.
         private readonly float[] _mixThreshold;
 
@@ -123,6 +147,22 @@ namespace NAV.World.Generation.Hybrid
             _patch = new NoiseField(settings.PatchNoise, seed, PatchSalt);
             _relief = new NoiseField(settings.LocalReliefNoise, seed, ReliefSalt);
             _mix = new NoiseField(settings.BandMixNoise, seed, MixSalt);
+            _hills = new NoiseField(settings.HillNoise, seed, HillSalt);
+            _ruggedness = new NoiseField(settings.RuggednessNoise, seed, RuggednessSalt);
+            _warpX = new NoiseField(settings.HillWarpNoise, seed, WarpXSalt);
+            _warpZ = new NoiseField(settings.HillWarpNoise, seed, WarpZSalt);
+            _borderDetail = new NoiseField(settings.ClimateBorderDetailNoise, seed, BorderDetailSalt);
+            _hillHeight = settings.HillHeight;
+            _calmHillShare = settings.CalmHillShare;
+            _hillWarp = settings.HillWarp;
+            _terraceStep = settings.TerraceStep;
+            _terraceStrength = settings.TerraceStrength;
+            _hillShoreStart = settings.HillShoreStart;
+            _hillShoreFade = settings.HillShoreFade;
+            _borderDetailBlur = settings.ClimateBorderDetailBlur;
+            _terrainClimateInfluence = settings.TerrainClimateInfluence;
+            _mixEdgeJitter = settings.MixEdgeJitter;
+            _mixTerrainInfluence = settings.MixTerrainInfluence;
 
             _radius = settings.WorldRadius;
             _detailWeight = settings.DetailWeight;
@@ -171,7 +211,7 @@ namespace NAV.World.Generation.Hybrid
         public float MinHeight => _deepOcean * _seaScale - _reliefHeight - 1f;
 
         /// <summary>Highest the ground can be, metres above sea level.</summary>
-        public float MaxHeight => _landScale + _mountainHeight + _reliefHeight + 1f;
+        public float MaxHeight => _landScale + _mountainHeight + _hillHeight + _reliefHeight + 1f;
 
         /// <summary>Every biome this world can produce, each once, in a fixed order (ocean, climate
         /// bands, height rules, polar caps) - stable between sessions, so per-biome ids stay put.</summary>
@@ -219,12 +259,18 @@ namespace NAV.World.Generation.Hybrid
             float continentWeight = ContinentWeight(radius01, continent, detail);
             float elevation = LandElevation(radius01, continent, detail, continentWeight);
             float height = ToMetres(elevation) + MountainRise(x, z, continent, elevation);
+            // Hills come before the biome, so the climate borders and copses can follow them - but
+            // the height rules (mountains from 95 m, snow peaks, swamps) still read the height
+            // without hills: otherwise a hilltop in the plains would turn into a patch of mountains.
+            float baseHeight = height;
+            float hills = elevation > 0f ? Hills(x, z, height) : 0f;
+            height += hills;
 
             bool onIsland = continentWeight < 0.5f;
             float latitude = z / _radius;
             bool polar = IsPolar(x, z, latitude);
             BiomeDefinition biome = elevation > 0f
-                ? LandBiome(x, z, radius01, height, onIsland, polar, latitude)
+                ? LandBiome(x, z, radius01, baseHeight, onIsland, polar, latitude, hills)
                 : _ocean;
 
             height += LocalRelief(x, z, height, biome);
@@ -302,6 +348,43 @@ namespace NAV.World.Generation.Hybrid
             return _mountain.SampleRidged(x, z) * mask * _mountainHeight;
         }
 
+        // v15: the middle scale of the land (the developer, 2026-11-14: the world looked too smooth -
+        // continent swell + 6 m bumps and nothing in between). Hills a few hundred metres across,
+        // warped so they aren't round blobs; in rugged regions sharper (ridged) and stepped into
+        // ledges with steep risers - outcrops and small cliffs, where TerrainTiles shows rock.
+        // Always >= 0 and zero on low land, so coasts, beaches and swamps keep their shape.
+        private float Hills(float x, float z, float baseHeight)
+        {
+            if (_hillHeight <= 0f)
+            {
+                return 0f;
+            }
+
+            float shore = Mathf.Clamp01((baseHeight - _hillShoreStart) / _hillShoreFade);
+            if (shore <= 0f)
+            {
+                return 0f;
+            }
+
+            float rugged = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 0.68f, _ruggedness.Sample(x, z)));
+            float wx = x + (_warpX.Sample(x, z) - 0.5f) * 2f * _hillWarp;
+            float wz = z + (_warpZ.Sample(x, z) - 0.5f) * 2f * _hillWarp;
+            float rolling = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.2f, 0.8f, _hills.Sample(wx, wz)));
+            float ridged = _hills.SampleRidged(wx * 1.3f + 517f, wz * 1.3f - 211f);
+            float shape = Mathf.Lerp(rolling, Mathf.Max(rolling, ridged), rugged * 0.6f);
+            float h = shape * _hillHeight * Mathf.Lerp(_calmHillShare, 1f, rugged);
+
+            if (_terraceStep > 0f && _terraceStrength > 0f)
+            {
+                float t = h / _terraceStep;
+                float floor = Mathf.Floor(t);
+                float riser = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.35f, 0.65f, t - floor));
+                h = Mathf.Lerp(h, (floor + riser) * _terraceStep, _terraceStrength * rugged);
+            }
+
+            return h * shore;
+        }
+
         private float LocalRelief(float x, float z, float height, BiomeDefinition biome)
         {
             float variation = 0f;
@@ -319,8 +402,13 @@ namespace NAV.World.Generation.Hybrid
                 return 0f;
             }
 
+            // v15: the biome only shades the bumps (0.6..1) and the region's ruggedness sets them
+            // (0.55..1) - with the biome alone (0.1..1) the plains were near flat and every biome
+            // border was a step in the ground.
+            float rugged = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.32f, 0.68f, _ruggedness.Sample(x, z)));
+            float amplitude = _reliefHeight * Mathf.Lerp(0.55f, 1f, rugged) * Mathf.Lerp(0.6f, 1f, variation);
             float shore = Mathf.Clamp01(Mathf.Abs(height) / ReliefShoreFade);
-            return (_relief.Sample(x, z) - 0.5f) * 2f * _reliefHeight * variation * shore;
+            return (_relief.Sample(x, z) - 0.5f) * 2f * amplitude * shore;
         }
 
         private bool IsPolar(float x, float z, float latitude)
@@ -334,7 +422,7 @@ namespace NAV.World.Generation.Hybrid
             return blurred >= _polarStart;
         }
 
-        private BiomeDefinition LandBiome(float x, float z, float radius01, float height, bool onIsland, bool polar, float latitude)
+        private BiomeDefinition LandBiome(float x, float z, float radius01, float height, bool onIsland, bool polar, float latitude, float hills)
         {
             float patch = _patch.Sample(x, z);
             foreach (HeightBiomeRule rule in _heightRules)
@@ -354,33 +442,44 @@ namespace NAV.World.Generation.Hybrid
                 }
             }
 
-            return ClimateBiome(x, z, radius01);
+            return ClimateBiome(x, z, radius01, hills);
         }
 
-        private BiomeDefinition ClimateBiome(float x, float z, float radius01)
+        private BiomeDefinition ClimateBiome(float x, float z, float radius01, float hills)
         {
             if (_bands.Length == 0)
             {
                 return null;
             }
 
-            float climate = radius01 + (_climateBorder.Sample(x, z) - 0.5f) * 2f * _climateBlur;
+            // Large wobble + small fractal wobble (ragged edges, tongues, islands of the neighbour)
+            // + the terrain: higher ground counts as further out, so the wilder zone takes the hills.
+            float climate = radius01 + (_climateBorder.Sample(x, z) - 0.5f) * 2f * _climateBlur
+                + (_borderDetail.Sample(x, z) - 0.5f) * 2f * _borderDetailBlur
+                + ((_hillHeight > 0f ? hills / _hillHeight : HillMean) - HillMean) * 2f * _terrainClimateInfluence;
             for (int i = 0; i < _bands.Length; i++)
             {
                 if (climate <= _bands[i].UpTo)
                 {
-                    return BandBiome(i, x, z);
+                    return BandBiome(i, x, z, hills);
                 }
             }
 
-            return BandBiome(_bands.Length - 1, x, z);
+            return BandBiome(_bands.Length - 1, x, z, hills);
         }
 
-        private BiomeDefinition BandBiome(int band, float x, float z)
+        private BiomeDefinition BandBiome(int band, float x, float z, float hills)
         {
-            return _mixThreshold[band] < float.MaxValue && _mix.Sample(x, z) >= _mixThreshold[band]
-                ? _bands[band].MixBiome
-                : _bands[band].Biome;
+            if (_mixThreshold[band] == float.MaxValue)
+            {
+                return _bands[band].Biome;
+            }
+
+            // v15: ragged copse edges (fine noise, ~100 m) and copses on the hills, open land in the hollows.
+            float mix = _mix.Sample(x, z)
+                + (_borderDetail.Sample(x * 2.4f + 1913f, z * 2.4f - 707f) - 0.5f) * 2f * _mixEdgeJitter
+                + ((_hillHeight > 0f ? hills / _hillHeight : HillMean) - HillMean) * 2f * _mixTerrainInfluence;
+            return mix >= _mixThreshold[band] ? _bands[band].MixBiome : _bands[band].Biome;
         }
 
         // fBm noise bunches around 0.5, so "share" can't be a plain 1 - share cut: the level is read

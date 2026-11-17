@@ -1099,6 +1099,7 @@ MonoBehaviour:
   _itemDatabase: {fileID: 11400000, guid: ea880a290d3f48e4da7642c920ffe08f, type: 2}
   _body: {fileID: 3332469948012150629}
   _nameTag: {fileID: 7950389341750252159}
+  _appearance: {fileID: 0}
   _followSharpness: 12
   _deathPush: 1.5
 --- !u!1 &7190493563919573600
@@ -1267,6 +1268,7 @@ GameObject:
   - component: {fileID: 7188189614647253239}
   - component: {fileID: 7284987772450634391}
   - component: {fileID: 9149062171851760795}
+  - component: {fileID: 7589576408997651338}
   m_Layer: 0
   m_Name: Hero
   m_TagString: Untagged
@@ -1507,6 +1509,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 33e66896c422e0943961f282fb8a07c9, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Network.NetworkEquipmentMirror
+--- !u!114 &7589576408997651338
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7197869698602488153}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5761f86e139a6114e9e21be5959d36ec, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Character.CharacterAppearanceView
+  _body: {fileID: 990887212156706513}
+  _head: {fileID: 5140813646185288646}
+  _applyCurrentCharacter: 0
 --- !u!1 &7232206482323443941
 GameObject:
   m_ObjectHideFlags: 0

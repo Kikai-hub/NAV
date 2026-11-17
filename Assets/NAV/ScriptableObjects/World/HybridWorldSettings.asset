@@ -46,7 +46,31 @@ MonoBehaviour:
     Octaves: 3
     Lacunarity: 2
     Gain: 0.5
-  _localReliefHeight: 6
+  _localReliefHeight: 8
+  _hillNoise:
+    Scale: 340
+    Octaves: 3
+    Lacunarity: 2.1
+    Gain: 0.5
+  _hillHeight: 40
+  _ruggednessNoise:
+    Scale: 2200
+    Octaves: 2
+    Lacunarity: 2
+    Gain: 0.5
+  _calmHillShare: 0.6
+  _hillWarp: 110
+  _hillWarpNoise:
+    Scale: 700
+    Octaves: 2
+    Lacunarity: 2
+    Gain: 0.5
+  _terraceStep: 5
+  _terraceStrength: 0.35
+  _hillShoreStart: 4
+  _hillShoreFade: 12
+  _cliffLayer: {fileID: 8574412962073106934, guid: f1cb49363de05c74895980317d64bb0f, type: 2}
+  _cliffSlope: {x: 33, y: 44}
   _climateBands:
   - _biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
     _upTo: 0.15
@@ -78,11 +102,20 @@ MonoBehaviour:
     Lacunarity: 2
     Gain: 0.5
   _climateBorderBlur: 0.12
+  _climateBorderDetailNoise:
+    Scale: 240
+    Octaves: 3
+    Lacunarity: 2
+    Gain: 0.5
+  _climateBorderDetailBlur: 0.007
+  _terrainClimateInfluence: 0.012
   _bandMixNoise:
     Scale: 300
     Octaves: 3
     Lacunarity: 2
     Gain: 0.5
+  _mixEdgeJitter: 0.12
+  _mixTerrainInfluence: 0.08
   _northPolarBiome: {fileID: 11400000, guid: cf41d6e4dabd9ae4dbcc5983882276db, type: 2}
   _southPolarBiome: {fileID: 11400000, guid: ce772c5d04e9be241a0adac08e1cf524, type: 2}
   _polarStart: 0.6

@@ -409,6 +409,10 @@
             "ru": "Назад"
         },
         {
+            "en": "Bald",
+            "ru": "Лысый"
+        },
+        {
             "en": "Banded Shield",
             "ru": "Окованный щит"
         },
@@ -447,6 +451,10 @@
         {
             "en": "Battle Axe from the LowPoly Weapons Pack. Placeholder stats - no materials, tier or recipe yet.",
             "ru": "Секира из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
+        },
+        {
+            "en": "Beard",
+            "ru": "Борода"
         },
         {
             "en": "Bellows",
@@ -575,6 +583,10 @@
         {
             "en": "Board {0}",
             "ru": "Сесть: {0}"
+        },
+        {
+            "en": "Body",
+            "ru": "Тело"
         },
         {
             "en": "Bog Iron",
@@ -761,6 +773,10 @@
             "ru": "Литейная форма"
         },
         {
+            "en": "Character {0} of {1}",
+            "ru": "Персонаж {0} из {1}"
+        },
+        {
             "en": "Charcoal",
             "ru": "Древесный уголь"
         },
@@ -775,6 +791,10 @@
         {
             "en": "Chest",
             "ru": "Сундук"
+        },
+        {
+            "en": "Choose a World",
+            "ru": "Выбор мира"
         },
         {
             "en": "Clear",
@@ -913,6 +933,10 @@
             "ru": "Ремесло"
         },
         {
+            "en": "Create",
+            "ru": "Создать"
+        },
+        {
             "en": "Create World",
             "ru": "Создать мир"
         },
@@ -1013,6 +1037,10 @@
             "ru": "Удалить «{0}»? Это нельзя отменить."
         },
         {
+            "en": "Delete the character '{0}'? Everything they carry is lost. Their worlds stay.",
+            "ru": "Удалить персонажа «{0}»? Всё, что у него с собой, пропадёт. Его миры останутся."
+        },
+        {
             "en": "Demolish",
             "ru": "Разобрать"
         },
@@ -1053,12 +1081,20 @@
             "ru": "Готово!"
         },
         {
+            "en": "Drag to turn the character",
+            "ru": "Потяните мышью, чтобы повернуть персонажа"
+        },
+        {
             "en": "Drag to your inventory",
             "ru": "Перетащите в инвентарь"
         },
         {
             "en": "Driftwood",
             "ru": "Плавник"
+        },
+        {
+            "en": "Drowning! Get out of the water",
+            "ru": "Вы тонете! Выбирайтесь из воды"
         },
         {
             "en": "Effects",
@@ -1095,6 +1131,10 @@
         {
             "en": "Felling trees angers the forest, and its master, the Leshy, will come. Defeat him: a stone pickaxe needs his heartwood.",
             "ru": "Рубка деревьев гневит лес, и придёт его хозяин - Леший. Победите его: для каменной кирки нужна его сердцевина."
+        },
+        {
+            "en": "Female",
+            "ru": "Женщина"
         },
         {
             "en": "Field of View",
@@ -1155,6 +1195,10 @@
         {
             "en": "Fur Hood",
             "ru": "Меховой капюшон"
+        },
+        {
+            "en": "Give your character a name.",
+            "ru": "Дайте персонажу имя."
         },
         {
             "en": "Graphics",
@@ -1283,6 +1327,14 @@
         {
             "en": "Grey rock shot through with silver. Smelt it in the furnace with charcoal.",
             "ru": "Серая порода с серебряными прожилками. Выплавляйте в печи на угле."
+        },
+        {
+            "en": "Hair",
+            "ru": "Причёска"
+        },
+        {
+            "en": "Hair Colour",
+            "ru": "Цвет волос"
         },
         {
             "en": "Half",
@@ -1597,6 +1649,10 @@
             "ru": "Булава из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
         {
+            "en": "Male",
+            "ru": "Мужчина"
+        },
+        {
             "en": "Map",
             "ru": "Карта"
         },
@@ -1665,6 +1721,10 @@
             "ru": "С"
         },
         {
+            "en": "Name",
+            "ru": "Имя"
+        },
+        {
             "en": "Needs a workbench nearby",
             "ru": "Нужен верстак рядом"
         },
@@ -1673,8 +1733,20 @@
             "ru": "Нужен {0} (уровень {1}) рядом"
         },
         {
+            "en": "New Character",
+            "ru": "Новый персонаж"
+        },
+        {
+            "en": "New World",
+            "ru": "Новый мир"
+        },
+        {
             "en": "No arrows",
             "ru": "Нет стрел"
+        },
+        {
+            "en": "No beard",
+            "ru": "Без бороды"
         },
         {
             "en": "No known recipes yet.",
@@ -1753,6 +1825,10 @@
             "ru": "Выкл."
         },
         {
+            "en": "Old Belongings",
+            "ru": "Старые вещи"
+        },
+        {
             "en": "Old Oak",
             "ru": "Старый дуб"
         },
@@ -1771,6 +1847,10 @@
         {
             "en": "Open gravestone",
             "ru": "Открыть надгробие"
+        },
+        {
+            "en": "Open old belongings",
+            "ru": "Открыть старые вещи"
         },
         {
             "en": "Open {0}",
@@ -2201,6 +2281,10 @@
             "ru": "Пластины с серебряной облицовкой поверх кольчуги."
         },
         {
+            "en": "Skin",
+            "ru": "Кожа"
+        },
+        {
             "en": "Slot",
             "ru": "Слот"
         },
@@ -2255,6 +2339,10 @@
         {
             "en": "Stake Trap",
             "ru": "Ловушка с кольями"
+        },
+        {
+            "en": "Start",
+            "ru": "Начать"
         },
         {
             "en": "Sticky tree sap - for glue, brews and caulking.",
@@ -2485,6 +2573,10 @@
             "ru": "Ходите на {0} {1} {2} {3} и осматривайтесь мышью. {4} - бег, {5} - прыжок."
         },
         {
+            "en": "Wanderer",
+            "ru": "Странник"
+        },
+        {
             "en": "Warhammer 10",
             "ru": "Боевой молот 10"
         },
@@ -2599,6 +2691,10 @@
         {
             "en": "You have reached the end of the NAV demo: the Leshy is defeated and your first copper armour is forged.",
             "ru": "Вы дошли до конца демо NAV: Леший повержен, а первая медная броня выкована."
+        },
+        {
+            "en": "Your Character",
+            "ru": "Ваш персонаж"
         },
         {
             "en": "Your belongings wait at your gravestone.",

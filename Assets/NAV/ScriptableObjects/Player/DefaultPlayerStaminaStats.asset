@@ -13,7 +13,8 @@ MonoBehaviour:
   m_Name: DefaultPlayerStaminaStats
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerStaminaStats
   _maxStamina: 100
-  _sprintDrainPerSecond: 20
+  _sprintDrainPerSecond: 10
   _regenPerSecond: 15
   _regenDelay: 1
   _minStaminaToResumeSprint: 15
+  _overloadDrainPerSecond: 5

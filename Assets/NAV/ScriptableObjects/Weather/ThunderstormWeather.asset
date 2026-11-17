@@ -30,6 +30,7 @@ MonoBehaviour:
   _overcast: 1
   _fogDensity: 0.02
   _seaState: 2.8
+  _wind: 1.25
   _hasLightning: 1
   _minLightningInterval: 6
   _maxLightningInterval: 16

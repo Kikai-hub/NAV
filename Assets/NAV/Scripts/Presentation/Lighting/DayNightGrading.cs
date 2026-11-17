@@ -27,8 +27,10 @@ namespace NAV.Presentation.Lighting
         [SerializeField] private Volume _night;
         [SerializeField] private Volume _overcast;
 
-        [Tooltip("Hours either side of sunrise/sunset over which the golden hour fades in and out.")]
+        [Tooltip("Hours either side of sunset (and before sunrise) over which the golden hour fades in and out.")]
         [SerializeField, Min(0.1f)] private float _goldenHourSpan = 1.4f;
+        [Tooltip("Hours after sunrise over which the morning's golden light fades out - longer than the evening's, so a new game's 08:00 start still has the warm low-sun look (2026-11-16, the developer's concept art).")]
+        [SerializeField, Min(0.1f)] private float _morningGoldenSpan = 4.5f;
         [Tooltip("Hours after sunset (and before sunrise) for the night look to reach full strength.")]
         [SerializeField, Min(0.1f)] private float _nightFadeHours = 1.2f;
 
@@ -48,7 +50,9 @@ namespace NAV.Presentation.Lighting
 
             float toSunrise = HourDistance(hour, settings.SunriseHour);
             float toSunset = HourDistance(hour, settings.SunsetHour);
-            float golden = Mathf.SmoothStep(0f, 1f, 1f - Mathf.Min(toSunrise, toSunset) / _goldenHourSpan);
+            float sinceSunrise = Mathf.Repeat(hour - settings.SunriseHour, 24f);
+            float morning = sinceSunrise < _morningGoldenSpan ? 1f - sinceSunrise / _morningGoldenSpan : 0f;
+            float golden = Mathf.SmoothStep(0f, 1f, Mathf.Max(morning, 1f - Mathf.Min(toSunrise, toSunset) / _goldenHourSpan));
 
             float night = 0f;
             if (!settings.IsDaytime(hour))
