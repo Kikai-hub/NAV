@@ -577,6 +577,11 @@ namespace NAV.Gameplay.Building
             _tintBlock ??= new MaterialPropertyBlock();
             foreach (Renderer renderer in _demolishTarget.GetComponentsInChildren<Renderer>())
             {
+                if (renderer is ParticleSystemRenderer)
+                {
+                    continue; // the fire keeps its colour
+                }
+
                 renderer.GetPropertyBlock(_tintBlock);
                 _tintBlock.SetColor(BaseColorId, _demolishTint);
                 _tintBlock.SetColor(LegacyColorId, _demolishTint);
@@ -629,6 +634,19 @@ namespace NAV.Gameplay.Building
                 if (behaviour is not BuildingSnapPoint)
                 {
                     behaviour.enabled = false;
+                }
+            }
+
+            // Effects (a campfire's flame and smoke) don't play on the ghost - the ghost material
+            // would turn them into coloured squares.
+            foreach (ParticleSystem particles in _ghostInstance.GetComponentsInChildren<ParticleSystem>())
+            {
+                particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                ParticleSystem.MainModule main = particles.main;
+                main.playOnAwake = false;
+                if (particles.TryGetComponent(out ParticleSystemRenderer particleRenderer))
+                {
+                    particleRenderer.enabled = false;
                 }
             }
 
@@ -968,6 +986,11 @@ namespace NAV.Gameplay.Building
 
             foreach (Renderer renderer in _ghostInstance.GetComponentsInChildren<Renderer>())
             {
+                if (renderer is ParticleSystemRenderer)
+                {
+                    continue;
+                }
+
                 renderer.sharedMaterial = material;
             }
         }

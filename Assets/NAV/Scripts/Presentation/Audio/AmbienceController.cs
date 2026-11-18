@@ -42,6 +42,21 @@ namespace NAV.Presentation.Audio
         [SerializeField, Min(1f)] private float _heavyRainRate = 4000f;
         [SerializeField, Range(0f, 1f)] private float _rainVolume = 0.7f;
 
+        [Header("Wind (by the world wind)")]
+        [Tooltip("If set (with Strong Wind), the wind is these loops by WorldWind.Strength instead of the biomes' own wind loops; each biome's Wind Volume still says how windy it sounds (mountains and sea more, forest less).")]
+        [SerializeField] private AudioClip _calmWind;
+        [Tooltip("Layered over the calm loop as the wind grows to a gale.")]
+        [SerializeField] private AudioClip _strongWind;
+        [Tooltip("Overall level of the wind loops (a biome Wind Volume of 0.3 = this level).")]
+        [SerializeField, Range(0f, 1f)] private float _worldWindVolume = 0.02f;
+        [Tooltip("Biomes where the wind is louder (mountains, snow peaks) - they use High Wind Volume instead.")]
+        [SerializeField] private BiomeDefinition[] _highWindBiomes = new BiomeDefinition[0];
+        [SerializeField, Range(0f, 1f)] private float _highWindVolume = 0.05f;
+        [Tooltip("Wind strength at which the calm loop is at full volume.")]
+        [SerializeField, Min(0.01f)] private float _calmWindFull = 0.4f;
+        [Tooltip("Wind strength range over which the strong loop fades in.")]
+        [SerializeField] private Vector2 _strongWindRange = new(0.55f, 1.2f);
+
         [Header("Mix")]
         [Tooltip("Distance (m) of the sampling ring around the listener.")]
         [SerializeField, Min(1f)] private float _sampleRadius = 30f;
@@ -162,6 +177,8 @@ namespace NAV.Presentation.Audio
                 life *= 1f - _forestWrath.Silence;
             }
             float wind = (1f + overcast * 1.2f) * outdoor;
+            bool worldWind = _calmWind != null || _strongWind != null;
+            float biomeWindiness = 0f;
 
             foreach (KeyValuePair<BiomeDefinition, float> pair in _biomeWeights)
             {
@@ -178,7 +195,27 @@ namespace NAV.Presentation.Audio
                     Add(biome.NightAmbience, weight * biome.AmbienceVolume * (1f - day) * life);
                 }
 
-                Add(biome.WindAmbience, weight * biome.WindVolume * wind);
+                if (worldWind)
+                {
+                    float level = System.Array.IndexOf(_highWindBiomes, biome) >= 0 ? _highWindVolume : _worldWindVolume;
+                    biomeWindiness += weight * biome.WindVolume * level;
+                }
+                else
+                {
+                    Add(biome.WindAmbience, weight * biome.WindVolume * wind);
+                }
+            }
+
+            if (worldWind)
+            {
+                // The wind is the world's: calm loop up to a breeze, the strong one layered on
+                // towards a gale (WorldWind follows the weather, with gusts).
+                float strength = NAV.Core.WorldWind.Strength;
+                float calm = Mathf.SmoothStep(0f, 1f, strength / _calmWindFull);
+                float strong = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(_strongWindRange.x, _strongWindRange.y, strength));
+                float level = biomeWindiness / 0.3f * outdoor;
+                Add(_calmWind, level * calm * (1f - 0.4f * strong));
+                Add(_strongWind, level * strong);
             }
 
             // Light rain fades into heavy as the rate climbs.

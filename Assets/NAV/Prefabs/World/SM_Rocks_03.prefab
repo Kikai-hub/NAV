@@ -69,7 +69,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 76a5c01805e5cb24cbc1bb6535f6fec7, type: 2}
+  - {fileID: 2100000, guid: 286cbb49ece06c24389cdfdeef00bc8e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -109,6 +109,7 @@ MonoBehaviour:
   _dropScatterRadius: 1
   _dropScatterForce: 1.5
   _dropUpwardForce: 2
+  _becomesSpawnPoints: []
 --- !u!64 &3168948102352604931
 MeshCollider:
   m_ObjectHideFlags: 0

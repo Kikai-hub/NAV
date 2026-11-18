@@ -170,6 +170,16 @@ altar + ritual items; - bosses tied to progression.
 
 ## Technical Debt
 
+-   **New packs - fire, wind, GPU grass (2026-11-18, Change Log entry of that day):** not checked in a player build
+    (grass compute shaders, the pack's `#if UNITY_EDITOR` patches); the GPU grass has no shadow-caster or depth pass
+    (doesn't cast shadows, isn't in the depth texture: ValleyMist and soft particles see the ground behind it) -
+    the fog itself is fixed (`Shaders/NAVGpuGrass.shader`, see the Change Log); grass grows through building floors on the plains (as the
+    terrain grass did); wind sound levels and the wind-VFX amounts are set by numbers, not yet by ear in a long
+    session; the wind-debris box can show specks high in the sky from hilltops. Pack patches to redo after a
+    re-import: `ProceduralGrass/Editor/TerrainTileEditor.cs` (unused `using Unity.VisualScripting`), the
+    `#if UNITY_EDITOR` wraps in `GrassInteractor.cs`, `TerrainTileDecorated.cs`, `MeshToTerrainTiles.cs`,
+    `HeightmapToMesh.cs`.
+
 -   **Character creation - done without the models (2026-11-17, Change Log entry of that day):** the campfire
     screen, profiles carrying the things between worlds, skin tones and the Old Belongings migration work in the
     editor. Still open: **no female body, haircut or beard models** - the developer decides where they come from
@@ -6812,3 +6822,193 @@ Developer: "почему в главном меню очень сильный з
 Checked in editor Play Mode (`Temp/Shots/menu_mist_now.png`, `menu_mist_base-20.png`, `menu_mist_off.png`,
 `menu_mist_fixed.png`): the stack gives base -20, the forest behind the clearing is visible. Console clean. Not in a build
 yet (the 1.2.4.a demo build was made before this change).
+
+### v0.1 --- 2026-11-17 (Demo build 1.2.4.a, rebuilt with the menu mist fix)
+
+Developer: "сделай сборку демо версии и сохрани проект". Same version **1.2.4.a**; `Builds/NAV_v1.2.4.a_Demo/` and
+`Builds/NAV_v1.2.4.a_Demo.zip` replaced (the earlier build of the day lacked the menu mist fix). DemoConfig on for the
+build only, off again after. Build: succeeded, 0 errors, 0 warnings, 407 MB. Zip: 120 MB, 201 files, without
+`NAV_BurstDebugInformation_DoNotShip`. Smoke test (new world, 1280x720): **0 fails** - world in 4.5 s, crafting,
+workbench under a roof, eating, death -> gravestone with 9 stacks, respawn, save, campfire at night; the menu shot shows
+the forest behind the clearing (MenuMist), v1.2.4.a, no multiplayer button. Test save left: `b20dc27d-164e-47e4-8a48-cc189b68864f`
+("SmokeTest"). Project saved. Not committed.
+
+### v0.1 --- 2026-11-18 (Fire, wind and GPU grass packs; tanning rack / flint; hint card over windows)
+
+Developer added three packs ("проверь проект я добавил 3 ассета ... выполни интеграцию"); choices were asked one by one.
+Visual/audio audit of the demo against the concept art: `ProjectTitle/Reports/NAV_Demo_Visual_Audio_Audit_2026-11-18.html`.
+-   **Campfire fire** (VFXPACK_FIRE_WALLCOEUR, cartoon fire; developer: campfire in game + menu only): the pack's
+    materials use built-in Mobile/Particles shaders that URP can't draw - NAV keeps URP Particles/Unlit copies in
+    `Art/VFX/Fire` (pack untouched). `Prefabs/VFX/CampfireFire.prefab` = VFX_Fire (x1.25) + a soft smoke column that
+    leans with WorldWind (`Presentation/Lighting/SmokeWindDrift`). `Campfire.prefab` lost the mesh flame
+    (Flame/FlameCore); FireLight, crackle and spit unchanged; the MainMenu diorama copy patched too.
+    **NAV > Visual > Set Up Campfire Fire** (`Editor/FireVfxSetup.cs`, re-runnable). `PlayerBuilding`: particle
+    systems on the build ghost are stopped and hidden, and neither the ghost material nor the demolish tint touches
+    particle renderers.
+-   **Wind** (Vefects Wind VFX URP; developer: all effects, replace the wind sound): `Presentation/Weather/WindEffects`
+    (scene object "WindEffects" in WorldGenTest) - leaves in forest/dense forest/birch grove, petals and grass blades over
+    plains/groves (dry weather), dust motes by day under a clear sky, streaks and trails from wind 0.6+; each follows the
+    camera, turned along `WorldWind.Direction`, emission (rate and bursts) by strength/biome/daylight/rain, particle
+    speed with the wind. Sound: `AmbienceController` plays the pack's two environmental loops by `WorldWind.Strength`
+    instead of the biomes' Nature-Essentials wind (biome Wind Volume still weights it). The pack's loops are mastered
+    ~25 dB louder (-15.9 vs -41.1 dBFS RMS) - after "очень громкий" twice the levels are 0.02 (ordinary biomes, about
+    the old wind) and 0.05 for Mountains/SnowPeaks (`_highWindBiomes`, the developer's 20 % / 50 % ratio). Loops
+    imported as streamed Vorbis. **NAV > Visual > Set Up Wind Effects** (`Editor/WindEffectsSetup.cs`).
+-   **GPU grass** (Aletuno Procedural Grass GPU; developer: adapter, pilot on plains, "Meadow" look). The pack draws on
+    its own baked mesh tiles; `World/Generation/Grass/GpuGrassRenderer` feeds its compute shaders and Grass shader from
+    the generated world: 32 m patches around the camera (one built per frame, nearest first), points on a jittered grid
+    with a stable hash from `TerrainTiles.GpuGrassAt` (the profile's biomes write a density per ground cell instead of
+    terrain detail grass; flowers stay), a 33x33 float height texture per patch (world heights, so the pack's shaders are
+    unchanged), islands of tall grass by noise (second clump), wind from WorldWind, the player pushes grass aside.
+    `GpuGrassProfile` (ScriptableObjects/World/GpuGrassProfile.asset: Plains + BirchGrove, spacing 0.25 m, density x2,
+    75 m) is assigned in DefaultWorldGenerationSettings (`_gpuGrass`; empty = old grass everywhere; off without compute
+    shaders). NAV copies of the pack's demo assets in `Art/Grass` and `ScriptableObjects/World/GpuGrass` (grass 0.3 m,
+    tall 0.55 m, colours matched to the plains ground texture after "не сильно выделялась ... менее редкой ... очень
+    высокая"). **NAV > Visual > Set Up GPU Grass** (`Editor/GpuGrassSetup.cs`). Measured in the editor: ~1.7 M blades in
+    range, frame 10-12 ms either way (GPU culled). World generation v15, node ids and saves unchanged.
+    Pack patches for player builds (editor API in runtime scripts) - see Technical Debt.
+-   **Tanning Rack missing from the hammer menu** (developer: the hints ask for it, it never appears): it costs 8 wood +
+    1 **flint**, and pieces show once every cost item has been held - but flint came only from Flint Deposits, which
+    need a pickaxe, which needs the Leshy's heartwood, while the hints put the rack before the Leshy. Fix (developer:
+    flint lying on the ground with a small chance): `Gameplay/Items/LooseItemVariant` on `Prefabs/World/LooseStone` -
+    ~15 % of loose stones are a flint (stable hash of the position; the spawn list and node ids are untouched).
+    Also the **hint card covered the build menu's top rows** (sorting order 5, same corner): `HintsUI` now fades the
+    card out while any window is open (`PlayerInputHandler.MenuOpen`, class `hint-card--covered`).
+-   **Mined flint fell under the ground** (developer): `ResourceNode.SpawnDrops` put drops at pivot + 0.5 m a metre to
+    the side - with rocks sunk into slopes (2026-11-16) that was often inside the hill or the rock. Drops now start
+    0.3 m above the highest static surface under them (ground or the rock itself); `ItemPickup.SpawnInWorld` gives
+    thrown items continuous-speculative collision.
+Checked in editor Play Mode: fire in the menu (close-up), GPU grass on plains (three styles compared, then tuned),
+wind effects levels by biome, the build menu with the hint card hidden and the Tanning Rack visible.
+Then: 15 of 68 loose stones near the start were flint (nearest 3 m from spawn); 6 forced Flint Deposit drops - 7 items,
+all on the ground (-0.04..+0.44 m). Console clean.
+**Not checked:** a player build; wind sound by ear after the second cut. The packs' demo folders (no NAV asset uses them,
+checked) are still in the project - the developer deletes them by hand: `Assets/ProceduralGrass/Demos`,
+`Assets/TerrainTessellationTools/Demos`, `Assets/Vefects/Wind VFX URP/Demo`, `Assets/Vefects/Wind VFX URP/_ Extra`,
+`Assets/VFXPACK_FIRE_WALLCOEUR/FireVFX.unity` + `FireScene_Volume.asset`.
+
+### v0.1 --- 2026-11-18 (GPU grass in the fog; no glare far away; no edge line)
+
+Developer: "гпу трава на дальних дистанциях не становиться мене видимой (из-за тумана) она сильно отсвечивает".
+Three causes in the pack's Grass shader: no scene fog (AtmosphereFog's RenderSettings ExpSquared fog needs
+`multi_compile_fog` + `MixFog`); past 40-80 m the blades take the ground's normal (`_BlendSurfaceNormalDist*`) and,
+smoothness 0.4 with specular highlights on, mirrored the sun; and the grass simply stopped at the draw distance.
+-   `Shaders/NAVGpuGrass.shader` ("NAV/GpuGrass") - NAV copy of the pack shader, changes marked `NAV:`: scene fog on every
+    output path; smoothness and the extra specular fade out between `_SpecFadeStart` 12 m and `_SpecFadeEnd` 35 m;
+    blades sink into the ground over the last 30 % of the draw distance (`_FadeStart`/`_FadeEnd`, set per patch by
+    `GpuGrassRenderer` from the profile: 52.5 -> 73 m at the 75 m draw distance). The pack shader is untouched.
+-   `Art/Grass/NAV_GpuGrass.mat` uses it; `Editor/GpuGrassSetup` puts it back on re-runs (`UseNavShader`).
+Checked in editor Play Mode (seed 411667802, `Temp/Shots/grassfog_old.png` / `grassfog_new.png` at 08:00 from the forest
+edge, `grassfog_new_1300.png`): the far slopes fade into the haze instead of a bright slab, no line where the grass
+ends. Shader compiles (6 truncation warnings from the pack's own code). Not checked: a build.
+
+### v0.1 --- 2026-11-18 (Report plan step 1-2: biome borders, olive meadow ground, warm morning sky, mossy rocks)
+
+Developer: "давай тогда следовать по плану" (the demo visual/audio report). Hero look (V2) and music (A1) deferred by
+the developer - recorded in DEVELOPMENT_ROADMAP (Final Visuals).
+-   **V5 soft biome borders** (`TerrainTiles.ComputeGround`): the ground layers were one per 2 m cell, so the forest's
+    brown floor stopped dead at the meadow. Each layer's share is now a box blur over ±4 cells (±8 m, two separable
+    passes with running sums - `BlurMargin`), with a margin sampled from the world shape so tile edges don't seam;
+    cliffs blend on top as before. The GPU grass thins towards a non-GPU biome (`TileData.GpuGrassShare`, smoothstep
+    0.45..1). Heights, biomes, node ids and world generation v15 untouched - only the ground's paint and grass.
+-   **V4 meadow ground**: Plains/Grove terrain layers muted from lime to olive (remap min/max -
+    `GpuGrassSetup.TuneMeadowGround`, VegetationSetup uses the same values); GPU grass colours retuned to it. The main
+    menu clearing uses the same layers, so it is more olive too.
+-   **V6 morning sky**: the painted Sunrise sky now gives way to the Day sky over 6:00-10:00
+    (`SkyboxSet._morningExtraHours` = 2.5, was gone by 7:30) and the sky tint keeps a pale warm key at 08:00, neutral
+    from 10:30 (`ConceptLookSetup.WarmMorningSky`, part of NAV > Visual > Apply Concept Look).
+-   **V3 mossy rocks, olive birches** (NAV > Visual > Set Up Mossy Rocks And Birches, `Editor/RockAndBirchLookSetup`):
+    `Shaders/MossyRock.shader` ("NAV/MossyRock": URP lit forward pass with fog/shadows/SH, moss on up-facing faces with a
+    world-noise edge and two greens, the rock darker and cooler; shadow/depth/depth-normals passes from URP Lit) on
+    `Materials/Environment/NAV_MossyRock.mat`, assigned to Prefabs/World/SM_Rocks_03, LooseStone and the menu diorama's
+    boulder (the pack material untouched; stone/flint items stay bare - a flint among mossy stones is easier to spot).
+    `BirchLeaves` olive and matt (the crowns are still faceted - model, not colour).
+Checked in editor Play Mode (seed 411667802, `Temp/Shots/step1_*`, `step2_*`): no line between forest floor and grove,
+olive meadows, pale warm 08:00 sky, dark mossy boulders, olive birches, menu. Console clean. Not checked: a build.
+
+### v0.1 --- 2026-11-18 (Report plan, visuals without new assets: station fires, canopy camera, night, morning mist)
+
+Developer: "Визуал без ассетов".
+-   **V1 station fires** (`Editor/FireVfxSetup`, NAV > Visual > Set Up Campfire Fire now does these too):
+    `Prefabs/VFX/StationFlame.prefab` / `StationSmoke.prefab` (the campfire fire split in two). Forge: a low flame on
+    the coals + chimney smoke (always lit, like its coal light). Bloomery `Working`: mouth flame instead of the mesh drops
+    + shaft smoke. Charcoal kiln `Working`: thick smoke over the mound (embers kept). `NAV_FireSmoke` is now URP
+    Particles/**Lit** - unlit smoke glowed pale at night.
+-   **V10 canopy camera** (`Presentation/Camera/CanopyCameraFade`, added by ThirdPersonCameraController): when the camera
+    is inside a tree's crown (ellipsoid 0.82 of its bounds; trees = ResourceNode or LODGroup roots found by their trunk
+    colliders within 9 m), the tree renders shadows only until the camera leaves - the screen no longer fills with
+    needles. A first version threw NullReferenceException on cached non-trees - fixed.
+-   **V11 night**: fireflies in `WindEffects` (built in code, additive `Art/VFX/Night/NAV_Firefly.mat` with a generated
+    dot): dry nights over meadows and in forests, ~100 blinking dots around the camera. Moon 0.3 -> 0.42, more silver
+    (`ConceptLookSetup.MoonlitNight`).
+-   **V13 morning ground mist** in `WindEffects`: 4:30-9:30, dry; puffs emitted by hand on the ground 20-80 m around the
+    camera and only where the ground is not above the camera's (they gather in hollows), drifting downwind. Texture: a
+    PixelLab fog puff (developer's request; `Art/VFX/Night/MistCloud.png`, softened edge) on `Shaders/SoftMist.shader`
+    ("NAV/SoftMist": simple sun+ambient light, scene fog mixed before an alpha blend, soft against the ground, faded near
+    the camera) - URP's particle shaders blend premultiplied and fogged the clear corners into pale squares.
+-   NavMesh warnings "mesh does not allow read access" (LooseBranch's Stick_3 since 11-14, the flint mesh on loose-stone
+    flints): both FBX imported Read/Write (`WindEffectsSetup.ReadableNavMeshSources`).
+Checked in editor Play Mode (seed 411667802, `Temp/Shots/step3_*`): forge fire at night, fireflies, no glowing smoke,
+camera inside a spruce shows the clearing (the tree's shadow stays), morning mist banks in the valley. Console clean.
+Not checked: a build; the canopy fade's pop when a tree vanishes/returns (no fade, by design for now).
+
+### v0.1 --- 2026-11-18 (TENKOKU Dynamic Sky clouds instead of the Perlin cloud layer)
+
+Developer: "добавил набор ассета на динамичное небо. TENKOKU Dynamic Sky ... Убери нынешние облака (те что с шумом
+перлина) ... должны работать динамичные облака от ассета TENKOKU". The pack (Assets/TENKOKU - DYNAMIC SKY, v1.2.2,
+2019) is built for the built-in pipeline only (its readme: no SRP support; its fog/sun shafts/temporal reprojection are
+OnRenderImage effects) and its TenkokuModule runs the whole sky (time, sun, moon, fog). So only its ray-marched cloud dome
+is used, driven by NAV's own systems:
+-   `Presentation/Lighting/TenkokuClouds` ("TenkokuClouds" in WorldGenTest; NAV > Visual > Set Up Tenkoku Clouds,
+    `Editor/TenkokuCloudsSetup`): the pack's TenkokuDome mesh + TENKOKU/cloud_sphere material, the inputs TenkokuModule
+    would set - sun/moon direction and colour from RenderSettings.sun (DayNightLighting's sun/moon), ambient, Overcast from
+    WeatherSystem (cloud amount, darkness, humidity), drift from WorldWind, Tenkoku's "advanced clouds" sample counts /
+    altitudes / noise (quality 0.6 = its default).
+-   Rendering: ray-marching at full resolution cost too much, so a sky-only camera renders the skybox at 1/4 resolution
+    (`_Tenkoku_SkyTex`, the sky the shader blends its clouds into) and a cloud camera renders skybox + dome (layer 30,
+    `Graphics.RenderMesh` to that camera only) at 1/2 resolution; the main camera shows that as its sky through a Skybox
+    override with `Shaders/ScreenSky.shader` (NAV/ScreenSky: screen-space sample with a small tent blur that hides the
+    cloud shader's dither - Tenkoku hides it with its temporal effect). Measured in the editor: 80 -> 76 fps.
+-   Perlin layer off: FS003SkyboxSet's Cloud Noise cleared (DayNightLighting then sets coverage 0; the texture stays).
+Checked in editor Play Mode: clouds render and thicken with rain, grain softened, console clean. **Open:** the FS003 painted
+skies have clouds painted in, so in clear weather the painted clouds and Tenkoku's mix; menu scene unchanged; not in a build.
+
+### v0.1 --- 2026-11-18 (clean sky under the Tenkoku clouds; clouds bigger and slower)
+
+Developer: "Да, чистое небо" and "сделай их по больше и медленнее, в 4 раза, они очень быстрые".
+-   `Art/Sky/Clean/Clean{night,sunrise,day,sunset,overcast}.png` (1024x512): the FS003 panoramas' colours with the
+    painted clouds removed (per row a low-luminance percentile, smoothed; upper sky flattened to the row's clear colour;
+    night gets fresh stars). `ScriptableObjects/World/CleanSkyboxSet.asset` (a copy of FS003SkyboxSet with these) is
+    WorldGenTest's DayNightLighting sky; TenkokuCloudsSetup assigns it too. FS003SkyboxSet stays (no other users).
+-   `TenkokuClouds`: `_cloudScale` 8 -> 2 (clouds 4x bigger); `_driftSpeed` 0.0016 -> 0.0001 (the scroll is added after
+    the scale, so 4x bigger clouds at the same value would move 4x faster in the sky; 1/16 = 4x slower than before).
+Checked in editor Play Mode at 13:00, 19:20, 23:00: clean sky, big clouds, stars at night. Not checked: rain, a build,
+the menu scene (still FS003 via its own setup).
+Same day, "уменьши скорость облаков ... в 2 раза": `_driftSpeed` 0.0001 -> **0.00005** (script default and scene).
+
+### v0.1 --- 2026-11-18 (Morning mist: 8 cloud shapes; demo build 1.2.5)
+
+Developer: "туманные облака классные но они одинаковые сгенерируй в pixellab еще варианты и добавь их как хаотичный вид",
+then "собери Демо билд версии 1.2.5 (к архиву добавлять его не надо)".
+-   **Mist variants**: 7 PixelLab fog clouds (128 px, two prompts: torn/elongated and flat drifting patches) in
+    `Art/VFX/Night/MistSources/` (MistTorn, MistFlat, MistWisp, MistPuffy, MistSwirl, MistScattered, MistDrift) + the
+    original MistCloud -> `Art/VFX/Night/MistClouds.png`, a 4x2 atlas of 256-px tiles (NAV > Visual > **Build Mist Cloud
+    Atlas**, `WindEffectsSetup.BuildMistAtlas`: the PixelLab sprites scaled up, lifted 40 % toward white, blurred twice
+    premultiplied, faded to clear over the last 20 px of each tile; no mipmaps). `NAV_GroundMist.mat` uses the atlas when it
+    exists. `WindEffects._mistSheetTiles` (4x2, set by Set Up Wind Effects; 1x1 = one cloud as before): the GroundMist
+    particles get a Texture Sheet Animation with a random start tile held for the whole life.
+-   **Player-build compile fix**: the 2026-11-18 `#if UNITY_EDITOR` wrap of the pack's `MeshToTerrainTiles.cs` also hid
+    `TextureInfo`, which the runtime `TerrainTessellationTools/.../PropertyBlockTextureSetter.cs` uses - the first build
+    failed (CS0246). `TextureInfo` now sits outside the editor-only block (UnityEngine types fully qualified).
+-   **Build**: `PlayerSettings.bundleVersion` 1.2.4.a -> **1.2.5** (developer's number). DemoConfig on for the build only,
+    off again after (checked in the .asset). `Builds/NAV_v1.2.5_Demo/NAV.exe` (MainMenu + WorldGenTest, Win64, Release):
+    succeeded, no errors in the console, 462 MB on disk (includes `NAV_BurstDebugInformation_DoNotShip`). **No archive**
+    (developer). Smoke test (`-navSmokeTest`, 1280x720, GTX 1660): **0 fails**, no exceptions in the log - world in 4.1 s,
+    166 fps idle / 178 travelling, craft, workbench under a roof, eat, death -> gravestone with 13 stacks, respawn, save,
+    sunset and night campfire shots; menu shows v1.2.5 and no multiplayer button. The run played the selected character
+    **"Kikai"** (`8257f7f4-...`): his profile now holds the smoke run's state (1 flint, discovered hammer/axe/pickaxe) - his
+    state before the run could not be recovered (the .bak is from the same run). Test saves (SmokeTest + four "New World"
+    saves from the editor Play Mode checks today, 21:13-21:23) moved out of Saves to the session scratchpad; the
+    developer's cb67a350 left.
+Checked in editor Play Mode at 06:30: mist puffs of different shapes in the hollows, no squares. Not checked: the mist in
+the build by eye (the smoke run's shots are at sunset/night), rain with the Tenkoku clouds.

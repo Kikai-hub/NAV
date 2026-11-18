@@ -41,6 +41,8 @@ namespace NAV.Editor
             WarmMorningAmbient();
             ThickenMorningHaze();
             LongerMorningGold();
+            WarmMorningSky();
+            MoonlitNight();
             DenserVegetation();
             AssetDatabase.SaveAssets();
             Debug.Log("ConceptLookSetup: done. Save the scene if the haze changed (WorldGenTest).");
@@ -180,6 +182,71 @@ namespace NAV.Editor
             serialized.FindProperty("_morningGoldenSpan").floatValue = 4.5f;
             serialized.ApplyModifiedProperties();
             EditorSceneManager.MarkSceneDirty(grading.gameObject.scene);
+        }
+
+        /// <summary>2026-11-18 (report V6): at 08:00 the sky was already the saturated blue noon sky,
+        /// the concept's is pale and warm. The painted Sunrise sky now gives way to the Day sky over
+        /// 6:00-10:00 (SkyboxSet._morningExtraHours), and the sky tint keeps a warm, pale key at 08:00
+        /// and turns neutral only at 10:30 (it was neutral from ~08:40).</summary>
+        private static void WarmMorningSky()
+        {
+            var sky = AssetDatabase.LoadAssetAtPath<SkyboxSet>("Assets/NAV/ScriptableObjects/World/FS003SkyboxSet.asset");
+            if (sky != null)
+            {
+                var skySo = new SerializedObject(sky);
+                skySo.FindProperty("_morningExtraHours").floatValue = 2.5f;
+                skySo.ApplyModifiedPropertiesWithoutUndo();
+            }
+            else
+            {
+                Debug.LogError("ConceptLookSetup: FS003SkyboxSet not found - the morning sky was not changed.");
+            }
+
+            var time = AssetDatabase.LoadAssetAtPath<ScriptableObject>(TimeSettingsPath);
+            if (time == null)
+            {
+                return;
+            }
+
+            var timeSo = new SerializedObject(time);
+            SerializedProperty tint = timeSo.FindProperty("_skyTint");
+            if (tint == null)
+            {
+                Debug.LogError("ConceptLookSetup: TimeOfDaySettings has no _skyTint.");
+                return;
+            }
+
+            Color night = new(0.3f, 0.36f, 0.6f);
+            var gradient = new Gradient();
+            gradient.SetKeys(new[]
+            {
+                new GradientColorKey(night, 0f),
+                new GradientColorKey(night, 5.04f / 24f),
+                new GradientColorKey(new Color(0.75f, 0.55f, 0.5f), 6.48f / 24f),
+                new GradientColorKey(new Color(0.66f, 0.57f, 0.48f), 8f / 24f),   // pale warm morning
+                new GradientColorKey(new Color(0.5f, 0.5f, 0.5f), 10.5f / 24f),    // neutral day
+                new GradientColorKey(new Color(0.5f, 0.5f, 0.5f), 18f / 24f),
+                new GradientColorKey(new Color(0.8f, 0.5f, 0.4f), 19.92f / 24f),
+                new GradientColorKey(night, 21.12f / 24f),
+            }, new[] { new GradientAlphaKey(1f, 0f), new GradientAlphaKey(1f, 1f) });
+            tint.gradientValue = gradient;
+            timeSo.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>2026-11-18 (report V11): the night was a flat blue - the moon (the same directional
+        /// light) a little brighter and more silver, so it casts readable shadows and edges.</summary>
+        private static void MoonlitNight()
+        {
+            var time = AssetDatabase.LoadAssetAtPath<ScriptableObject>(TimeSettingsPath);
+            if (time == null)
+            {
+                return;
+            }
+
+            var so = new SerializedObject(time);
+            so.FindProperty("_moonIntensity").floatValue = 0.42f;
+            so.FindProperty("_moonColor").colorValue = new Color(0.62f, 0.7f, 0.95f);
+            so.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void DenserVegetation()

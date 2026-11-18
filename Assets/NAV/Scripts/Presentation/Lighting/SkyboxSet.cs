@@ -42,6 +42,8 @@ namespace NAV.Presentation.Lighting
         [SerializeField] private SkyPhase _sunset = new();
         [Tooltip("Hours each fade takes: Night->Sunrise ends at sunrise, Sunrise->Day starts there; Day->Sunset ends at sunset, Sunset->Night starts there.")]
         [SerializeField, Range(0.25f, 4f)] private float _transitionHours = 1.5f;
+        [Tooltip("Extra hours the Sunrise sky takes to give way to the Day sky (2026-11-18: the 08:00 sky was already the blue noon one, the concept art's morning is warm and pale - like DayNightGrading's long morning golden span).")]
+        [SerializeField, Range(0f, 5f)] private float _morningExtraHours;
 
         [Header("Weather")]
         [Tooltip("Overcast/rainy sky the weather fades towards (by WeatherDefinition.Overcast).")]
@@ -129,10 +131,12 @@ namespace NAV.Presentation.Lighting
             float nightLength = 24f - dayLength;
             // Keeps the six keys in order even for very short days or nights.
             float d = Mathf.Min(_transitionHours, dayLength * 0.5f, nightLength * 0.5f);
+            // The long morning: Sunrise -> Day ends later, never past the start of the evening fade.
+            float morning = Mathf.Clamp(_morningExtraHours, 0f, Mathf.Max(0f, dayLength - 2f * d - 0.1f));
 
             Span<float> hours = stackalloc float[]
             {
-                sunriseHour - d, sunriseHour, sunriseHour + d,
+                sunriseHour - d, sunriseHour, sunriseHour + d + morning,
                 sunsetHour - d, sunsetHour, sunsetHour + d,
             };
             a = _night;

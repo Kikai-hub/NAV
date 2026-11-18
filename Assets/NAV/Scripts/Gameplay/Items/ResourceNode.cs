@@ -294,12 +294,43 @@ namespace NAV.Gameplay.Items
                 }
 
                 Vector2 offset = Random.insideUnitCircle * _dropScatterRadius;
-                Vector3 spawnPosition = transform.position + new Vector3(offset.x, 0.5f, offset.y);
+                Vector3 spawnPosition = AboveSurface(transform.position + new Vector3(offset.x, 0.5f, offset.y));
                 Vector3 outward = new Vector3(offset.x, 0f, offset.y);
                 Vector3 impulse = (outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.forward) * _dropScatterForce + Vector3.up * _dropUpwardForce;
 
                 ItemPickup.SpawnInWorld(drop.Item, drop.Amount, spawnPosition, Quaternion.identity, impulse);
             }
+        }
+
+        /// <summary>The drop point raised above whatever solid, static surface is under it (the
+        /// ground or the node's own rock). Rocks and ore lie sunk into slopes since 2026-11-16, so
+        /// "pivot + 0.5 m" a metre to the side was often inside the hill or the rock, and the item
+        /// fell out under the ground (flint, 2026-11-18).</summary>
+        private static Vector3 AboveSurface(Vector3 point)
+        {
+            const float Clearance = 0.3f;
+            Vector3 from = point + Vector3.up * 4f;
+            float best = float.MinValue;
+            RaycastHit[] hits = Physics.RaycastAll(from, Vector3.down, 12f, ~0, QueryTriggerInteraction.Ignore);
+            foreach (RaycastHit hit in hits)
+            {
+                if (hit.collider is CharacterController)
+                {
+                    continue; // the player standing next to it
+                }
+
+                if (hit.collider.attachedRigidbody == null || hit.collider.attachedRigidbody.isKinematic)
+                {
+                    best = Mathf.Max(best, hit.point.y);
+                }
+            }
+
+            if (best > float.MinValue && point.y < best + Clearance)
+            {
+                point.y = best + Clearance;
+            }
+
+            return point;
         }
 
         private static void SetLayerRecursively(Transform root, int layer)

@@ -44,6 +44,7 @@ namespace NAV.UI
         private PlayerBuilding _building;
         private PlayerFood _food;
         private InputActionAsset _actions;
+        private PlayerInputHandler _input;
         private Vector3 _start; // where the player was at the last check
         private float _walked;
 
@@ -100,6 +101,7 @@ namespace NAV.UI
             _building = Find<PlayerBuilding>();
             _food = Find<PlayerFood>();
             var input = Find<PlayerInputHandler>();
+            _input = input;
             _actions = input != null ? input.Actions : null;
 
             var document = gameObject.AddComponent<UIDocument>();
@@ -245,6 +247,11 @@ namespace NAV.UI
             {
                 return;
             }
+
+            // The card sits on top of the left-hand windows (it covered the first two rows of the
+            // build menu - the Tanning Rack among them, 2026-11-18): it steps aside while any
+            // window is open (build menu, inventory, crafting, map, pause...).
+            _card.EnableInClassList("hint-card--covered", _input != null && _input.MenuOpen);
 
             bool enabledInSettings = GameSettings.Current.ShowHints;
             if (!enabledInSettings)

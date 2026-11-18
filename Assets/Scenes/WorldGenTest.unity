@@ -290,7 +290,7 @@ MonoBehaviour:
   _sun: {fileID: 410087040}
   _weather: {fileID: 582060415}
   _weatherSkyboxShader: {fileID: 4800000, guid: 6b18a05982eaab8468cf9640dc84ebb0, type: 3}
-  _skyboxSet: {fileID: 11400000, guid: 876d6b4f890800141b09c8d2e355a0e0, type: 2}
+  _skyboxSet: {fileID: 11400000, guid: b918fd17c3c6af4479c4007597ace4f0, type: 2}
   _panoramicBlendShader: {fileID: 4800000, guid: 2d2f2d23208aa1c45bb15009938671d8, type: 3}
 --- !u!114 &125577333
 MonoBehaviour:
@@ -2121,6 +2121,15 @@ MonoBehaviour:
   _heavyRain: {fileID: 8300000, guid: 3a9e52985b9e3c54c9979718b76095ac, type: 3}
   _heavyRainRate: 4000
   _rainVolume: 0.7
+  _calmWind: {fileID: 8300000, guid: 1c27f3017b620224588fc52e67eaecbf, type: 3}
+  _strongWind: {fileID: 8300000, guid: e50c0f9830b7b9d4e8011e40648842a6, type: 3}
+  _worldWindVolume: 0.02
+  _highWindBiomes:
+  - {fileID: 11400000, guid: 8d8f0bdd8cc522b46986b8dde28e5236, type: 2}
+  - {fileID: 11400000, guid: e5bfdd4f969fed246a4d7f19e3a21ae3, type: 2}
+  _highWindVolume: 0.05
+  _calmWindFull: 0.4
+  _strongWindRange: {x: 0.55, y: 1.2}
   _sampleRadius: 30
   _indoorFactor: 0.45
 --- !u!4 &613919652
@@ -2769,6 +2778,62 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 1355578104}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &888550694
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 888550696}
+  - component: {fileID: 888550695}
+  m_Layer: 0
+  m_Name: TenkokuClouds
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &888550695
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888550694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b4833ceef5209c149a61fd49e776e849, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Lighting.TenkokuClouds
+  _domeMesh: {fileID: 4300002, guid: 73c1cf5d36c80ad4884916bed041d428, type: 3}
+  _cloudMaterial: {fileID: 2100000, guid: 1df48e4f275508f4583050a619c2d414, type: 2}
+  _screenSkyMaterial: {fileID: 2100000, guid: 3b60ee4eb2fecbd48a10418102e7490c, type: 2}
+  _resolution: 0.5
+  _quality: 0.6
+  _cumulus: {x: 0.35, y: 0.9}
+  _cirrus: 0.35
+  _altoStratus: 0.15
+  _cloudScale: 2
+  _driftSpeed: 0.00005
+  _brightness: 1
+  _weather: {fileID: 0}
+--- !u!4 &888550696
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 888550694}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &889813760 stripped
 Transform:
@@ -3548,7 +3613,6 @@ MonoBehaviour:
   _inventory: {fileID: 1082341852}
   _gravestonePrefab: {fileID: 5340976678533722809, guid: 91cc70a9fc8de854f805ee1f8ad83f10, type: 3}
   _building: {fileID: 1082341854}
-  _gravestoneOffset: 1
 --- !u!114 &1082341858
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -4480,6 +4544,104 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 986018133}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &1408649294
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1408649296}
+  - component: {fileID: 1408649295}
+  m_Layer: 0
+  m_Name: WindEffects
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1408649295
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1408649294}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12021d5d871042c48818cecdd300e696, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Weather.WindEffects
+  _effects:
+  - Kind: 0
+    Prefab: {fileID: 6496920864814592098, guid: 90abf4d647717ac4eafcb0ed2b985749, type: 3}
+    RateScale: 1
+    Height: 2.5
+  - Kind: 0
+    Prefab: {fileID: 6496920864814592098, guid: 944c4d57acc8af2409401a576cacc483, type: 3}
+    RateScale: 0.6
+    Height: 4
+  - Kind: 1
+    Prefab: {fileID: 2074528935927037440, guid: 4bfc7bb8dbf19f34a8020f0f45d1c88e, type: 3}
+    RateScale: 0.8
+    Height: 1.5
+  - Kind: 1
+    Prefab: {fileID: 1921079115439858272, guid: 49e7b56fcf5175043b8a8ac0abeb2d2d, type: 3}
+    RateScale: 0.25
+    Height: 1.5
+  - Kind: 2
+    Prefab: {fileID: 5627696518775099638, guid: 2b9690e13d0c86840b695d2cc5420291, type: 3}
+    RateScale: 0.5
+    Height: 2
+  - Kind: 3
+    Prefab: {fileID: 8239912526358531115, guid: a42411a1dd2eafb48b382eabc15f9cb4, type: 3}
+    RateScale: 1
+    Height: 5
+  - Kind: 3
+    Prefab: {fileID: 4683849804331954680, guid: 18ad69c0c434a7b4babaaf57f515e746, type: 3}
+    RateScale: 1
+    Height: 2
+  _forestBiomes:
+  - {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+  - {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+  - {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+  _meadowBiomes:
+  - {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+  - {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+  _debrisFullAt: 0.8
+  _streaksRange: {x: 0.6, y: 1.2}
+  _speedRange: {x: 0.5, y: 1.6}
+  _wetRainRate: 500
+  _fireflyMaterial: {fileID: 2100000, guid: 9a8b97e3fffae4545a2d68db0135b533, type: 2}
+  _fireflyRate: 18
+  _fireflyColor: {r: 2.2, g: 2, b: 0.8, a: 1}
+  _mistMaterial: {fileID: 2100000, guid: 9c39443ae13727f4f906ceefe53e97fe, type: 2}
+  _mistSheetTiles: {x: 4, y: 2}
+  _mistRate: 5
+  _mistRing: {x: 20, y: 80}
+  _mistMaxRise: 1.5
+  _mistHours: {x: 4.5, y: 9.5}
+  _mistColor: {r: 0.93, g: 0.92, b: 0.9, a: 0.22}
+  _worldGenerator: {fileID: 0}
+  _clock: {fileID: 0}
+  _weather: {fileID: 0}
+  _listener: {fileID: 0}
+--- !u!4 &1408649296
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1408649294}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1410302629
 GameObject:
@@ -5824,3 +5986,5 @@ SceneRoots:
   - {fileID: 761248604}
   - {fileID: 1921824845}
   - {fileID: 1741912007}
+  - {fileID: 1408649296}
+  - {fileID: 888550696}

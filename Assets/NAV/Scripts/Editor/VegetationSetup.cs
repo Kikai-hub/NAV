@@ -884,8 +884,10 @@ namespace NAV.Editor
                 layer = AssetDatabase.LoadAssetAtPath<TerrainLayer>(GroveLayerPath);
             }
 
-            // Sunnier, yellower than the meadow - a birch grove is light.
-            layer.diffuseRemapMax = new Vector4(0.86f, 0.88f, 0.6f, 1f);
+            // Sunnier, yellower than the meadow - a birch grove is light. Since 2026-11-18 muted
+            // towards olive under the GPU grass - the same values as GpuGrassSetup.TuneMeadowGround.
+            layer.diffuseRemapMin = GpuGrassSetup.GroveGroundMin;
+            layer.diffuseRemapMax = GpuGrassSetup.GroveGroundMax;
             EditorUtility.SetDirty(layer);
             return layer;
         }

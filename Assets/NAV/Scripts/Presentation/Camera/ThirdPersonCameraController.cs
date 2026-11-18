@@ -81,6 +81,12 @@ namespace NAV.Presentation.Camera
                 _pitch = NormalizePitch(initialEuler.x);
                 _yaw = initialEuler.y;
             }
+
+            // Trees the camera ends up inside are drawn as shadow only (2026-11-18).
+            if (GetComponent<CanopyCameraFade>() == null)
+            {
+                gameObject.AddComponent<CanopyCameraFade>();
+            }
         }
 
         private void OnEnable()

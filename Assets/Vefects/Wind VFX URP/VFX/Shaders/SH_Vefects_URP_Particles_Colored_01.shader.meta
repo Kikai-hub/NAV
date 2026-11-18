@@ -1,0 +1,19 @@
+fileFormatVersion: 2
+guid: d635fecedbcfbd842aa169bececddf5c
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures:
+  - _MainTexture: {fileID: 2800000, guid: b6b12a7791392e34e825bbef9aa4bb9e, type: 3}
+  - _MainTexture1: {fileID: 2800000, guid: 2fe9887aabcb1b541893439f7bad5b3f, type: 3}
+  - _MaskTexture: {fileID: 2800000, guid: dbfc2dd231a7b6c4b9f195e0aa0d47bf, type: 3}
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 398182
+  packageName: Wind VFX - URP
+  packageVersion: 1.0
+  assetPath: Assets/Vefects/Wind VFX URP/VFX/Shaders/SH_Vefects_URP_Particles_Colored_01.shader
+  uploadId: 971876

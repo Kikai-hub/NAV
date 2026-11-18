@@ -21,6 +21,12 @@
     translate: 0 0;
 }
 
+/* A window is open (build menu, inventory, crafting...): the card would cover it. Must stay after
+   .hint-card--shown so it wins. */
+.hint-card--covered {
+    opacity: 0;
+}
+
 .hint-card__header {
     flex-direction: row;
     justify-content: space-between;

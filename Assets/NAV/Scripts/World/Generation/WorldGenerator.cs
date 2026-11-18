@@ -129,6 +129,43 @@ namespace NAV.World.Generation
         /// <summary>Ground height (world Y) at a point - the same surface the terrain tiles show.</summary>
         public float GroundHeight(float x, float z) => _tiles != null ? _tiles.HeightAt(x, z) : SeaLevel;
 
+        /// <summary>GPU grass density (0..1) at a point; -1 while its terrain tile isn't computed yet.</summary>
+        public float GpuGrassAt(float x, float z) => _tiles != null ? _tiles.GpuGrassAt(x, z) : -1f;
+
+        /// <summary>Starts (or restarts) the GPU grass for this world when the settings have a valid
+        /// profile and the GPU runs compute shaders; returns its biomes (null = detail grass everywhere).</summary>
+        private HashSet<BiomeDefinition> SetUpGpuGrass(int seed)
+        {
+            Grass.GpuGrassProfile profile = _settings.GpuGrass;
+            var renderer = GetComponent<Grass.GpuGrassRenderer>();
+            if (profile == null || !Application.isPlaying)
+            {
+                if (renderer != null) renderer.enabled = false;
+                return null;
+            }
+
+            if (!SystemInfo.supportsComputeShaders)
+            {
+                Debug.LogWarning($"{nameof(WorldGenerator)}: this GPU has no compute shaders - GPU grass is off, terrain grass is used.");
+                return null;
+            }
+
+            if (!profile.IsValid(out string problem))
+            {
+                Debug.LogError($"{nameof(WorldGenerator)}: GPU grass profile '{profile.name}' can't be used - {problem}. Terrain grass is used.", profile);
+                return null;
+            }
+
+            if (renderer == null)
+            {
+                renderer = gameObject.AddComponent<Grass.GpuGrassRenderer>();
+            }
+
+            renderer.enabled = true;
+            renderer.Begin(this, profile, seed);
+            return new HashSet<BiomeDefinition>(profile.Biomes);
+        }
+
         /// <summary>Returns the position raised onto the ground if it's below it, else unchanged.
         /// Used when a save from an older world generation (see SaveSystem.WorldGenerationVersion)
         /// is loaded and the ground may have moved up.</summary>
@@ -208,7 +245,8 @@ namespace NAV.World.Generation
 
             _tiles?.Clear();
             BuildDetailPrototypes(out DetailPrototype[] prototypes, out bool[] isFlower);
-            _tiles = new TerrainTiles(_shape, seed, _terrain, _settings.TileBaseData, _tileContainer, prototypes, isFlower, _settings.DetailDistance);
+            HashSet<BiomeDefinition> gpuGrassBiomes = SetUpGpuGrass(seed);
+            _tiles = new TerrainTiles(_shape, seed, _terrain, _settings.TileBaseData, _tileContainer, prototypes, isFlower, _settings.DetailDistance, gpuGrassBiomes);
 
             ClearSpawned(_spawnedCreatures);
             PrepareChunks(seed, depletedResourceIds);

@@ -353,6 +353,14 @@ unlock.
     hammer) vs a mix
 -   [ ] Sky polish (Phase 10), atmospheric content, final models/VFX,
     animation polish
+-   [ ] **Deferred by the developer (2026-11-18, demo visual/audio report):**
+    -   V2 hero look - linen shirt with red embroidery, 2-3 haircuts, beards
+        (models: developer decides; slot them into
+        `Resources/CharacterAppearanceCatalog`, see `CHARACTER_CREATION_PLAN.md`);
+    -   A1 music - menu, day, night, Leshy fight, end of demo + a
+        `MusicController` (the Music volume slider is still unconnected);
+    -   birch crowns: the low-poly faceted model (recoloured olive on
+        2026-11-18, shape unchanged) - a rounder model if the style needs it.
 
 ------------------------------------------------------------------------
 

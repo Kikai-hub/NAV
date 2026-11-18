@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8816f11f4540da64c95065a307d67cad, type: 3}
+  m_Name: NAV_GrassBase
+  m_EditorClassIdentifier: 
+  height: 0.3
+  heightRandom: 0.15
+  width: 0.03
+  widthRandom: 0.01
+  tilt: 0.1
+  tiltRandom: 0.4
+  bend: 0.05
+  bendRandom: 0.01
+  moveToCenter: 0
+  pointInSameDirection: 0
+  pointInSameDirectionAngle: 0
+  pointInSameDirectionRelativeCenter: 0
+  pointInSameDirectionAngleRelativeCenter: 0

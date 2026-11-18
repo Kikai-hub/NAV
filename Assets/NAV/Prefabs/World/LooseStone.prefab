@@ -15,6 +15,7 @@ GameObject:
   - component: {fileID: 7049685352837953810}
   - component: {fileID: 6014032691374761454}
   - component: {fileID: 7475794135260509010}
+  - component: {fileID: 1695438690180644390}
   m_Layer: 0
   m_Name: LooseStone
   m_TagString: Untagged
@@ -70,7 +71,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 76a5c01805e5cb24cbc1bb6535f6fec7, type: 2}
+  - {fileID: 2100000, guid: 286cbb49ece06c24389cdfdeef00bc8e, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -177,3 +178,20 @@ MonoBehaviour:
   m_IgnoreFromBuild: 1
   m_ApplyToChildren: 1
   m_AffectedAgents: ffffffff
+--- !u!114 &1695438690180644390
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7000480892539141789}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c45020f1f0cf55f4c8d32c6264e6caa1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.LooseItemVariant
+  _item: {fileID: 11400000, guid: 526d81ff74ff535a262361beef16f23f, type: 2}
+  _quantity: 1
+  _chance: 0.15
+  _scale: 0.8
+  _rotation: {x: 80, y: 0, z: 0}

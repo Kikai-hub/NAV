@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3ed871cd85b89054e99f374d53b1ce7f, type: 3}
+  m_Name: GpuGrassProfile
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.Grass.GpuGrassProfile
+  _biomes:
+  - {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+  - {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+  _decoration: {fileID: 11400000, guid: e2815eb3fac8cfd45b09d57eb214b8f7, type: 2}
+  _baseClump: {fileID: 11400000, guid: c8786cdf031f866449fba63c94ab0e2e, type: 2}
+  _tallClump: {fileID: 11400000, guid: c883711139b08614bad81c72dde88df8, type: 2}
+  _spacing: 0.25
+  _jitter: 0.8
+  _densityScale: 2
+  _tallNoiseScale: 14
+  _tallRange: {x: 0.55, y: 0.8}
+  _drawDistance: 75
+  _thinningDistance: 40
+  _thinningEvery: 2
+  _windTexture: {fileID: 2800000, guid: 5898b7014921dc842bf1044dbefda7e5, type: 3}
+  _windTextureScale: 70
+  _windScroll: 0.06
+  _playerPushRadius: 0.9
+  _playerPushForce: 1.2

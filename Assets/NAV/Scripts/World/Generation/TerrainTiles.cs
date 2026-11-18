@@ -33,6 +33,8 @@ namespace NAV.World.Generation
         private const float GrassReferenceCell = 1000f / 512f;
         private const float GrassPatchScale = 32f;
         private const int DetailSalt = 301;
+        // Biome borders blend over ±4 ground cells (±8 m) - see ComputeGround.
+        private const int BorderBlendCells = 4;
         private const int MaxAppliesPerFrame = 1;
         private const int MaxRemovalsPerFrame = 1;
 
@@ -54,9 +56,17 @@ namespace NAV.World.Generation
             public int[][,] Details;
             // Per ground cell, 0..1: how much bare rock the slope shows (v15 cliffs).
             public float[] Rock;
+            // Per ground cell, 0..1: GPU grass density (biomes drawn by GpuGrassRenderer instead of
+            // detail grass); null when the tile has none.
+            public float[] GpuGrass;
+            // Per ground cell, 0..1: how much of the area around is a GPU-grass biome - the grass
+            // thins out towards a border instead of stopping at it.
+            public float[] GpuGrassShare;
         }
 
         private readonly HybridWorldShape _shape;
+        // Biomes whose grass GpuGrassRenderer draws (read-only, also read on worker threads).
+        private readonly ISet<BiomeDefinition> _gpuGrassBiomes;
         private readonly int _seed;
         private readonly Terrain _template;
         private readonly TerrainData _baseData;
@@ -72,8 +82,9 @@ namespace NAV.World.Generation
         private readonly List<Vector2Int> _remove = new();
 
         public TerrainTiles(HybridWorldShape shape, int seed, Terrain template, TerrainData baseData, Transform parent,
-            DetailPrototype[] detailPrototypes, bool[] isFlower, float detailDistance)
+            DetailPrototype[] detailPrototypes, bool[] isFlower, float detailDistance, ISet<BiomeDefinition> gpuGrassBiomes = null)
         {
+            _gpuGrassBiomes = gpuGrassBiomes != null && gpuGrassBiomes.Count > 0 ? gpuGrassBiomes : null;
             _shape = shape;
             _seed = seed;
             _template = template;
@@ -240,6 +251,27 @@ namespace NAV.World.Generation
             return Mathf.Max(height, BaseY);
         }
 
+        /// <summary>GPU grass density (0..1) of the ground cell at a point; -1 while the tile isn't
+        /// computed yet (ask again later), 0 where there is none.</summary>
+        public float GpuGrassAt(float x, float z)
+        {
+            Vector2Int key = KeyAt(x, z);
+            TileData data = DataAt(key);
+            if (data == null)
+            {
+                return -1f;
+            }
+
+            if (data.GpuGrass == null)
+            {
+                return 0f;
+            }
+
+            int ix = Mathf.Clamp(Mathf.FloorToInt((x - key.x * TileSize) / GroundCellSize), 0, GroundResolution - 1);
+            int iz = Mathf.Clamp(Mathf.FloorToInt((z - key.y * TileSize) / GroundCellSize), 0, GroundResolution - 1);
+            return data.GpuGrass[iz * GroundResolution + ix];
+        }
+
         /// <summary>The biome at a point: the nearest sample of its tile, else the shape's.</summary>
         public BiomeDefinition BiomeAt(float x, float z)
         {
@@ -394,14 +426,15 @@ namespace NAV.World.Generation
                 }
             }
 
-            ComputeGround(data);
+            ComputeGround(data, originX, originZ);
             ComputeDetails(data, key, originX, originZ);
             return data;
         }
 
-        // One ground layer per cell (the biome's), only the layers this tile uses; steep cells blend
-        // into the cliff layer (bare rock on any biome's slopes, v15).
-        private void ComputeGround(TileData data)
+        // The biome's ground layer per cell, blended with the neighbouring biomes' over the borders
+        // (BorderBlendCells), only the layers this tile uses; steep cells blend into the cliff layer
+        // (bare rock on any biome's slopes, v15). Heights and biomes are not touched.
+        private void ComputeGround(TileData data, float originX, float originZ)
         {
             const int g = GroundResolution;
             var layers = new List<TerrainLayer>();
@@ -439,42 +472,64 @@ namespace NAV.World.Generation
                     data.Rock = null;
                 }
             }
-            for (int z = 0; z < g; z++)
+            // The biome of every cell plus a margin of BorderBlendCells around the tile (from the
+            // shape there), so the blend below runs across tile edges without seams.
+            const int r = BorderBlendCells;
+            const int e = g + 2 * r;
+            var extLayer = new int[e * e];
+            float[] extGpu = _gpuGrassBiomes != null ? new float[e * e] : null;
+            for (int ez = 0; ez < e; ez++)
             {
-                for (int x = 0; x < g; x++)
+                for (int ex = 0; ex < e; ex++)
                 {
-                    BiomeDefinition biome = data.Biomes[z * HeightResolution + x];
-                    TerrainLayer layer = biome is null ? null : biome.TerrainLayer;
-                    if (layer is null)
+                    int x = ex - r;
+                    int z = ez - r;
+                    BiomeDefinition biome = x >= 0 && x < g && z >= 0 && z < g
+                        ? data.Biomes[z * HeightResolution + x]
+                        : _shape.Sample(originX + x * CellSize, originZ + z * CellSize).Biome;
+                    int index = LayerIndex(layers, biome is null ? null : biome.TerrainLayer);
+                    extLayer[ez * e + ex] = index;
+                    if (x >= 0 && x < g && z >= 0 && z < g)
                     {
-                        cellLayer[z * g + x] = -1;
-                        continue;
+                        cellLayer[z * g + x] = index;
                     }
 
-                    int index = -1;
-                    for (int l = 0; l < layers.Count; l++)
+                    if (extGpu != null && !(biome is null) && _gpuGrassBiomes.Contains(biome))
                     {
-                        if (ReferenceEquals(layers[l], layer))
-                        {
-                            index = l;
-                            break;
-                        }
+                        extGpu[ez * e + ex] = 1f;
                     }
-
-                    if (index < 0)
-                    {
-                        layers.Add(layer);
-                        index = layers.Count - 1;
-                    }
-
-                    cellLayer[z * g + x] = index;
                 }
             }
 
             data.Layers = layers.ToArray();
+            if (extGpu != null)
+            {
+                data.GpuGrassShare = BlurMargin(extGpu, g, r);
+            }
+
             if (layers.Count == 0)
             {
                 return;
+            }
+
+            // Biome borders blend over ~2*r cells (2026-11-18, developer's "мягкие границы лес ↔
+            // равнина" - the forest's brown floor used to stop dead at the meadow): each layer's
+            // share of the cells around, a box blur of the one-layer-per-cell map.
+            var shares = new float[layers.Count][];
+            var indicator = new float[e * e];
+            for (int l = 0; l < layers.Count; l++)
+            {
+                if (l == cliffIndex && !System.Array.Exists(extLayer, i => i == cliffIndex))
+                {
+                    continue; // the cliff layer only comes from slopes here
+                }
+
+                for (int i = 0; i < indicator.Length; i++)
+                {
+                    indicator[i] = extLayer[i] == l ? 1f : 0f;
+                }
+
+                shares[l] = BlurMargin(indicator, g, r);
             }
 
             data.Alphamap = new float[g, g, layers.Count];
@@ -490,13 +545,99 @@ namespace NAV.World.Generation
                         rock = 1f;
                     }
 
-                    data.Alphamap[z, x, own] += 1f - rock;
+                    float total = 0f;
+                    for (int l = 0; l < layers.Count; l++)
+                    {
+                        total += shares[l] != null ? shares[l][cell] : 0f;
+                    }
+
+                    if (total <= 0f)
+                    {
+                        data.Alphamap[z, x, own] += 1f - rock;
+                    }
+                    else
+                    {
+                        for (int l = 0; l < layers.Count; l++)
+                        {
+                            if (shares[l] != null)
+                            {
+                                data.Alphamap[z, x, l] += shares[l][cell] / total * (1f - rock);
+                            }
+                        }
+                    }
+
                     if (cliffIndex >= 0)
                     {
                         data.Alphamap[z, x, cliffIndex] += rock;
                     }
                 }
             }
+        }
+
+        private static int LayerIndex(List<TerrainLayer> layers, TerrainLayer layer)
+        {
+            if (layer is null)
+            {
+                return -1;
+            }
+
+            for (int l = 0; l < layers.Count; l++)
+            {
+                if (ReferenceEquals(layers[l], layer))
+                {
+                    return l;
+                }
+            }
+
+            layers.Add(layer);
+            return layers.Count - 1;
+        }
+
+        /// <summary>Box blur (2r+1 cells each way, two separable passes with running sums) of a
+        /// (g+2r)² map with a margin of r around the tile, returning the tile's g² cells.</summary>
+        private static float[] BlurMargin(float[] ext, int g, int r)
+        {
+            int e = g + 2 * r;
+            float window = 2 * r + 1;
+            var rows = new float[e * g]; // horizontal pass: every margin row, the tile's columns
+            for (int z = 0; z < e; z++)
+            {
+                float sum = 0f;
+                for (int x = 0; x < window; x++)
+                {
+                    sum += ext[z * e + x];
+                }
+
+                for (int x = 0; x < g; x++)
+                {
+                    rows[z * g + x] = sum / window;
+                    if (x + 1 < g)
+                    {
+                        sum += ext[z * e + x + 2 * r + 1] - ext[z * e + x];
+                    }
+                }
+            }
+
+            var result = new float[g * g];
+            for (int x = 0; x < g; x++)
+            {
+                float sum = 0f;
+                for (int z = 0; z < window; z++)
+                {
+                    sum += rows[z * g + x];
+                }
+
+                for (int z = 0; z < g; z++)
+                {
+                    result[z * g + x] = sum / window;
+                    if (z + 1 < g)
+                    {
+                        sum += rows[(z + 2 * r + 1) * g + x] - rows[z * g + x];
+                    }
+                }
+            }
+
+            return result;
         }
 
         private void ComputeDetails(TileData data, Vector2Int key, float originX, float originZ)
@@ -531,7 +672,16 @@ namespace NAV.World.Generation
                         continue;
                     }
 
-                    if (_grassKinds > 0 && biome.GrassDensity > 0f)
+                    if (_gpuGrassBiomes != null && biome.GrassDensity > 0f && _gpuGrassBiomes.Contains(biome))
+                    {
+                        // Drawn by GpuGrassRenderer: only the density is kept (same patchiness).
+                        float gpuPatch = Mathf.Lerp(0.35f, 1.35f, _grassPatch.Sample(originX + x * GroundCellSize, originZ + z * GroundCellSize));
+                        data.GpuGrass ??= new float[g * g];
+                        // Thinner towards the border with a non-GPU biome (the forest floor).
+                        float share = data.GpuGrassShare != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, data.GpuGrassShare[z * g + x])) : 1f;
+                        data.GpuGrass[z * g + x] = Mathf.Clamp01(biome.GrassDensity * gpuPatch * (1f - bare) * share);
+                    }
+                    else if (_grassKinds > 0 && biome.GrassDensity > 0f)
                     {
                         float patch = Mathf.Lerp(0.35f, 1.35f, _grassPatch.Sample(originX + x * GroundCellSize, originZ + z * GroundCellSize));
                         float tufts = biome.GrassDensity * patch * MaxGrassPerCell * cellArea * (1f - bare);

@@ -133,6 +133,12 @@ namespace NAV.Gameplay.Items
             pickup.Configure(definition, quantity);
             Dropped.Add(pickup);
 
+            if (instance.TryGetComponent(out Rigidbody body) && !body.isKinematic)
+            {
+                // Small, thin items (flint) thrown out fast could tunnel through the terrain.
+                body.collisionDetectionMode = CollisionDetectionMode.ContinuousSpeculative;
+            }
+
             if (impulse != Vector3.zero && instance.TryGetComponent(out Rigidbody rb))
             {
                 rb.AddForce(impulse, ForceMode.Impulse);

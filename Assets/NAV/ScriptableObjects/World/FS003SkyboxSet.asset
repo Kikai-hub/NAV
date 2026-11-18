@@ -37,6 +37,7 @@ MonoBehaviour:
     _cloudLit: {r: 1, g: 0.9, b: 0.75, a: 1}
     _cloudShadow: {r: 0.86, g: 0.68, b: 0.66, a: 1}
   _transitionHours: 1.5
+  _morningExtraHours: 2.5
   _overcast: {fileID: 2800000, guid: ad211dc5ae928ef40b568736df2f62b0, type: 3}
   _overcastDayExposure: 1.5
   _overcastNightExposure: 0.2
@@ -49,7 +50,7 @@ MonoBehaviour:
   _moonIntensity: 1.2
   _moonGlow: 0.25
   _cloudOcclusion: 0.8
-  _cloudNoise: {fileID: 2800000, guid: c56ace8d14830fd4da9bb70098a83e4f, type: 3}
+  _cloudNoise: {fileID: 0}
   _cloudScale: 0.55
   _clearCoverage: 0.45
   _overcastCoverage: 0.85

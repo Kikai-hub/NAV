@@ -77,6 +77,8 @@ namespace NAV.World.Generation
         [SerializeField] private GameObject[] _flowerDetailPrefabs = new GameObject[0];
         [Tooltip("Metres from the camera within which grass and flowers are drawn.")]
         [SerializeField, Min(10f)] private float _detailDistance = 70f;
+        [Tooltip("GPU grass (2026-11-18 pilot): its biomes get the Procedural Grass pack's blades instead of the detail grass above. Empty = detail grass everywhere. Also off on GPUs without compute shaders.")]
+        [SerializeField] private Grass.GpuGrassProfile _gpuGrass;
 
         [Header("Resource Spawning")]
         [Tooltip("Unity Layer WorldGenerator assigns to every spawned resource prefab (trees/rocks/ore). The camera (ThirdPersonCameraController) culls this layer at the Object Draw Distance setting, shorter than the view distance.")]
@@ -115,6 +117,7 @@ namespace NAV.World.Generation
         public Color GrassDryColor => _grassDryColor;
         public GameObject[] FlowerDetailPrefabs => _flowerDetailPrefabs;
         public float DetailDistance => _detailDistance;
+        public Grass.GpuGrassProfile GpuGrass => _gpuGrass;
 
         private void OnValidate()
         {
