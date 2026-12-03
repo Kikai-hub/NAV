@@ -20,39 +20,46 @@ MonoBehaviour:
   _resourceSpawns:
   - _prefab: {fileID: 3560497028252483409, guid: 3846406aab19ff84badfbbc0a187aea5, type: 3}
     _density: 0.65
-    _minSpacing: 9
-    _scale: {x: 0.6, y: 1.35}
+    _minSpacing: 4.8
+    _scale: {x: 0.9, y: 1.8}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 3065945620809371928, guid: ac6a66155fcfd074ebcd32e29196214f, type: 3}
-    _density: 0.11
+    _density: 0.33
     _minSpacing: 16
-    _scale: {x: 0.65, y: 1.3}
+    _scale: {x: 0.9, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 4041049821367213156, guid: 1859d0135e4e46742abce55ab850d2be, type: 3}
-    _density: 0.09
+    _density: 0.27
     _minSpacing: 18
-    _scale: {x: 0.65, y: 1.3}
+    _scale: {x: 0.9, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 181314623598288619, guid: 4e539f019b7bd5e4db9c83e69bbd701b, type: 3}
-    _density: 0.06
+    _density: 0.18
     _minSpacing: 16
-    _scale: {x: 0.7, y: 1.3}
+    _scale: {x: 1, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 7677283788080100289, guid: d748b26c80e26a84bafcb3f6f8482148, type: 3}
-    _density: 0.06
+    _density: 0.18
     _minSpacing: 16
-    _scale: {x: 0.7, y: 1.3}
+    _scale: {x: 1, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 685565626768099529, guid: aeef85aef78d26546b65e73f4e1f3f66, type: 3}
-    _density: 0.06
+    _density: 0.18
     _minSpacing: 16
-    _scale: {x: 0.7, y: 1.3}
+    _scale: {x: 1, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 1412940346990303026, guid: c5330c98b76acd84d90f2d76e092e288, type: 3}
-    _density: 0.06
+    _density: 0.18
     _minSpacing: 16
-    _scale: {x: 0.7, y: 1.3}
+    _scale: {x: 1, y: 1.7}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 6071631904141763935, guid: 633922528696c554693ddfe962197ad1, type: 3}
     _density: 0.12
     _minSpacing: 14

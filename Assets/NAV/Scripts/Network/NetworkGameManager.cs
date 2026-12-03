@@ -41,6 +41,10 @@ namespace NAV.Network
 
         private void Awake()
         {
+            // Sleeping skips the night on this machine only - with others in the room (each keeps
+            // their own clock, the host's wins) nobody sleeps until a shared sleep exists.
+            PlayerSleep.OtherPlayersAwake = () => PhotonNetwork.InRoom && PhotonNetwork.CurrentRoom != null && PhotonNetwork.CurrentRoom.PlayerCount > 1;
+
             if (!PhotonNetwork.InRoom)
             {
                 // Solo game - nothing to do.

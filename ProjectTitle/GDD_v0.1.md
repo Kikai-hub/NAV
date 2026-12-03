@@ -1,5 +1,11 @@
 # NAV --- Game Design Document v0.1
 
+> **Update 2026-11-30 (developer's design):** two systems added to the full-game plan -
+> **Seasons** (§5, "Seasons"; bosses depend on them, §21) and **Settlements with NPC workers**
+> (§19, replaces "NPCs are not part of the initial version"). **Seasons are part of the Steam
+> demo; settlements are not** (see `STEAM_DEMO_PLAN.md`). All numbers in these two sections are a
+> starting balance, not final.
+
 ## 1. Project Overview
 
 **Project name:** NAV\
@@ -133,6 +139,39 @@ Weather should be data-driven and extensible.
 Future weather types may be added without rewriting the weather
 architecture.
 
+### Seasons (design approved 2026-11-30; **in the Steam demo**)
+
+The year has four seasons that follow each other in order:
+`Spring → Summer → Autumn → Winter → Spring ...`
+
+-   **Length:** one season lasts **8--10 in-game days** (default 9, set in one data asset). At the
+    current 24 real minutes per day that is ~3.2--4 real hours per season and ~13--16 hours per
+    year. The season is **derived from the world clock** (`WorldClock.Day` + `Hour`), like the moon
+    phase, so saves already carry it; a new world starts at a configurable day of the year.
+-   **Smooth, never a switch.** The world is driven by a continuous "year progress" value; the
+    change between seasons is a blend over several days, not a cut at midnight:
+    -   **trees are our own models** (the pack trees are being replaced; production plan `TREE_PRODUCTION_PLAN.md`); species react differently: deciduous trees go through the full cycle, larch loses its needles, spruce/cedar stay green and carry snow;
+    -   foliage: tree crowns and grass change colour (green → gold/red → bare), leaves fall in
+        autumn (falling leaf particles, thinning crowns), buds and fresh leaves return in spring;
+        bare trees in winter;
+    -   precipitation: rain grows in spring and autumn, snow replaces rain in winter and gradually
+        covers ground, roofs and trees; melts in spring;
+    -   light and sky: sun colour, haze/mist, cloud look and ambient light follow the season
+        (optional later: day length changes with the season);
+    -   weather: each season has its own weight table for the existing weather state machine; **a
+        Snow weather type is added** (no snowy weather exists yet);
+    -   ambience: season-specific sounds (birds in spring/summer, wind and rain in autumn, silence
+        in winter).
+-   **Data-driven:** a `SeasonDefinition` per season (foliage/snow/light parameters, weather
+    weights, ambience) and one settings asset (days per season, start day). Weather, foliage, sky
+    and bosses read the season; none of them own it.
+-   **Seasons shape gameplay, not only looks.** The strongest link is **bosses** (§21): each boss
+    has an active window by folklore, so *when* you hunt matters. Further hooks, **not in the
+    demo** and not final: wild berries and crops that only ripen in warm seasons (§10, §16), food
+    and animal behaviour, cold in winter (clothing/fire), different resource accessibility.
+-   Seasons are deterministic from the world clock, so multiplayer needs no extra sync beyond the
+    clock that is already synchronized.
+
 ------------------------------------------------------------------------
 
 ## 6. Player Character
@@ -195,8 +234,19 @@ inside the gravestone. 4. The player respawns. 5. The player can return
 to the gravestone and recover the inventory.
 
 The exact respawn rules and any future death penalties are not
-finalized.
+finalized. Known rule: the player respawns at their bed once they have
+slept in it (see "Sleep and beds").
 
+
+### Sleep and beds (design approved 2026-11-30; **in the Steam demo**)
+
+The player can **skip the night** by lying down on a **Bed** (a building piece **available from tier 1**, craftable at the very first workbench, needs a roof).
+Sleeping fast-forwards the world clock to the morning; conditions (night only, no enemies nearby,
+not in combat) and the exact effect on food/health are to be finalised. The season is derived from the
+clock, so sleeping also moves the calendar - a winter (or any long wait, e.g. for a dormant boss) passes
+faster, though it cannot be skipped outright. In multiplayer all players should be in bed (later).
+
+**Respawn at the bed (2026-11-30):** the player **always** respawns at their own bed, but **only after having slept in it at least once** (the first sleep binds the bed; afterwards the last bed slept in). Before that, respawn works as it does now. The binding is saved with the world and character. If the bed is destroyed the respawn falls back to the default with a message (to confirm).
 ------------------------------------------------------------------------
 
 ## 10. Gathering and Resources
@@ -258,6 +308,9 @@ Building should use a snapping/grid-like modular placement system.
 The player should be able to construct a functional settlement/base.
 
 Future structural integrity mechanics may be added.
+
+The **Chief's Seat** (§19) is a special building piece: placing it inside a house turns that
+house into the chief's house and founds the settlement.
 
 ------------------------------------------------------------------------
 
@@ -337,13 +390,99 @@ synchronization.
 
 ------------------------------------------------------------------------
 
-## 19. NPCs
+## 19. NPCs and Settlements (design approved 2026-11-30; **full game, not in the demo**)
 
-NPCs are **not part of the initial version**.
+*Inspiration: the MineColonies mod for Minecraft. Previously NPCs were "not part of the initial
+version" - that still holds for the MVP and the Steam demo; the system is planned for the full game
+after the core loop and the first bosses are proven.*
 
-The architecture should not make future NPCs impossible, but NPC systems
-should not be built during the MVP unless needed for technical
-foundations.
+### Idea
+
+The player does not only build a house - they become a **chief** and grow a settlement. Craftsmen
+and other NPCs found in the world join it, build their own homes from the player's resources and
+work their trade for the settlement. Each defeated boss makes the settlement bigger and its people
+stronger and more skilled. This is the long-term answer to design pillar 4 ("The player's
+settlement is a functional home and progression hub").
+
+### Founding the settlement
+
+1.  The player builds a house as usual.
+2.  Inside it they place the **Chief's Seat** (working name; a special chair / altar / big chief's
+    armchair - a building piece with its own recipe, final look TBD).
+3.  From that moment the house is the **chief's house** and the player is the chief. The house
+    becomes the **centre of the settlement**, and a **fence** appears around it at the settlement
+    radius (a visible border that also defines the settlement area).
+4.  Rules to settle during implementation: the seat needs a closed, roofed room; one settlement
+    per world (in co-op - one shared); what happens if the seat or the house is destroyed (the
+    settlement is only "dormant", workers are not lost).
+
+### NPCs found in the world
+
+-   NPCs of different trades are **placed in the world** (huts, camps, points of interest;
+    tier-appropriate biomes). The player has to **find** them; an NPC may need a small
+    introduction (talk, a gift, a short encounter) - not final.
+-   **First four trades (developer, 2026-11-30):**
+    -   **Hunter** - hunts game around the settlement, brings meat and hides to the storage;
+    -   **Lumberjack** - fells **real world trees** and then **plants new ones** (see "Tree growth" below);
+    -   **Cook** - a Russian "baba" who cooks **from what the hunter brings** (meat from the storage -> food);
+    -   **Mason** (stonecutter and **gatherer**) - goes around the world and finds different things (stone, flint and other finds).
+    Further trades (miner, builder, smith, tanner, farmer, guard, healer ...) are only candidates, not final.
+    Each trade has its own job logic and place in the settlement; trades link up (hunter -> cook).
+-   The player **invites** an NPC to the settlement. The NPC walks there.
+
+### Life in the settlement
+
+-   **Housing:** the NPC **builds their own house** inside the settlement. The materials come from
+    the **player's resources** (a settlement storage the player stocks - how it is designated is
+    open): until the NPC produces something of their own, they live off the player's stock. If
+    something is missing, the construction waits and the NPC says what is needed.
+-   **Work:** when the house stands, the NPC starts doing their job. Example: a **lumberjack**
+    goes to the nearest forest, fells trees and brings wood to the storage. Other trades follow the
+    same pattern: **go to a work site → gather/make → deliver to the settlement storage**
+    (crafting trades take materials from the storage and put products back).
+-   NPCs are real creatures in the world: they walk on the NavMesh, have health, can be hurt, and
+    when they die they die into a **physics ragdoll** like every other body (`CLAUDE.md`, Death
+    Rule). Day/night and weather (and seasons) may change their schedule - not final.
+
+### Tree growth (needed by the lumberjack; design 2026-11-30)
+
+The lumberjack uses **real trees** and replants. For that the game gets a **tree growth system**:
+sapling -> young tree -> mature tree (the felling chain as today), growth counted in in-game days from the
+planting day (nothing ticks per tree), paused in winter. **Saplings** are an item (they drop from felled trees
+and the player can plant them too); planted trees are saved as dynamic world objects, the procedural placement
+of the world is untouched. Details and production stages: `TREE_PRODUCTION_PLAN.md`.
+
+### Growth - tied to bosses
+
+The settlement has a **level that grows when a boss is defeated** (the first boss, the Leshy,
+raises it to level 1, and so on):
+
+-   **Radius is variable:** the settlement radius (centre = chief's house) is a data table by
+    level; the fence moves out with it. Larger radius = more room for houses and work sites, and
+    the area NPCs work in.
+-   **Residents get stronger and more skilled:** per level, NPC stats (health, damage for guards,
+    carrying capacity, work speed, quality/amount of output, trade skill level) increase. The
+    values live in data (ScriptableObjects), not in scripts.
+-   Starting balance (numbers to be tuned in play, not final): level 0 - radius ~25 m; each boss
+    adds a step, the last boss gives several times the starting radius.
+
+### Open questions (decide before implementation)
+
+-   ~~Do NPC lumberjacks consume real world nodes?~~ **Decided 2026-11-30:** yes, real trees, and afterwards they plant new ones (renewable only through planting, in line with §10). Do the hunter and the mason take real animals and nodes the same way (likely yes)?
+-   Do raids / threats against the settlement exist? Not requested - do not add unasked.
+-   Multiplayer: NPC state must be host-authoritative and saved with the world.
+-   Maximum number of residents and houses per level.
+
+### Architecture notes
+
+-   Data: `SettlementDefinition` (levels: radius, fence, resident limits), `NpcTradeDefinition`
+    (job logic parameters, recipes, work-site type), per-level NPC stat tables - all
+    ScriptableObjects. Runtime: `Settlement` (centre, level, residents, storage), `SettlementNpc`
+    (state machine: Wandering/Found → Invited → BuildingHome → Working → Idle).
+-   Reuse what exists: NavMesh and creature AI base, building pieces, chests/containers, the boss
+    defeat event, save system, `NetworkSession` host authority.
+-   Save: settlement centre, level, residents (trade, level, home, state), storage. Versioned like
+    everything else (§23).
 
 ------------------------------------------------------------------------
 
@@ -393,6 +532,28 @@ The intended summoning model is:
 This is a future system and does not need to be fully implemented in the
 first MVP.
 
+### Bosses and seasons (design approved 2026-11-30; **in the Steam demo for the Leshy**)
+
+Every boss has a **seasonal behaviour defined by folklore and by the creature's nature** - an
+active window and, if needed, a dormant (or otherwise changed) state. It is a data field on the
+boss definition, so each future boss gets its own schedule when it is designed. This does not
+define any new boss: boss identities stay open (see the warning above).
+
+-   **The Leshy (boss 1, already built):** by old Rus tales he **goes into hibernation in the
+    middle of autumn and sleeps until spring**. While he sleeps he **cannot be found or
+    provoked** - not by felling trees, not by chance. He is active from spring to mid-autumn.
+-   Rules (starting design, to be confirmed in the demo implementation):
+    -   when the dormant window starts, a boss that is present and not in combat withdraws (an
+        omen a day or so earlier warns the player); a boss already in a fight is not interrupted;
+    -   while dormant the boss does not spawn and the "wrath"/summoning counters do not build up;
+    -   the player is told in the UI/hints that the boss sleeps and when he wakes - never a
+        silent "nothing happens".
+-   This makes **timing part of boss hunting**: a boss that sleeps through winter forces the
+    player to prepare and to plan around the calendar. Progression gates that need a boss (the
+    Leshy's heartwood is in the first pickaxe recipe) must therefore be balanced with the
+    year in mind.
+-   **Settlement reward:** every defeated boss raises the settlement level (§19).
+
 ------------------------------------------------------------------------
 
 ## 22. Multiplayer
@@ -418,7 +579,11 @@ Save data will eventually include: - world seed; - world generation
 settings; - player data; - character customization; - inventory; -
 equipment; - skills; - player position; - buildings; - containers; -
 resources/state changes; - world progression; - defeated bosses; -
-future multiplayer state.
+settlement (centre, level, residents, storage); - future multiplayer
+state.
+
+The season is not saved separately: it is derived from the saved world
+clock (Day + Hour) and the season settings.
 
 The save system must be versioned so save formats can evolve.
 
@@ -460,7 +625,8 @@ The first playable prototype should be intentionally small.
 
 -   Final bosses
 -   Final boss progression
--   NPCs
+-   NPCs and settlements (§19)
+-   Seasons (§5; they are planned for the Steam demo, not for the MVP)
 -   Full multiplayer
 -   Large final world
 -   Complete biome roster
@@ -495,8 +661,9 @@ gameplay; - rewriting working systems without a concrete reason.
 These are intentionally open: - exact Unity version; - render
 pipeline; - networking solution; - exact asset stack; - final biome
 list; - final resource list; - exact technology tiers; - exact boss
-roster; - exact boss mechanics; - final enemy roster; - exact recipes; -
-exact stats/balance; - final UI; - final art assets; - final
+roster; - exact boss mechanics; - each boss's seasonal schedule (except
+the Leshy); - settlement numbers (radius per level, NPC trades and
+stats); - final enemy roster; - exact recipes; - exact stats/balance; - final UI; - final art assets; - final
 audio/music; - final story content.
 
 These decisions should be made progressively rather than guessed.

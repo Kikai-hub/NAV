@@ -88,9 +88,17 @@ namespace NAV.Core.Save
         // stone (no gravestone prefab) - written back into Player so nothing is lost.
         private PlayerSaveData _unmovedOldPlayer;
 
+        // Every character's bed in this world (their respawn point, PlayerSleep) - kept for the
+        // others while one plays, the current one's refreshed on save.
+        private List<BedBindingSaveData> _beds = new();
+        private PlayerSleep _playerSleep;
+
+        private string BedOwnerId => _character != null ? _character.Id : string.Empty;
+
         private void Start()
         {
             _character = CharacterProfileStore.Current;
+            _playerSleep = _playerMotor.GetComponent<PlayerSleep>();
             string pendingId = SaveSystem.PendingLoadSaveId;
             SaveSystem.PendingLoadSaveId = null;
 
@@ -104,7 +112,47 @@ namespace NAV.Core.Save
             }
 
             _sessionReady = true;
+            if (_playerSleep != null)
+            {
+                // Valheim-style: waking up in the morning saves the game.
+                _playerSleep.Slept += Autosave;
+            }
+
             StartCoroutine(AutosaveLoop());
+        }
+
+        private void OnDestroy()
+        {
+            if (_playerSleep != null)
+            {
+                _playerSleep.Slept -= Autosave;
+            }
+        }
+
+        private void ApplyBeds(List<BedBindingSaveData> beds)
+        {
+            _beds = beds ?? new List<BedBindingSaveData>();
+            if (_playerSleep == null)
+            {
+                return;
+            }
+
+            BedBindingSaveData mine = _beds.Find(b => b.CharacterId == BedOwnerId);
+            _playerSleep.RestoreBed(mine != null, mine != null ? mine.Position : Vector3.zero);
+        }
+
+        private List<BedBindingSaveData> BuildBedsData()
+        {
+            if (_playerSleep != null)
+            {
+                _beds.RemoveAll(b => b.CharacterId == BedOwnerId);
+                if (_playerSleep.HasBed)
+                {
+                    _beds.Add(new BedBindingSaveData { CharacterId = BedOwnerId, Position = _playerSleep.BedPosition });
+                }
+            }
+
+            return _beds;
         }
 
         // Set once Start has loaded the save (or made the new world). Before that the scene holds
@@ -142,6 +190,7 @@ namespace NAV.Core.Save
             }
 
             ApplyRespawnPoint();
+            ApplyBeds(null);
             if (_character != null)
             {
                 ApplyState(_character.State);
@@ -197,6 +246,7 @@ namespace NAV.Core.Save
 
             _playerMotor.Teleport(playerPosition, playerRotation);
             ApplyBuildings(data.Buildings);
+            ApplyBeds(data.Beds);
             ApplyGravestones(data.Gravestones);
             if (_character == null)
             {
@@ -581,7 +631,8 @@ namespace NAV.Core.Save
                 ExploredMap = _map != null ? _map.Save() : new List<ExploredTileSaveData>(),
                 Gravestones = BuildGravestonesData(),
                 CompletedHints = NAV.Gameplay.Tutorial.TutorialProgress.Save(),
-                DroppedItems = BuildDroppedItemsData()
+                DroppedItems = BuildDroppedItemsData(),
+                Beds = BuildBedsData()
             };
 
             SaveSystem.Save(data);

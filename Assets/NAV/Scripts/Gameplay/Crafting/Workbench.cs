@@ -28,24 +28,10 @@ namespace NAV.Gameplay.Crafting
         public static readonly List<Workbench> AllWorkbenches = new();
 
         private const float ShelterCheckInterval = 0.5f;
-        private const float RoofRayStartHeight = 1.4f;
-        private const float RoofRayLength = 25f;
-        private const float RoofRayOffset = 0.45f;
-        // Rays (out of RoofRayOffsets.Length) that must hit a roof - forgives a small gap.
-        // The ray straight above the bench must hit a roof, and this many of all the rays - a
-        // bench standing under the edge of a roof (a 45-degree-turned hut, a roof whose overhang
-        // has no collider) still counts as sheltered; 4 of 5 rejected exactly that case.
-        private const int RoofRaysNeeded = 3;
-
-        private static readonly Vector2[] RoofRayOffsets =
-        {
-            Vector2.zero, new(1f, 0f), new(-1f, 0f), new(0f, 1f), new(0f, -1f),
-        };
 
         [SerializeField] private WorkbenchDefinition _definition;
 
         private readonly HashSet<PlayerCrafting> _playersInRange = new();
-        private readonly RaycastHit[] _roofHits = new RaycastHit[16];
         private BuildingPiece _ownPiece;
         private float _nextShelterCheck;
         private bool _registered;
@@ -165,60 +151,7 @@ namespace NAV.Gameplay.Crafting
             return false;
         }
 
-        private bool HasRoof()
-        {
-            int covered = 0;
-            Vector3 origin = transform.position + Vector3.up * RoofRayStartHeight;
-            foreach (Vector2 offset in RoofRayOffsets)
-            {
-                Vector3 start = origin + new Vector3(offset.x, 0f, offset.y) * RoofRayOffset;
-                if (RayHitsRoof(start))
-                {
-                    covered++;
-                }
-                else if (offset == Vector2.zero)
-                {
-                    // Nothing right above the bench itself - not sheltered, however the rest look.
-                    return false;
-                }
-            }
-
-            return covered >= RoofRaysNeeded;
-        }
-
-        // The first solid thing straight above must be a placed building piece other than this
-        // bench's own; terrain, trees or nothing at all mean open sky.
-        private bool RayHitsRoof(Vector3 start)
-        {
-            int count = Physics.RaycastNonAlloc(start, Vector3.up, _roofHits, RoofRayLength, ~0, QueryTriggerInteraction.Ignore);
-            float nearest = float.MaxValue;
-            bool roof = false;
-            for (int i = 0; i < count; i++)
-            {
-                RaycastHit hit = _roofHits[i];
-                if (hit.distance >= nearest)
-                {
-                    continue;
-                }
-
-                BuildingPiece piece = hit.collider.GetComponentInParent<BuildingPiece>();
-                if (piece != null && piece == _ownPiece)
-                {
-                    continue;
-                }
-
-                // Characters (the player standing on the roof, creatures) aren't a roof.
-                if (hit.collider is CharacterController || hit.collider.attachedRigidbody != null)
-                {
-                    continue;
-                }
-
-                nearest = hit.distance;
-                roof = piece != null && piece.IsPlaced;
-            }
-
-            return roof;
-        }
+        private bool HasRoof() => RoofProbe.HasRoof(transform.position, _ownPiece);
 
         private void OnTriggerEnter(Collider other)
         {

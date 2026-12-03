@@ -114,6 +114,7 @@ system.
 -   [x] Food effects (max HP, max stamina, HP regen for a duration - FoodDefinition)
 -   [x] Regeneration (health from food only by default; stamina regen unchanged)
 -   [ ] Environmental effects
+-   [x] **(Done 2026-11-30, uncommitted; placeholder bed model; checked in editor Play Mode, not in a build)** **Bed + sleep = skip the night (2026-11-30, IN THE STEAM DEMO; the bed is available from tier 1):** Bed building piece (roof required), lying down fast-forwards the clock to ~06:00 (night only, no enemies/combat), saved with the world; lets the player move through long waits such as a dormant boss's winter. **Respawn: the player always respawns at their bed, but only if they have slept in it at least once.** See `STEAM_DEMO_PLAN.md` stage 1b, GDD "Sleep and beds"
 -   [x] Death (shared with Phase 7's own Death item - same PlayerHealth/PlayerDeath)
 -   [x] Gravestone
 -   [x] Respawn (respawn-in-place only; see PROJECT_STATE.md for the exact scope)
@@ -189,6 +190,16 @@ system.
 -   [x] Heavy rain
 -   [x] Thunderstorm (lightning flash + delayed thunder)
 -   [x] Ambient audio changes (procedural placeholder rain loop + thunder - no real audio assets yet)
+-   [ ] **Seasons (design approved 2026-11-30, IN THE STEAM DEMO - see `STEAM_DEMO_PLAN.md` stage 1b, GDD §5).**
+    Spring -> Summer -> Autumn -> Winter, 8-10 in-game days each (default 9), smooth blends, derived from
+    `WorldClock.Day/Hour` (no save-format change):
+    -   [ ] `SeasonSettings` + 4x `SeasonDefinition` + `SeasonSystem` (continuous year progress, `SeasonChanged` event)
+    -   [ ] **Own trees replace the pack trees (2026-11-30): `TREE_PRODUCTION_PLAN.md` stages T0-T6 (demo)** - foliage shader, birch first as the style proof, then spruce/oak/cedar-larch/bushes, seasonal impostors
+    -   [ ] Foliage: tree crowns / grass change colour and thin out, leaves fall (particles), bare trees in winter, buds in spring
+    -   [ ] Snow weather type + per-season weather weights (rain in spring/autumn, snow in winter) + snow cover that builds and melts
+    -   [ ] Season-driven light/sky/haze/fog (and season ambience if time allows); season indicator in the HUD, RU + EN texts
+    -   [ ] Boss active windows (below, Phase 14) and the Leshy's hibernation (mid-autumn -> spring)
+    -   [ ] Later, NOT in the demo: seasonal berries/crops, cold in winter, day length by season
 
 ------------------------------------------------------------------------
 
@@ -341,7 +352,7 @@ unlock.
 
 -   [ ] Boss framework built and proven on **one placeholder boss**: altar,
     ritual items, arena, phases, reward, unlock of the next tier
--   [~] Boss 1 - the **Leshy** (developer's design, 2026-11-06): done - no altar, comes by the wrath of the forest + chance (ForestWrath), peaceful until provoked while the forest isn't angry, Slam/Sweep/rage roar, foot IK, ragdoll, Leshy Heartwood gates the Stone Pickaxe, HUD bar, saved wrath. Left: sounds and slam dust/shake, multiplayer sync, balance after playtests (NAV > Bosses > Build Leshy Boss)
+-   [~] Boss 1 - the **Leshy** (developer's design, 2026-11-06): done - no altar, comes by the wrath of the forest + chance (ForestWrath), peaceful until provoked while the forest isn't angry, Slam/Sweep/rage roar, foot IK, ragdoll, Leshy Heartwood gates the Stone Pickaxe, HUD bar, saved wrath. Left: sounds and slam dust/shake, multiplayer sync, balance after playtests (NAV > Bosses > Build Leshy Boss); **seasonal hibernation mid-autumn -> spring (2026-11-30, in the demo, Phase 10 / Phase 14)**
 -   [ ] Real bosses (7--10, some from Slavic mythology, some original) -
     only once the developer designs them (bosses are NOT FINALIZED); then
     roughly one per progression tier
@@ -414,9 +425,36 @@ Only after the underlying progression is stable.
 -   [~] Boss phases (Leshy: rage at 50% HP)
 -   [ ] Boss rewards
 -   [ ] Progression unlocks
+-   [ ] **Boss seasonal window (design approved 2026-11-30, GDD §21):** each boss definition gets an active/dormant
+    season window by folklore. **Leshy: hibernates from mid-autumn until spring** - cannot be found or provoked
+    in winter (ForestWrath neither builds nor summons; a present Leshy not in combat withdraws after an omen; a
+    fight in progress is not interrupted; the player is told he sleeps). **In the demo** (stage 1b). Other bosses'
+    windows are set when they are designed.
+-   [ ] Boss defeat -> settlement level +1 (hook for Phase 14b)
 -   [ ] 7--10 final bosses over the full production cycle
 
 **Boss identities and mechanics are intentionally undefined at v0.1.**
+
+------------------------------------------------------------------------
+
+## Phase 14b --- Settlements and NPC workers (design approved 2026-11-30, FULL GAME - NOT in the Steam demo)
+
+Idea taken from the MineColonies mod. Design: GDD §19. Start only after the boss framework
+(Phase 14) and at least the first boss reward flow are working.
+
+-   [ ] **Chief's Seat** building piece (needs a closed, roofed room): placing it makes the house the chief's
+    house = settlement centre; a **fence** appears around it at the settlement radius
+-   [ ] `SettlementDefinition` (levels: radius, fence, resident limits) + runtime `Settlement` (centre, level, residents, storage) + save/load
+-   [ ] **Level grows with every defeated boss** (the Leshy -> level 1): the radius is a data table by level, the fence moves out;
+    residents' stats and trade skills grow per level (health, damage for guards, carry capacity, work speed, output)
+-   [ ] NPCs placed in the world (huts, camps, points of interest) to be found; talk -> **invite** to the settlement
+-   [ ] NPC state machine (Found -> Invited -> BuildingHome -> Working -> Idle) on the existing NavMesh/creature AI base
+-   [ ] **NPC builds their own home from the player's resources** (settlement storage; waits and says what is missing)
+-   [ ] **First four trades (2026-11-30):** hunter; lumberjack (fells real trees, then plants new ones); cook (Russian "baba", cooks from what the hunter brings); mason (stonecutter + gatherer: finds various things in the world). Other trades later, not final
+-   [ ] **Tree growth system + saplings + planting (`TREE_PRODUCTION_PLAN.md` T8)** - prerequisite of the lumberjack; sapling -> young -> mature by in-game days, paused in winter, saved; not in the demo
+-   [ ] NPCs die into physics ragdolls (Death Rule); health, damage, schedule by day/night/season
+-   [ ] Multiplayer: host-authoritative NPC state, synced with the world
+-   [ ] Open decisions: settlement storage designation, resident/house limits per level
 
 ------------------------------------------------------------------------
 

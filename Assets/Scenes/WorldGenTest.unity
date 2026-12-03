@@ -3200,6 +3200,7 @@ GameObject:
   - component: {fileID: 1082341862}
   - component: {fileID: 1082341863}
   - component: {fileID: 1082341864}
+  - component: {fileID: 1082341865}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3542,6 +3543,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 785106230f606d043b109a96e3d8e499, type: 2}
   - {fileID: 11400000, guid: c3ba8713ddc7a1e479bcd944d197c1a2, type: 2}
   - {fileID: 11400000, guid: 8e07a4aa7aaade749a435a49474d07cf, type: 2}
+  - {fileID: 11400000, guid: b5ea417c0f9707742976a0d8cb3dcd23, type: 2}
   _crafting: {fileID: 1082341853}
   _placeCooldown: 0.6
   _maxPlacementDistance: 15
@@ -3732,6 +3734,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerDrowning
   _damagePerChoke: 6
   _chokeInterval: 1
+--- !u!114 &1082341865
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1082341843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c150d6b9636d0c4cb584d479f6a7399, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerSleep
 --- !u!1 &1100439199
 GameObject:
   m_ObjectHideFlags: 0

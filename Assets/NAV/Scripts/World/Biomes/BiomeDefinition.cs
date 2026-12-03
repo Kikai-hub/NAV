@@ -23,8 +23,11 @@ namespace NAV.World.Biomes
         [SerializeField] private Vector2 _scale = Vector2.one;
         [Tooltip("Only where the ground is this many metres above the water (min, max) - e.g. (0.2, 2) keeps bog iron on the shore. Leave wide for anywhere.")]
         [SerializeField] private Vector2 _heightAboveWater = new(-1000f, 1000f);
+        [Tooltip("Keep at least this far (m) from other nodes of the same chunk that also have a clearance - trees in a dense forest don't grow through each other. 0 = no check.")]
+        [SerializeField, Min(0f)] private float _clearance;
 
         public GameObject Prefab => _prefab;
+        public float Clearance => _clearance;
         public float MinScale => Mathf.Max(0.05f, _scale.x);
         public float MaxScale => Mathf.Max(MinScale, _scale.y);
         public Vector2 HeightAboveWater => _heightAboveWater;

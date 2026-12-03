@@ -144,6 +144,10 @@ isn't angry he is peaceful until provoked. Killing him
 is mandatory: his Leshy Heartwood is in the Stone Pickaxe recipe (the first pickaxe, the way to ore).
 See Change Log 2026-11-06 "Leshy boss".
 
+**Seasons (2026-11-30):** every boss will have a seasonal window by folklore (data on the boss definition). The Leshy
+hibernates from mid-autumn to spring (in the demo). Each defeated boss raises the settlement level (full game,
+GDD §19). Details: Change Log 2026-11-30.
+
 The other bosses are **NOT FINALIZED**.
 
 Do not create final boss content yet.
@@ -339,6 +343,10 @@ altar + ritual items; - bosses tied to progression.
 ------------------------------------------------------------------------
 
 ## Current Next Step
+
+**Update 2026-11-30:** plans now include **Seasons in the Steam demo** (`STEAM_DEMO_PLAN.md` stage 1b - the biggest
+remaining demo item: foliage, snow, weather, Leshy hibernation) and **Settlements for the full game** (GDD §19,
+roadmap Phase 14b). Nothing implemented yet; the older notes below are still the code state. **Work order for stage 1b:** season core -> (in parallel) bed + sleep + respawn at the bed, Leshy seasonal window, snow + weather weights, season light/sky, grass tint, HUD/hints; the developer supplies the birch proof model (TREE_PRODUCTION_PLAN §9) -> foliage shader + birch proof -> other species -> validation + perf. See the table in `STEAM_DEMO_PLAN.md` stage 1b.
 
 **Where we stopped - 2026-11-12 night (read this first).** Working toward the first Steam demo -
 `STEAM_DEMO_PLAN.md`. Commit 5b6b77a holds the plan, the demo limits and the 2026-11-10 batch. **Uncommitted**
@@ -7012,3 +7020,141 @@ then "собери Демо билд версии 1.2.5 (к архиву доб�
     developer's cb67a350 left.
 Checked in editor Play Mode at 06:30: mist puffs of different shapes in the hollows, no squares. Not checked: the mist in
 the build by eye (the smoke run's shots are at sunset/night), rain with the Tenkoku clouds.
+
+### v0.1 --- 2026-11-30 (PLANNING ONLY: seasons in the demo, settlements in the full game)
+
+Developer (RU): "обновление планов игры (полный документ) и планов на демо версию" with two new mechanics.
+**No code or Unity assets changed - documents only.**
+
+1.  **Seasons** - spring -> summer -> autumn -> winter, 8-10 in-game days each (default 9), smooth blends (foliage
+    colour/fall/regrowth, rain and snow building up and fading, light/sky). **In the Steam demo.** The season is
+    derived from `WorldClock.Day/Hour` (like the moon phase) - no save-format change, frozen world gen v15 untouched.
+    Bosses depend on the season by folklore: **the Leshy hibernates from mid-autumn until spring** - cannot be found
+    or provoked in winter; every future boss gets its own window when it is designed (no new boss was invented).
+    A Snow weather type is new (none existed).
+2.  **Settlements** (MineColonies-inspired) - the player places a **Chief's Seat** in a house -> it becomes the chief's
+    house and the settlement centre, a fence appears at the settlement radius; NPC craftsmen found in the world are
+    invited, build their own houses **from the player's resources**, then work their trade (lumberjack -> fells nearby
+    forest -> brings wood). **Each defeated boss raises the settlement level**: bigger radius, stronger and more skilled
+    residents (data tables). **Full game only, not in the demo.**
+-   Edited: `GDD_v0.1.md` (header note, §5 Seasons, §13, §19 rewritten, §21 bosses and seasons, §23, §24, §26),
+    `STEAM_DEMO_PLAN.md` (decision 2a, new **stage 1b**, Steam page, order), `DEVELOPMENT_ROADMAP_v0.1.md` (Phase 10
+    seasons items, Phase 14 boss seasonal window / settlement hook, new **Phase 14b**), `PROGRESSION_TIERS_v0.1.md`
+    (section 8).
+-   **Consequence to watch:** the Leshy gates the first pickaxe/copper, so winter can block a demo player for ~5.4 real
+    hours (24 min/day, 9 days/season; no sleeping/beds exist). Plan: start the world in mid-spring (~7 h of Leshy
+    time), warn with a hint and an omen a day before he sleeps. Decisions left to the developer are in
+    `STEAM_DEMO_PLAN.md` stage 1b "Риски".
+-   Technical debt / risks noted: tree and grass materials come from packs (leaf colour/fall needs a shader or
+    MaterialPropertyBlock approach to check first); snow cover needs a global shader parameter; NPC gatherers vs
+    non-regenerating world nodes (GDD §10) is an open design question.
+-   **Addendum 2026-11-30:** developer added **Bed + sleep (skip the night) - in the demo, bed available from tier 1** - to ease the
+    Leshy's winter wait (it cannot be skipped outright, only passed faster). Recorded in GDD "Sleep and beds", STEAM_DEMO_PLAN stage 1b,
+    ROADMAP Phase 6. Not implemented.
+-   **Addendum 2026-11-30 (2):** developer's answers: world starts in mid-spring; season length ~equal, 8-10 days; **own trees replace
+    the pack trees** with seasonal foliage -> new plan `TREE_PRODUCTION_PLAN.md` (T0-T6 demo, T8 growth/saplings full game); NPC
+    lumberjacks fell real trees and replant (tree growth system + saplings needed); first four trades: hunter, lumberjack, cook
+    (Russian "baba", cooks what the hunter brings), mason (stonecutter + gatherer of world finds). **Respawn: always at the player's
+    bed, but only after sleeping in it at least once.** Documents only, nothing implemented.
+-   **Addendum 2026-11-30 (3):** tree models are supplied by the developer; requirements for them in TREE_PRODUCTION_PLAN §9.
+
+### v0.1 --- 2026-11-30 (Bed + sleep: skip the night, respawn at your bed)
+
+Developer: "Кровать и сон" (STEAM_DEMO_PLAN stage 1b; bed from tier 1; "игрок возрождается у своей кровати, но только
+если хоть раз в ней спал"). **Uncommitted** (the developer commits).
+-   **Bed piece** - `NAV > Build > Build Bed` (`Editor/BedSetup.cs`): placeholder from cubes in the chest's style (wood
+    frame + headboard, straw mattress, fur blanket, linen pillow) until the developer's model -> `Prefabs/Build/WoodBed`
+    (2 BoxColliders, BuildingPiece, `Bed`), `Materials/Building/BedStraw|BedLinen|BedFur`,
+    `ScriptableObjects/Building/WoodBedPiece` (id `WoodBedPiece`, **10 wood + 2 hides**, needs a workbench nearby - tier 1,
+    no boss/ore), `Art/Icons/Icon_WoodBed.png` (rendered with synchronous shader compilation - the first render was empty),
+    registered in BuildingPieceDatabase and WorldGenTest's PlayerBuilding; `PlayerSleep` added to the scene's Player (scene
+    saved). Demo mode keeps it (only lock-listed pieces are hidden). Pivot = centre of the 0.5 m body (floor at y -0.25).
+-   `Gameplay/Building/Bed.cs` - IInteractable "Sleep"; `Bed.All`, `FindNear`, `GetWakePose` (first free spot: either
+    long side, then foot/head end, capsule check).
+-   `Gameplay/Player/PlayerSleep.cs` - rules: night only (`WorldClock.IsNight`), roof over the bed, no hostile/engaged
+    creature within 25 m, not hurt in the last 10 s, online: refused while other players are in the room
+    (`PlayerSleep.OtherPlayersAwake`, set in `NetworkGameManager.Awake`). Sleep: input locked, invulnerable (previous
+    god-mode state restored), fade 1.2 s -> clock runs to sunrise + 0.5 h over 2.5 s via new `WorldClock.AdvanceHours`
+    (DayChanged/NightChanged fire) -> stand up beside the bed -> fade back; real-time timers (food, cooking, weather) don't
+    run, so a night in bed costs no food. **Respawn**: once slept in, `PlayerDeath.Respawn` puts the player at that bed
+    (last bed slept in counts); a destroyed bed clears the binding with a message and the world spawn is used.
+-   Save: `SaveGameData.Beds` (`BedBindingSaveData` CharacterId + Position; "" = no character), applied after the buildings;
+    other characters' beds kept. Waking up autosaves (`PlayerSleep.Slept` -> `SaveManager.Autosave`).
+-   `UI/SleepUI.cs` - bootstrapped like HintsUI: full-screen black fade, "You sleep..." in the dark, sleep messages in the
+    lower third. New hint step **"bed"** after "food" (done when a bed is bound) - now 14 steps. 13 new RU/EN strings.
+-   Refactor (same behaviour): the workbench's roof raycasts moved to `Gameplay/Building/RoofProbe.HasRoof`, shared with
+    the bed.
+-   **Verified in editor Play Mode (scripted):** day -> "only at night"; 23:00 -> sleep -> day 2 06:38, standing 0.97 m from
+    the bed, input back, message; died 30 m away -> respawned beside the bed; hurt -> "right after a fight", roof hidden
+    -> "needs a roof", a ForestWolf moved 8 m away -> "enemies nearby"; bed destroyed -> respawn at world spawn + message;
+    second sleep autosaved (Day 3, `Beds` in the JSON); scene reloaded with that save -> binding restored, death -> bed
+    again; fade overlay opacity follows `Fade`, "Вы спите..." shown. Console: no errors. Not checked: in a player build,
+    by hand with real keys, the look of the placeholder bed in a hut.
+-   Test data: my save `b1761e20` moved to the session scratchpad; **`016cc4ed` "New World" (14:03 today, a campfire) is
+    probably from my first Play Mode start - the developer decides whether to delete it.**
+-   Open: pause during sleep stops it (timeScale 0) and it continues after unpausing; the "bed" hint waits until night.
+
+### v0.1 --- 2026-11-30 (Denser, taller ordinary forest; trees sway and their crowns flutter in the wind)
+
+Developer: "лес очень редкий ... увеличить количество в обычном лесу деревьев в 3 раза, сделать их выше, добавить всем
+деревьям механику покачивания и извивания листвы на ветру (сейчас стоят столбом)". **Uncommitted.**
+-   **Forest density x3, ~40 % taller** (`ScriptableObjects/Biomes/ForestBiome.asset`, trees only - branches/stones/decor
+    unchanged): spruce spacing 9 -> 4.8 m (density 0.65), larch 0.11 -> 0.33, cedar 0.09 -> 0.27, NSK trees 0.06 -> 0.18;
+    scales spruce 0.6-1.35 -> 0.9-1.8, larch/cedar 0.65-1.3 -> 0.9-1.7, NSK 0.7-1.3 -> 1.0-1.7 (felled trunks/logs inherit
+    the scale). Measured in Play Mode: 252 -> 265 trees/ha in a 50 m circle of forest (before: ~97/ha by the numbers), tree
+    tops median 16 m, up to 22 m.
+-   **Clearance between trunks** - new `BiomeResourceSpawn._clearance` (m, 0 = off; the forest's 7 tree entries 2.5 m):
+    `WorldGenerator.PlaceNodes` skips a node closer than the larger clearance to one already placed in the same chunk
+    (`TooCrowded`, per chunk only). Measured: min gap 2.52 m. Other biomes unchanged (clearance 0).
+-   **WorldGenerationVersion 15 -> 16** (the demo freeze lifted once at the developer's request, before the demo is out):
+    v15 saves load with gathered resources reset; in the developer's own forest worlds new trees may stand inside buildings.
+-   **Tree wind** - `Shaders/TreeWind.shader` "NAV/TreeWind" = URP 17.5 Lit copied from the package, whose ForwardLit,
+    ShadowCaster, GBuffer, DepthOnly and DepthNormals vertex functions first move the vertex (`Shaders/TreeWind.hlsl`):
+    whole-tree lean + rocking + slow gusts + a little side sway, growing with height^2 (full at 18 m), phase per tree from
+    its position; crown materials (`_NAV_LEAVES`) add per-vertex flutter and branches bobbing further from the trunk.
+    Amplitude from `WorldWind.Strength` (calm 0.35 -> ~0.3-0.4 m at the top, gale more). `WorldWind` now publishes the
+    global `_NAV_Wind` (direction, strength) on every change. Same properties as Lit -> same look; SRP-Batcher-compatible
+    (wind is global, flutter is a keyword). Re-copy Lit.shader when URP is upgraded (header note in the shader).
+-   **NAV > Visual > Set Up Tree Wind** (`Editor/TreeWindSetup.cs`): 28 tree/bush prefabs (spruces, birches, larches,
+    cedars, ancient trees, old/bog oaks, NSK trees, NSK bushes - resource and decor versions, dead trees) now use 34 NAV
+    copies of their materials in `Materials/TreeWind` (`<name>_Wind.mat`; Leaves/Branch/Atlas -> flutter). The packs'
+    materials are untouched (rocks, decor, ferns keep them). Re-run after adding a tree or re-importing a pack.
+-   **Verified in editor Play Mode:** wind global set, shader compiles (9 passes, no messages), two screenshots 0.5 s apart
+    in the forest differ in 24 % of the upper half (crowns move); console clean.
+-   **Cost (editor, 1080p, the developer's draw distance = max 400 m, ~160 loaded chunks):** at the same spot hiding 5/8 of
+    the trees (about the old density) 19.5 ms -> 29.3 ms with all of them; at the second spot 26 ms, ~19 k draw calls,
+    12-19 M triangles. Not measured in a player build. Options (not done, developer's choice): GPU Resident Drawer
+    (BatchRendererGroup), a shorter full-detail radius for trees (impostors closer), LODGroups for the NSK trees (they have
+    none).
+-   Not checked: a player build, the look of the sway by eye at different wind strengths, the menu diorama trees, the
+    impostors (static, far away). Test saves 20d7ea54 and 73c08ff0 moved to the session scratchpad.
+
+### v0.1 --- 2026-11-30 (Dense forest denser and taller; 4-level tree LODs with an impostor last)
+
+Developer: "Дремучий лес - соответственно увеличить деревья и сделать их выше", then "слишком плотно ... деревья
+сливаются, увеличь зазор", then "у деревьев нет LOD - 4 степени, в самом дальнем импостер". **Uncommitted.**
+-   **Dense forest** (`ScriptableObjects/Biomes/DenseForestBiome.asset`, part of WorldGenerationVersion 16): trees ~40 %
+    taller (ancient spruce 1.5-2.1 -> 2.1-2.9, larch 1.45-2 -> 2-2.8, cedar 1.7-2.3 -> 2.4-3.2, young spruce 0.5-0.9 ->
+    0.7-1.25, old oak 1.6-1.95 -> 2.2-2.7); larch/cedar/oak/young spruce densities x3; ancient spruce spacing 7 -> 5 m;
+    clearance 3.5 m (young spruce 2.5 m); the tree entries reordered rare first (oak, larch, cedar, ancient spruce, young
+    spruce) so the spruces don't crowd them out. Same seed/spot (424242, (-1605, 5989)): 237 -> 297 trees/ha, nearest
+    neighbour 4.2 m on average, median height 20 -> 29 m, larch 9 -> 30, cedar 12 -> 24. A tripled version (597/ha) was
+    tried first and rejected by the developer as too dense ("сливаются").
+-   **Tree LODs** - **NAV > World > Build Tree LODs** (`Editor/TreeLodSetup.cs`) on 15 tree prefabs: LOD0 the model; LOD1/
+    LOD2 the pack's own lower LODs when they are a real simplification (UNS spruces: pack LOD1 6135 and LOD3 2634 tris of
+    9730), else generated by Unity 6's `MeshLodUtility` (about half the triangles per level; saved in `Art/TreeLods`,
+    same wind materials) - the HP larch/cedar "LOD1" is an 8-triangle billboard and is not used; LOD3 = the tree's
+    impostor (a quad with its `ImpostorSet` NAV/Impostor material, mesh bounds = the tree's, no shadows); bog oak has no
+    impostor -> culled after LOD2. One LODGroup on the root (the packs' nested ones disabled, unused pack LOD renderers
+    off), cross-fade. Thresholds 1.0 / 0.5 / 0.28 / 0.004 (LOD bias 2 on "PC"): a 17 m spruce LOD1 ~30 m, LOD2 ~60 m,
+    impostor ~100 m; a 31 m ancient spruce ~55 / 105 / 190 m. Pack levels are found by the "_LOD<n>" renderer names, so
+    re-runs give the same result (checked). The impostor baker already forces LOD0 while baking.
+-   **Measured in the editor at the dense-forest spot** (1080p, draw distance 400 m): before LODs 53 ms, 24.4 k draw calls,
+    31 M triangles -> first thresholds 45 ms, 19.4 k, 20 M -> final 35 ms, ~3 k draw calls (+6 k instanced), 8.8 M
+    triangles, 1.8 k shadow casters. Still 15.3 k LODGroups and 66 k mesh renderers in the streamed world - the remaining
+    cost is mostly the CPU walking that many objects (GPU Resident Drawer is off, SRP Batcher on).
+-   Noticed: under a 30 m ancient spruce the camera can end up inside its lowest branches (teleported spots) - check by
+    walking; CanopyCameraFade may need a look. Not checked: a player build, the ordinary forest after the LODs, the
+    impostor swap by eye while walking. Test saves (7 "DenseTest") moved to the session scratchpad.
+-   Next options (developer's choice): GPU Resident Drawer; a shorter full-detail stream radius (trees beyond it are drawn
+    by the instanced far-plane impostors - one draw per ~1000 trees); bark+leaves in one material (halves draws).

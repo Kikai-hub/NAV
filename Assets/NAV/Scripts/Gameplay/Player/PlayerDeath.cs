@@ -30,6 +30,7 @@ namespace NAV.Gameplay.Player
         [SerializeField] private PlayerBuilding _building;
 
         private PlayerHealth _health;
+        private PlayerSleep _sleep; // optional - a player without beds respawns at the spawn point
         private Vector3 _respawnPosition;
         private Quaternion _respawnRotation;
 
@@ -44,6 +45,7 @@ namespace NAV.Gameplay.Player
         private void Awake()
         {
             _health = GetComponent<PlayerHealth>();
+            _sleep = GetComponent<PlayerSleep>();
             _respawnPosition = transform.position;
             _respawnRotation = transform.rotation;
 
@@ -133,7 +135,16 @@ namespace NAV.Gameplay.Player
                 return;
             }
 
-            _motor.Teleport(_respawnPosition, _respawnRotation);
+            // At the player's bed once they have slept in it (PlayerSleep), else the world's spawn.
+            if (_sleep != null && _sleep.TryGetRespawnPose(out Vector3 bedPosition, out Quaternion bedRotation))
+            {
+                _motor.Teleport(bedPosition, bedRotation);
+            }
+            else
+            {
+                _motor.Teleport(_respawnPosition, _respawnRotation);
+            }
+
             _health.Revive();
 
             _motor.enabled = true;

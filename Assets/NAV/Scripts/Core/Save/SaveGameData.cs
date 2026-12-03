@@ -75,6 +75,18 @@ namespace NAV.Core.Save
         public List<string> CompletedHints = new();
         /// <summary>Items lying in the world that were dropped, looted or refunded (2026-11-13).</summary>
         public List<DroppedItemSaveData> DroppedItems = new();
+        /// <summary>Each character's bed here - their respawn point (2026-11-30). Empty in older
+        /// saves: nobody has slept yet.</summary>
+        public List<BedBindingSaveData> Beds = new();
+    }
+
+    /// <summary>The bed a character last slept in here = their respawn point (PlayerSleep,
+    /// 2026-11-30). CharacterId "" = played without a character (editor tests).</summary>
+    [Serializable]
+    public class BedBindingSaveData
+    {
+        public string CharacterId;
+        public Vector3 Position;
     }
 
     [Serializable]

@@ -411,6 +411,33 @@ namespace NAV.World.Generation
 
         private readonly List<NodePlacement> _placements = new();
 
+        // Nodes with a clearance already placed in the chunk being laid out: (x, z, clearance).
+        // Per chunk only - two trees either side of a chunk border may still stand close (2026-11-30).
+        private readonly List<Vector3> _crowd = new();
+
+        /// <summary>True if a node with this clearance would stand closer than the larger of the
+        /// two clearances to one already placed in this chunk (0 = never crowded).</summary>
+        private bool TooCrowded(float x, float z, float clearance)
+        {
+            if (clearance <= 0f)
+            {
+                return false;
+            }
+
+            foreach (Vector3 other in _crowd)
+            {
+                float distance = Mathf.Max(clearance, other.z);
+                float dx = other.x - x;
+                float dz = other.y - z;
+                if (dx * dx + dz * dz < distance * distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>Every resource node of chunk c in a fixed order (ids are that order): for
         /// each biome and spawn entry, the entry's MinSpacing grid cells whose corner lies in the
         /// chunk, each jittered, density-rolled and kept only on its own biome and height band -
@@ -418,6 +445,7 @@ namespace NAV.World.Generation
         private void PlaceNodes(Vector2Int c, List<NodePlacement> results)
         {
             results.Clear();
+            _crowd.Clear();
             float minX = c.x * ChunkSize;
             float minZ = c.y * ChunkSize;
             int chunkIndex = ChunkIndex(c);
@@ -461,9 +489,15 @@ namespace NAV.World.Generation
 
                             var position = new Vector3(x, GroundHeight(x, z), z);
                             float aboveWater = position.y - SeaLevel;
-                            if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y || TooSteep(x, z))
+                            if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y || TooSteep(x, z)
+                                || TooCrowded(x, z, spawn.Clearance))
                             {
                                 continue;
+                            }
+
+                            if (spawn.Clearance > 0f)
+                            {
+                                _crowd.Add(new Vector3(x, z, spawn.Clearance));
                             }
 
                             // The id is taken before the demo's filter, so the nodes it keeps have the

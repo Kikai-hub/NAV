@@ -2727,6 +2727,58 @@
         {
             "en": "{0} m",
             "ru": "{0} м"
+        },
+        {
+            "en": "Sleep",
+            "ru": "Спать"
+        },
+        {
+            "en": "Bed",
+            "ru": "Кровать"
+        },
+        {
+            "en": "You can't sleep here.",
+            "ru": "Здесь не уснуть."
+        },
+        {
+            "en": "You can only sleep at night.",
+            "ru": "Спать можно только ночью."
+        },
+        {
+            "en": "The bed needs a roof over it.",
+            "ru": "Над кроватью нужна крыша."
+        },
+        {
+            "en": "You can't sleep right after a fight.",
+            "ru": "Сразу после боя не уснуть."
+        },
+        {
+            "en": "You can't sleep with enemies nearby.",
+            "ru": "Не уснуть, пока рядом враги."
+        },
+        {
+            "en": "You can't sleep while other players are awake.",
+            "ru": "Не уснуть, пока другие игроки не спят."
+        },
+        {
+            "en": "You slept until morning. This bed is now your respawn point.",
+            "ru": "Вы проспали до утра. Теперь после смерти вы будете возвращаться к этой кровати."
+        },
+        {
+            "en": "You slept until morning.",
+            "ru": "Вы проспали до утра."
+        },
+        {
+            "en": "Your bed is gone. You wake at the world's spawn point.",
+            "ru": "Вашей кровати больше нет. Вы очнулись в начальной точке мира."
+        },
+        {
+            "en": "You sleep...",
+            "ru": "Вы спите..."
+        },
+        {
+            "en": "Build a Bed under a roof and sleep in it at night: the night passes, and from then on you come back to this bed when you die.",
+            "ru": "Постройте кровать под крышей и поспите в ней ночью: ночь пройдёт, а после смерти вы будете возвращаться к этой кровати."
         }
     ]
 }

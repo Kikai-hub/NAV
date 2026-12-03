@@ -69,6 +69,10 @@ namespace NAV.World.TimeOfDay
             CheckNightChanged();
         }
 
+        /// <summary>Moves time forward like normal play does, firing DayChanged/NightChanged on
+        /// the way (sleeping in a bed fast-forwards the night with it).</summary>
+        public void AdvanceHours(float hours) => Advance(hours);
+
         [ContextMenu("Skip 1 Hour")]
         private void SkipHour() => Advance(1f);
 

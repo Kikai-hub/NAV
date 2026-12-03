@@ -18,31 +18,36 @@ MonoBehaviour:
   _mapColor: {r: 0.1, g: 0.33, b: 0.17, a: 1}
   _heightVariation: 0.8
   _resourceSpawns:
+  - _prefab: {fileID: 7861332820134218544, guid: 56b48e10716f69a45b63ad548f635781, type: 3}
+    _density: 0.36
+    _minSpacing: 18
+    _scale: {x: 2.2, y: 2.7}
+    _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 3.5
+  - _prefab: {fileID: 4985865531053699991, guid: bb6dde4c049374e428d1ae6219331035, type: 3}
+    _density: 0.66
+    _minSpacing: 12
+    _scale: {x: 2, y: 2.8}
+    _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 3.5
+  - _prefab: {fileID: 5360149251101891355, guid: 454e453c3f41d38448a7b66a2e695ede, type: 3}
+    _density: 0.54
+    _minSpacing: 12
+    _scale: {x: 2.4, y: 3.2}
+    _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 3.5
   - _prefab: {fileID: 7872121924578471631, guid: 846595641a3acf94d85e3644b5368ebe, type: 3}
     _density: 0.8
-    _minSpacing: 7
-    _scale: {x: 1.5, y: 2.1}
+    _minSpacing: 5
+    _scale: {x: 2.1, y: 2.9}
     _heightAboveWater: {x: 1.5, y: 1000}
-  - _prefab: {fileID: 4985865531053699991, guid: bb6dde4c049374e428d1ae6219331035, type: 3}
-    _density: 0.22
-    _minSpacing: 12
-    _scale: {x: 1.45, y: 2}
-    _heightAboveWater: {x: 1.5, y: 1000}
-  - _prefab: {fileID: 5360149251101891355, guid: 454e453c3f41d38448a7b66a2e695ede, type: 3}
-    _density: 0.18
-    _minSpacing: 12
-    _scale: {x: 1.7, y: 2.3}
-    _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 3.5
   - _prefab: {fileID: 3560497028252483409, guid: 3846406aab19ff84badfbbc0a187aea5, type: 3}
-    _density: 0.25
+    _density: 0.75
     _minSpacing: 8
-    _scale: {x: 0.5, y: 0.9}
+    _scale: {x: 0.7, y: 1.25}
     _heightAboveWater: {x: 1.5, y: 1000}
-  - _prefab: {fileID: 7861332820134218544, guid: 56b48e10716f69a45b63ad548f635781, type: 3}
-    _density: 0.12
-    _minSpacing: 18
-    _scale: {x: 1.6, y: 1.95}
-    _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 2.5
   - _prefab: {fileID: 8050798952632096481, guid: 135fc2301f7dfd14984cd34e11f5463b, type: 3}
     _density: 0.14
     _minSpacing: 16

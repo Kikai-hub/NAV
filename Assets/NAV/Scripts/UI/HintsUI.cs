@@ -43,6 +43,7 @@ namespace NAV.UI
         private PlayerCrafting _crafting;
         private PlayerBuilding _building;
         private PlayerFood _food;
+        private PlayerSleep _sleep;
         private InputActionAsset _actions;
         private PlayerInputHandler _input;
         private Vector3 _start; // where the player was at the last check
@@ -100,6 +101,7 @@ namespace NAV.UI
             _crafting = Find<PlayerCrafting>();
             _building = Find<PlayerBuilding>();
             _food = Find<PlayerFood>();
+            _sleep = Find<PlayerSleep>();
             var input = Find<PlayerInputHandler>();
             _input = input;
             _actions = input != null ? input.Actions : null;
@@ -169,6 +171,8 @@ namespace NAV.UI
                 () => Has("StoneAxe"));
             Add("food", () => Loc.T("Hunt a deer, cook its meat on a Campfire and eat it: right-click the meat in the inventory. Food raises your health."),
                 () => (_food != null && _food.ActiveFoods.Count > 0) || Has("CookedMeat"));
+            Add("bed", () => Loc.T("Build a Bed under a roof and sleep in it at night: the night passes, and from then on you come back to this bed when you die."),
+                () => _sleep != null && _sleep.HasBed);
             Add("tanning", () => Loc.T("Build a Tanning Rack by the workbench: it raises the workbench to level 2 and turns hides into leather for armour."),
                 () => Has("Leather"));
             Add("leshy", () => Loc.T("Felling trees angers the forest, and its master, the Leshy, will come. Defeat him: a stone pickaxe needs his heartwood."),
