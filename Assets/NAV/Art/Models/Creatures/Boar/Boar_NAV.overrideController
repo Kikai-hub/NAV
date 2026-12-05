@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Boar_NAV
+  m_Controller: {fileID: 9100000, guid: 7d9cb4d741528094fbd01808d0f03eb0, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -6010047484484253120, guid: 0c0f883d7bc25dd4d84c3c7795a4a332, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 74a105568f84ac8459c15a66d899ef76, type: 2}
+  - m_OriginalClip: {fileID: -3231810808582721066, guid: 0c0f883d7bc25dd4d84c3c7795a4a332, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: b45ef5a0a4e3a42498af4c1b91892045, type: 2}
+  - m_OriginalClip: {fileID: -5707816420413714838, guid: 0c0f883d7bc25dd4d84c3c7795a4a332, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 2bc35e00bd30ba64f8218a2a1957cf86, type: 2}

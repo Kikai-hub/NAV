@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0181a46937088504b8eb608254aa1fa9, type: 3}
+  m_Name: SpringSeason
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Seasons.SeasonDefinition
+  _season: 0
+  _displayName: Spring
+  _foliageTint: {r: 0.82, g: 1.05, b: 0.72, a: 1}
+  _foliageAmount: 0.85
+  _grassTint: {r: 0.92, g: 1.05, b: 0.85, a: 1}
+  _snowCover: 0
+  _sunTint: {r: 1, g: 1, b: 0.98, a: 1}
+  _weatherWeights:
+  - Weather: {fileID: 11400000, guid: 06bc896831938814a91d08e969ffa0a1, type: 2}
+    Weight: 1.3
+  - Weather: {fileID: 11400000, guid: 186938d0a265d2944bd400ba96908ee9, type: 2}
+    Weight: 1.1
+  - Weather: {fileID: 11400000, guid: bae530de2d7bec646aa3ba1899e25d87, type: 2}
+    Weight: 0.6
+  - Weather: {fileID: 11400000, guid: 166855f6162cb53459988845b708a912, type: 2}
+    Weight: 0

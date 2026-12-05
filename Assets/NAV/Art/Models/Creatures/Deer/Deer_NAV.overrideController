@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Deer_NAV
+  m_Controller: {fileID: 9100000, guid: 23b5810cdc882b94a9994d786bc4c4b5, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -8225529781148070140, guid: f612768321ebc364fa742fa8bbfadb5e, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 5f3b307132cf6f14e8bdd05ec01a42bd, type: 2}
+  - m_OriginalClip: {fileID: 7195414780031011024, guid: f612768321ebc364fa742fa8bbfadb5e, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 09a0b0d02b38261459ce9c2da83e8f75, type: 2}
+  - m_OriginalClip: {fileID: -762030995265289702, guid: f612768321ebc364fa742fa8bbfadb5e, type: 3}
+    m_OverrideClip: {fileID: 7400000, guid: 83f2ecfd1da8ca84db5f70d509c561ae, type: 2}

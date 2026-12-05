@@ -440,6 +440,54 @@ namespace NAV.UI
 
                 return $"Wrath {wrath.Wrath:F1}, Leshy killed {wrath.Defeats} times, cooldown {wrath.CooldownSeconds:F0} s.";
             });
+            DevConsole.Register("season", "season [next|spring|summer|autumn|winter]", "Shows the season or plays the year forward to the next one / to the start of the named one.", args =>
+            {
+                var seasons = NAV.World.Seasons.SeasonSystem.Instance;
+                if (seasons == null || !seasons.IsReady)
+                {
+                    return "No seasons in this world.";
+                }
+
+                if (args.Length > 0)
+                {
+                    string target = args[0].ToLowerInvariant();
+                    if (target == "next")
+                    {
+                        seasons.SkipToNextSeason();
+                    }
+                    else
+                    {
+                        if (!Enum.TryParse(target, true, out NAV.World.Seasons.Season wanted))
+                        {
+                            return "Unknown season: next, spring, summer, autumn or winter.";
+                        }
+
+                        for (int i = 0; i < 4 && seasons.CurrentSeason != wanted; i++)
+                        {
+                            seasons.SkipToNextSeason();
+                        }
+                    }
+                }
+
+                var wrath = FindAnyObjectByType<ForestWrath>();
+                string leshy = wrath != null && wrath.IsLeshyAsleep ? ", the Leshy sleeps" : "";
+                return $"{seasons.CurrentSeason}, day {seasons.DayOfSeason} of the season (day of year {seasons.DayOfYear:F1}){leshy}.";
+            });
+            DevConsole.Register("snow", "snow [0..1]", "Shows how much snow lies, or lays that much now (it melts back to what the season allows).", args =>
+            {
+                var snow = NAV.World.Weather.SnowCover.Instance;
+                if (snow == null)
+                {
+                    return "No snow system in this world.";
+                }
+
+                if (args.Length > 0)
+                {
+                    snow.SetCover(DevConsole.Float(args, 0, "the cover"));
+                }
+
+                return $"Snow cover {snow.Cover:F2}.";
+            });
             DevConsole.Register("seed", "seed", "The world's seed.", _ => $"Seed {SaveSystem.CurrentSeed}, world '{SaveSystem.CurrentWorldName}'.");
         }
 

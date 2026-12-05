@@ -405,6 +405,14 @@
             "ru": "Звук"
         },
         {
+            "en": "Autumn",
+            "ru": "Осень"
+        },
+        {
+            "en": "Autumn has come.",
+            "ru": "Пришла осень."
+        },
+        {
             "en": "Back",
             "ru": "Назад"
         },
@@ -455,6 +463,10 @@
         {
             "en": "Beard",
             "ru": "Борода"
+        },
+        {
+            "en": "Bed",
+            "ru": "Кровать"
         },
         {
             "en": "Bellows",
@@ -727,6 +739,10 @@
         {
             "en": "Build",
             "ru": "Стройка"
+        },
+        {
+            "en": "Build a Bed under a roof and sleep in it at night: the night passes, and from then on you come back to this bed when you die.",
+            "ru": "Постройте кровать под крышей и поспите в ней ночью: ночь пройдёт, а после смерти вы будете возвращаться к этой кровати."
         },
         {
             "en": "Build a Charcoal Kiln and a Bloomery: burn wood into charcoal, then smelt copper ore into bars.",
@@ -1029,6 +1045,14 @@
             "ru": "Олень"
         },
         {
+            "en": "Wild Boar",
+            "ru": "Кабан"
+        },
+        {
+            "en": "These lands will open in the full game.",
+            "ru": "Эти земли откроются в полной версии игры."
+        },
+        {
             "en": "Delete",
             "ru": "Удалить"
         },
@@ -1129,8 +1153,8 @@
             "ru": "Копьё с клыком"
         },
         {
-            "en": "Felling trees angers the forest, and its master, the Leshy, will come. Defeat him: a stone pickaxe needs his heartwood.",
-            "ru": "Рубка деревьев гневит лес, и придёт его хозяин - Леший. Победите его: для каменной кирки нужна его сердцевина."
+            "en": "Felling trees angers the forest, and its master, the Leshy, will come. Defeat him before mid-autumn, when he falls asleep until spring: a stone pickaxe needs his heartwood.",
+            "ru": "Рубка деревьев гневит лес, и придёт его хозяин - Леший. Победите его до середины осени - потом он уснёт до весны. Для каменной кирки нужна его сердцевина."
         },
         {
             "en": "Female",
@@ -2285,6 +2309,10 @@
             "ru": "Кожа"
         },
         {
+            "en": "Sleep",
+            "ru": "Спать"
+        },
+        {
             "en": "Slot",
             "ru": "Слот"
         },
@@ -2329,6 +2357,18 @@
             "ru": "Копьё из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
         {
+            "en": "Spring",
+            "ru": "Весна"
+        },
+        {
+            "en": "Spring has come, and the master of the forest has woken.",
+            "ru": "Пришла весна, и хозяин леса проснулся."
+        },
+        {
+            "en": "Spring has come.",
+            "ru": "Пришла весна."
+        },
+        {
             "en": "Sprint",
             "ru": "Бег"
         },
@@ -2363,6 +2403,14 @@
         {
             "en": "Stone Sword",
             "ru": "Каменный меч"
+        },
+        {
+            "en": "Summer",
+            "ru": "Лето"
+        },
+        {
+            "en": "Summer has come.",
+            "ru": "Пришло лето."
         },
         {
             "en": "Sunken Log",
@@ -2465,6 +2513,10 @@
             "ru": "Леший пришёл за тобой!"
         },
         {
+            "en": "The Leshy has fallen asleep until spring. The forest will not answer you now.",
+            "ru": "Леший уснул до весны. Теперь лес тебе не ответит."
+        },
+        {
             "en": "The Leshy has gone back into the thicket.",
             "ru": "Леший ушёл обратно в чащу."
         },
@@ -2473,8 +2525,16 @@
             "ru": "Леший мёртв. Лес затихает."
         },
         {
+            "en": "The Leshy sleeps until spring: in winter the master of the forest can't be found or angered. Get ready for him - a stone pickaxe needs his heartwood.",
+            "ru": "Леший спит до весны: зимой хозяина леса не найти и не разгневать. Готовьтесь к встрече - для каменной кирки нужна его сердцевина."
+        },
+        {
             "en": "The basic building tool - Tier 1 of the hammer progression (Wood -> Bronze -> Iron -> Silver -> Bulat -> Skymetal). Placeholder Tier 1 content - not final.",
             "ru": "Простейший строительный инструмент - тир 1 молотов (дерево -> бронза -> железо -> серебро -> булат -> небесное железо). Временный контент тира 1 - не финальный."
+        },
+        {
+            "en": "The bed needs a roof over it.",
+            "ru": "Над кроватью нужна крыша."
         },
         {
             "en": "The builder's tool: with it in hand you build and take things down.",
@@ -2483,6 +2543,10 @@
         {
             "en": "The coarse black pelt of a volkolak, still smelling of the forest. For cloaks and armour linings.",
             "ru": "Грубая чёрная шкура волколака, ещё пахнущая лесом. Для плащей и подбоя брони."
+        },
+        {
+            "en": "The forest grows still and drowsy. Its master is getting ready for his winter sleep.",
+            "ru": "Лес затихает и дремлет. Его хозяин готовится к зимнему сну."
         },
         {
             "en": "The forest has fallen silent...",
@@ -2621,6 +2685,14 @@
             "ru": "В окне"
         },
         {
+            "en": "Winter",
+            "ru": "Зима"
+        },
+        {
+            "en": "Winter has come.",
+            "ru": "Пришла зима."
+        },
+        {
             "en": "Wood",
             "ru": "Дерево"
         },
@@ -2685,6 +2757,26 @@
             "ru": "Вы погибли"
         },
         {
+            "en": "You can only sleep at night.",
+            "ru": "Спать можно только ночью."
+        },
+        {
+            "en": "You can't sleep here.",
+            "ru": "Здесь не уснуть."
+        },
+        {
+            "en": "You can't sleep right after a fight.",
+            "ru": "Сразу после боя не уснуть."
+        },
+        {
+            "en": "You can't sleep while other players are awake.",
+            "ru": "Не уснуть, пока другие игроки не спят."
+        },
+        {
+            "en": "You can't sleep with enemies nearby.",
+            "ru": "Не уснуть, пока рядом враги."
+        },
+        {
             "en": "You have angered the Leshy!",
             "ru": "Ты разгневал Лешего!"
         },
@@ -2693,8 +2785,24 @@
             "ru": "Вы дошли до конца демо NAV: Леший повержен, а первая медная броня выкована."
         },
         {
+            "en": "You sleep...",
+            "ru": "Вы спите..."
+        },
+        {
+            "en": "You slept until morning.",
+            "ru": "Вы проспали до утра."
+        },
+        {
+            "en": "You slept until morning. This bed is now your respawn point.",
+            "ru": "Вы проспали до утра. Теперь после смерти вы будете возвращаться к этой кровати."
+        },
+        {
             "en": "Your Character",
             "ru": "Ваш персонаж"
+        },
+        {
+            "en": "Your bed is gone. You wake at the world's spawn point.",
+            "ru": "Вашей кровати больше нет. Вы очнулись в начальной точке мира."
         },
         {
             "en": "Your belongings wait at your gravestone.",
@@ -2727,58 +2835,6 @@
         {
             "en": "{0} m",
             "ru": "{0} м"
-        },
-        {
-            "en": "Sleep",
-            "ru": "Спать"
-        },
-        {
-            "en": "Bed",
-            "ru": "Кровать"
-        },
-        {
-            "en": "You can't sleep here.",
-            "ru": "Здесь не уснуть."
-        },
-        {
-            "en": "You can only sleep at night.",
-            "ru": "Спать можно только ночью."
-        },
-        {
-            "en": "The bed needs a roof over it.",
-            "ru": "Над кроватью нужна крыша."
-        },
-        {
-            "en": "You can't sleep right after a fight.",
-            "ru": "Сразу после боя не уснуть."
-        },
-        {
-            "en": "You can't sleep with enemies nearby.",
-            "ru": "Не уснуть, пока рядом враги."
-        },
-        {
-            "en": "You can't sleep while other players are awake.",
-            "ru": "Не уснуть, пока другие игроки не спят."
-        },
-        {
-            "en": "You slept until morning. This bed is now your respawn point.",
-            "ru": "Вы проспали до утра. Теперь после смерти вы будете возвращаться к этой кровати."
-        },
-        {
-            "en": "You slept until morning.",
-            "ru": "Вы проспали до утра."
-        },
-        {
-            "en": "Your bed is gone. You wake at the world's spawn point.",
-            "ru": "Вашей кровати больше нет. Вы очнулись в начальной точке мира."
-        },
-        {
-            "en": "You sleep...",
-            "ru": "Вы спите..."
-        },
-        {
-            "en": "Build a Bed under a roof and sleep in it at night: the night passes, and from then on you come back to this bed when you die.",
-            "ru": "Постройте кровать под крышей и поспите в ней ночью: ночь пройдёт, а после смерти вы будете возвращаться к этой кровати."
         }
     ]
 }

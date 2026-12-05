@@ -7,6 +7,7 @@ using NAV.Gameplay.Items;
 using NAV.Gameplay.Player;
 using NAV.World.Biomes;
 using NAV.World.Generation;
+using NAV.World.Seasons;
 using NAV.World.TimeOfDay;
 
 namespace NAV.World.Encounters
@@ -30,7 +31,11 @@ namespace NAV.World.Encounters
     ///    and roars;
     ///  - killed: the wrath is spent, he can't come again for a while (and his drop is his
     ///    Creature's loot); the player got away: he goes back into the thicket, most of the
-    ///    wrath stays.
+    ///    wrath stays;
+    ///  - he sleeps from mid-autumn to spring (Settings; GDD 21, decision 2026-11-30): the forest
+    ///    warns a day before, felling no longer angers it, he comes neither by chance nor for the
+    ///    wrath, and one already out of a fight goes back into the thicket; a fight that has begun
+    ///    goes on to the end. Derived from SeasonSystem (WorldClock), so nothing new is saved.
     /// Saved by SaveManager (wrath, kills, cooldown); a Leshy on the way or in a fight is not.
     /// </summary>
     public class ForestWrath : MonoBehaviour
@@ -56,6 +61,9 @@ namespace NAV.World.Encounters
         private bool _angry;
         private bool _cupFull;
         private float _spawnTime;
+        private bool _asleep;
+        private bool _sleepKnown;
+        private bool _sleepOmenShown;
 
         /// <summary>Multiplayer: a guest's machine leaves the forest's master to the host.</summary>
         public static bool EncountersSuppressed { get; set; }
@@ -65,6 +73,10 @@ namespace NAV.World.Encounters
 
         /// <summary>How many times the Leshy was killed in this world.</summary>
         public int Defeats { get; private set; }
+
+        /// <summary>True while the Leshy sleeps (mid-autumn to spring, by SeasonSystem): no
+        /// wrath, no coming. False when the world has no seasons.</summary>
+        public bool IsLeshyAsleep => _asleep;
 
         /// <summary>Seconds before he can come again.</summary>
         public float CooldownSeconds { get; private set; }
@@ -183,7 +195,7 @@ namespace NAV.World.Encounters
         // the provoked Leshy, if any, is on the machine that runs him).
         private void HandleRemoteNodeDepleted(ResourceNode node)
         {
-            if (IsWorldTreeInWrathBiome(node))
+            if (!_asleep && IsWorldTreeInWrathBiome(node))
             {
                 AddWrath(_settings.WrathPerTree);
             }
@@ -214,7 +226,11 @@ namespace NAV.World.Encounters
                 return;
             }
 
-            AddWrath(_settings.WrathPerTree);
+            // Asleep, the forest does not notice the axe.
+            if (!_asleep)
+            {
+                AddWrath(_settings.WrathPerTree);
+            }
 
             // Felling trees before the eyes of a peaceful Leshy is a provocation.
             if (_boss != null && _boss.IsPeaceful && FindPlayer()
@@ -238,6 +254,8 @@ namespace NAV.World.Encounters
                 return;
             }
 
+            UpdateSleep();
+
             switch (_phase)
             {
                 case Phase.Calm: TickCalm(); break;
@@ -254,6 +272,13 @@ namespace NAV.World.Encounters
             }
 
             _nextCheck = Time.time + _settings.CheckIntervalSeconds;
+            if (_asleep)
+            {
+                // Neither the full cup nor chance wakes him.
+                _cupFull = false;
+                return;
+            }
+
             BiomeDefinition biome = _worldGenerator.GetBiomeAt(_player.position);
             // Faded well below the mark since (the player stayed away long enough): not full any more.
             if (_cupFull && Wrath < _settings.GuaranteedWrath * 0.8f)
@@ -353,6 +378,12 @@ namespace NAV.World.Encounters
                 // The forest isn't angry: he wanders his forest and leaves the player alone
                 // unless provoked.
                 _boss.MakePeaceful();
+                // ...and small and harmless; provoked, he grows into the big angry form (LeshyForm).
+                if (instance.TryGetComponent(out LeshyForm form))
+                {
+                    form.TakeSmallForm();
+                }
+
                 Message?.Invoke(_settings.PeacefulArrivalText);
                 Debug.Log($"{nameof(ForestWrath)}: a peaceful Leshy stepped out at {point}.", this);
                 return;
@@ -404,12 +435,53 @@ namespace NAV.World.Encounters
                 return;
             }
 
+            // His sleep has come: out of a fight he goes back into the thicket, not before the eyes.
+            if (_asleep && distance > _settings.PeacefulLeaveDistance)
+            {
+                Destroy(_boss.gameObject);
+                EndEncounter(false, true);
+                return;
+            }
+
             // A peaceful one walks back into the thicket after a while - never before the eyes.
             if (_boss.IsPeaceful && Time.time - _spawnTime > _settings.PeacefulStaySeconds && distance > _settings.PeacefulLeaveDistance)
             {
                 Destroy(_boss.gameObject);
                 EndEncounter(false, true);
             }
+        }
+
+        /// <summary>Follows the season: the warning a day before his sleep, then "asleep" and
+        /// "woken" as the year passes them (not when a save opens in winter - then the hint and
+        /// the HUD tell it).</summary>
+        private void UpdateSleep()
+        {
+            SeasonSystem seasons = SeasonSystem.Instance;
+            if (seasons == null || !seasons.IsReady)
+            {
+                _asleep = false;
+                return;
+            }
+
+            float sleepsAt = seasons.DayOfYearOf(_settings.SleepSeason, _settings.SleepSeasonFraction);
+            float wakesAt = seasons.DayOfYearOf(_settings.WakeSeason, _settings.WakeSeasonFraction);
+            bool asleep = seasons.IsInWindow(sleepsAt, wakesAt);
+            if (_sleepKnown && asleep != _asleep)
+            {
+                Message?.Invoke(asleep ? _settings.FallAsleepText : _settings.WakeText);
+                Debug.Log($"{nameof(ForestWrath)}: the Leshy {(asleep ? "fell asleep" : "woke up")} (day of year {seasons.DayOfYear:F1}).", this);
+            }
+
+            _asleep = asleep;
+            _sleepKnown = true;
+
+            bool omenTime = !asleep && seasons.DaysUntil(sleepsAt) <= _settings.SleepOmenDays;
+            if (omenTime && !_sleepOmenShown)
+            {
+                Message?.Invoke(_settings.SleepOmenText);
+            }
+
+            _sleepOmenShown = omenTime;
         }
 
         private void HandleBossProvoked()

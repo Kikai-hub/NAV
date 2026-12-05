@@ -22,6 +22,7 @@ namespace NAV.Editor
         public const string Folder = "Assets/NAV/Art/Models/Characters/Leshy/";
         public const string SkeletonPath = Folder + "Leshy.fbx";
         public const string ModelPrefabPath = Folder + "Leshy_Model.prefab";
+        public const string SmallModelPrefabPath = Folder + "Leshy_SmallModel.prefab";
         private const string SourcePath = "Assets/_TempLeshySource/LeshySource.fbx";
         private const string MeshPath = Folder + "Leshy_Body.asset";
         private const string MaterialPath = Folder + "Leshy_Body.mat";

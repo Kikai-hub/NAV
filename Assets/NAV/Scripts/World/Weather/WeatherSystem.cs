@@ -1,13 +1,16 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using NAV.World.Seasons;
 
 namespace NAV.World.Weather
 {
     /// <summary>
     /// The weather state machine (GDD 5): holds the current WeatherDefinition for a random
     /// duration in its [Min, Max] range, then picks the next one from its weighted Transitions
-    /// (after MaxWetSeconds of rain in a row it takes the driest one instead, so rain always ends).
+    /// (after MaxWetSeconds of rain or snow in a row it takes the driest one instead, so bad weather
+    /// always ends; each weight is multiplied by the season's weight for that weather - no rain in
+    /// winter, no snow in summer, SeasonSystem.WeatherWeight).
     /// Each change blends from the previous weather over TransitionSeconds - Blend goes 0 -> 1 -
     /// so Presentation can lerp every look value instead of snapping. Runs on scaled time
     /// (paused with the game). Pure state + events, like WorldClock: DayNightLighting and
@@ -28,7 +31,7 @@ namespace NAV.World.Weather
 
         private readonly System.Random _rng = new();
         private float _blendTimer;
-        // Seconds of rain in a row (any weather with RainRate > 0); reset by a dry weather.
+        // Seconds of rain or snow in a row (Precipitation > 0); reset by a dry weather.
         private float _wetSeconds;
 
         public WeatherDefinition Current { get; private set; }
@@ -67,7 +70,7 @@ namespace NAV.World.Weather
             float dt = Time.deltaTime;
             _blendTimer += dt;
             RemainingSeconds -= dt;
-            _wetSeconds = Current.RainRate > 0f ? _wetSeconds + dt : 0f;
+            _wetSeconds = Current.Precipitation > 0f ? _wetSeconds + dt : 0f;
 
             if (RemainingSeconds <= 0f)
             {
@@ -136,6 +139,14 @@ namespace NAV.World.Weather
             }
         }
 
+        // A transition's weight in the current season (1 without seasons).
+        private static float WeightOf(WeatherTransition transition)
+        {
+            SeasonSystem seasons = SeasonSystem.Instance;
+            float season = seasons != null && seasons.IsReady ? seasons.WeatherWeight(transition.Target) : 1f;
+            return transition.Weight * season;
+        }
+
         private WeatherDefinition PickNext(WeatherDefinition from)
         {
             float total = 0f;
@@ -143,13 +154,25 @@ namespace NAV.World.Weather
             {
                 if (transition.Target != null)
                 {
-                    total += transition.Weight;
+                    total += WeightOf(transition);
                 }
             }
 
             if (total <= 0f)
             {
-                return from;
+                // The season rules out every way on (rain when winter comes): step to the driest one
+                // anyway - the weather must not get stuck in something out of season.
+                WeatherDefinition fallback = null;
+                foreach (WeatherTransition transition in from.Transitions)
+                {
+                    if (transition.Target != null && transition.Weight > 0f
+                        && (fallback == null || transition.Target.Precipitation < fallback.Precipitation))
+                    {
+                        fallback = transition.Target;
+                    }
+                }
+
+                return fallback != null && fallback.Precipitation < from.Precipitation ? fallback : from;
             }
 
             // Rained long enough - head for clear sky. A storm has no direct path to Clear, so it
@@ -159,8 +182,8 @@ namespace NAV.World.Weather
                 WeatherDefinition driest = null;
                 foreach (WeatherTransition transition in from.Transitions)
                 {
-                    if (transition.Target != null && transition.Weight > 0f
-                        && (driest == null || transition.Target.RainRate < driest.RainRate))
+                    if (transition.Target != null && WeightOf(transition) > 0f
+                        && (driest == null || transition.Target.Precipitation < driest.Precipitation))
                     {
                         driest = transition.Target;
                     }
@@ -180,7 +203,7 @@ namespace NAV.World.Weather
                     continue;
                 }
 
-                roll -= transition.Weight;
+                roll -= WeightOf(transition);
                 if (roll <= 0d)
                 {
                     return transition.Target;

@@ -55,7 +55,7 @@ PrefabInstance:
     - target: {fileID: -3876863680383664176, guid: e149cad8e58c7f248bca8c12943f344b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5a1bd5dc420d90a4d8d1521b8c9bd8f6, type: 2}
+      objectReference: {fileID: 2100000, guid: 4958c0d5137937941867cba2955d32d4, type: 2}
     - target: {fileID: -2589021672795758994, guid: e149cad8e58c7f248bca8c12943f344b, type: 3}
       propertyPath: m_CastShadows
       value: 0
@@ -63,7 +63,7 @@ PrefabInstance:
     - target: {fileID: -2589021672795758994, guid: e149cad8e58c7f248bca8c12943f344b, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5a1bd5dc420d90a4d8d1521b8c9bd8f6, type: 2}
+      objectReference: {fileID: 2100000, guid: 4958c0d5137937941867cba2955d32d4, type: 2}
     - target: {fileID: -517458512199228152, guid: e149cad8e58c7f248bca8c12943f344b, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20

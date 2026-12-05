@@ -49,6 +49,7 @@ namespace NAV.Gameplay.Building
         private void OnDisable()
         {
             AllPieces.Remove(this);
+            NAV.Core.GrassBlockers.Remove(transform);
         }
 
         /// <summary>Assigned at runtime when PlayerBuilding instantiates this piece. Also
@@ -65,6 +66,7 @@ namespace NAV.Gameplay.Building
             if (_definition != null && !AllPieces.Contains(this))
             {
                 AllPieces.Add(this);
+                NAV.Core.GrassBlockers.Add(transform);
             }
         }
     }

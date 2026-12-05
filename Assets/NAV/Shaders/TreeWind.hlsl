@@ -113,4 +113,152 @@ Varyings NAVWindLitGBufferPassVertex(Attributes input)
 }
 #endif
 
+// ---- Seasons (2026-12-04, stage 1b N5): deciduous crowns (_NAV_DECIDUOUS - birch, oak, the NSK trees and
+// bushes; spruce, cedar and larch keep their needles) thin out from autumn, stand bare in winter and leaf
+// again in spring (SeasonSystem's _NAV_FoliageAmount), turning by _NAV_FoliageTint. Clumps of leaves go,
+// not single pixels (noise over the leaf texture), each tree a little earlier or later than its neighbours.
+// The same clip runs in every pass, so fallen leaves cast no shadow and write no depth. Without a season
+// system (the menu, the editor) _NAV_SeasonOn is 0 and the crowns stay full.
+float _NAV_SeasonOn;
+float _NAV_FoliageAmount;
+float4 _NAV_FoliageTint;
+
+float NAVLeafHash(float2 p)
+{
+    p = frac(p * float2(233.34, 851.73));
+    p += dot(p, p + 23.45);
+    return frac(p.x * p.y);
+}
+
+float NAVLeafNoise(float2 p)
+{
+    float2 i = floor(p);
+    float2 f = frac(p);
+    f = f * f * (3.0 - 2.0 * f);
+    return lerp(lerp(NAVLeafHash(i), NAVLeafHash(i + float2(1, 0)), f.x),
+                lerp(NAVLeafHash(i + float2(0, 1)), NAVLeafHash(i + float2(1, 1)), f.x), f.y);
+}
+
+// > 0 keeps the leaf texel, < 0 drops it.
+float NAVSeasonLeafKeep(float2 uv)
+{
+#if defined(_NAV_DECIDUOUS)
+    if (_NAV_SeasonOn < 0.5)
+    {
+        return 1.0;
+    }
+
+    // Winter: no leaves at all (2026-12-06: the birch's crown blobs carry one UV each, so the noise below is one value
+    // per tree and some trees kept whole brown crowns all winter).
+    if (_NAV_FoliageAmount <= 0.02)
+    {
+        return -1.0;
+    }
+
+    float3 origin = float3(UNITY_MATRIX_M._m03, UNITY_MATRIX_M._m13, UNITY_MATRIX_M._m23);
+    float tree = frac(dot(origin.xz, float2(0.0137, 0.0291)));
+    float amount = saturate(_NAV_FoliageAmount * 1.15 - 0.05 + (tree - 0.5) * 0.25);
+    float n = NAVLeafNoise(uv * 9.0 + tree * 17.0) * 0.8 + NAVLeafHash(floor(uv * 64.0)) * 0.2;
+    return amount >= 0.999 ? 1.0 : amount - n;
+#else
+    return 1.0;
+#endif
+}
+
+// Recolours a leaf by the season: towards its own brightness x the tint, as far as the tint is from white -
+// green turns gold and rust in autumn rather than muddy (a plain multiply would).
+half3 NAVSeasonLeafColor(half3 colour)
+{
+#if defined(_NAV_DECIDUOUS)
+    if (_NAV_SeasonOn < 0.5)
+    {
+        return colour;
+    }
+
+    half3 tint = _NAV_FoliageTint.rgb;
+    half luminance = dot(colour, half3(0.3, 0.59, 0.11));
+    half turn = saturate(length(tint - 1.0) * 1.6);
+    return lerp(colour * tint, luminance * tint * 2.1, turn);
+#else
+    return colour;
+#endif
+}
+
+#if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED) && !defined(NAV_SEASON_FORWARD)
+#define NAV_SEASON_FORWARD
+void NAVLitPassFragment(
+    Varyings input
+    , out half4 outColor : SV_Target0
+#ifdef _WRITE_RENDERING_LAYERS
+    , out uint outRenderingLayers : SV_Target1
+#endif
+)
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+    clip(NAVSeasonLeafKeep(input.uv));
+    LitPassFragment(input, outColor
+#ifdef _WRITE_RENDERING_LAYERS
+        , outRenderingLayers
+#endif
+    );
+    outColor.rgb = NAVSeasonLeafColor(outColor.rgb);
+}
+#endif
+
+#if defined(UNIVERSAL_SHADOW_CASTER_PASS_INCLUDED) && !defined(NAV_SEASON_SHADOW)
+#define NAV_SEASON_SHADOW
+half4 NAVShadowPassFragment(Varyings input) : SV_TARGET
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+#if defined(_ALPHATEST_ON)
+    clip(NAVSeasonLeafKeep(input.uv));
+#endif
+    return ShadowPassFragment(input);
+}
+#endif
+
+#if defined(UNIVERSAL_DEPTH_ONLY_PASS_INCLUDED) && !defined(NAV_SEASON_DEPTH)
+#define NAV_SEASON_DEPTH
+half NAVDepthOnlyFragment(Varyings input) : SV_TARGET
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+#if defined(_ALPHATEST_ON)
+    clip(NAVSeasonLeafKeep(input.uv));
+#endif
+    return DepthOnlyFragment(input);
+}
+#endif
+
+#if defined(UNIVERSAL_FORWARD_LIT_DEPTH_NORMALS_PASS_INCLUDED) && !defined(NAV_SEASON_DEPTH_NORMALS)
+#define NAV_SEASON_DEPTH_NORMALS
+void NAVDepthNormalsFragment(
+    Varyings input
+    , out half4 outNormalWS : SV_Target0
+#ifdef _WRITE_RENDERING_LAYERS
+    , out uint outRenderingLayers : SV_Target1
+#endif
+)
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+#if defined(REQUIRES_UV_INTERPOLATOR)
+    clip(NAVSeasonLeafKeep(input.uv));
+#endif
+    DepthNormalsFragment(input, outNormalWS
+#ifdef _WRITE_RENDERING_LAYERS
+        , outRenderingLayers
+#endif
+    );
+}
+#endif
+
+#if defined(UNIVERSAL_LIT_GBUFFER_PASS_INCLUDED) && !defined(NAV_SEASON_GBUFFER)
+#define NAV_SEASON_GBUFFER
+GBufferFragOutput NAVLitGBufferPassFragment(Varyings input)
+{
+    UNITY_SETUP_INSTANCE_ID(input);
+    clip(NAVSeasonLeafKeep(input.uv));
+    return LitGBufferPassFragment(input);
+}
+#endif
+
 #endif // NAV_TREE_WIND_INCLUDED

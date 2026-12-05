@@ -1437,6 +1437,11 @@ MonoBehaviour:
   _lungeDistance: 0.4
   _lungeSeconds: 0.35
   _lungePitch: 8
+  _maxTilt: 30
+  _rollShare: 0.5
+  _tiltRate: 8
+  _maxGroundDrop: 0.6
+  _groundRate: 15
   _ragdoll: {fileID: 6939561779182400702}
   _deathPush: 2.5
   _deathRollSeconds: 0.6

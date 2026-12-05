@@ -3,6 +3,7 @@
 // pack's shader had none), specular highlights fading out with distance (far blades take the ground's
 // normal and were glaring in the sun), and blades sinking into the ground towards the draw distance
 // (no visible line where the grass ends). GpuGrassRenderer sets _FadeStart/_FadeEnd from the profile.
+// 2026-12-04 (seasons): blades sink under the lying snow (_NAV_SnowCover) and their tips dry to straw.
 Shader "NAV/GpuGrass"
 {
        Properties
@@ -61,42 +62,13 @@ Shader "NAV/GpuGrass"
             "UniversalMaterialType" = "Lit"
             "IgnoreProjector" = "True"
         }
-        Pass
-        {
-            Name "ForwardLit"
-            Tags
-            {
-                "LightMode" = "UniversalForward"
-            }
-            Cull[_RenderFaces]
-
-            HLSLPROGRAM
-
-            #pragma vertex vert
-            #pragma fragment frag
-
+        // NAV 2026-12-06: the blade geometry is shared by the colour and the depth passes (the developer saw the grass
+        // turn "ghostly" looking along the ground: without depth passes it was missing from the depth texture, so the
+        // screen-space haze, fog, snow and SSAO treated it as the far background behind it).
+        HLSLINCLUDE
             #define UNITY_INDIRECT_DRAW_ARGS IndirectDrawIndexedArgs
             #include "UnityIndirect.cginc"
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-
-            #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
-
-            // -------------------------------------
-            // Universal Pipeline keywords
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
-            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
-            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
-            #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_fragment _ _LIGHT_LAYERS
-            #pragma multi_compile_fragment _ _LIGHT_COOKIES
-            #pragma shader_feature _Unlit
-            #pragma shader_feature _WhiteAmbient
-            #pragma shader_feature _ExtraSpecular
-            #pragma shader_feature _ExtraSpecularMonoColor
-            #pragma shader_feature _StaticWind
-            #pragma multi_compile_fog // NAV
-
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             struct v2f
             {
                 float4 pos : SV_POSITION;
@@ -153,6 +125,11 @@ Shader "NAV/GpuGrass"
             float _FadeEnd;        // NAV
             float _SpecFadeStart;  // NAV
             float _SpecFadeEnd;    // NAV
+            float _NAV_SnowCover;  // NAV 2026-12-04: snow lying (SnowCover) - blades sink under it
+            float _NAV_SeasonOn;   // NAV 2026-12-04: 1 while a SeasonSystem runs
+            float4 _NAV_GrassTint; // NAV 2026-12-04: the season's grass colour (SeasonSystem)
+            StructuredBuffer<float4> _NAV_GrassBlockers; // NAV 2026-12-06: building pieces (min, max) - no grass inside
+            int _NAV_GrassBlockerCount;
             float _ColorAlbedoStrength;
             float _MaxInteractors;
 
@@ -244,6 +221,17 @@ Shader "NAV/GpuGrass"
                 // NAV: blades sink into the ground towards the draw distance - no line where the grass ends.
                 float bladeCamDist = distance(blade.position, _WSpaceCameraPos);
                 float height = blade.height * (1 - smoothstep(_FadeStart, _FadeEnd, bladeCamDist));
+                height *= 1 - saturate(_NAV_SnowCover) * 0.92; // NAV: under the snow
+                for (int bi = 0; bi < _NAV_GrassBlockerCount; bi++) // NAV: not through floors, walls, stations
+                {
+                    float3 bmin = _NAV_GrassBlockers[bi * 2].xyz;
+                    float3 bmax = _NAV_GrassBlockers[bi * 2 + 1].xyz;
+                    if (all(blade.position.xz > bmin.xz - 0.05) && all(blade.position.xz < bmax.xz + 0.05)
+                        && blade.position.y > bmin.y - 1.0 && blade.position.y < bmax.y)
+                    {
+                        height = 0;
+                    }
+                }
                 float bend = blade.bend;
                 float p3x = tilt * height;
                 float p3y = height - tilt * height;
@@ -310,6 +298,8 @@ Shader "NAV/GpuGrass"
                 o.pos = mul(UNITY_MATRIX_VP, float4(pos,1));
                 o.fogCoord = ComputeFogFactor(o.pos.z); // NAV
                 o.color = lerp(_DefaultColors[vertexBladeIndex/2],_SecondaryColors[vertexBladeIndex/2],blade.clumpBaseToSecondaryRatio);
+                if (_NAV_SeasonOn > 0.5) o.color.rgb *= _NAV_GrassTint.rgb; // NAV: the season's tone
+                o.color.rgb = lerp(o.color.rgb, float3(0.62, 0.6, 0.48), saturate(_NAV_SnowCover) * 0.6); // NAV: dry winter tips
 
                 float3 tangent = normalize(bezierTangent(p0, p1,p2,p3, vertexHeight0_1));
                 float3 curvedNormal = normalize(cross(tangent, float3(0,0,-1))) ;      
@@ -326,6 +316,41 @@ Shader "NAV/GpuGrass"
 
                 return o;
             }
+        ENDHLSL
+        Pass
+        {
+            Name "ForwardLit"
+            Tags
+            {
+                "LightMode" = "UniversalForward"
+            }
+            Cull[_RenderFaces]
+
+            HLSLPROGRAM
+
+            #pragma vertex vert
+            #pragma fragment frag
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            #pragma shader_feature_local_fragment _SPECULARHIGHLIGHTS_OFF
+
+            // -------------------------------------
+            // Universal Pipeline keywords
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
+            #pragma multi_compile_fragment _ _LIGHT_LAYERS
+            #pragma multi_compile_fragment _ _LIGHT_COOKIES
+            #pragma shader_feature _Unlit
+            #pragma shader_feature _WhiteAmbient
+            #pragma shader_feature _ExtraSpecular
+            #pragma shader_feature _ExtraSpecularMonoColor
+            #pragma shader_feature _StaticWind
+            #pragma multi_compile_fog // NAV
+
 
             float4 frag(v2f i, float facing : VFACE) : SV_Target
             {
@@ -402,5 +427,34 @@ Shader "NAV/GpuGrass"
             }
             ENDHLSL
         }
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+            Cull[_RenderFaces]
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragDepth
+            half4 fragDepth(v2f i) : SV_Target { return half4(i.pos.z, 0, 0, 0); }
+            ENDHLSL
+        }
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+            Cull[_RenderFaces]
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment fragNormals
+            half4 fragNormals(v2f i, float facing : VFACE) : SV_Target
+            {
+                float3 n = normalize(i.normal) * (facing > 0 ? 1.0 : -1.0);
+                return half4(n, 0.0);
+            }
+            ENDHLSL
+        }
     }
-}
+}

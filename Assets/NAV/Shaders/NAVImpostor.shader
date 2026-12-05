@@ -3,6 +3,10 @@
 // closest to the angle it's seen from (frame k = the tree seen from k * 360/N degrees around
 // its local forward - ImpostorBaker). Alpha-clipped, lit by the current sun colour and sky
 // ambient (the atlas holds evenly lit colour), fogged like everything else, no shadows.
+// 2026-12-04: DepthOnly and DepthNormals passes (the screen-space snow read the ground through far trees and
+// painted them over - "some trees disappear"), and the seasons for deciduous trees (_NAV_DECIDUOUS, set by
+// NAV > World > Set Up Season Foliage): their leaves - the green texels of the baked picture - thin out
+// from autumn and are gone in winter, the rest tinted like the near crowns (TreeWind.hlsl).
 Shader "NAV/Impostor"
 {
     Properties
@@ -13,7 +17,107 @@ Shader "NAV/Impostor"
         _BaseY ("Bottom (m below pivot)", Float) = 0
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.4
         _Brightness ("Brightness", Float) = 1
+        [Toggle(_NAV_DECIDUOUS)] _NAVDeciduous ("NAV Deciduous (seasons: leaves fall)", Float) = 0
     }
+
+    HLSLINCLUDE
+    #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+    TEXTURE2D(_Atlas);
+    SAMPLER(sampler_Atlas);
+
+    CBUFFER_START(UnityPerMaterial)
+        float4 _Atlas_ST;
+        float _Frames;
+        float4 _Size;
+        float _BaseY;
+        float _Cutoff;
+        float _Brightness;
+        float _NAVDeciduous;
+    CBUFFER_END
+
+    float _NAV_SeasonOn;
+    float _NAV_FoliageAmount;
+    float4 _NAV_FoliageTint;
+
+    struct Attributes
+    {
+        float4 positionOS : POSITION;
+        UNITY_VERTEX_INPUT_INSTANCE_ID
+    };
+
+    struct Varyings
+    {
+        float4 positionCS : SV_POSITION;
+        float2 uv : TEXCOORD0;
+        float fogFactor : TEXCOORD1;
+        float3 normalWS : TEXCOORD2;
+        float tree : TEXCOORD3;
+    };
+
+    Varyings Vert(Attributes input)
+    {
+        UNITY_SETUP_INSTANCE_ID(input);
+        Varyings output;
+
+        // Instance pivot (the tree's base), uniform scale and facing from its matrix.
+        float3 pivot = TransformObjectToWorld(float3(0, 0, 0));
+        float3 forward = TransformObjectToWorldDir(float3(0, 0, 1), false);
+        float scale = length(forward);
+        forward /= max(scale, 1e-4);
+        float3 right = float3(forward.z, 0, -forward.x);
+
+        float3 toCamera = _WorldSpaceCameraPos - pivot;
+        toCamera.y = 0;
+        toCamera = normalize(toCamera + float3(1e-4, 0, 0));
+        // The viewer's right (the baked image's +u): cross(toCamera, up).
+        float3 faceRight = normalize(cross(toCamera, float3(0, 1, 0)));
+
+        // Seen-from angle around the tree's own axis -> nearest baked frame.
+        float angle = atan2(dot(toCamera, right), dot(toCamera, forward));
+        float frame = fmod(round(angle / (6.2831853 / _Frames)) + _Frames, _Frames);
+
+        float3 world = pivot
+            + faceRight * (input.positionOS.x * _Size.x * scale)
+            + float3(0, 1, 0) * ((_BaseY + input.positionOS.y * _Size.y) * scale);
+
+        output.positionCS = TransformWorldToHClip(world);
+        output.uv = float2((frame + input.positionOS.x + 0.5) / _Frames, input.positionOS.y);
+        output.fogFactor = ComputeFogFactor(output.positionCS.z);
+        output.normalWS = toCamera;
+        output.tree = frac(dot(pivot.xz, float2(0.0137, 0.0291)));
+        return output;
+    }
+
+    float ImpHash(float2 p)
+    {
+        p = frac(p * float2(233.34, 851.73));
+        p += dot(p, p + 23.45);
+        return frac(p.x * p.y);
+    }
+
+    // The atlas texel, clipped by alpha and - deciduous trees - by the season: green (leaf) texels go
+    // as the foliage thins; bark and branches stay.
+    half4 SampleTree(Varyings input)
+    {
+        half4 colour = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, input.uv);
+        clip(colour.a - _Cutoff);
+    #if defined(_NAV_DECIDUOUS)
+        if (_NAV_SeasonOn > 0.5)
+        {
+            float leaf = saturate((colour.g - max(colour.r, colour.b)) * 8.0);
+            float amount = saturate(_NAV_FoliageAmount * 1.15 - 0.05 + (input.tree - 0.5) * 0.25);
+            float n = ImpHash(floor(input.uv * float2(_Frames * 48.0, 48.0)));
+            clip(leaf > 0.3 && amount < 0.999 ? amount - n : 1.0);
+            half3 tint = _NAV_FoliageTint.rgb;
+            half luminance = dot(colour.rgb, half3(0.3, 0.59, 0.11));
+            half3 turned = lerp(colour.rgb * tint, luminance * tint * 2.1, saturate(length(tint - 1.0) * 1.6));
+            colour.rgb = lerp(colour.rgb, turned, leaf); // as the near crowns (TreeWind.hlsl NAVSeasonLeafColor)
+        }
+    #endif
+        return colour;
+    }
+    ENDHLSL
 
     SubShader
     {
@@ -30,71 +134,13 @@ Shader "NAV/Impostor"
             #pragma fragment Frag
             #pragma multi_compile_instancing
             #pragma multi_compile_fog
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
 
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
-
-            TEXTURE2D(_Atlas);
-            SAMPLER(sampler_Atlas);
-
-            CBUFFER_START(UnityPerMaterial)
-                float4 _Atlas_ST;
-                float _Frames;
-                float4 _Size;
-                float _BaseY;
-                float _Cutoff;
-                float _Brightness;
-            CBUFFER_END
-
-            struct Attributes
-            {
-                float4 positionOS : POSITION;
-                UNITY_VERTEX_INPUT_INSTANCE_ID
-            };
-
-            struct Varyings
-            {
-                float4 positionCS : SV_POSITION;
-                float2 uv : TEXCOORD0;
-                float fogFactor : TEXCOORD1;
-            };
-
-            Varyings Vert(Attributes input)
-            {
-                UNITY_SETUP_INSTANCE_ID(input);
-                Varyings output;
-
-                // Instance pivot (the tree's base), uniform scale and facing from its matrix.
-                float3 pivot = TransformObjectToWorld(float3(0, 0, 0));
-                float3 forward = TransformObjectToWorldDir(float3(0, 0, 1), false);
-                float scale = length(forward);
-                forward /= max(scale, 1e-4);
-                float3 right = float3(forward.z, 0, -forward.x);
-
-                float3 toCamera = _WorldSpaceCameraPos - pivot;
-                toCamera.y = 0;
-                toCamera = normalize(toCamera + float3(1e-4, 0, 0));
-                // The viewer's right (the baked image's +u): cross(toCamera, up).
-                float3 faceRight = normalize(cross(toCamera, float3(0, 1, 0)));
-
-                // Seen-from angle around the tree's own axis -> nearest baked frame.
-                float angle = atan2(dot(toCamera, right), dot(toCamera, forward));
-                float frame = fmod(round(angle / (6.2831853 / _Frames)) + _Frames, _Frames);
-
-                float3 world = pivot
-                    + faceRight * (input.positionOS.x * _Size.x * scale)
-                    + float3(0, 1, 0) * ((_BaseY + input.positionOS.y * _Size.y) * scale);
-
-                output.positionCS = TransformWorldToHClip(world);
-                output.uv = float2((frame + input.positionOS.x + 0.5) / _Frames, input.positionOS.y);
-                output.fogFactor = ComputeFogFactor(output.positionCS.z);
-                return output;
-            }
 
             half4 Frag(Varyings input) : SV_Target
             {
-                half4 colour = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, input.uv);
-                clip(colour.a - _Cutoff);
+                half4 colour = SampleTree(input);
 
                 // The atlas is already evenly lit; this only follows the time of day and weather.
                 // Main light colour carries its intensity (above 1 by day) - capped, or noon
@@ -104,6 +150,56 @@ Shader "NAV/Impostor"
                 colour.rgb *= min(light, 1.0) * _Brightness;
                 colour.rgb = MixFog(colour.rgb, input.fogFactor);
                 return half4(colour.rgb, 1);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On
+            ColorMask R
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
+
+            half Frag(Varyings input) : SV_Target
+            {
+                SampleTree(input);
+                return input.positionCS.z;
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthNormals"
+            Tags { "LightMode" = "DepthNormals" }
+            ZWrite On
+
+            HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_instancing
+            #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
+            #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Packing.hlsl"
+
+            half4 Frag(Varyings input) : SV_Target
+            {
+                SampleTree(input);
+                float3 normal = normalize(input.normalWS);
+            #if defined(_GBUFFER_NORMALS_OCT)
+                float2 octNormalWS = PackNormalOctQuadEncode(normal);
+                float2 remappedOctNormalWS = saturate(octNormalWS * 0.5 + 0.5);
+                return half4(PackFloat2To888(remappedOctNormalWS), 0.0);
+            #else
+                return half4(normal, 0.0);
+            #endif
             }
             ENDHLSL
         }

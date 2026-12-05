@@ -59,7 +59,7 @@ PrefabInstance:
     - target: {fileID: -3861165894710730432, guid: 37cae8df2b5d86144b5fccc1e84be402, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5a1bd5dc420d90a4d8d1521b8c9bd8f6, type: 2}
+      objectReference: {fileID: 2100000, guid: 4958c0d5137937941867cba2955d32d4, type: 2}
     - target: {fileID: -2253412778893562025, guid: 37cae8df2b5d86144b5fccc1e84be402, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 20
@@ -83,7 +83,7 @@ PrefabInstance:
     - target: {fileID: 5985364589922249178, guid: 37cae8df2b5d86144b5fccc1e84be402, type: 3}
       propertyPath: 'm_Materials.Array.data[0]'
       value: 
-      objectReference: {fileID: 2100000, guid: 5a1bd5dc420d90a4d8d1521b8c9bd8f6, type: 2}
+      objectReference: {fileID: 2100000, guid: 4958c0d5137937941867cba2955d32d4, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []

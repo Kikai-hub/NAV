@@ -554,6 +554,17 @@ define any new boss: boss identities stay open (see the warning above).
     year in mind.
 -   **Settlement reward:** every defeated boss raises the settlement level (§19).
 
+### The Leshy's two forms (subscriber's idea, accepted by the developer 2026-12-04; **in the demo**)
+
+-   **Peaceful = small.** A Leshy met by chance while the forest is not angry is a small, harmless old
+    forest spirit (~1.5 m, a bit smaller than the player; `LeshyForm` Small Scale 0.22 of the ~7 m
+    form). He wanders his forest, walks slower, steps lightly and creaks quietly.
+-   **Provoked = grows.** Hit him, or fell a tree before his eyes, and he roars and grows into the
+    huge angry form during the roar (~1 s, the ground bursts round his feet, a thud and a shake), then
+    fights as the boss.
+-   **Sent by the angry forest = big from the start** (the wrath event never makes him small).
+-   Same health and blows in both forms (the small one never fights - provoking him makes him big).
+
 ------------------------------------------------------------------------
 
 ## 22. Multiplayer

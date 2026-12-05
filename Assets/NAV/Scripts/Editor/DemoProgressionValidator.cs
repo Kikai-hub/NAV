@@ -41,6 +41,8 @@ namespace NAV.Editor
         {
             public bool Demo;
             public DemoConfig Config;
+            // The year check: the run without the boss (he sleeps from mid-autumn to spring).
+            public bool NoBoss;
 
             public bool Locked(ItemDefinition item) => Demo && item != null && Config.LockedItems.Contains(item);
             public bool LockedBiome(BiomeDefinition biome) => Demo && biome != null && Config.LockedBiomes.Contains(biome);
@@ -153,7 +155,7 @@ namespace NAV.Editor
             foreach (ForestWrathSettings wrath in All<ForestWrathSettings>())
             {
                 bool reachable = wrath.WrathBiomes.Concat(wrath.ChanceBiomes).Any(b => b != null && !rules.LockedBiome(b));
-                if (wrath.BossPrefab != null && reachable)
+                if (wrath.BossPrefab != null && reachable && !rules.NoBoss)
                 {
                     AddSources(sources, wrath.BossPrefab, $"boss: {wrath.BossPrefab.name}", new List<(ToolType, int)>(), 0);
                 }
@@ -426,8 +428,54 @@ namespace NAV.Editor
             var used = new HashSet<ItemDefinition>(All<RecipeDefinition>().Where(r => r.OutputItem != null && rules.Allows(r)).SelectMany(r => r.Ingredients.Select(i => i.Item))
                 .Concat(All<BuildingPieceDefinition>().Where(rules.Allows).SelectMany(p => p.Cost.Select(c => c.Item))));
             List<string> lostItems = full.How.Keys.Where(i => !demo.Has(i) && used.Contains(i)).Select(i => i.DisplayName).ToList();
-            text.Append($"Still used in the demo but lost with the far biomes ({lostItems.Count}): {(lostItems.Count == 0 ? "none" : string.Join(", ", lostItems))}");
+            text.AppendLine($"Still used in the demo but lost with the far biomes ({lostItems.Count}): {(lostItems.Count == 0 ? "none" : string.Join(", ", lostItems))}");
+            Year(text, config, demo);
             return text.ToString();
+        }
+
+        // The year (N8, 2026-12-05): the Leshy is the only source that comes and goes with the seasons
+        // (asleep from mid-autumn to spring - ForestWrath). Everything else spawns all year (snow only hides
+        // terrain grass and flowers, which give nothing). So: which demo items depend on him, how long he is
+        // awake from a new world's start, how long the wait is if the player misses him.
+        private static void Year(StringBuilder text, DemoConfig config, Result demo)
+        {
+            text.AppendLine();
+            var seasons = All<NAV.World.Seasons.SeasonSettings>().FirstOrDefault();
+            List<ForestWrathSettings> wraths = All<ForestWrathSettings>();
+            if (seasons == null || wraths.Count == 0)
+            {
+                text.Append("Year: no SeasonSettings or ForestWrathSettings - not checked.");
+                return;
+            }
+
+            Result noBoss = Run(new Rules { Demo = true, Config = config, NoBoss = true });
+            List<ItemDefinition> gated = demo.How.Keys.Where(i => !noBoss.Has(i)).ToList();
+            List<ItemDefinition> gatedFinale = config.FinaleItems.Where(i => demo.Has(i) && !noBoss.Has(i)).ToList();
+
+            float year = seasons.DaysPerYear;
+            float start = seasons.NewWorldDayOfYear;
+            foreach (ForestWrathSettings wrath in wraths)
+            {
+                float sleeps = ((int)wrath.SleepSeason + wrath.SleepSeasonFraction) * seasons.DaysPerSeason;
+                float wakes = ((int)wrath.WakeSeason + wrath.WakeSeasonFraction) * seasons.DaysPerSeason;
+                float awake = Mathf.Repeat(sleeps - wakes, year);
+                float asleep = year - awake;
+                bool startsAwake = Mathf.Repeat(start - wakes, year) < awake;
+                float untilSleep = startsAwake ? Mathf.Repeat(sleeps - start, year) : 0f;
+                float untilWake = startsAwake ? 0f : Mathf.Repeat(wakes - start, year);
+                string boss = wrath.BossPrefab != null ? wrath.BossPrefab.name : wrath.name;
+                bool ok = awake > 0f && startsAwake && untilSleep >= seasons.DaysPerSeason;
+                text.AppendLine($"Year: {(ok ? "OK" : "CHECK")} - {boss} awake {awake:0.#} of {year:0.#} days (day {wakes:0.#} -> {sleeps:0.#}), asleep {asleep:0.#} days. "
+                    + (startsAwake
+                        ? $"A new world starts on day {start:0.#}: {untilSleep:0.#} days until he sleeps (sleep omen {wrath.SleepOmenDays:0.#} day before)."
+                        : $"A new world starts on day {start:0.#} while he SLEEPS: {untilWake:0.#} days until he wakes."));
+            }
+
+            text.AppendLine($"Items that need him ({gated.Count}): {(gated.Count == 0 ? "none" : string.Join(", ", gated.Select(i => i.DisplayName)))}");
+            text.Append(gatedFinale.Count == 0
+                ? "Finale without him: reachable - the seasons never block the end of the demo."
+                : $"Finale without him: NOT reachable ({string.Join(", ", gatedFinale.Select(i => i.DisplayName))}) - a player who misses him waits for spring "
+                  + "(no dead end: he wakes every spring, nothing that is needed is lost in winter).");
         }
 
         private static string Levels(Result result) =>

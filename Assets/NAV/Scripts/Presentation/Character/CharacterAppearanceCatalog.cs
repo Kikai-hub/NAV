@@ -54,6 +54,17 @@ namespace NAV.Presentation.Character
         [SerializeField] private Mesh _maleBody;
         [Tooltip("The female body mesh, skinned to the SAME skeleton as the hero (same bones, same order). Empty = there is no female body yet, and the Body choice is hidden.")]
         [SerializeField] private Mesh _femaleBody;
+        [Tooltip("The models the two meshes come from (Hero.fbx / Hero_Female.fbx): their bone names map a mesh onto the hero's skeleton when it is swapped (2026-12-05).")]
+        [SerializeField] private GameObject _maleBodyModel;
+        [SerializeField] private GameObject _femaleBodyModel;
+        [Tooltip("Each body's own material (its texture maps). Empty = the renderer keeps its material.")]
+        [SerializeField] private Material _maleMaterial;
+        [SerializeField] private Material _femaleMaterial;
+        [Tooltip("The female body's skin mask and its average skin colour (sRGB). Empty mask = the male one.")]
+        [SerializeField] private Texture2D _femaleSkinMask;
+        [Tooltip("The player's controller with the pack's female locomotion clips (HumanF@) - the female body moves with it (2026-12-05).")]
+        [SerializeField] private AnimatorOverrideController _femaleAnimator;
+        [SerializeField] private Color _femaleReferenceSkinColor = new(0.55f, 0.39f, 0.29f);
 
         [Header("Skin")]
         [Tooltip("R = how much a texel of the hero's base map is skin (1) or clothing (0). Baked by NAV > Character > Bake Hero Skin Mask.")]
@@ -78,6 +89,7 @@ namespace NAV.Presentation.Character
         public Mesh MaleBody => _maleBody;
         public Mesh FemaleBody => _femaleBody;
         public bool HasFemaleBody => _femaleBody != null;
+        public AnimatorOverrideController FemaleAnimator => _femaleAnimator;
         public Texture2D SkinMask => _skinMask;
         public Color ReferenceSkinColor => _referenceSkinColor;
         public Shader SkinTintShader => _skinTintShader;
@@ -112,6 +124,14 @@ namespace NAV.Presentation.Character
 
             return _loaded;
         }
+
+        public GameObject BodyModelFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleBody != null ? _femaleBodyModel : _maleBodyModel;
+
+        public Material MaterialFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleBody != null ? _femaleMaterial : _maleMaterial;
+
+        public Texture2D SkinMaskFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleBody != null && _femaleSkinMask != null ? _femaleSkinMask : _skinMask;
+
+        public Color ReferenceSkinFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleBody != null && _femaleSkinMask != null ? _femaleReferenceSkinColor : _referenceSkinColor;
 
         public Mesh BodyFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleBody != null ? _femaleBody : _maleBody;
 

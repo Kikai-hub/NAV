@@ -30,6 +30,7 @@ namespace NAV.Presentation.Combat
         private LeshyBoss _boss;
         private Creature _creature;
         private LegGrounding _legs;
+        private LeshyForm _form;
         private ImpactEffects _impacts;
         private readonly RaycastHit[] _hits = new RaycastHit[8];
 
@@ -38,6 +39,7 @@ namespace NAV.Presentation.Combat
             _boss = GetComponent<LeshyBoss>();
             _creature = GetComponent<Creature>();
             _legs = GetComponent<LegGrounding>();
+            _form = GetComponent<LeshyForm>();
         }
 
         private void OnEnable()
@@ -53,6 +55,12 @@ namespace NAV.Presentation.Combat
             {
                 _legs.FootPlanted += HandleFootPlanted;
             }
+
+            if (_form != null)
+            {
+                _form.GrowthStarted += HandleGrowthStarted;
+                _form.GrowthFinished += HandleGrowthFinished;
+            }
         }
 
         private void OnDisable()
@@ -67,6 +75,12 @@ namespace NAV.Presentation.Combat
             if (_legs != null)
             {
                 _legs.FootPlanted -= HandleFootPlanted;
+            }
+
+            if (_form != null)
+            {
+                _form.GrowthStarted -= HandleGrowthStarted;
+                _form.GrowthFinished -= HandleGrowthFinished;
             }
         }
 
@@ -106,7 +120,7 @@ namespace NAV.Presentation.Combat
         {
             if (action == LeshyAction.Roar && Ready())
             {
-                _impacts.Leaves(transform.position + Vector3.up * _crownHeight, 1.6f, 26, LeafDark, LeafLight);
+                _impacts.Leaves(transform.position + Vector3.up * (_crownHeight * Size), 1.6f * Size, 26, LeafDark, LeafLight);
             }
         }
 
@@ -114,7 +128,30 @@ namespace NAV.Presentation.Combat
         {
             if (_creature != null && _creature.IsAlive && Ready())
             {
-                _impacts.Footfall(point, 1.3f);
+                _impacts.Footfall(point, 1.3f * Size);
+            }
+        }
+
+        // His size (LeshyForm: the small peaceful form is a fraction of the big one).
+        private float Size => Mathf.Max(0.05f, transform.lossyScale.y);
+
+        // Provoked, the small Leshy grows: the ground bursts round his feet and leaves fly.
+        private void HandleGrowthStarted()
+        {
+            if (Ready())
+            {
+                Vector3 ground = Ground(transform.position);
+                _impacts.GroundSlam(ground, 2.2f, 1.1f);
+                _impacts.Leaves(ground + Vector3.up * 1.2f, 1.4f, 24, LeafDark, LeafLight);
+                _impacts.Leaves(ground + Vector3.up * 0.6f, 1f, 10, BarkDark, BarkLight);
+            }
+        }
+
+        private void HandleGrowthFinished()
+        {
+            if (Ready())
+            {
+                _impacts.Footfall(Ground(transform.position), 3f);
             }
         }
 

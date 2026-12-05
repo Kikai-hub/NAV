@@ -65,6 +65,10 @@ namespace NAV.Presentation.Animation
         private float _bodyOffset;
         private bool _ready;
 
+        // The creature's size (LeshyForm shrinks the whole object): the sole heights and lifts
+        // were measured at full size.
+        private float _size = 1f;
+
         /// <summary>Setup (LeshyBossSetup): the leg bones; sole heights are read from the bind pose.</summary>
         public void EditorConfigure(Animator animator, Transform[] left, Transform[] right)
         {
@@ -99,6 +103,7 @@ namespace NAV.Presentation.Animation
 
             float dt = Time.deltaTime;
             Vector3 up = Vector3.up;
+            _size = Mathf.Max(0.05f, transform.lossyScale.y);
             float agentY = _model.parent != null ? _model.parent.position.y : _model.position.y;
             float baseY = _model.position.y;
 
@@ -119,7 +124,7 @@ namespace NAV.Presentation.Animation
 
             _bodyOffset = Mathf.Lerp(_bodyOffset, target, 1f - Mathf.Exp(-_bodySmoothing * dt));
             Vector3 local = _model.localPosition;
-            local.y = _bodyOffset;
+            local.y = _bodyOffset / _size; // the model sits under the (maybe scaled) root
             _model.localPosition = local;
             baseY = _model.position.y;
 
@@ -130,8 +135,8 @@ namespace NAV.Presentation.Animation
         private float Want(Leg leg, float animatedHeight)
         {
             leg.Hit = TryGround(leg.Foot.position, out leg.Ground);
-            float lift = Mathf.Max(0f, animatedHeight - leg.SoleHeight);
-            return leg.Hit ? leg.Ground.point.y + leg.SoleHeight + lift : 0f;
+            float lift = Mathf.Max(0f, animatedHeight - leg.SoleHeight * _size);
+            return leg.Hit ? leg.Ground.point.y + leg.SoleHeight * _size + lift : 0f;
         }
 
         private void Place(Leg leg, float want, float current, float animatedHeight, Vector3 up, float dt)
@@ -151,18 +156,18 @@ namespace NAV.Presentation.Animation
             }
 
             // A planted sole follows the slope; a raised one keeps the animation's angle.
-            float lift = Mathf.Max(0f, animatedHeight - leg.SoleHeight);
-            if (lift > RaisedLift)
+            float lift = Mathf.Max(0f, animatedHeight - leg.SoleHeight * _size);
+            if (lift > RaisedLift * _size)
             {
                 leg.Raised = true;
             }
-            else if (leg.Raised && lift < PlantedLift)
+            else if (leg.Raised && lift < PlantedLift * _size)
             {
                 leg.Raised = false;
                 FootPlanted?.Invoke(leg.Ground.point);
             }
 
-            float weight = 1f - Mathf.Clamp01(lift / _liftForFreeFoot);
+            float weight = 1f - Mathf.Clamp01(lift / (_liftForFreeFoot * _size));
             float slope = Vector3.Angle(leg.Ground.normal, up);
             Vector3 normal = slope <= _maxFootAngle ? leg.Ground.normal : Vector3.Slerp(up, leg.Ground.normal, _maxFootAngle / slope);
             leg.Foot.rotation = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(up, normal), weight) * footRotation;

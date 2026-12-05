@@ -25,11 +25,11 @@ namespace NAV.Editor
         private const string ControllerPath = LeshyModelSetup.Folder + "Leshy.controller";
         private const float Fps = 30f;
 
-        /// <summary>Ground speed (m/s) the walk clip shows: ~1.69 m stride per 1.6 s step.</summary>
-        public const float WalkSpeed = 1.05f;
+        /// <summary>Ground speed (m/s) the walk clip shows: the planted ankle slides 1.3 m in 1.44 s.</summary>
+        public const float WalkSpeed = 0.9f;
 
         /// <summary>Seconds into Attack_Slam / Attack_Sweep when the hands strike (incl. the lag).</summary>
-        public const float SlamHitTime = 2.15f;
+        public const float SlamHitTime = 1.58f;
         public const float SweepHitTime = 1.95f;
 
         private sealed class Pose
@@ -58,6 +58,21 @@ namespace NAV.Editor
                 }
 
                 return copy;
+            }
+
+            /// <summary>Copies every Left* bone to its Right* twin (mirrored) - for symmetric poses.</summary>
+            public Pose Both()
+            {
+                Pose mirror = Mirror();
+                foreach (KeyValuePair<string, Vector3> pair in mirror.Rotations)
+                {
+                    if (pair.Key.StartsWith("Right"))
+                    {
+                        Rotations[pair.Key] = pair.Value;
+                    }
+                }
+
+                return this;
             }
 
             /// <summary>Left-right mirror: swap sides, flip yaw and roll, flip the hips sideways.</summary>
@@ -174,40 +189,76 @@ namespace NAV.Editor
                     .R("LeftArm", 0, -2, -2).R("RightArm", 0, -4, 2).R("Hips", 0, 0, -1.5f)
                     .R("LeftUpLeg", 0, 0, 1.5f).R("RightUpLeg", 0, 0, 1.5f).H(0, 0.015f, 0));
 
-            // Walk: heavy steps, the hips sink after each foot lands; second half = mirror.
-            Pose contact = new Pose().H(0, -0.15f, 0).R("Hips", 0, 6, 0).R("Spine2", 2, -7, 0).R("Head", 0, 3, 0)
-                .R("LeftUpLeg", -22, -6, 0).R("LeftLeg", 4, 0, 0).R("LeftFoot", -8, 0, 0)
-                .R("RightUpLeg", 16, -6, 0).R("RightLeg", 22, 0, 0).R("RightFoot", 16, 0, 0)
-                .R("LeftArm", 0, -14, 0).R("RightArm", 0, -14, 0).R("LeftForeArm", 0, -6, 0).R("RightForeArm", 0, -10, 0);
-            Pose settle = new Pose().H(0, -0.17f, 0).R("Hips", 0, 5, 0).R("Spine", 4, 0, 0).R("Spine2", 2, -6, 0).R("Head", 3, 2, 0)
-                .R("LeftUpLeg", -24, -5, 0).R("LeftLeg", 30, 0, 0).R("LeftFoot", -6, 0, 0)
-                .R("RightUpLeg", 18, -5, 0).R("RightLeg", 34, 0, 0).R("RightFoot", 24, 0, 0)
-                .R("LeftArm", 0, -12, 0).R("RightArm", 0, -12, 0);
-            Pose passing = new Pose().H(0, -0.03f, 0)
-                .R("LeftUpLeg", 2, 0, 0).R("LeftLeg", 8, 0, 0).R("LeftFoot", -8, 0, 0)
-                .R("RightUpLeg", -24, 0, 0).R("RightLeg", 55, 0, 0).R("RightFoot", -6, 0, 0);
-            Pose reach = new Pose().H(0, -0.09f, 0).R("Hips", 0, -4, 0).R("Spine2", 0, 4, 0)
-                .R("LeftUpLeg", 12, 4, 0).R("LeftLeg", 8, 0, 0).R("LeftFoot", 6, 0, 0)
-                .R("RightUpLeg", -26, 4, 0).R("RightLeg", 18, 0, 0).R("RightFoot", -10, 0, 0)
-                .R("LeftArm", 0, 10, 0).R("RightArm", 0, 10, 0);
-            yield return new ClipSpec { Name = "Walk", Length = 3.2f, Loop = true, LagPerLevel = 0.035f }
-                .Key(0f, contact).Key(0.2f, settle).Key(0.55f, passing).Key(1.1f, reach)
-                .Key(1.6f, contact.Mirror()).Key(1.8f, settle.Mirror()).Key(2.15f, passing.Mirror()).Key(2.7f, reach.Mirror());
+            // Walk (reference: Higgsfield side-view clip 2026-12-05, ProjectTitle/AnimationRefs/Leshy/leshy_walk.mp4): a
+            // wide stride on bent knees, the trunk leaning into it; the hips sink after each foot
+            // lands and rise high over the passing leg; long arms swing big against the legs (the
+            // forward one reaches out ~55 deg). Second half = mirror. Arm swing = X (pitch) of the
+            // hanging arm: negative forward. Leg: UpLeg negative = thigh forward, Leg positive =
+            // knee bend; Foot keeps the sole flat (hips + UpLeg + Leg + Foot ~ 0 with the stance).
+            // The leg angles were solved (2026-12-05, grid search on the real rig) for ankle targets:
+            // the planted ankle slides back evenly 0.50 -> -0.80 m over 60 % of the cycle (1.44 s,
+            // ~0.9 m/s), the free one lifts off at 0.24 s and swings over in a 0.45 m high arc;
+            // both feet are down at contact (no flight phase). Feet: flat while planted, heel up at
+            // toe-off. Re-solve if the hips (H/yaw) of these keys change.
+            Pose contact = new Pose().H(0, -0.12f, 0).R("Hips", 0, 7, 0)
+                .R("Spine", 5, 0, 0).R("Spine2", 0, -9, 0).R("Neck", -3, 0, 0).R("Head", -3, 3, 0)
+                .R("LeftUpLeg", -30, 0, 0).R("LeftLeg", 25, 0, 0).R("LeftFoot", 0, 0, 0)
+                .R("RightUpLeg", 13, 0, 0).R("RightLeg", 2, 0, 0).R("RightFoot", 0, 0, 0)
+                .R("RightArm", -55, 0, -6).R("RightForeArm", 0, -16, 0).R("RightHand", -10, 0, 0)
+                .R("LeftArm", 32, 0, 4).R("LeftForeArm", 0, -6, 0);
+            Pose settle = new Pose().H(0, -0.18f, -0.02f).R("Hips", 0, 6, 0)
+                .R("Spine", 8, 0, 0).R("Spine1", 2, 0, 0).R("Spine2", 0, -8, 0).R("Neck", -4, 0, 0).R("Head", -2, 2, 0)
+                .R("LeftUpLeg", -30, 0, 0).R("LeftLeg", 33, 0, 0).R("LeftFoot", -3, 0, 0)
+                .R("RightUpLeg", 17, 0, 0).R("RightLeg", 7, 0, 0).R("RightFoot", 1, 0, 0)
+                .R("RightArm", -50, 0, -4).R("RightForeArm", 0, -22, 0).R("RightHand", -14, 0, 0)
+                .R("LeftArm", 28, 0, 4).R("LeftForeArm", 0, -10, 0);
+            Pose lift = new Pose().H(0, -0.1f, 0).R("Hips", 0, 3, 0).R("Spine", 5, 0, 0).R("Spine2", 0, -4, 0)
+                .R("LeftUpLeg", -15, 0, 0).R("LeftLeg", 19, 0, 0).R("LeftFoot", -4, 0, 0)
+                .R("RightUpLeg", 13, 0, 0).R("RightLeg", 16, 0, 0).R("RightFoot", 1, 0, 0)
+                .R("RightArm", -25, 0, 0).R("RightForeArm", 0, -12, 0)
+                .R("LeftArm", 14, 0, 2);
+            Pose passing = new Pose().H(0, -0.01f, 0).R("Spine", 3, 0, 0)
+                .R("LeftUpLeg", -2, 0, 0).R("LeftLeg", 2, 0, 0).R("LeftFoot", 0, 0, 0)
+                .R("RightUpLeg", -9, 0, 0).R("RightLeg", 44, 0, 0).R("RightFoot", -20, 0, 0)
+                .R("RightArm", 2, 0, 0).R("LeftArm", -6, 0, 0);
+            Pose reach = new Pose().H(0, -0.07f, 0).R("Hips", 0, -4, 0).R("Spine", 4, 0, 0).R("Spine2", 0, 5, 0)
+                .R("LeftUpLeg", 6, 0, 0).R("LeftLeg", 1, 0, 0).R("LeftFoot", -7, 0, 0)
+                .R("RightUpLeg", -31, 0, 0).R("RightLeg", 45, 0, 0).R("RightFoot", -16, 0, 0)
+                .R("RightArm", 20, 0, 2).R("RightForeArm", 0, -6, 0)
+                .R("LeftArm", -34, 0, -4).R("LeftForeArm", 0, -12, 0);
+            yield return new ClipSpec { Name = "Walk", Length = 2.4f, Loop = true, LagPerLevel = 0.03f }
+                .Key(0f, contact).Key(0.18f, settle).Key(0.42f, lift).Key(0.62f, passing).Key(0.92f, reach)
+                .Key(1.2f, contact.Mirror()).Key(1.38f, settle.Mirror()).Key(1.62f, lift.Mirror())
+                .Key(1.82f, passing.Mirror()).Key(2.12f, reach.Mirror());
 
-            // Slam: both arms slowly up over the head, a shaking hold, then down into the ground.
-            Pose windup = new Pose().H(0, 0f, -0.05f)
-                .R("Spine", -10, 0, 0).R("Spine1", -8, 0, 0).R("Spine2", -6, 0, 0).R("Neck", -4, 0, 0).R("Head", -8, 0, 0)
-                .R("LeftArm", 0, 25, -125).R("RightArm", 0, -25, 125).R("LeftForeArm", 0, 20, 0).R("RightForeArm", 0, -20, 0);
-            Pose hold = windup.Copy().R("Spine", -12, 0, 0).R("LeftArm", 0, 25, -130).R("RightArm", 0, -25, 130);
-            Pose slam = new Pose().H(0, -0.22f, 0.12f)
-                .R("Spine", 28, 0, 0).R("Spine1", 14, 0, 0).R("Spine2", 8, 0, 0).R("Neck", 6, 0, 0).R("Head", 8, 0, 0)
-                .R("LeftArm", 0, 62, -20).R("RightArm", 0, -62, 20).R("LeftForeArm", 0, -20, 0).R("RightForeArm", 0, 20, 0)
-                .R("LeftUpLeg", -22, 0, 0).R("LeftLeg", 40, 0, 0).R("LeftFoot", -18, 0, 0)
-                .R("RightUpLeg", -22, 0, 0).R("RightLeg", 40, 0, 0).R("RightFoot", -18, 0, 0);
-            Pose stuck = slam.Copy().H(0, -0.24f, 0.12f).R("Spine", 31, 0, 0);
-            yield return new ClipSpec { Name = "Attack_Slam", Length = 3.6f, LagPerLevel = 0.025f }
-                .Key(0f, new Pose()).Key(1.3f, windup).Key(1.7f, hold).Key(2f, slam).Key(2.15f, stuck)
-                .Key(2.6f, slam.Copy().H(0, -0.23f, 0.1f).R("Spine", 29, 0, 0)).Key(3.6f, new Pose());
+            // Slam (reference: Higgsfield side-view clip 2026-12-05, ProjectTitle/AnimationRefs/Leshy/leshy_slam.mp4):
+            // both arms swing forward and straight up over the head (~0.55 s), a trembling hold
+            // leaning back, then the whole trunk folds forward from the hips in ~0.35 s - knees
+            // deep, fists hammer the ground in front - a held crouch and a slow heave back up.
+            // Arms: Z first drops the arm to hang (stance 58 + 25), then X swings it forward/up.
+            Pose overhead = new Pose().H(0, 0.02f, -0.06f)
+                .R("Spine", -6, 0, 0).R("Spine1", -5, 0, 0).R("Spine2", -4, 0, 0).R("Neck", -4, 0, 0).R("Head", -10, 0, 0)
+                .R("LeftArm", -160, -12, 25).R("LeftForeArm", 0, -16, 0).R("LeftHand", 0, 0, -8).Both();
+            Pose hold = overhead.Copy().H(0, 0.03f, -0.09f).R("Spine", -10, 0, 0).R("Spine1", -7, 0, 0).R("Head", -12, 0, 0)
+                .R("LeftArm", -168, -12, 25).Both();
+            Pose cock = hold.Copy().H(0, -0.08f, -0.06f).R("Hips", 4, 0, 0).R("Spine", -4, 0, 0)
+                .R("LeftUpLeg", -14, 0, 0).R("LeftLeg", 20, 0, 0).R("LeftFoot", -10, 0, 0).Both();
+            Pose swing = new Pose().H(0, -0.28f, -0.12f).R("Hips", 8, 0, 0)
+                .R("Spine", 14, 0, 0).R("Spine1", 8, 0, 0).R("Spine2", 4, 0, 0).R("Neck", -2, 0, 0).R("Head", -8, 0, 0)
+                .R("LeftArm", -118, -12, 25).R("LeftForeArm", 0, -18, 0)
+                .R("LeftUpLeg", -34, 0, 0).R("LeftLeg", 52, 0, 0).R("LeftFoot", -26, 0, 0).Both();
+            Pose slam = new Pose().H(0, -0.6f, -0.32f).R("Hips", 20, 0, 0)
+                .R("Spine", 30, 0, 0).R("Spine1", 18, 0, 0).R("Spine2", 10, 0, 0).R("Neck", -16, 0, 0).R("Head", -18, 0, 0)
+                .R("LeftArm", -128, -12, 22).R("LeftForeArm", 0, -18, 0).R("LeftHand", 20, 0, 0)
+                .R("LeftUpLeg", -68, 0, 0).R("LeftLeg", 82, 0, 0).R("LeftFoot", -34, 0, 0).Both();
+            Pose stuck = slam.Copy().H(0, -0.63f, -0.32f).R("Spine", 33, 0, 0).R("LeftArm", -124, -12, 22).Both();
+            Pose heave = new Pose().H(0, -0.3f, -0.16f).R("Hips", 10, 0, 0)
+                .R("Spine", 14, 0, 0).R("Spine1", 8, 0, 0).R("Spine2", 4, 0, 0).R("Neck", -4, 0, 0).R("Head", -8, 0, 0)
+                .R("LeftArm", -55, -6, 12).R("LeftForeArm", 0, -6, 0)
+                .R("LeftUpLeg", -40, 0, 0).R("LeftLeg", 55, 0, 0).R("LeftFoot", -25, 0, 0).Both();
+            yield return new ClipSpec { Name = "Attack_Slam", Length = 3.8f, LagPerLevel = 0.025f }
+                .Key(0f, new Pose()).Key(0.55f, overhead).Key(1.05f, hold).Key(1.2f, cock).Key(1.38f, swing)
+                .Key(1.55f, slam).Key(1.85f, stuck).Key(2.9f, heave).Key(3.8f, new Pose());
 
             // Sweep: the trunk winds right, the right arm swings across like a falling bough.
             Pose wind = new Pose().H(0, -0.02f, 0).R("Hips", 0, 10, 0).R("LeftUpLeg", 0, -10, 0).R("RightUpLeg", 0, -10, 0)
@@ -359,9 +410,14 @@ namespace NAV.Editor
                 position[c] = new float[frames + 1];
             }
 
+            // Pose.Hips is in the model's axes (+Y up, +Z forward); the hips' parent (the Tripo
+            // "Armature") is turned -90 deg about X, so convert into its local space (before
+            // 2026-12-05 the offset went in raw: "down" moved the hips forward, "forward" up).
+            Transform hipsParent = hipsBone.parent;
             for (int f = 0; f <= frames; f++)
             {
-                Vector3 p = restPosition + stance.Hips + Sample(spec, f / Fps, pose => pose.Hips);
+                Vector3 offset = stance.Hips + Sample(spec, f / Fps, pose => pose.Hips);
+                Vector3 p = restPosition + hipsParent.InverseTransformVector(rig.Root.TransformVector(offset));
                 position[0][f] = p.x; position[1][f] = p.y; position[2][f] = p.z;
             }
 

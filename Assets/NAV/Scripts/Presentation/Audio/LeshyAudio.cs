@@ -48,6 +48,10 @@ namespace NAV.Presentation.Audio
         private float _lastHealth;
         private float _nextHurt;
         private ThirdPersonCameraController _camera;
+        private LeshyForm _form;
+
+        // His size (LeshyForm): the small peaceful form steps light and creaks quietly.
+        private float Size => Mathf.Clamp(transform.lossyScale.y, 0.05f, 1f);
 
         private void Awake()
         {
@@ -67,6 +71,7 @@ namespace NAV.Presentation.Audio
             }
 
             _presence = CreateSource(gameObject);
+            _form = GetComponent<LeshyForm>();
             _lastHealth = _creature.MaxHealth;
         }
 
@@ -84,6 +89,11 @@ namespace NAV.Presentation.Audio
             {
                 _legs.FootPlanted += HandleFootPlanted;
             }
+
+            if (_form != null)
+            {
+                _form.GrowthFinished += HandleGrown;
+            }
         }
 
         private void OnDisable()
@@ -99,6 +109,11 @@ namespace NAV.Presentation.Audio
             if (_legs != null)
             {
                 _legs.FootPlanted -= HandleFootPlanted;
+            }
+
+            if (_form != null)
+            {
+                _form.GrowthFinished -= HandleGrown;
             }
         }
 
@@ -121,7 +136,7 @@ namespace NAV.Presentation.Audio
         private void Update()
         {
             float effects = GameSettings.GetVolume(AudioCategory.Effects);
-            float presenceTarget = _creature.IsAlive ? _sounds.Presence.Volume * effects : 0f;
+            float presenceTarget = _creature.IsAlive ? _sounds.Presence.Volume * effects * Mathf.Lerp(0.3f, 1f, Size) : 0f;
             _presence.volume = Mathf.MoveTowards(_presence.volume, presenceTarget, Time.deltaTime * (_creature.IsAlive ? 0.4f : 0.6f));
 
             float health = _creature.CurrentHealth;
@@ -165,8 +180,17 @@ namespace NAV.Presentation.Audio
         {
             if (_creature.IsAlive)
             {
-                Play(_sounds.Footstep, point);
+                // Small: a light, higher step instead of the big one's thud.
+                float size = Size;
+                Play(_sounds.Footstep, point, Mathf.Lerp(0.25f, 1f, size), Mathf.Lerp(1.8f, 1f, size));
             }
+        }
+
+        // Grown into the big form: he lands his full weight - a thud and a shake.
+        private void HandleGrown()
+        {
+            Play(_sounds.SlamImpact, transform.position);
+            Shake(transform.position, _slamShakeDegrees * 0.6f, 0.5f);
         }
 
         private void HandleDied()
@@ -196,7 +220,7 @@ namespace NAV.Presentation.Audio
             }
         }
 
-        private void Play(LeshySoundSet.Slot slot, Vector3 position)
+        private void Play(LeshySoundSet.Slot slot, Vector3 position, float volumeScale = 1f, float pitchScale = 1f)
         {
             AudioClip clip = slot.Pick();
             if (clip == null)
@@ -208,8 +232,8 @@ namespace NAV.Presentation.Audio
             _next = (_next + 1) % _oneShots.Length;
             source.transform.position = position;
             source.maxDistance = slot.MaxDistance;
-            source.pitch = Random.Range(slot.Pitch.x, slot.Pitch.y);
-            source.volume = slot.Volume * GameSettings.GetVolume(AudioCategory.Effects);
+            source.pitch = Random.Range(slot.Pitch.x, slot.Pitch.y) * pitchScale;
+            source.volume = slot.Volume * volumeScale * GameSettings.GetVolume(AudioCategory.Effects);
             source.clip = clip;
             source.Play();
         }

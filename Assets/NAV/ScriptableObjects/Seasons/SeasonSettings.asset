@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd69a2f1c20cad940b3531dd5f644f3d, type: 3}
+  m_Name: SeasonSettings
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Seasons.SeasonSettings
+  _daysPerSeason: 9
+  _newWorldDayOfYear: 4.5
+  _blendDays: 5
+  _seasons:
+  - {fileID: 11400000, guid: 69eb63d824893fe4cb997d6a8a3a4dff, type: 2}
+  - {fileID: 11400000, guid: 693336320f0f094409e8c4c1c96930aa, type: 2}
+  - {fileID: 11400000, guid: af5ee459234e9fa4ca24705fef7726c5, type: 2}
+  - {fileID: 11400000, guid: 49d76aed6a63e67458d42df5e5625b84, type: 2}

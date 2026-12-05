@@ -52,17 +52,27 @@ namespace NAV.Editor
         {
             new Animal
             {
-                Prefab = "ForestWolf", Definition = "ForestWolfCreature", DisplayName = null, Model = "Tiger_001",
-                Scale = 0.7f, BodyHalfWidth = 0.35f, BodyLength = 2f, BodyTop = 1.3f,
-                WalkClipSpeed = 0.7f, RunClipSpeed = 2.8f,
-                MoveSpeed = 1.8f, ChaseMultiplier = 3.5f, AttackRange = 1.7f, // patrol walk, chase ~6.3 m/s (as before)
+                Prefab = "ForestWolf", Definition = "ForestWolfCreature", DisplayName = null, Model = AnimalTripoSetup.WolfPrefab,
+                // 2026-12-05: the developer's wolf on the pack dog's skeleton (was the tiger at 0.7): ~1.5 m long.
+                Scale = 1.3f, BodyHalfWidth = 0.25f, BodyLength = 1.4f, BodyTop = 1f,
+                WalkClipSpeed = 1.3f, RunClipSpeed = 5.2f,
+                MoveSpeed = 1.8f, ChaseMultiplier = 3.5f, AttackRange = 1.4f, // patrol walk, chase ~6.3 m/s (as before)
             },
             new Animal
             {
-                Prefab = "WildBoar", Definition = "WildBoarCreature", DisplayName = "Deer", Model = "Deer_001",
+                Prefab = "Deer", Definition = "DeerCreature", DisplayName = "Deer", Model = AnimalTripoSetup.DeerPrefab, // (was the boar slot, renamed 2026-11; the boar is its own creature again since 2026-12-06) // the developer's deer on the pack deer's skeleton (2026-12-05)
                 Scale = 1f, BodyHalfWidth = 0.32f, BodyLength = 1.4f, BodyTop = 1.6f,
                 WalkClipSpeed = 1f, RunClipSpeed = 4f,
                 MoveSpeed = 1.2f, ChaseMultiplier = 5f, AttackRange = 2f, // grazing walk, flees at 6 m/s
+            },
+            new Animal
+            {
+                // 2026-12-06: the wild boar (Tripo model on the pack dog's skeleton, BoarSetup): ~1.5 m long, 0.95 m tall;
+                // wanders peacefully, charges whoever hits it.
+                Prefab = "WildBoar", Definition = "WildBoarCreature", DisplayName = null, Model = AnimalTripoSetup.BoarPrefab,
+                Scale = 1.25f, BodyHalfWidth = 0.3f, BodyLength = 1.4f, BodyTop = 0.95f,
+                WalkClipSpeed = 1.25f, RunClipSpeed = 5f,
+                MoveSpeed = 1.1f, ChaseMultiplier = 4.5f, AttackRange = 1.4f, // rooting walk, ~5 m/s charge
             },
         };
 
@@ -75,7 +85,7 @@ namespace NAV.Editor
                 string definitionPath = CreatureDefinitions + animal.Definition + ".asset";
 
                 // The boar becomes a deer: rename its files too (same GUIDs, references survive).
-                if (animal.DisplayName != null && AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
+                if (animal.DisplayName != null && animal.DisplayName != animal.Prefab && AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath) != null)
                 {
                     AssetDatabase.RenameAsset(prefabPath, animal.DisplayName);
                     AssetDatabase.RenameAsset(definitionPath, animal.DisplayName + "Creature");
@@ -92,7 +102,7 @@ namespace NAV.Editor
             }
 
             AssetDatabase.SaveAssets();
-            Debug.Log("CreatureModelSetup: Tiger (Forest Wolf) and Deer models applied.");
+            Debug.Log("CreatureModelSetup: wolf, deer and boar models applied.");
         }
 
         internal static void ConfigureDefinition(string path, Animal animal)
@@ -130,14 +140,15 @@ namespace NAV.Editor
                     Object.DestroyImmediate(oldModel.gameObject);
                 }
 
-                var source = AssetDatabase.LoadAssetAtPath<GameObject>(PackPrefabs + animal.Model + ".prefab");
+                // A pack animal by name, or a full asset path (the developer's models, AnimalTripoSetup).
+                var source = AssetDatabase.LoadAssetAtPath<GameObject>(animal.Model.Contains("/") ? animal.Model : PackPrefabs + animal.Model + ".prefab");
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(source);
                 PrefabUtility.UnpackPrefabInstance(model, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 // The pack's own controller scripts, dependents first: MovePlayerInput requires
                 // CreatureMover, which requires the CharacterController.
-                Object.DestroyImmediate(model.GetComponent<ithappy.Animals_FREE.MovePlayerInput>());
-                Object.DestroyImmediate(model.GetComponent<ithappy.Animals_FREE.CreatureMover>());
-                Object.DestroyImmediate(model.GetComponent<CharacterController>());
+                DestroyIfAny(model.GetComponent<ithappy.Animals_FREE.MovePlayerInput>());
+                DestroyIfAny(model.GetComponent<ithappy.Animals_FREE.CreatureMover>());
+                DestroyIfAny(model.GetComponent<CharacterController>());
                 model.name = "Model";
                 model.transform.SetParent(root.transform, false);
                 model.transform.localPosition = Vector3.zero;
@@ -189,6 +200,14 @@ namespace NAV.Editor
             finally
             {
                 PrefabUtility.UnloadPrefabContents(root);
+            }
+        }
+
+        private static void DestroyIfAny(Object component)
+        {
+            if (component != null)
+            {
+                Object.DestroyImmediate(component);
             }
         }
 

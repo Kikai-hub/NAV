@@ -26,8 +26,6 @@ namespace NAV.UI
         [SerializeField] private LoadingScreenUIController _loadingScreen;
         [Tooltip("Optional - the Settings window; without it the Settings button is hidden.")]
         [SerializeField] private SettingsUIController _settings;
-        [Tooltip("Optional - the online parts (Multiplayer window, Create World's Online toggle); without it the Multiplayer button is hidden.")]
-        [SerializeField] private MultiplayerMenuUIController _multiplayer;
         [Tooltip("Optional - the character screen at the campfire (2026-11-17). With it Play goes campfire -> character -> world; without it straight to Create World as before.")]
         [SerializeField] private CharacterMenuController _characters;
 
@@ -59,14 +57,6 @@ namespace NAV.UI
         private void Awake()
         {
             _document = GetComponent<UIDocument>();
-
-            // The demo is single-player (developer 2026-11-12): switched off before its Start,
-            // the Multiplayer window never wires up or connects, and the button is hidden below.
-            if (NAV.Gameplay.Demo.DemoMode.HidesMultiplayer && _multiplayer != null)
-            {
-                _multiplayer.enabled = false;
-                _multiplayer = null;
-            }
 
             if (_sceneLoader == null || _loadingScreen == null)
             {
@@ -162,8 +152,10 @@ namespace NAV.UI
             _confirmConfirmButton.clicked += HandleConfirmClicked;
             _confirmCancelButton.clicked += HideConfirmDialog;
 
+            // Multiplayer is cut out until it is redone (developer 2026-12-04; the old Photon code is
+            // in ProjectTitle/Archive/Network): the Multiplayer button and the Online toggle stay hidden.
             var multiplayerButton = documentRoot.Q<Button>("multiplayer-button");
-            if (multiplayerButton != null && _multiplayer == null)
+            if (multiplayerButton != null)
             {
                 multiplayerButton.style.display = DisplayStyle.None;
                 var onlineToggle = documentRoot.Q<VisualElement>("online-toggle");
@@ -310,13 +302,6 @@ namespace NAV.UI
         {
             string worldName = string.IsNullOrWhiteSpace(_worldNameField.value) ? "New World" : _worldNameField.value.Trim();
             int seed = ResolveSeed(_worldSeedField.value);
-
-            if (_multiplayer != null && _multiplayer.OnlineChosen)
-            {
-                // Online: the room is opened first; the world loads once it exists.
-                _multiplayer.HostWorld(worldName, seed);
-                return;
-            }
 
             LaunchNewGame(worldName, seed);
         }

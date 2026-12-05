@@ -82,26 +82,121 @@ namespace NAV.Presentation.Character
             if (body != null && _body.sharedMesh != body)
             {
                 _body.sharedMesh = body;
+                MapBones(_catalog.BodyModelFor(appearance.Sex), body);
             }
 
-            ApplySkin(_catalog.SkinColor(appearance.SkinToneIndex));
+            Material material = _catalog.MaterialFor(appearance.Sex);
+            if (material != null && _body.sharedMaterial != material)
+            {
+                _body.sharedMaterial = material;
+            }
+
+            ApplyMotion(appearance.Sex);
+            ApplySkin(_catalog.SkinColor(appearance.SkinToneIndex), appearance.Sex);
             Color hairColor = _catalog.HairColorAt(appearance.HairColorIndex);
             _hair = ReplacePart(_hair, _catalog.Find(_catalog.HairStyles, appearance.HairStyleId, appearance.Sex), hairColor);
             _beard = ReplacePart(_beard, _catalog.Find(_catalog.Beards, appearance.BeardId, appearance.Sex), hairColor);
         }
 
-        private void ApplySkin(Color wanted)
+        // The female body moves with the pack's female clips (developer 2026-12-05): her override of the player's
+        // controller (idle, walk, run, sprint, fall). Only a hero that runs that controller is switched - the menu's
+        // campfire hero keeps its own.
+        private void ApplyMotion(CharacterSex sex)
+        {
+            AnimatorOverrideController female = _catalog.FemaleAnimator;
+            Animator animator = GetComponentInParent<Animator>();
+            if (female == null || animator == null || animator.runtimeAnimatorController == null)
+            {
+                return;
+            }
+
+            RuntimeAnimatorController current = animator.runtimeAnimatorController;
+            RuntimeAnimatorController male = female.runtimeAnimatorController;
+            RuntimeAnimatorController wanted = sex == CharacterSex.Female ? female : male;
+            if ((current == male || current == female) && current != wanted)
+            {
+                animator.runtimeAnimatorController = wanted;
+            }
+        }
+
+        // A body mesh lists its bones in its own order: the renderer's bones are rebuilt from the model it came from,
+        // by name, out of the hero's skeleton (both bodies are skinned to the same mixamorig skeleton, 2026-12-05).
+        private void MapBones(GameObject model, Mesh mesh)
+        {
+            if (model == null)
+            {
+                return;
+            }
+
+            SkinnedMeshRenderer source = null;
+            foreach (SkinnedMeshRenderer renderer in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                if (renderer.sharedMesh == mesh)
+                {
+                    source = renderer;
+                }
+            }
+
+            if (source == null)
+            {
+                return;
+            }
+
+            Animator animator = GetComponentInParent<Animator>();
+            Transform skeleton = animator != null ? animator.transform : transform.root;
+            var byName = new System.Collections.Generic.Dictionary<string, Transform>();
+            foreach (Transform t in skeleton.GetComponentsInChildren<Transform>(true))
+            {
+                byName.TryAdd(t.name, t);
+            }
+
+            Transform[] sourceBones = source.bones;
+            var bones = new Transform[sourceBones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                if (sourceBones[i] == null || !byName.TryGetValue(sourceBones[i].name, out bones[i]))
+                {
+                    Debug.LogWarning($"{nameof(CharacterAppearanceView)}: bone '{(sourceBones[i] != null ? sourceBones[i].name : "?")}' of {mesh.name} not found on {skeleton.name}.", this);
+                }
+            }
+
+            _body.bones = bones;
+            if (source.rootBone != null && byName.TryGetValue(source.rootBone.name, out Transform root))
+            {
+                _body.rootBone = root;
+            }
+
+            ApplyProportions(model, byName);
+        }
+
+        // Each body has its own bone lengths on the shared skeleton (2026-12-06, developer: the female's shoulders
+        // stuck out - her joints had been moved onto the Bogatyr's): the skeleton's bone offsets are taken from the
+        // body's model. Animations set rotations only; the hips' position is the animation's, so it is left alone.
+        private static void ApplyProportions(GameObject model, System.Collections.Generic.Dictionary<string, Transform> skeleton)
+        {
+            foreach (Transform bone in model.GetComponentsInChildren<Transform>(true))
+            {
+                if (bone.name.StartsWith("mixamorig:") && bone.name != "mixamorig:Hips"
+                    && skeleton.TryGetValue(bone.name, out Transform target))
+                {
+                    target.localPosition = bone.localPosition;
+                }
+            }
+        }
+
+        private void ApplySkin(Color wanted, CharacterSex sex)
         {
             _block ??= new MaterialPropertyBlock();
             _body.GetPropertyBlock(_block);
 
             Texture baseMap = _body.sharedMaterial != null && _body.sharedMaterial.HasProperty(BaseMapId) ? _body.sharedMaterial.GetTexture(BaseMapId) : null;
-            Color reference = _catalog.ReferenceSkinColor.linear;
+            Color reference = _catalog.ReferenceSkinFor(sex).linear;
+            Texture2D mask = _catalog.SkinMaskFor(sex);
             Color target = wanted.linear;
             var scale = new Vector4(target.r / Mathf.Max(reference.r, 0.001f), target.g / Mathf.Max(reference.g, 0.001f), target.b / Mathf.Max(reference.b, 0.001f), 0f);
             bool unchanged = Mathf.Abs(scale.x - 1f) < 0.01f && Mathf.Abs(scale.y - 1f) < 0.01f && Mathf.Abs(scale.z - 1f) < 0.01f;
 
-            if (baseMap == null || _catalog.SkinMask == null || _catalog.SkinTintShader == null || unchanged)
+            if (baseMap == null || mask == null || _catalog.SkinTintShader == null || unchanged)
             {
                 if (!unchanged && baseMap != null)
                 {
@@ -134,7 +229,7 @@ namespace NAV.Presentation.Character
                 _tinted.Create();
             }
 
-            _tintMaterial.SetTexture(MaskId, _catalog.SkinMask);
+            _tintMaterial.SetTexture(MaskId, mask);
             _tintMaterial.SetVector(ScaleId, scale);
             Graphics.Blit(baseMap, _tinted, _tintMaterial);
             _block.SetTexture(BaseMapId, _tinted);

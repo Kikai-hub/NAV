@@ -13,6 +13,7 @@ Material:
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords:
   - _ALPHATEST_ON
+  - _NAV_DECIDUOUS
   - _NAV_LEAVES
   m_InvalidKeywords: []
   m_LightmapFlags: 4
@@ -103,6 +104,7 @@ Material:
     - _Glossiness: 0
     - _GlossyReflections: 0
     - _Metallic: 0
+    - _NAVDeciduous: 1
     - _NAVLeaves: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.005

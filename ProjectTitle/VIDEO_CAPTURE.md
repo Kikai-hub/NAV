@@ -77,5 +77,20 @@ touched. Files land in `F:/Dev/RebonkVideo/public/footage/nav/<id>.mp4`.
 | `settle` | `6` | Real seconds to wait after the terrain is ready |
 | `audio` | `1` | `0` = no game sound |
 | `width`, `height` | `3840`, `2160` | Output size |
+| `day` |  | World day (game day 1 = mid-spring; summer ~6, autumn ~15, mid-autumn ~19, winter ~24) |
+| `daySpeed` | `0` | Game days per second (year time-lapse); the hour runs with it unless `hour` holds it |
+| `snow, snow2` |  | Snow cover 0-1 at the start / end of the clip |
+| `snowSeason` | `0` | `1` = the snow the season allows (with `daySpeed`) |
+| `female` | `0` | `1` = the female body; `wide=1` reconstructs her first fit (the Bogatyr's shoulders) |
+| `grassDepth` | `1` | `0` = reconstruction: GPU grass without depth passes ("ghostly" along the ground) |
+| `grassBlock` | `1` | `0` = reconstruction: grass grows through building pieces |
+| `noTrunk` | `0` | `1` = reconstruction: birches lose their trunks on LOD1+ |
+| `provoke` |  | Seconds: the first spawned creature is hit then (boar, small Leshy) |
+| `small` | `0` | `1` = the spawned Leshy takes his small peaceful form |
+| `dieAt, respawnDist` |  | Seconds / metres: the player dies, respawns 1.5 s later that far ahead (needs `mortal=1`) |
+| `chase` | `0` | `1` = reconstruction of the old aggro: the creature keeps its target through death and distance |
+| `centre` |  | `foe` = the orbit camera circles the first spawned creature |
+| `walkFor` |  | Seconds of walking, then the player stops |
+| `demo` | `0` | `1` = demo rules on for the clip (locked-lands message) |
 
 Keep the action in the centre of the frame: Shorts are cropped from these clips.

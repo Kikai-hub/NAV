@@ -250,6 +250,7 @@ namespace NAV.Editor
                 var creature = GetOrAdd<Creature>(root);
                 var leshy = GetOrAdd<LeshyBoss>(root);
                 var boss = GetOrAdd<BossActor>(root);
+                GetOrAdd<LeshyForm>(root); // small when peaceful, grows when provoked (2026-12-04)
                 var body = GetOrAdd<CapsuleCollider>(root);
                 body.isTrigger = false;
                 body.radius = 0.85f;
@@ -282,6 +283,33 @@ namespace NAV.Editor
                 speed.FindProperty("_walkClipSpeed").floatValue = LeshyAnimationSetup.WalkSpeed;
                 speed.ApplyModifiedPropertiesWithoutUndo();
 
+                // The small peaceful form's own body (developer's models, 2026-12-05): ModelSmall plays the
+                // same clips; LeshyForm shows it while small and swaps in the big Model as he grows.
+                var form = GetOrAdd<LeshyForm>(root);
+                Set(form, "_bigModel", model.gameObject);
+                var smallPrefab = AssetDatabase.LoadAssetAtPath<GameObject>(LeshyModelSetup.SmallModelPrefabPath);
+                Transform small = root.transform.Find("ModelSmall");
+                if (small == null && smallPrefab != null)
+                {
+                    var smallInstance = (GameObject)PrefabUtility.InstantiatePrefab(smallPrefab, root.transform);
+                    smallInstance.name = "ModelSmall";
+                    small = smallInstance.transform;
+                }
+
+                if (small != null)
+                {
+                    small.localPosition = Vector3.zero;
+                    small.localRotation = Quaternion.identity;
+                    var smallAnimator = small.GetComponent<Animator>();
+                    smallAnimator.runtimeAnimatorController = animator.runtimeAnimatorController;
+                    smallAnimator.applyRootMotion = false;
+                    Set(leshyAnimator, "_smallAnimator", smallAnimator);
+                    Set(form, "_smallModel", small.gameObject);
+                    var formSo = new SerializedObject(form);
+                    formSo.FindProperty("_smallScale").floatValue = 0.32f;
+                    formSo.ApplyModifiedPropertiesWithoutUndo();
+                }
+
                 // Feet on the real ground (Generic rig - no humanoid foot IK), read in the bind pose.
                 var grounding = GetOrAdd<LegGrounding>(root);
                 Transform Bone(string bone) => LeshyModelSetup.FindBone(model, bone);
@@ -291,11 +319,12 @@ namespace NAV.Editor
                 EditorUtility.SetDirty(grounding);
 
                 // Areas where his hands actually land (developer, 2026-11-06: "too long a reach"):
-                // the slam's hands come down ~2 m in front, the sweeping arm reaches ~3 m round him.
+                // the slam's hands come down ~1.8 m in front (2026-12-05 slam), the sweeping arm reaches ~3 m round him.
                 var blows = new SerializedObject(leshy);
                 SerializedProperty slam = blows.FindProperty("_slam");
                 slam.FindPropertyRelative("HitDelay").floatValue = LeshyAnimationSetup.SlamHitTime;
-                slam.FindPropertyRelative("Reach").floatValue = 2f;
+                slam.FindPropertyRelative("Reach").floatValue = 1.7f;
+                slam.FindPropertyRelative("Duration").floatValue = 3.8f;
                 slam.FindPropertyRelative("Radius").floatValue = 1.7f;
                 SerializedProperty sweep = blows.FindProperty("_sweep");
                 sweep.FindPropertyRelative("HitDelay").floatValue = LeshyAnimationSetup.SweepHitTime;

@@ -11,7 +11,8 @@ Material:
   m_Shader: {fileID: 4800000, guid: 872b0af0b821dc94686ce5c1c6b55f74, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords: []
+  m_ValidKeywords:
+  - _NAV_DECIDUOUS
   m_InvalidKeywords: []
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 1
@@ -33,6 +34,7 @@ Material:
     - _Brightness: 1
     - _Cutoff: 0.4
     - _Frames: 8
+    - _NAVDeciduous: 1
     m_Colors:
     - _Size: {r: 5.717288, g: 10.730469, b: 0, a: 0}
   m_BuildTextureStacks: []

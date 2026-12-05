@@ -197,6 +197,14 @@ namespace NAV.Presentation.Lighting
             }
 
             _sun.intensity *= sunMultiplier;
+            // The season tints the daylight (stage 1b N5, 2026-12-04): fresh in spring, warm and low in
+            // autumn, cold and pale in winter (SeasonSystem.SunTint, blended across the boundaries).
+            NAV.World.Seasons.SeasonSystem seasons = NAV.World.Seasons.SeasonSystem.Instance;
+            Color seasonTint = seasons != null && seasons.IsReady ? seasons.SunTint : Color.white;
+            if (dayProgress >= 0f)
+            {
+                _sun.color *= seasonTint;
+            }
             // Overcast light is diffuse - shadows fade instead of staying razor sharp in rain.
             _sun.shadowStrength = Mathf.Lerp(1f, OvercastShadowStrength, overcast);
 
@@ -208,6 +216,10 @@ namespace NAV.Presentation.Lighting
             float timeOfDay = hour / 24f;
             Color equator = settings.AmbientEquator.Evaluate(timeOfDay) * ambientMultiplier;
             Color sky = settings.AmbientSky.Evaluate(timeOfDay) * ambientMultiplier;
+            // Half the season's tint in the ambient light too (the snow and the haze follow it).
+            Color ambientTint = Color.Lerp(Color.white, seasonTint, 0.5f);
+            sky *= ambientTint;
+            equator *= ambientTint;
             RenderSettings.ambientSkyColor = sky;
             RenderSettings.ambientEquatorColor = equator;
             RenderSettings.ambientGroundColor = equator * GroundAmbientFactor;

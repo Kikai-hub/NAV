@@ -175,6 +175,20 @@ namespace NAV.Editor
                 }
             }
 
+            // Photon (with its demo assets) was removed on 2026-12-04: the copies made earlier in
+            // ClipFolder are the source now.
+            foreach (string clipName in CrouchClipNames)
+            {
+                if (!result.ContainsKey(clipName))
+                {
+                    var copied = AssetDatabase.LoadAssetAtPath<AnimationClip>($"{ClipFolder}/{clipName}.anim");
+                    if (copied != null)
+                    {
+                        result[clipName] = copied;
+                    }
+                }
+            }
+
             return result;
         }
 

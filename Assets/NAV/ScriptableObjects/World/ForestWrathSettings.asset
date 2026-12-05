@@ -30,12 +30,21 @@ MonoBehaviour:
   _baseChance: 0.004
   _wrathChance: 0.08
   _nightChanceMultiplier: 2
+  _angryWrathFraction: 0.35
+  _provokeTreeDistance: 30
+  _peacefulStaySeconds: 240
+  _peacefulLeaveDistance: 35
   _omenSeconds: 15
   _spawnDistance: {x: 26, y: 40}
   _leaveDistance: 110
   _cooldownAfterDefeatMinutes: 30
   _cooldownAfterEscapeMinutes: 8
   _wrathKeptAfterEscape: 0.6
+  _sleepSeason: 2
+  _sleepSeasonFraction: 0.5
+  _wakeSeason: 0
+  _wakeSeasonFraction: 0
+  _sleepOmenDays: 1
   _wrathOmens:
   - Fraction: 0.35
     Text: The forest is watching you.
@@ -45,3 +54,11 @@ MonoBehaviour:
   _arrivalText: The Leshy has come for you!
   _defeatText: The Leshy is dead. The forest grows quiet.
   _escapeText: The Leshy has gone back into the thicket.
+  _peacefulOmen: Old wood creaks somewhere among the trees...
+  _peacefulArrivalText: The master of the forest is walking nearby. Leave him be.
+  _provokedText: You have angered the Leshy!
+  _sleepOmenText: The forest grows still and drowsy. Its master is getting ready
+    for his winter sleep.
+  _fallAsleepText: The Leshy has fallen asleep until spring. The forest will not
+    answer you now.
+  _wakeText: Spring has come, and the master of the forest has woken.

@@ -19,6 +19,7 @@ GameObject:
   - component: {fileID: 2513185621175945905}
   - component: {fileID: 5774480361379405846}
   - component: {fileID: 6451055697512392440}
+  - component: {fileID: 6381343743001176538}
   m_Layer: 0
   m_Name: Leshy
   m_TagString: Untagged
@@ -40,6 +41,7 @@ Transform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 4609435068929520665}
+  - {fileID: 8555646831010493074}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!195 &7448738130070773337
@@ -116,9 +118,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Bosses.LeshyBoss
   _slam:
     Damage: 40
-    HitDelay: 2.15
-    Duration: 3.6
-    Reach: 2
+    HitDelay: 1.58
+    Duration: 3.8
+    Reach: 1.7
     Radius: 1.7
     Arc: 360
   _sweep:
@@ -186,7 +188,8 @@ MonoBehaviour:
   _creature: {fileID: 4822799450631400670}
   _boss: {fileID: 1634780052051776429}
   _animator: {fileID: 7572851227092348515}
-  _walkClipSpeed: 1.05
+  _smallAnimator: {fileID: 7061382673388406130}
+  _walkClipSpeed: 0.9
   _walkPlaybackRange: {x: 0.6, y: 1.8}
   _speedBlendRate: 3
   _hitCooldown: 4
@@ -209,13 +212,13 @@ MonoBehaviour:
     UpperLeg: {fileID: 2015028029473746417}
     LowerLeg: {fileID: 6578663106840917295}
     Foot: {fileID: 1795291405655379395}
-    SoleHeight: 0.240376
+    SoleHeight: 0.38547915
     Offset: 0
   _right:
     UpperLeg: {fileID: 5273086067265266610}
     LowerLeg: {fileID: 8390314351921126696}
     Foot: {fileID: 3459759381818275214}
-    SoleHeight: 0.24052215
+    SoleHeight: 0.38547796
     Offset: 0
   _groundLayers:
     serializedVersion: 2
@@ -264,6 +267,24 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Combat.LeshyDust
   _fallSeconds: 1.3
   _crownHeight: 4.2
+--- !u!114 &6381343743001176538
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8815750883366499331}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 797164f9fe9129646afcbbd4db442c4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Bosses.LeshyForm
+  _smallScale: 0.32
+  _bigModel: {fileID: 3797608061811945123}
+  _smallModel: {fileID: 2531383491593722751}
+  _swapAt: 0.3
+  _smallMoveSpeed: 0.55
+  _growSeconds: 1.1
 --- !u!1001 &2433535298517866038
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -369,101 +390,101 @@ MonoBehaviour:
   _parts:
   - Bone: {fileID: 8334001310148580493}
     Parent: -1
-    Center: {x: 0.0027199686, y: 0.31892955, z: 0.07670624}
-    Radius: 0.30392
-    Height: 0.60784
+    Center: {x: 0.10287568, y: 0.30865544, z: -0.03771377}
+    Radius: 0.35032198
+    Height: 1.1144478
     Direction: 0
-    Mass: 36.192734
+    Mass: 31.473028
     TwistLimit: 0
     SwingLimit: 0
   - Bone: {fileID: 2015028029473746417}
     Parent: 0
-    Center: {x: 0.11491142, y: 0.37965953, z: 0.038816176}
-    Radius: 0.28236824
-    Height: 1.1531507
-    Direction: 1
-    Mass: 74.391174
+    Center: {x: 0.04726103, y: 0.35301924, z: 0.0333344}
+    Radius: 0.4853951
+    Height: 0.9974659
+    Direction: 0
+    Mass: 46.221436
     TwistLimit: 25
     SwingLimit: 60
   - Bone: {fileID: 5273086067265266610}
     Parent: 0
-    Center: {x: -0.12538789, y: 0.37241286, z: 0.037234355}
-    Radius: 0.2871429
-    Height: 1.1651905
-    Direction: 1
-    Mass: 77.63434
+    Center: {x: 0.16466942, y: 0.36353853, z: -0.0012411278}
+    Radius: 0.50494045
+    Height: 1.0983527
+    Direction: 0
+    Mass: 56.53999
     TwistLimit: 25
     SwingLimit: 60
   - Bone: {fileID: 6578663106840917295}
     Parent: 1
-    Center: {x: 0.14509124, y: 0.69668853, z: 0.09940849}
-    Radius: 0.25832003
-    Height: 1.1928346
+    Center: {x: -0.015335519, y: 0.8013919, z: 0.049818084}
+    Radius: 0.47471336
+    Height: 1.1300236
     Direction: 1
-    Mass: 65.85459
+    Mass: 53.373188
     TwistLimit: 5
     SwingLimit: 75
   - Bone: {fileID: 8390314351921126696}
     Parent: 2
-    Center: {x: -0.15003943, y: 0.69745463, z: 0.08786824}
-    Radius: 0.25594896
-    Height: 1.1931685
+    Center: {x: 0.033264887, y: 0.7812267, z: -0.09348906}
+    Radius: 0.42321068
+    Height: 1.1798962
     Direction: 1
-    Mass: 64.7724
+    Mass: 46.810997
     TwistLimit: 5
     SwingLimit: 75
   - Bone: {fileID: 4424315873424343965}
     Parent: 0
-    Center: {x: -0.0017499626, y: 0.23621482, z: 0.041511912}
-    Radius: 0.31795305
-    Height: 0.99221206
-    Direction: 0
-    Mass: 76.271255
+    Center: {x: 0.06974337, y: 0.1456977, z: 0.05460289}
+    Radius: 0.604609
+    Height: 1.4698949
+    Direction: 2
+    Mass: 113.532036
     TwistLimit: 12
     SwingLimit: 18
   - Bone: {fileID: 7607866417903347354}
     Parent: 5
-    Center: {x: -0.0017479956, y: 0.44944862, z: 0.23403533}
-    Radius: 0.3722405
-    Height: 1.117352
+    Center: {x: 0.16430259, y: -0.12526298, z: 0.49569303}
+    Radius: 0.5315291
+    Height: 2.163149
     Direction: 0
-    Mass: 116.45754
+    Mass: 148.77199
     TwistLimit: 25
     SwingLimit: 30
   - Bone: {fileID: 7507238076039397578}
     Parent: 5
-    Center: {x: 0.006455678, y: 0.09422447, z: 0.022277907}
-    Radius: 0.20175925
-    Height: 0.78509665
+    Center: {x: 0.1730198, y: 0.41879338, z: 0.16037858}
+    Radius: 0.35405844
+    Height: 0.92989576
     Direction: 2
-    Mass: 25.608238
+    Mass: 25.32193
     TwistLimit: 25
     SwingLimit: 60
   - Bone: {fileID: 7725647496051494135}
     Parent: 5
-    Center: {x: -0.038679592, y: 0.11730851, z: 0.021497652}
-    Radius: 0.17584346
-    Height: 0.80085266
-    Direction: 2
-    Mass: 20.439692
+    Center: {x: 0.32438433, y: 0.4767915, z: 0.062051024}
+    Radius: 0.3112083
+    Height: 1.0248661
+    Direction: 0
+    Mass: 23.0468
     TwistLimit: 25
     SwingLimit: 60
   - Bone: {fileID: 6820131891935112459}
     Parent: 7
-    Center: {x: 0.03995813, y: 0.5194026, z: 0.15019803}
-    Radius: 0.1500433
-    Height: 0.929636
+    Center: {x: 0.04259981, y: 0.6952897, z: -0.09359706}
+    Radius: 0.27775082
+    Height: 1.3150867
     Direction: 1
-    Mass: 18.059704
+    Mass: 25.376726
     TwistLimit: 5
     SwingLimit: 75
   - Bone: {fileID: 2009141247978546778}
     Parent: 8
-    Center: {x: -0.061118025, y: 0.50165063, z: 0.14248149}
-    Radius: 0.17291012
-    Height: 0.956452
+    Center: {x: 0.02721508, y: 0.7355508, z: -0.10340812}
+    Radius: 0.2818674
+    Height: 1.4647158
     Direction: 1
-    Mass: 24.31833
+    Mass: 29.531893
     TwistLimit: 5
     SwingLimit: 75
   _disableWhileActive: []
@@ -527,4 +548,80 @@ Transform:
 Transform:
   m_CorrespondingSourceObject: {fileID: 6176059097538284318, guid: d19ee97e01efd024cb9a49f70d4d7b84, type: 3}
   m_PrefabInstance: {fileID: 2433535298517866038}
+  m_PrefabAsset: {fileID: 0}
+--- !u!1001 &8843868634769011855
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 5091771304394738444}
+    m_Modifications:
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1964881749520036349, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 9100000, guid: 928b36bb6edb3a643a84a694d9a30cab, type: 2}
+    - target: {fileID: 6456750596054282224, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+      propertyPath: m_Name
+      value: ModelSmall
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+--- !u!1 &2531383491593722751 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6456750596054282224, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+  m_PrefabInstance: {fileID: 8843868634769011855}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &7061382673388406130 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 1964881749520036349, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+  m_PrefabInstance: {fileID: 8843868634769011855}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &8555646831010493074 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 864824015107360285, guid: 24b4a30e2d140b44b9f3f2c00c5a0d43, type: 3}
+  m_PrefabInstance: {fileID: 8843868634769011855}
   m_PrefabAsset: {fileID: 0}

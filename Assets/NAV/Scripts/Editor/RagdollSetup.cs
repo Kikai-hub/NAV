@@ -39,6 +39,7 @@ namespace NAV.Editor
         {
             ("ForestWolf", 45f),
             ("Deer", 70f),
+            ("WildBoar", 80f),
             ("BogLurker", 35f),
             ("SnowLeopard", 50f),
             ("Volkolak", 95f),

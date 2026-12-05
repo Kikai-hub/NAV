@@ -344,6 +344,8 @@ altar + ritual items; - bosses tied to progression.
 
 ## Current Next Step
 
+**Update 2026-12-04:** Photon cut out (code archived in `ProjectTitle/Archive/Network`), `_Recovery`/`Screenshots` removed, **season core done** (`World/Seasons`, see Change Log 2026-12-04). **Leshy winter sleep (N6), Leshy two forms, season-change message (N7; no season in the HUD by decision), snow (N4) done.** Deep snow with tracks (SnowVolume) and winter arriving with a snowfall done too. Next: stage 1b wave 2 - season light/sky/grass and terrain plants in winter (N5); then the foliage shader + birch proof (needs the developer's birch model).
+
 **Update 2026-11-30:** plans now include **Seasons in the Steam demo** (`STEAM_DEMO_PLAN.md` stage 1b - the biggest
 remaining demo item: foliage, snow, weather, Leshy hibernation) and **Settlements for the full game** (GDD §19,
 roadmap Phase 14b). Nothing implemented yet; the older notes below are still the code state. **Work order for stage 1b:** season core -> (in parallel) bed + sleep + respawn at the bed, Leshy seasonal window, snow + weather weights, season light/sky, grass tint, HUD/hints; the developer supplies the birch proof model (TREE_PRODUCTION_PLAN §9) -> foliage shader + birch proof -> other species -> validation + perf. See the table in `STEAM_DEMO_PLAN.md` stage 1b.
@@ -7158,3 +7160,379 @@ Developer: "Дремучий лес - соответственно увелич�
     impostor swap by eye while walking. Test saves (7 "DenseTest") moved to the session scratchpad.
 -   Next options (developer's choice): GPU Resident Drawer; a shorter full-detail stream radius (trees beyond it are drawn
     by the instanced far-plane impostors - one draw per ~1000 trees); bark+leaves in one material (halves draws).
+
+### v0.1 --- 2026-12-04 (Photon cut out; project clean-up T1; season core N1)
+
+Developer: "давай его [Photon] вырежем из игры, все таки пока у нас не доступен мультиплеер и переделаем его потом",
+then "работаешь над сезонами и тд по плану". **Uncommitted** (base 1771538).
+-   **Photon PUN 2 removed:** `Assets/Photon` deleted (with `PhotonServerSettings.asset` and its AppId), PUN/PHOTON scripting
+    defines removed for every platform, the `Network` GameObject (NetworkGameManager + 5 *Sync) deleted from
+    WorldGenTest, `MultiplayerMenuUIController` removed from MainMenuUI. The NAV.Network scripts, `Editor/NetworkSetup.cs`,
+    `UI/MultiplayerMenuUIController.cs` and `Resources/NetworkPlayer.prefab` moved (with their .meta, for the GUIDs) to
+    `ProjectTitle/Archive/Network` (outside Assets, not compiled; README there) for the redo. `MainMenuUIController` always
+    hides the Multiplayer button and the Online toggle; the online path of Create World is gone. Kept: Gameplay's network
+    interfaces (IItemPickupNetwork, IResourceNodeNetwork, IEquipmentView), ChatChannel, MapExplorers, Creature/
+    CreaturePopulation hooks - they work without a network. `PlayerMovementAnimatorSetup` falls back to the crouch clips
+    already copied to `Animations/Player/Movement` (their source FBX was a Photon demo asset). The old AppId is still in
+    git history - disable it in the Photon dashboard; a redo gets a new one, kept out of public git.
+-   **T1:** `Assets/_Recovery` (2 crash-recovery scenes) and `Assets/Screenshots` deleted and added to `.gitignore`.
+-   **Season core (STEAM_DEMO_PLAN stage 1b wave 1, N1):** `World/Seasons/` - `Season` enum, `SeasonDefinition` (per season:
+    name key, foliage tint + amount, grass tint, snow cover, sun tint), `SeasonSettings` (9 days per season, a new world
+    starts at day of year 4.5 = mid-spring, 5-day blend centred on each boundary), `SeasonSystem` on the WorldClock object
+    of WorldGenTest. The season is derived from `WorldClock.Day/Hour` (Day 1 at the new-game start hour = day 4.5) - no save
+    change. Each LateUpdate it publishes global shader parameters `_NAV_YearProgress`, `_NAV_FoliageTint`,
+    `_NAV_FoliageAmount`, `_NAV_GrassTint`, `_NAV_SnowCover` (reset to a neutral summer look when disabled); blended values
+    and `SunTint` as properties; `SeasonChanged` event (not on clock jumps > 1 day, i.e. loads); helpers `DayOfYearOf`,
+    `IsInWindow` (wraps the new year), `DaysUntil` for the Leshy window (N6). Data: `ScriptableObjects/Seasons` (4
+    definitions + settings). **NAV > World > Set Up Seasons** (re-runnable, keeps tuned assets), Play Mode
+    **NAV > World > Seasons > Skip To Next Season / Skip 1 Day** (also context menu on the component).
+    Nothing reads the parameters yet - trees/grass/snow/sky/weather/Leshy are wave 2.
+-   **Verified in editor Play Mode:** main menu (800 frames, Multiplayer button and Online toggle hidden, no errors); world:
+    Day 1 08:17 = Spring, day of year 4.51; four skips -> Summer (day 5 20:00), Autumn (day 14), Winter (day 23), Spring
+    (day 32), one SeasonChanged per season; 36 days one by one: foliage 0.9 -> 1.0 -> 0.6 -> 0.0 -> back, snow 0 -> 1 -> 0,
+    smooth over the boundaries; console without errors. Not checked in a player build. Test save 1ef469f6 (New World,
+    2026-12-04 15:07) is from this test - the developer deletes it.
+
+### v0.1 --- 2026-12-04 (The Leshy sleeps from mid-autumn to spring - stage 1b, N6)
+
+Developer: "Да, Леший N6". **Uncommitted.**
+-   **Data** (`ForestWrathSettings`, header "Season - winter sleep"): sleeps at Autumn + 0.5 (mid-autumn, day of year 22.5),
+    wakes at Spring + 0 (day 0), omen 1 in-game day before; three lines - the omen, "fell asleep", "woke". Saved into
+    `ScriptableObjects/World/ForestWrathSettings.asset` (the asset also got the peaceful-Leshy fields written out, same
+    values as the code defaults).
+-   **ForestWrath** (`UpdateSleep`, from `SeasonSystem.IsInWindow`; nothing saved - derived from the clock): `IsLeshyAsleep`;
+    while asleep felling adds no wrath (own and remote), the chance check and the full cup do nothing (the cup is
+    emptied), a Leshy out of a fight leaves quietly once he is more than PeacefulLeaveDistance (35 m) from the player; a
+    fight that has begun goes on. Messages via the existing `Message` -> BossHud: the omen once when the day of the year
+    enters the 1-day window, "fell asleep" / "woke" when the year passes the boundary while playing (not on load - the
+    hint tells it then). Wrath keeps fading in winter as before. Debug `SummonNow` / dev console `leshy` still bring him.
+-   **Hint** (HintsUI step "leshy"): awake - "...Defeat him before mid-autumn, when he falls asleep until spring...";
+    asleep - "The Leshy sleeps until spring: in winter the master of the forest can't be found or angered...". RU + EN
+    in Strings.json (5 lines; Collect Strings: 0 without Russian).
+-   **Dev console:** `season [next|spring|summer|autumn|winter]` - shows the season (and whether the Leshy sleeps) or plays
+    the year forward.
+-   **Verified in editor Play Mode** (WorldGenTest, a new world): day of year 21.7 -> the omen; a peaceful Leshy summoned
+    at 39 m; at 22.6 "fell asleep" and he left (phase Calm); wrath 30 with the cooldown cleared -> the check ran, the cup
+    was emptied, no omen; an angry Leshy summoned by debug while asleep stepped out, engaged, and stayed in the fight
+    (killed by debug); at the first morning of spring "woke", IsLeshyAsleep false. Console without errors. Not checked:
+    the hint card text in winter by eye, a player build. Test save 27b5ae5e (2026-12-04 15:17) is from this test.
+-   Not done here (later items): HUD season indicator (N7), Validate Demo Progression aware of the window and the
+    year run (N8), sounds for the omen/sleep.
+
+### v0.1 --- 2026-12-04 (The Leshy's two forms: small when peaceful, grows when provoked)
+
+Developer (a subscriber's idea): the peaceful Leshy walking the forest is small and harmless; provoked by the player he
+transforms into the big aggressive form; sent by the angry forest's event he is big from the start. **Uncommitted.**
+GDD §21 "The Leshy's two forms".
+-   **`Gameplay/Bosses/LeshyForm.cs`** (on `Prefabs/Bosses/Leshy.prefab`; `LeshyBossSetup` adds it on re-runs): Small
+    Scale 0.22 (model ~7 m -> ~1.45 m measured), Small Move Speed 0.55, Grow Seconds 1.1. `TakeSmallForm()` scales the
+    whole object and slows him (the agent's current speed too); `Creature.Provoked` -> `Grow()`: back to speed 1 and an
+    eased growth with a slight overshoot within the provoke roar's inhale; events GrowthStarted / GrowthFinished. The
+    whole object is scaled, so colliders, the NavMesh agent's size and the ragdoll follow. Health and blows unchanged.
+-   **ForestWrath:** a peaceful coming calls `TakeSmallForm()` right after the spawn; the angry coming is untouched.
+-   **Size-aware presentation:** LeshyAnimator feeds Speed / size to the Idle->Walk blend and plays the walk at
+    speed / (clip speed x size) with a higher cap for the small form (he patters); LegGrounding scales sole heights and
+    lift thresholds by size and converts the body offset into the scaled root's space; LeshyDust footfall dust and the roar's
+    crown leaves scale with him, growth start = a ground burst with leaves and bark, growth end = a big footfall; LeshyAudio
+    small steps are quieter (x0.25) and higher (x1.8 pitch), the creak loop quieter, growth end = the slam thud + a camera
+    shake.
+-   **Verified in editor Play Mode:** a peaceful Leshy stepped out small (scale 0.22, 1.45 m tall, SpeedMultiplier 0.55);
+    the player's fist hit provoked him (646/650) and he grew to scale 1, peaceful false, chasing; a screenshot right after
+    showed the full-size Leshy with the leaves/dust burst. The walking speed fix for the first leg (agent speed rescaled
+    at once) was written after that run: compiled, not watched in play. Not checked: the growth by eye frame by frame,
+    the small walk and foot IK by eye, a player build. Play Mode was stopped from the editor during the second run. Test
+    save 67e78d11 (2026-12-04 15:24) is from this test.
+
+### v0.1 --- 2026-12-04 (Season in the HUD - stage 1b, N7)
+
+Developer: "Продолжай с N7". **Uncommitted.**
+-   **HUD:** a season line under the day sign (`PlayerHud.uxml` "season-label", `PlayerHud.uss` .season-label + one colour per
+    season on a dark plaque): "Spring · day 5 of 9" / "Весна · день 5 из 9"; spring green, summer gold, autumn orange,
+    winter pale blue; hidden in a world without seasons. `PlayerHudController.RefreshSeason` on the clock's minute tick.
+    The minimap moved down 74 -> 96 px (`MapPanel.uss`) to make room.
+-   **Season change message:** `BossHudController` listens to `SeasonSystem.SeasonChanged` (re-subscribes when the world's
+    system appears) and shows "Spring/Summer/Autumn/Winter has come." in the omen-message line (the Leshy's own lines
+    that come at the same moment - "fell asleep", "woke" - replace it, as they come later in the frame order).
+-   **Season names** are now English display names translated through Loc: `SeasonDefinition._nameKey` ("season.spring")
+    -> `_displayName` ("Spring", FormerlySerializedAs; the 4 assets updated). Strings.json +9 lines (names, the line
+    format, 4 messages); Collect Strings: 695 in use, 0 without Russian.
+-   **Verified in editor Play Mode** (Russian UI, screenshots in Temp/Shots): "Весна · день 5 из 9" on a new world; skip
+    -> "Лето · день 1 из 9" in gold, message "Пришло лето.", minimap under it; two skips -> "Зима · день 1 из 9" pale blue
+    (the message line showed the Leshy's "уснул до весны" there). Console without errors. Note for testing: re-importing a
+    HUD .uss/.uxml during Play Mode rebuilds the document and the HUD controllers lose their elements (empty labels) -
+    restart Play Mode after such edits. Test save b6249091 (2026-12-04 15:28) is from this test.
+-   **Changed the same day (developer):** "давай чтоб не понятно было когда наступает время года ... убрать в худе это
+    обозначение", then "а сообщение оставить". The season line is removed again (PlayerHud.uxml/.uss, PlayerHudController,
+    MapPanel.uss - the minimap is back at 74 px; all as in 1771538). **Kept:** only the "Spring/Summer/Autumn/Winter has
+    come." message on the change (BossHudController). Strings.json: the line format removed; the season names stay
+    translated (they are data display names of the SeasonDefinitions). Checked in Play Mode: no season line, minimap in
+    its old place, "Пришло лето." on the skip, no errors. Design rule: **the HUD never shows the season or the day of
+    the year** - the player reads it from the world and these messages.
+
+### v0.1 --- 2026-12-04 (Snow - stage 1b, N4)
+
+Developer: "Да, снег N4". **Uncommitted.** Set up with **NAV > World > Set Up Snow** (after Set Up Seasons; re-runnable).
+-   **Snow weather:** `WeatherDefinition._snowRate` (+ `Precipitation` = rain + snow); `ScriptableObjects/Weather/SnowWeather.asset`
+    (id Snow, 900 flakes/s, 150-330 s, sun 0.55, overcast 0.55, fog 0.007, wind 0.3; HUD icon = WeatherCloud until a snow
+    icon exists). Transitions added: Clear -> Snow 0.35, Rain -> Snow 0.3, Snow -> Clear 0.55, Snow -> Snow 0.45.
+    WeatherSystem: "wet" time and the "driest" pick count snow too; every transition weight x the season's weight
+    (`SeasonDefinition._weatherWeights`, blended across boundaries by `SeasonSystem.WeatherWeight`); if the season rules
+    out every way on (rain when winter comes) it steps to the driest transition anyway. Season weights: spring rain 1.3 /
+    heavy 1.1 / storm 0.6 / snow 0; summer 0.8 / 0.8 / 1.4 / 0; autumn 1.5 / 1.3 / 0.3 / 0; winter 0 / 0 / 0 / snow 1.
+-   **Snowfall:** WeatherEffects builds a second particle volume round the camera (44 m, soft runtime flake texture,
+    1.6 m/s with noise flutter and a little drift); falls through roofs like the rain.
+-   **Snow lying - `World/Weather/SnowCover`** (on the WeatherSystem object): the season allows at most
+    `SeasonSystem.SnowCover` (its global is now `_NAV_SeasonSnow`); within it snow gathers only while it snows (full
+    cover after 5 game hours of full snowfall) and melts over 24 game hours when the season allows less; counted in game
+    hours (sleep included); a world opening or a clock jump of a day or more starts at the season's amount. Publishes
+    `_NAV_SnowCover`. Dev console: `snow [0..1]`.
+-   **Rendering - `Presentation/Weather/SnowCoverFeature`** (on PC_Renderer and Mobile_Renderer, AfterRenderingSkybox;
+    nothing runs while the cover is 0): `Shaders/SnowCover.shader` whitens every opaque surface facing the sky -
+    position and flat normal rebuilt from the depth (the DepthNormals texture lacks impostors and GPU grass), patchy while
+    thin (world noise), steeper faces only when deep, lit by the main light with its shadows + the ambient probe (both
+    handed in by the feature: a fullscreen pass has no per-object probe), fogged. Characters stay clean: SnowSurfaces puts
+    rendering layer bit 7 (NoSnow) on the player's and every creature's renderers, the feature draws them into a mask
+    (`SnowMask.shader`, depth-tested). No snow under roofs: SnowSurfaces draws building pieces within 128 m from above into
+    a 512x512 height map (`SnowRoofHeight.shader`, BlendOp Max), redrawn when the camera moved 12 m or the piece count
+    changed; the snow pass skips what lies 0.35 m or more below it.
+-   **GPU grass** (`NAVGpuGrass.shader`): blades sink by 92 % of the snow cover and their colour dries to straw (60 %).
+-   **Verified in editor Play Mode** (screenshots, Temp/Shots): winter noon in the forest - white ground, snow on the upper
+    side of spruce branches, dark trunks, tree shadows on the snow, the hero clean; snowfall weather - flakes, overcast,
+    cloud icon; a floor + tent roof placed by script - the ground and the floor under the roof bare, snow round it; 23:00 -
+    dark blue snow lit only by the moon. Console without errors. Bugs found and fixed on the way: snow black (no SH/sun in
+    a fullscreen pass), snow on every surface at full cover (the threshold went below zero). Test save 905e7993
+    (2026-12-04 15:46) is from this test.
+-   **Not done / noticed (follow-ups):** terrain detail plants (grass tufts, ferns, flowers) still stand green in the snow -
+    hide or tint them in winter (N5); far impostor trees write no depth, so the snow pass sees the ground behind them
+    (looked fine in the shots, check far views); no snow icon in the UI kit; snowfall falls through roofs; cost not
+    measured in a player build (one fullscreen pass, 5 depth taps, a character-only mask pass, the roof map ~4 redraws a
+    second at most); no snow sounds/footsteps.
+
+### v0.1 --- 2026-12-04 (Deep snow with tracks; winter arrives with a snowfall)
+
+Developer: "сделать снег объёмным, чтоб при ходьбе игрок оставлял следы; снегопад закрывает все следы", then "следы
+засыпало не сразу ... при смене погоды на зиму сначала начинался снегопад, который выкидывает весь этот снег".
+**Uncommitted.** Part of NAV > World > Set Up Snow (adds SnowVolume + `Materials/SnowVolume.mat`).
+-   **`Presentation/Weather/SnowVolume`** (on the WeatherEffects object): a 64 m grid (0.25 m, 66k vertices, drawn with
+    Graphics.RenderMesh, no shadows cast) follows the camera, snapped (re-centred every 8 m). `Shaders/SnowVolume.shader`
+    lays it on the terrain - a 256x256 R32F height map composed on the GPU from the terrain tiles' own heightmaps
+    (`SnowTrail.shader` pass Terrain; checked equal to Terrain.SampleHeight, 52.24 m) - and raises it by
+    _NAV_SnowCover x 0.28 m, in the same patches as the screen-space snow, thinning to nothing over the last 8 m of the grid
+    (the screen-space snow carries on beyond), none under roofs (the roof map) or below sea level + 0.15 m. Lit exactly like
+    the screen-space snow (SnowCoverFeature now publishes _SnowSun / _SnowSunDir / _SnowAmbient as globals) plus SSAO and a
+    faint sheen; DepthOnly/DepthNormals passes; a "NAVSnowMask" pass that SnowCoverFeature draws (second renderer list)
+    so the flat snow isn't painted over it.
+-   **Tracks:** a 512x512 R16F trail map over the same square (0.125 m texels; carried and shifted on re-centre by
+    SnowTrail pass Carry drawn as a 0..1 quad). Stamps (pass Stamp, BlendOp Max): the hero's humanoid foot bones while
+    under 0.16 m above the body root (ellipse 0.2 x 0.34 m along the body), every walking creature without LegGrounding
+    (a track the agent's width), the Leshy's steps via LegGrounding.FootPlanted, sized by his scale (the small peaceful
+    form leaves small prints). Pressed snow keeps 12 % of its depth and is a little greyer; the normal comes per pixel
+    from the trail map, so prints have walls, shadows and AO. Not saved; tracks leaving the square are gone.
+-   **Snowfall fills tracks slowly:** FillHours = 6 game hours of full snowfall (developer: "не сразу").
+-   **Winter arrives with a snowfall (SnowCover):** while the season allows 0.2+ more snow than lies and nothing falls, the
+    weather turns to the Snow weather (checked every 10 s), and that snowfall lays the snow; a clock jump (debug) no
+    longer lays snow at once - only a world opening starts at the season's amount.
+-   **Bugs found and fixed while testing:** the whole volume flat cyan (fog computed from SV_Position.z instead of clip z);
+    tracks gone at once (CommandBuffer.Blit gives a custom shader no uv, so the carry pass copied one texel over the map -
+    now drawn as an own quad).
+-   **Verified in editor Play Mode** (screenshots in Temp/Shots; the hero walked by a queued W key): a line of prints
+    behind the hero, his feet sunk to the ankles, the volume meeting the far screen-space snow unseen, a rock with snow
+    on top and snow round its base; a fresh winter: cover 0 -> the snowfall started by itself -> patchy first snow with
+    grass through it at 0.31 -> more; tracks under full snowfall: sum of the trail map 181 -> 94 after 1.5 h -> 40 after
+    3 h. Console without errors. Test saves a01cb9f5 and feafcb6d (2026-12-04 15:58, 16:00) are from these tests.
+-   **Not done / to check:** cost in a player build (the grid + DepthNormals + mask draws, two small map passes per frame);
+    terrain detail plants still poke through; lakes above sea level get snow on their bed (only sea level is excluded);
+    the hero's prints while running/jumping by eye; snow sounds (crunch) not made.
+
+### v0.1 --- 2026-12-04 (N5: seasonal foliage, light and grass; far trees no longer vanish in snow)
+
+Developer: "давай пункт N5 и надо пофиксить, часть деревьев почему-то пропадает, так же на лиственных деревьях почему-то
+сохраняется листва". **Uncommitted.** Set up with **NAV > World > Set Up Season Foliage** (re-runnable).
+-   **"Trees disappear" fixed:** NAV/Impostor had only a ForwardLit pass, so the far trees (LOD3 and the instanced far
+    impostors) were missing from the depth prepass and the screen-space snow painted the ground behind them over them.
+    It now has DepthOnly and DepthNormals passes (same billboard, alpha clip). Checked: a winter far view from a hill -
+    the whole far forest stands.
+-   **Deciduous crowns follow the seasons (`TreeWind.hlsl`, keyword `_NAV_DECIDUOUS`, material toggle "NAV Deciduous"):**
+    wrapped fragments of ForwardLit, ShadowCaster, DepthOnly, DepthNormals, GBuffer clip leaf texels by
+    `_NAV_FoliageAmount` with noise over the leaf texture (clumps), each tree a little earlier/later (from its position),
+    and recolour them by `_NAV_FoliageTint` through their brightness (green -> gold/rust; a plain multiply went muddy).
+    Fallen leaves cast no shadow and write no depth. `_NAV_SeasonOn` (SeasonSystem, 0 without one) keeps the menu
+    diorama and the editor in full leaf. Marked: birch A/B/C, old oak, bog oak, NSK trees 01-04, NSK bushes 02-06
+    (crowns + their impostors, 20 materials). Spruce, cedar, larch (shares the cedar's needle atlas) and dead trees stay
+    evergreen. Impostors of deciduous trees: their green texels go and turn the same way (NAVImpostor).
+-   **Ground plants:** the Silver_Cats kit's Fern, Dandelion_02, Plantain, Boletus_Edulis prefabs (decor only) now use
+    `Materials/Vegetation/Atlas_Seasonal.mat` (NAV/TreeWind copy of the kit's Atlas, deciduous, alpha clip on so the
+    depth/shadow passes carry the uv) - they turn rust in autumn and are gone in winter. Re-importing the kit reverts
+    the prefabs: run the menu again.
+-   **Terrain detail plants** (SnowSurfaces): draw distance 0 while the snow cover is 0.45+, restored as it melts.
+-   **Light:** DayNightLighting multiplies the daylight by `SeasonSystem.SunTint` and the ambient by half of it.
+-   **GPU grass:** `_NAV_GrassTint` x the blade colour while a season system runs.
+-   **Snow volume:** the terrain slope for its normal over +-1 m (the 2 m terrain grid showed as diamond facets).
+-   **Verified in editor Play Mode** (a new test world): spring - crowns slightly thin; mid-autumn - deciduous crowns
+    half bare with rust leaves, ferns rust, spruces green; winter - deciduous trees bare, ferns/flowers gone, grass under
+    the snow, smooth snow under spruces; far forest present. No console errors. Test save f89ee765 (16:15). Not checked:
+    the spring regrowth by eye, the menu diorama (designed to stay green - _NAV_SeasonOn 0), a player build.
+
+### v0.1 --- 2026-12-05 (Developer's new models: the hero and both Leshy forms; deeper snow prints)
+
+Developer: snow under the player "проваливался глубже - на 40% и чтоб более заметно было"; then "интегрировать с заменой
+модели (я сделал новые модели для нашей игры)" - `C:\Users\andre\OneDrive\Рабочий стол\Модели_демо_навь` (Tripo AI exports:
+Bogatyr male, female warrior, Leshy angry, Leshy passive with a 67-bone humanoid rig; grey wolf and deer without a rig;
+no boar in the folder). **Uncommitted.**
+-   **Snow:** SnowVolume.mat / shader - depth 0.28 -> 0.36 m, a print keeps 4 % (was 12 %) - the foot sinks ~0.35 m
+    instead of ~0.25 (+40 %); a rim of pushed snow round prints (`PressAt`: the trail round a texel minus the trail
+    there, `_Rim` 0.35); the print floor greyer (0.62). Not looked at in play yet.
+-   **Preparation in Blender** (`scratchpad/tripo_prepare.py` in the session; the MCP add-on, Blender 5.3): Tripo bones
+    renamed to Mixamo (`mixamorig:` + Hips, Spine, Chest->Spine1, UpperChest->Spine2, Neck, Head, LeftShoulder, Left_UpperArm
+    ->LeftArm, Left_LowerArm->LeftForeArm, LeftHand, fingers ->LeftHand{Thumb,Index,Middle,Ring,Pinky}1-4, UpLeg, Leg, Foot,
+    ToeBase, Toe_End; Neck_Twist_A kept), uniform scale applied, armature named "Armature" (Unity collapses it), FBX
+    -Z forward / Y up, no leaf bones. So every system that looks up mixamorig bones keeps working.
+-   **Hero = the Bogatyr:** `Art/Models/Characters/Hero/Hero.fbx` replaced in place (same .meta/GUID; mesh object kept the
+    old name `mesh_rep_0_ori_repair_quad`, 1.18 m in the file x importer 1.607 = ~1.9 m); human mapping rebuilt (52 bones).
+    Hero_Body.mat: Bogatyr_Albedo/Normal + Bogatyr_MetallicSmoothness (packed from metallic + roughness).
+    `Hero_SkinMask.png` regenerated from the new albedo by colour (warm orange, saturation > 0.34, value > 0.42 - the
+    character creator's skin tone; the leg wraps may tint a little). The scene's Player/Hero picked it up: 67 bones, none
+    missing, avatar valid. Checked in Play Mode: idle and walking, clean skinning. Note: the new hand has all five
+    fingers, HandGrip curls only the index chain - check a held weapon.
+-   **Leshy, two bodies (`Editor/LeshyTripoSetup.cs`, NAV > Characters > Build Leshy From Tripo Models):** Leshy_Angry.fbx and
+    Leshy_Passive.fbx (both 4.6 m, Generic, metres), Leshy_Body.mat (angry, PBR) and Leshy_Small.mat; Leshy_Model.prefab
+    rebuilt from the angry one (same GUID), new Leshy_SmallModel.prefab; then Build Leshy Animations (6 clips re-baked
+    against the new bind pose) and Build Leshy Boss (ragdoll 11 parts). The boss prefab now has `ModelSmall` next to
+    `Model` (LeshyBossSetup adds it): LeshyForm (`_bigModel`, `_smallModel`, Small Scale 0.32 -> ~1.5 m) shows the small
+    body while peaceful and swaps to the big one at 30 % of the growth, under the dust burst; LeshyAnimator feeds the
+    same parameters to `_smallAnimator`. Checked in Play Mode: a peaceful Leshy stepped out as the new small model
+    (walking), provoked -> grew into the new angry model and chased; killed -> ragdoll. No errors. The old Leshy.fbx /
+    Leshy_Body.asset (Mixamo skeleton + skinned source) are no longer used - kept for now. Test save from these runs.
+-   **Wolf and deer (`Editor/AnimalTripoSetup.cs`, NAV > Creatures > Build Animal Models (Tripo)):** the developer's
+    unrigged meshes fitted in Blender to ithappy pack animals - the wolf to Dog_001 (canine proportions; the tiger is
+    gone from the wolf), the deer to Deer_001 (fitted by the body without the pack deer's antlers - the new one has
+    small antlers) - skin weights copied from the pack mesh (Data Transfer, nearest surface, rest pose), exported with
+    the pack skeleton under its own name (Dog_001_rig / Deer_001_rig), so the pack controllers (Dog / Deer: idle, walk,
+    run), the quadruped ragdoll and CreatureAnimator work unchanged. Wolf_NAV / Deer_NAV prefabs + URP materials in
+    `Art/Models/Creatures/`. CreatureModelSetup accepts a full path as Model; the wolf entry: scale 1.3 (~1.7 m with the
+    tail), body box 0.5 x 1.4 x 1 m, clip speeds 1.3 / 5.2, attack range 1.4. Build Ragdolls rebuilt all (wolf, deer
+    14 parts; the hero's ragdoll on the new Bogatyr too). Checked in Play Mode: a wolf patrolled and attacked the hero,
+    a deer walked; clean skinning. Not done: a boar (no model in the folder); the pack has no attack clips (the wolf's
+    bite stays procedural as before).
+-   **Female warrior = the Female body of the character creator (`Editor/HeroBodySetup.cs`, NAV > Character > Set Up
+    Hero Bodies):** in Blender the female (her own Tripo rig) was scaled to the Bogatyr's hip height (x1.132), each of her
+    bones posed onto the Bogatyr bone of the same name (max 0.038 m off), the pose baked into the mesh and the mesh
+    re-parented to the Bogatyr's skeleton with her own weights -> `Hero/Hero_Female.fbx` (mesh `Hero_FemaleBody`, same
+    67 mixamorig bones, importer scale = Hero.fbx). Hero_Female_Body.mat (Female_Albedo/Normal + packed
+    MetallicSmoothness), `Hero_Female_SkinMask.png` by the same colour rule (both masks regenerated; reference skin
+    B37354 male / A77251 female). CharacterAppearanceCatalog: body model, material, skin mask and reference skin per
+    sex; CharacterAppearanceView swaps mesh + material and rebuilds the bone array by name from the body's model. The
+    campfire screen's Body row shows once the female mesh is set. Checked in Play Mode on Player/Hero: female idle
+    and landing poses, clean skinning, skin tint; switched back to male - fine (a swap shows from the next frame).
+    Not checked: a held weapon in her hand (HandGrip), the campfire screen by hand. No hair/beard parts in the catalog
+    (both models have their own hair; the Bogatyr's beard is in his mesh).
+-   **N8 - the year checked:** Validate Demo Progression got a "Year" section (`Rules.NoBoss` - a third run without the
+    boss): the Leshy's awake window from SeasonSettings + ForestWrathSettings, days from a new world to his sleep, the
+    items that need him, whether the finale is reachable without him. Result: OK; awake 22.5 of 36 days (day 0 ->
+    22.5), a new world (day 4.5) has 18 days before he sleeps; 25 demo items need him - not only the heartwood chain
+    but flint, leather, the stone pickaxe, oak (all behind the heartwood) - so a player who misses him waits for spring
+    (~13.5 days, less with sleep); no dead end (only decor plants die back in winter). **Developer's decision
+    2026-12-05: keep it as is** - flint/leather/oak stay behind the Leshy; missing him means waiting for spring.
+    Year run in Play Mode (WorldGenTest, a new world, SkipDay every 20 frames, 37 days): seasons changed on days
+    9.5/18.5/27.5/0.5, "Leshy fell asleep" at 22.5 and "woke up" at 0.5, the first snowfall at the start of winter,
+    no errors or warnings, frames 13-21 ms (the only 1.6 s stalls were the MCP calls compiling). Snow cover stayed 0
+    in the run: it accumulates in game hours and a clock jump doesn't add any (by design). Test saves: 05573016 (year
+    run), 54509a9f (female test).
+-   **Waist tear fixed on both bodies + female clips (developer: "модель разрывается в поясе", "возьми анимации из
+    пака ... там есть женские"):** the torso skin / shirt, the waistband and the sash are separate pieces with different
+    weights (Spine vs Hips), so bending opened a slit at the back of the waist (the ground showed through). In Blender
+    (`ProjectTitle/BlenderScripts/fix_waist.py`, with tripo_prepare.py): cross-piece weight smoothing in the waist band (each vertex takes the distance-weighted
+    average of the weights of every vertex within 4.5-8.5 cm, whatever piece it is on, 4-6 passes, faded at the band's
+    edges) - male z 0.64-0.78, female 0.60-0.80 (file metres; rebuilt 2026-12-05 after the developer saw her chest squeezed: the first pass, 0.58-0.84 with a wide pad, mixed arm weights into the chest - now arm/hand/shoulder-weighted vertices are left out and the pad is 4 cm; chest with arms down = original, 0 mm); for her also the sash's top/bottom edges pulled onto the
+    shirt / trousers (BVH nearest point, 2.5 cm reach) and Hero_Female_Body.mat two-sided (a hairline of the hollow
+    still showed from above). Hero.fbx / Hero_Female.fbx replaced in place (Hero bind poses: 6 of 67 differ by <0.5 deg -
+    the round trip; avatar valid). Checked in Play Mode in 8 poses (sprint, crouch walk, 2H / punch / polearm attacks,
+    fall, bow, swim), front and back: no gaps.
+    Female motion: `PlayerAnimator_Female.overrideController` (Animations/Player) - the player's controller with the 18
+    HumanM@ clips that have a Kevin Iglesias HumanF@ twin (idle, 8 walks, sprints, back runs, fall; same lengths and loop
+    settings) swapped; the re-baked .anim clips (attacks, stances, crouch, swim, bow) stay as they are - they are
+    built for the combat layers. Catalog `_femaleAnimator`; CharacterAppearanceView.ApplyMotion switches the hero's
+    controller between the base and the override (only a hero that runs one of them - the menu campfire hero keeps its
+    own). Built by Set Up Hero Bodies. Checked: female idle / walk / sprint / fall; switching back to male restores the
+    base controller (5 layers, weights set per frame by PlayerAnimator).
+
+### v0.1 --- 2026-12-05 (Leshy walk and slam re-animated from AI video references)
+
+-   **References:** a side render of Leshy_Angry (Blender) was the first frame of two Higgsfield image-to-video clips
+    (Minimax Hailuo fast, 6 s, 3 credits each; Grok/Seedance need a paid plan): `ProjectTitle/AnimationRefs/Leshy/`
+    (leshy_walk.mp4, leshy_slam.mp4, frame sheets). Poses and timing were read off the frames by hand - no mocap.
+-   **Walk (`LeshyAnimationSetup`):** 2.4 s cycle (was 3.2), wide stride on bent knees, big opposite arm swing, hips
+    sink on contact and rise over the passing leg. Leg angles solved on the real rig for ankle targets: the planted
+    ankle slides evenly (~0.9 m/s, +-5 cm in height), both feet down at contact (the old clip had a flight phase).
+    `WalkSpeed` 1.05 -> 0.9, boss prefab `_walkClipSpeed` 0.9.
+-   **Attack_Slam:** arms swing forward and straight overhead (0.55 s), trembling hold, trunk folds forward from the
+    hips in ~0.35 s into a deep crouch, fists hit the ground ~1.8 m in front, slow heave up. `SlamHitTime` 2.15 ->
+    1.58; boss prefab slam HitDelay 1.58, Duration 3.8, Reach 2 -> 1.7 (LeshyBossSetup updated to match).
+-   **Fix:** `Pose.Hips` offsets were written in the Tripo Armature's axes (turned -90 deg about X), so "down" moved
+    the hips forward and "forward" moved them up - now converted from model axes. This slightly changes the hips
+    of Idle/Sweep/Roar/HitReact too (their offsets are small).
+-   Checked in the editor: clips sampled numerically (feet, hands) and rendered as pose sheets; not yet played in
+    Play Mode - developer to test the fight. Sweep/Roar/HitReact not re-animated (no references made).
+-   **Fix - the player's hits did nothing (fists and held weapons):** when Hero.fbx was replaced by the Bogatyr, the
+    scene-added sockets `B-handProp.R/.L` lost their parents (the hand bones are new objects in the FBX) and fell
+    onto the Hero root - the strike capsules sat at the feet, so swings only reached the ground. Re-parented under
+    `mixamorig:RightHand/LeftHand` with their old local offsets (the Tripo hand axes match Mixamo: fingers +Y), then
+    NAV > Animation > Setup Hero Hand Grip moved them into the fist; WorldGenTest saved. Checked in Play Mode: fist
+    hits land again ("Player hit ForestWolf ..."). After any future hero model swap re-check these two sockets.
+
+### v0.1 --- 2026-12-06 (Developer's fix list: tree LODs, animals' animation, the boar, female shoulders, grass, aggro)
+
+Developer's list (2026-12-06). **Uncommitted.**
+-   **Deciduous trees lost trunks / leaves at a distance (`Editor/TreeLodSetup.cs`, NAV > World > Build Tree LODs):**
+    three faults in the generated LOD1/LOD2 meshes: the decimator works on the whole mesh, so a small part collapsed
+    (birch trunk 408 -> 12 triangles, NSK crowns -> 0) - each part now keeps >= 45 % / 25 % of its own triangles;
+    leaves are never decimated (thinned cards left oaks bare, collapsed birch blobs smeared UVs) - the impostor is
+    where the crown gets cheap; UVs were written 4D (zw = 0) - now in their own width (the tree shader read them);
+    and the rebuilt mesh went into the old asset by CopySerialized, which left the editor drawing the old geometry -
+    now written straight into the asset. Checked: all 4 levels of the 8 trees forced in turn - same tree on each.
+-   **Wolf and deer animation:** the pack clips key every bone's *position* (pack proportions forced onto our meshes)
+    and the deer mesh stood mid-stride with joints outside its legs. `ProjectTitle/BlenderScripts/fit_animal.py`
+    (Blender headless): traces each leg's centre line in the mesh and puts the pack's leg joints on it at the pack's
+    length ratios; deer (`bake`): bones laid along its legs, skinned, turned to the pack's rest stance and baked;
+    wolf (`joints`): joints moved only; automatic weights (proximity weights if heat weighting fails). Unity:
+    AnimalTripoSetup makes rotation-only copies of the pack clips (`<Animal>/Clips/`) in an override controller per
+    animal (Wolf_NAV / Deer_NAV / Boar_NAV.overrideController). Checked in Play Mode: deer and wolf walk/run cleanly.
+-   **Wild boar (new):** generated with Tripo (text to model, Smart Mesh, 10k faces, the developer's Tripo account),
+    put on the pack dog's skeleton (`boar_prepare.py`: turned, scaled, neck/head joints onto its low head) and fitted
+    like the wolf. `Art/Models/Creatures/Boar/`, `Prefabs/Creatures/WildBoar.prefab`, `WildBoarCreature.asset`
+    (Wild Boar / Кабан, 60 HP, 16 damage, hostile but **peaceful until hit** - new CreatureDefinition flag
+    `_peacefulUntilProvoked`; it calms down again when it loses the one who hit it), loot meat x2, hide, tusk (Fang)
+    50 %, bone x2 50 %; spawns in Forest, Dense Forest, Birch Grove (2, groups 1-3); ragdoll 80 kg. Checked: it
+    wanders, after a hit charges and bites.
+-   **Female shoulders too wide:** the first fit moved her joints onto the Bogatyr's (his shoulders). Re-fit
+    (`female_fit.py`): her joints stay hers, each bone only turned to his direction; his armature with her joint
+    positions; CharacterAppearanceView.ApplyProportions puts each body's bone offsets on the shared skeleton when the
+    body is applied (hips excluded). Shoulders 3.5 cm narrower a side, head 4.6 cm lower - as the model.
+-   **GPU grass "ghostly" seen along the ground:** NAVGpuGrass had no depth passes - absent from the depth texture,
+    so the screen-space haze/fog/snow/SSAO treated it as the far background. Blade geometry moved to HLSLINCLUDE,
+    DepthOnly + DepthNormals passes added. Checked in Play Mode: solid at a grazing view.
+-   **Enemies kept hunting a dead / respawned player:** a dead target was kept and re-chased once alive; no leash.
+    Creature: a dead target is dropped (TargetGone/DropTarget), a target farther than max(40 m, 4 x detection) is
+    lost. Checked: wolf attacking, player killed -> wolf searches, no target; respawned 300 m away -> not chased.
+-   **Partner's fork (VitalikDen0/NAV, commits c61c2db + cb4240a on base 51259ce) adapted:** taken only where we had not
+    changed the files since 51259ce: Art/Models/{Build, Items, Armor, Poi, Ores, Player(Gravestone)}, Art/Textures/Atlases,
+    Materials/Atlases, Materials/Items + ToolStoneDark, Prefabs/{Build (37), Item, Armor, World/Poi}, the 5 ore rocks,
+    Player/Gravestone (650 files incl. metas; LFS objects fetched from the fork; git remote `vitalik` added). His prefabs
+    keep our components (Workbench, CookingStation, FireFlicker...) with a "Visual" model child. Checked: 481 prefabs,
+    no missing script/material/mesh; stations, pieces, items, ores, POIs rendered fine. **Not taken:** his creatures
+    (Meshy wolf/deer/upyr/volkolak/...), Hero_F, trees/bushes (AlphaClip foliage), swamp, editor scripts, Python tools -
+    they would overwrite the developer's new models and the season/LOD work.
+-   **V22 grass through floors:** `Core/GrassBlockers` (registry; BuildingPiece registers when placed); GpuGrassRenderer
+    uploads up to 128 boxes (solid colliders' bounds) within 90 m to `_NAV_GrassBlockers`; NAVGpuGrass flattens blades
+    inside a box (from 1 m below its bottom to its top - roofs above the ground don't count). Checked: foundations in
+    tall grass - clean tops.
+-   **C8 demo border:** BossHudController shows "These lands will open in the full game." (RU "Эти земли откроются в
+    полной версии игры.") on entering a locked biome while the demo is on.
+-   **Demo build 1.2.6:** bundleVersion 1.2.5 -> 1.2.6; Build Demo Config + Validate (OK, year OK); DemoConfig on for the
+    build only (restored off). `Builds/NAV_v1.2.6_Demo/NAV.exe` (MainMenu + WorldGenTest, Win64): Succeeded, 0 errors,
+    918 MB (the partner's textures), 20 min (grass shader variants). Smoke test NOT run (it plays the selected
+    character's profile - T2 still open). Not checked by hand in the build.
+-   **Video:** Shorts S71-S100 planned (artifact "Летопись NAV", rule: no placeholder music - the editor adds music),
+    30 drafts in ProjectTitle/Video, VideoCapture keys added (day, daySpeed, snow/snow2, snowSeason, female, wide,
+    grassDepth=0, grassBlock=0, noTrunk, provoke, dieAt/respawnDist, chase, small, demo, walkFor, centre=foe).
+    Output: D:\Новые_SHORTS_NAV\<S>\ (video, narrator script, description).

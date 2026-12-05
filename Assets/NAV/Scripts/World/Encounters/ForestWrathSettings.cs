@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using NAV.World.Biomes;
+using NAV.World.Seasons;
 
 namespace NAV.World.Encounters
 {
@@ -57,6 +58,18 @@ namespace NAV.World.Encounters
         [Tooltip("Share of the wrath kept when the player got away.")]
         [SerializeField, Range(0f, 1f)] private float _wrathKeptAfterEscape = 0.6f;
 
+        [Header("Season - winter sleep (GDD 21, decision 2026-11-30)")]
+        [Tooltip("He falls asleep at this season...")]
+        [SerializeField] private Season _sleepSeason = Season.Autumn;
+        [Tooltip("...this far into it (0.5 = mid-autumn).")]
+        [SerializeField, Range(0f, 1f)] private float _sleepSeasonFraction = 0.5f;
+        [Tooltip("He wakes at this season...")]
+        [SerializeField] private Season _wakeSeason = Season.Spring;
+        [Tooltip("...this far into it (0 = the first morning of spring).")]
+        [SerializeField, Range(0f, 1f)] private float _wakeSeasonFraction;
+        [Tooltip("In-game days before he falls asleep that the forest warns of it.")]
+        [SerializeField, Min(0f)] private float _sleepOmenDays = 1f;
+
         [Header("Messages")]
         [Tooltip("Shown once when the wrath first rises past each share of the guaranteed wrath (0..1), in order.")]
         [SerializeField] private List<WrathOmen> _wrathOmens = new()
@@ -71,6 +84,9 @@ namespace NAV.World.Encounters
         [SerializeField] private string _peacefulOmen = "Old wood creaks somewhere among the trees...";
         [SerializeField] private string _peacefulArrivalText = "The master of the forest is walking nearby. Leave him be.";
         [SerializeField] private string _provokedText = "You have angered the Leshy!";
+        [SerializeField] private string _sleepOmenText = "The forest grows still and drowsy. Its master is getting ready for his winter sleep.";
+        [SerializeField] private string _fallAsleepText = "The Leshy has fallen asleep until spring. The forest will not answer you now.";
+        [SerializeField] private string _wakeText = "Spring has come, and the master of the forest has woken.";
 
         public GameObject BossPrefab => _bossPrefab;
         public IReadOnlyList<BiomeDefinition> WrathBiomes => _wrathBiomes;
@@ -101,6 +117,14 @@ namespace NAV.World.Encounters
         public string PeacefulOmen => _peacefulOmen;
         public string PeacefulArrivalText => _peacefulArrivalText;
         public string ProvokedText => _provokedText;
+        public Season SleepSeason => _sleepSeason;
+        public float SleepSeasonFraction => _sleepSeasonFraction;
+        public Season WakeSeason => _wakeSeason;
+        public float WakeSeasonFraction => _wakeSeasonFraction;
+        public float SleepOmenDays => _sleepOmenDays;
+        public string SleepOmenText => _sleepOmenText;
+        public string FallAsleepText => _fallAsleepText;
+        public string WakeText => _wakeText;
 
         private void OnValidate()
         {

@@ -53,21 +53,25 @@ MonoBehaviour:
     _minSpacing: 16
     _scale: {x: 0.9, y: 1.4}
     _heightAboveWater: {x: 1.5, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 5056375507921044682, guid: a28c62f724d2be04b812e4ac5502a361, type: 3}
     _density: 0.12
     _minSpacing: 16
     _scale: {x: 1.4, y: 2.4}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 6071631904141763935, guid: 633922528696c554693ddfe962197ad1, type: 3}
     _density: 0.12
     _minSpacing: 14
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 7000480892539141789, guid: e14dea2f61bf28549875fb6463133d6a, type: 3}
     _density: 0.05
     _minSpacing: 18
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   _decorSpawns:
   - _prefab: {fileID: 7663410815729985492, guid: 10c433e5fed076d47abd0770632e3322, type: 3}
     _density: 0.08
@@ -137,8 +141,15 @@ MonoBehaviour:
     _nightCount: 0
     _groupSize: {x: 1, y: 2}
     _respawnSeconds: 150
+  - _prefab: {fileID: 7615035062538442650, guid: 4d2663a47d8223545853d5be87f32c01, type: 3}
+    _count: 2
+    _nightCount: 2
+    _groupSize: {x: 1, y: 3}
+    _respawnSeconds: 180
   _fogDensity: 0.018
   _fogColor: {r: 0.3, g: 0.42, b: 0.3, a: 0.85}
+  _twilight: 0
+  _cold: 0
   _dayAmbience: {fileID: 8300000, guid: bec1cfb465efc7a41bd5ccbac5b6f2a2, type: 3}
   _nightAmbience: {fileID: 8300000, guid: 21538f6160ff48040a8488deb4ed6d5e, type: 3}
   _ambienceVolume: 0.25

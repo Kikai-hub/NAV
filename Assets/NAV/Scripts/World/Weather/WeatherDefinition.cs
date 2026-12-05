@@ -44,6 +44,10 @@ namespace NAV.World.Weather
         [Tooltip("Rain particles emitted per second around the camera. 0 = dry.")]
         [SerializeField, Min(0f)] private float _rainRate;
 
+        [Header("Snow")]
+        [Tooltip("Snowflakes emitted per second around the camera. 0 = no snowfall (stage 1b, 2026-12-04).")]
+        [SerializeField, Min(0f)] private float _snowRate;
+
         [Header("Light (multipliers on the day/night values)")]
         [SerializeField, Range(0f, 1f)] private float _sunMultiplier = 1f;
         [SerializeField, Range(0f, 1f)] private float _ambientMultiplier = 1f;
@@ -75,6 +79,10 @@ namespace NAV.World.Weather
         public float MaxDurationSeconds => _maxDurationSeconds;
         public IReadOnlyList<WeatherTransition> Transitions => _transitions;
         public float RainRate => _rainRate;
+        public float SnowRate => _snowRate;
+
+        /// <summary>Anything falling from the sky (rain + snow) - how "wet" the weather is.</summary>
+        public float Precipitation => _rainRate + _snowRate;
         public float SunMultiplier => _sunMultiplier;
         public float AmbientMultiplier => _ambientMultiplier;
         public float SkyExposureMultiplier => _skyExposureMultiplier;

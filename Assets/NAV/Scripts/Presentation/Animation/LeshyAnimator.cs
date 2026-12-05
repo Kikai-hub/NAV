@@ -29,6 +29,8 @@ namespace NAV.Presentation.Animation
         [SerializeField] private Creature _creature;
         [SerializeField] private LeshyBoss _boss;
         [SerializeField] private Animator _animator;
+        [Tooltip("Optional - the small peaceful form's model (LeshyForm): it plays the same clips, fed the same.")]
+        [SerializeField] private Animator _smallAnimator;
         [Tooltip("Ground speed (m/s) the walk clip shows (LeshyAnimationSetup.WalkSpeed).")]
         [SerializeField, Min(0.05f)] private float _walkClipSpeed = 1.05f;
         [SerializeField] private Vector2 _walkPlaybackRange = new(0.6f, 1.8f);
@@ -85,8 +87,14 @@ namespace NAV.Presentation.Animation
 
         private void HandleAction(LeshyAction action)
         {
+            int trigger = action == LeshyAction.Slam ? SlamHash : action == LeshyAction.Sweep ? SweepHash : RoarHash;
             _animator.ResetTrigger(HitHash);
-            _animator.SetTrigger(action == LeshyAction.Slam ? SlamHash : action == LeshyAction.Sweep ? SweepHash : RoarHash);
+            _animator.SetTrigger(trigger);
+            if (_smallAnimator != null)
+            {
+                _smallAnimator.ResetTrigger(HitHash);
+                _smallAnimator.SetTrigger(trigger);
+            }
         }
 
         private void HandleDied()
@@ -117,7 +125,11 @@ namespace NAV.Presentation.Animation
             velocity.y = 0f;
             _lastVelocity = velocity;
             _speed = Mathf.MoveTowards(_speed, velocity.magnitude, _speedBlendRate * Time.deltaTime);
-            _animator.SetFloat(SpeedHash, _speed);
+            // The small form (LeshyForm) takes shorter steps: speeds are compared in his own size
+            // (the Idle -> Walk blend and the clip's ground speed shrink with him), and he may
+            // patter faster than the big one ever walks.
+            float size = Mathf.Max(0.05f, transform.lossyScale.y);
+            _animator.SetFloat(SpeedHash, _speed / size);
 
             if (_boss.IsBusy)
             {
@@ -126,7 +138,7 @@ namespace NAV.Presentation.Animation
             else
             {
                 _animator.speed = _speed > 0.1f
-                    ? Mathf.Clamp(_speed / _walkClipSpeed, _walkPlaybackRange.x, _walkPlaybackRange.y)
+                    ? Mathf.Clamp(_speed / (_walkClipSpeed * size), _walkPlaybackRange.x, _walkPlaybackRange.y / Mathf.Sqrt(size))
                     : 1f;
             }
 
@@ -135,9 +147,18 @@ namespace NAV.Presentation.Animation
             {
                 _nextHitTime = Time.time + _hitCooldown;
                 _animator.SetTrigger(HitHash);
+                if (_smallAnimator != null)
+                {
+                    _smallAnimator.SetTrigger(HitHash);
+                }
             }
 
             _lastHealth = health;
+            if (_smallAnimator != null)
+            {
+                _smallAnimator.SetFloat(SpeedHash, _speed / size);
+                _smallAnimator.speed = _animator.speed;
+            }
         }
     }
 }

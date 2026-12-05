@@ -72,6 +72,76 @@ namespace NAV.World.Generation.Grass
         private readonly float[] _windData = new float[7];
         private GraphicsBuffer _interactors;
         private readonly GrassInteractorPoint[] _interactorData = new GrassInteractorPoint[Interactors];
+
+        // Building pieces flatten the grass inside their solid colliders (demo plan V22, 2026-12-06): up to
+        // MaxBlockers boxes near the camera (min, max), refreshed when pieces change or the camera moves on.
+        private const int MaxBlockers = 128;
+        private const float BlockerRadius = 90f;
+        private GraphicsBuffer _blockers;
+        private readonly Vector4[] _blockerData = new Vector4[MaxBlockers * 2];
+        private int _blockerCount;
+        private int _blockerVersion = -1;
+        private Vector3 _blockerEye = new(float.MaxValue, 0f, 0f);
+        private static readonly int BlockersId = Shader.PropertyToID("_NAV_GrassBlockers");
+        private static readonly int BlockerCountId = Shader.PropertyToID("_NAV_GrassBlockerCount");
+
+        private void UpdateBlockers(Vector3 eye)
+        {
+            if (_blockers == null)
+            {
+                _blockers = new GraphicsBuffer(GraphicsBuffer.Target.Structured, MaxBlockers * 2, 4 * sizeof(float));
+            }
+
+            if (GrassBlockers.Version == _blockerVersion && (eye - _blockerEye).sqrMagnitude < 15f * 15f)
+            {
+                return;
+            }
+
+            _blockerVersion = GrassBlockers.Version;
+            _blockerEye = eye;
+            _blockerCount = 0;
+            foreach (Transform blocker in GrassBlockers.All)
+            {
+                if (_blockerCount >= MaxBlockers)
+                {
+                    break;
+                }
+
+                if (blocker == null || (blocker.position - eye).sqrMagnitude > BlockerRadius * BlockerRadius)
+                {
+                    continue;
+                }
+
+                bool any = false;
+                Bounds bounds = default;
+                foreach (Collider collider in blocker.GetComponentsInChildren<Collider>())
+                {
+                    if (collider.isTrigger || !collider.enabled)
+                    {
+                        continue;
+                    }
+
+                    if (!any)
+                    {
+                        bounds = collider.bounds;
+                        any = true;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(collider.bounds);
+                    }
+                }
+
+                if (any)
+                {
+                    _blockerData[_blockerCount * 2] = bounds.min;
+                    _blockerData[_blockerCount * 2 + 1] = bounds.max;
+                    _blockerCount++;
+                }
+            }
+
+            _blockers.SetData(_blockerData);
+        }
         private int _bladesPerPoint;
         private int _bladeStride;
 
@@ -429,6 +499,7 @@ namespace NAV.World.Generation.Grass
                 layer = gameObject.layer,
             };
 
+            UpdateBlockers(eye);
             foreach (Patch patch in _patches.Values)
             {
                 if (patch.Count == 0 || !GeometryUtility.TestPlanesAABB(_frustum, patch.Bounds))
@@ -445,6 +516,8 @@ namespace NAV.World.Generation.Grass
                 _updateShader.Dispatch(0, Mathf.CeilToInt(patch.Count / (float)ThreadGroupSize), 1, 1);
 
                 patch.Properties.SetVector("_WSpaceCameraPos", eye);
+                patch.Properties.SetBuffer(BlockersId, _blockers);
+                patch.Properties.SetInt(BlockerCountId, _blockerCount);
                 renderParams.worldBounds = patch.Bounds;
                 renderParams.matProps = patch.Properties;
                 Graphics.RenderPrimitivesIndexedIndirect(renderParams, MeshTopology.Triangles, _triangles, patch.Args);
@@ -464,6 +537,9 @@ namespace NAV.World.Generation.Grass
             _secondaryColors?.Release();
             _wind?.Release();
             _interactors?.Release();
+            _blockers?.Release();
+            _blockers = null;
+            _blockerVersion = -1;
             _triangles = null;
             _defaultColors = null;
             _secondaryColors = null;

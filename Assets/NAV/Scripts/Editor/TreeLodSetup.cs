@@ -259,7 +259,7 @@ namespace NAV.Editor
                     continue;
                 }
 
-                Mesh mesh = SimplifiedMesh(filter.sharedMesh, $"{prefabName}_{r}_LOD{level}", level);
+                Mesh mesh = SimplifiedMesh(filter.sharedMesh, $"{prefabName}_{r}_LOD{level}", level, source.sharedMaterials);
                 var child = new GameObject($"{ChildPrefix}{level}_{source.name}");
                 child.transform.SetParent(source.transform.parent, false);
                 child.transform.localPosition = source.transform.localPosition;
@@ -277,43 +277,77 @@ namespace NAV.Editor
             return result.ToArray();
         }
 
-        private static Mesh SimplifiedMesh(Mesh source, string assetName, int level)
+        private static Mesh SimplifiedMesh(Mesh source, string assetName, int level, Material[] materials)
         {
             Mesh generated = Object.Instantiate(source);
             MeshLodUtility.GenerateMeshLods(generated, level + 1);
             int lod = Mathf.Min(level, generated.lodCount - 1);
 
-            var mesh = new Mesh { name = assetName, indexFormat = source.indexFormat };
+            // Written straight into the existing asset (2026-12-06): CopySerialized left the editor drawing the old
+            // geometry from the GPU, so a rebuild showed nothing until a restart.
+            string path = $"{MeshFolder}/{assetName}.asset";
+            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            Mesh mesh = existing != null ? existing : new Mesh();
+            mesh.Clear();
+            mesh.name = assetName;
+            mesh.indexFormat = source.indexFormat;
             mesh.vertices = source.vertices;
             mesh.normals = source.normals;
             mesh.tangents = source.tangents;
             mesh.colors32 = source.colors32;
-            var uv = new List<Vector4>();
+            // UVs keep their own width (2026-12-06): written as 4D, a 2D channel read zw = 0 instead of (0, 1), and the
+            // tree shader's leaves went white / thin on the generated levels.
+            var uv2 = new List<Vector2>();
+            var uv3 = new List<Vector3>();
+            var uv4 = new List<Vector4>();
             for (int channel = 0; channel < 4; channel++)
             {
-                source.GetUVs(channel, uv);
-                if (uv.Count > 0)
+                var attribute = (UnityEngine.Rendering.VertexAttribute)((int)UnityEngine.Rendering.VertexAttribute.TexCoord0 + channel);
+                if (!source.HasVertexAttribute(attribute))
                 {
-                    mesh.SetUVs(channel, uv);
+                    continue;
+                }
+
+                switch (source.GetVertexAttributeDimension(attribute))
+                {
+                    case 2: source.GetUVs(channel, uv2); mesh.SetUVs(channel, uv2); break;
+                    case 3: source.GetUVs(channel, uv3); mesh.SetUVs(channel, uv3); break;
+                    default: source.GetUVs(channel, uv4); mesh.SetUVs(channel, uv4); break;
                 }
             }
 
+            // The decimator works on the whole mesh, so a small part could vanish (2026-12-06, developer: "trunks or
+            // leaves disappear at some distances" - birch trunks 408 -> 12 triangles, NSK crowns -> 0). Each part
+            // keeps at least MinShare of its own triangles: the coarsest generated level that still has them, or
+            // the full part.
+            float minShare = level <= 1 ? 0.45f : 0.25f;
             mesh.subMeshCount = source.subMeshCount;
             for (int sub = 0; sub < source.subMeshCount; sub++)
             {
-                int[] indices = generated.GetIndices(sub, lod, true);
+                int sourceTriangles = (int)source.GetSubMesh(sub).indexCount / 3;
+                int[] indices = source.GetIndices(sub);
+                // Leaves are never decimated (2026-12-06): collapsing the birch's crown blobs smeared their UVs white, and thinning
+                // leaf cards left the oaks bare a few dozen metres away - the impostor level is where the crown gets cheap.
+                bool leaves = sub < materials.Length && materials[sub] != null && materials[sub].name.Contains("Lea");
+                for (int l = leaves ? 0 : lod; l >= 1; l--)
+                {
+                    int[] candidate = generated.GetIndices(sub, l, true);
+                    if (candidate.Length / 3 >= Mathf.CeilToInt(sourceTriangles * minShare))
+                    {
+                        indices = candidate;
+                        break;
+                    }
+                }
+
                 mesh.SetIndices(indices, MeshTopology.Triangles, sub, false);
             }
 
             mesh.RecalculateBounds();
             Object.DestroyImmediate(generated);
 
-            string path = $"{MeshFolder}/{assetName}.asset";
-            var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (existing != null)
             {
-                EditorUtility.CopySerialized(mesh, existing);
-                Object.DestroyImmediate(mesh);
+                EditorUtility.SetDirty(existing);
                 return existing;
             }
 

@@ -2,6 +2,7 @@
 // ShadowCaster, GBuffer, DepthOnly and DepthNormals passes first move each vertex with the wind -
 // TreeWind.hlsl. Same properties as Lit, so a Lit material switched to it keeps its look. The
 // "NAV Leaves Flutter" toggle (_NAV_LEAVES) adds the crown's flutter; leave it off on bark.
+// "NAV Deciduous" (_NAV_DECIDUOUS, 2026-12-04): the crown follows the seasons - TreeWind.hlsl.
 // Set up on the tree prefabs by NAV > Visual > Set Up Tree Wind (Editor/TreeWindSetup.cs).
 // Re-copy from the package when URP is upgraded (keep the NAVWind* vertex names and the includes).
 Shader "NAV/TreeWind"
@@ -9,6 +10,7 @@ Shader "NAV/TreeWind"
     Properties
     {
         [Toggle(_NAV_LEAVES)] _NAVLeaves("NAV Leaves Flutter", Float) = 0
+        [Toggle(_NAV_DECIDUOUS)] _NAVDeciduous("NAV Deciduous (seasons: leaves fall)", Float) = 0
         // Specular vs Metallic workflow
         _WorkflowMode("WorkflowMode", Float) = 1.0
 
@@ -121,7 +123,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Shader Stages
             #pragma vertex NAVWindLitPassVertex
-            #pragma fragment LitPassFragment
+            #pragma fragment NAVLitPassFragment
 
             // -------------------------------------
             // Material Keywords
@@ -190,6 +192,7 @@ Shader "NAV/TreeWind"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "TreeWind.hlsl"
             ENDHLSL
@@ -216,7 +219,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Shader Stages
             #pragma vertex NAVWindShadowPassVertex
-            #pragma fragment ShadowPassFragment
+            #pragma fragment NAVShadowPassFragment
 
             // -------------------------------------
             // Material Keywords
@@ -242,6 +245,7 @@ Shader "NAV/TreeWind"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/ShadowCasterPass.hlsl"
             #include "TreeWind.hlsl"
             ENDHLSL
@@ -273,7 +277,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Shader Stages
             #pragma vertex NAVWindLitGBufferPassVertex
-            #pragma fragment LitGBufferPassFragment
+            #pragma fragment NAVLitGBufferPassFragment
 
             // -------------------------------------
             // Material Keywords
@@ -332,6 +336,7 @@ Shader "NAV/TreeWind"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitGBufferPass.hlsl"
             #include "TreeWind.hlsl"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/GBufferOutputFormat.hlsl"
@@ -358,7 +363,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Shader Stages
             #pragma vertex NAVWindDepthOnlyVertex
-            #pragma fragment DepthOnlyFragment
+            #pragma fragment NAVDepthOnlyFragment
 
             // -------------------------------------
             // Material Keywords
@@ -378,6 +383,7 @@ Shader "NAV/TreeWind"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
             #include "TreeWind.hlsl"
             ENDHLSL
@@ -403,7 +409,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Shader Stages
             #pragma vertex NAVWindDepthNormalsVertex
-            #pragma fragment DepthNormalsFragment
+            #pragma fragment NAVDepthNormalsFragment
 
             // -------------------------------------
             // Material Keywords
@@ -430,6 +436,7 @@ Shader "NAV/TreeWind"
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
             #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
             #include "TreeWind.hlsl"
             ENDHLSL

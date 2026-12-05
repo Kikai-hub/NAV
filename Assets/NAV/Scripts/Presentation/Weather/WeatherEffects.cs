@@ -5,7 +5,8 @@ using NAV.Core.Settings;
 namespace NAV.Presentation.Weather
 {
     /// <summary>
-    /// Renders WeatherSystem's state: a rain particle volume that follows the camera, lightning
+    /// Renders WeatherSystem's state: a rain particle volume that follows the camera, a snowfall
+    /// volume (soft flakes drifting down, 2026-12-04 - stage 1b N4), lightning
     /// flashes (a separate shadowless directional light pulsed for a moment,
     /// so it never fights DayNightLighting over the sun) followed by delayed thunder. The rain's sound is
     /// AmbienceController's (recorded loops). Light/sky darkening is
@@ -22,6 +23,9 @@ namespace NAV.Presentation.Weather
         private const float RainHeightAboveCamera = 14f;
         private const float RainFallSpeed = 22f;
         private const float FlashDuration = 0.18f;
+        private const float SnowAreaSize = 44f;
+        private const float SnowHeightAboveCamera = 12f;
+        private const float SnowFallSpeed = 1.6f;
 
         [SerializeField] private WeatherSystem _weather;
         [Tooltip("Optional - defaults to Camera.main. Rain and audio follow it.")]
@@ -37,6 +41,10 @@ namespace NAV.Presentation.Weather
         private AudioClip[] _thunderClips;
         private Light _lightning;
         private Material _rainMaterial;
+        private ParticleSystem _snow;
+        private ParticleSystem.EmissionModule _snowEmission;
+        private Material _snowMaterial;
+        private Texture2D _flakeTexture;
 
         private float _nextLightningTime;
         private float _flashTimer;
@@ -59,6 +67,7 @@ namespace NAV.Presentation.Weather
             }
 
             BuildRain();
+            BuildSnow();
             BuildLightning();
             BuildAudio();
             ScheduleNextLightning();
@@ -69,6 +78,16 @@ namespace NAV.Presentation.Weather
             if (_rainMaterial != null)
             {
                 Destroy(_rainMaterial);
+            }
+
+            if (_snowMaterial != null)
+            {
+                Destroy(_snowMaterial);
+            }
+
+            if (_flakeTexture != null)
+            {
+                Destroy(_flakeTexture);
             }
         }
 
@@ -81,6 +100,7 @@ namespace NAV.Presentation.Weather
 
             float rainRate = _weather.Evaluate(w => w.RainRate);
             _rainEmission.rateOverTime = rainRate;
+            _snowEmission.rateOverTime = _weather.Evaluate(w => w.SnowRate);
 
             // Weather fog density is applied by AtmosphereFog, the one owner of the scene fog.
             TickLightning();
@@ -205,6 +225,94 @@ namespace NAV.Presentation.Weather
             }
 
             _rain.Play();
+        }
+
+        // Soft round flakes falling slowly and fluttering (noise), drifting a little with the wind;
+        // like the rain they follow the camera and fall through roofs (no collision).
+        private void BuildSnow()
+        {
+            var go = new GameObject("Snow");
+            go.transform.SetParent(transform, false);
+            go.transform.localPosition = new Vector3(0f, SnowHeightAboveCamera, 0f);
+
+            _snow = go.AddComponent<ParticleSystem>();
+            _snow.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+
+            ParticleSystem.MainModule main = _snow.main;
+            main.loop = true;
+            main.startLifetime = (SnowHeightAboveCamera + 6f) / SnowFallSpeed;
+            main.startSpeed = 0f;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.1f);
+            main.startRotation = new ParticleSystem.MinMaxCurve(0f, Mathf.PI * 2f);
+            main.startColor = new Color(1f, 1f, 1f, 0.9f);
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.maxParticles = 16000;
+
+            ParticleSystem.ShapeModule shape = _snow.shape;
+            shape.shapeType = ParticleSystemShapeType.Box;
+            shape.scale = new Vector3(SnowAreaSize, 0.5f, SnowAreaSize);
+
+            ParticleSystem.VelocityOverLifetimeModule velocity = _snow.velocityOverLifetime;
+            velocity.enabled = true;
+            velocity.space = ParticleSystemSimulationSpace.World;
+            velocity.x = new ParticleSystem.MinMaxCurve(-0.6f, 0.2f);
+            velocity.y = new ParticleSystem.MinMaxCurve(-SnowFallSpeed * 1.2f, -SnowFallSpeed * 0.8f);
+            velocity.z = new ParticleSystem.MinMaxCurve(-0.3f, 0.3f);
+
+            ParticleSystem.NoiseModule noise = _snow.noise;
+            noise.enabled = true;
+            noise.strength = 0.6f;
+            noise.frequency = 0.35f;
+            noise.scrollSpeed = 0.2f;
+            noise.quality = ParticleSystemNoiseQuality.Low;
+
+            _snowEmission = _snow.emission;
+            _snowEmission.rateOverTime = 0f;
+
+            var renderer = go.GetComponent<ParticleSystemRenderer>();
+            renderer.renderMode = ParticleSystemRenderMode.Billboard;
+            // Flakes right at the lens would read as white blobs.
+            renderer.maxParticleSize = 0.012f;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+
+            if (_rainMaterialTemplate != null)
+            {
+                _flakeTexture = BuildFlakeTexture();
+                _snowMaterial = new Material(_rainMaterialTemplate) { name = "Snow (runtime)" };
+                _snowMaterial.SetTexture("_BaseMap", _flakeTexture);
+                _snowMaterial.mainTexture = _flakeTexture;
+                renderer.sharedMaterial = _snowMaterial;
+            }
+            else if (_rainMaterial != null)
+            {
+                renderer.sharedMaterial = _rainMaterial;
+            }
+
+            _snow.Play();
+        }
+
+        // A soft white dot: alpha falls off from the centre.
+        private static Texture2D BuildFlakeTexture()
+        {
+            const int size = 32;
+            var texture = new Texture2D(size, size, TextureFormat.RGBA32, true) { name = "Snowflake (runtime)", wrapMode = TextureWrapMode.Clamp };
+            var pixels = new Color32[size * size];
+            for (int y = 0; y < size; y++)
+            {
+                for (int x = 0; x < size; x++)
+                {
+                    float dx = (x + 0.5f) / size * 2f - 1f;
+                    float dy = (y + 0.5f) / size * 2f - 1f;
+                    float alpha = Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy));
+                    alpha = alpha * alpha * (3f - 2f * alpha);
+                    pixels[y * size + x] = new Color32(255, 255, 255, (byte)(alpha * 255f));
+                }
+            }
+
+            texture.SetPixels32(pixels);
+            texture.Apply(true, true);
+            return texture;
         }
 
         private void BuildLightning()

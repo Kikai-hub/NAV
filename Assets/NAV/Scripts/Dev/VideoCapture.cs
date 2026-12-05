@@ -159,7 +159,205 @@ namespace NAV.Dev
             }
 
             Perform();
+            TickDecemberKeys();
             AdvanceRecording();
+        }
+
+        // ---- Keys added 2026-12-06 for Shorts S71-S100 (seasons, snow, bodies, before/after reconstructions). ----
+        private float _startHours = -1f;
+        private bool _provoked;
+        private float _diedAt = -1f;
+        private bool _respawned;
+        private readonly List<(Material material, string pass)> _passesOff = new();
+
+        private void ApplyDecemberKeys()
+        {
+            // day=N: the world's day (the season follows it, 9 days a season, day 0 = start of spring).
+            if (_clip.ContainsKey("day"))
+            {
+                float hour = _holdHour >= 0f ? _holdHour : _clock.Hour;
+                _clock.SetTime(Mathf.FloorToInt(F("day")), hour);
+            }
+
+            _startHours = _clock.Day * 24f + _clock.Hour;
+
+            // small=1: the first spawned Leshy takes his small peaceful form.
+            if (On("small") && _foe != null)
+            {
+                _foe.MakePeaceful();
+                _foe.GetComponent<NAV.Gameplay.Bosses.LeshyForm>()?.TakeSmallForm();
+            }
+
+            // demo=1: the demo rules for this clip (the locked lands' message); restored on exit.
+            if (On("demo") && NAV.Gameplay.Demo.DemoMode.Config != null)
+            {
+                _demoField = typeof(NAV.Gameplay.Demo.DemoConfig).GetField("_enabled", Any);
+                _demoWas = (bool)_demoField.GetValue(NAV.Gameplay.Demo.DemoMode.Config);
+                _demoField.SetValue(NAV.Gameplay.Demo.DemoMode.Config, true);
+            }
+
+            var view = _motor.GetComponentInChildren<NAV.Presentation.Character.CharacterAppearanceView>();
+            if (On("female") && view != null)
+            {
+                var catalog = NAV.Presentation.Character.CharacterAppearanceCatalog.Load();
+                var look = catalog.CreateDefault();
+                look.Sex = NAV.Core.Characters.CharacterSex.Female;
+                view.Apply(look);
+                if (On("wide"))
+                {
+                    // Reconstruction of her first fit: the Bogatyr's joint offsets on her body (shoulders spread).
+                    var male = LoadAsset<GameObject>("Assets/NAV/Art/Models/Characters/Hero/Hero.fbx");
+                    var bones = new Dictionary<string, Transform>();
+                    foreach (Transform t in _motor.GetComponentsInChildren<Transform>(true))
+                    {
+                        bones[t.name] = t;
+                    }
+
+                    foreach (Transform t in male.GetComponentsInChildren<Transform>(true))
+                    {
+                        if (t.name.StartsWith("mixamorig:") && t.name != "mixamorig:Hips" && bones.TryGetValue(t.name, out Transform target))
+                        {
+                            target.localPosition = t.localPosition;
+                        }
+                    }
+                }
+            }
+
+            // grassDepth=0: reconstruction of the "ghostly" grass - its depth passes off (restored on exit).
+            if (!On("grassDepth", true))
+            {
+                foreach (Material material in Resources.FindObjectsOfTypeAll<Material>())
+                {
+                    if (material.shader != null && material.shader.name.Contains("GpuGrass"))
+                    {
+                        foreach (string pass in new[] { "DepthOnly", "DepthNormals" })
+                        {
+                            material.SetShaderPassEnabled(pass, false);
+                            _passesOff.Add((material, pass));
+                        }
+                    }
+                }
+            }
+
+            // grassBlock=0: reconstruction of grass through floors - no building blocks the grass.
+            if (!On("grassBlock", true))
+            {
+                foreach (Transform blocker in new List<Transform>(NAV.Core.GrassBlockers.All))
+                {
+                    NAV.Core.GrassBlockers.Remove(blocker);
+                }
+            }
+
+            // noTrunk=1: reconstruction of the birches losing their trunks on the far levels.
+            if (On("noTrunk"))
+            {
+                foreach (LODGroup group in FindObjectsByType<LODGroup>(FindObjectsSortMode.None))
+                {
+                    if (!group.name.Contains("Birch"))
+                    {
+                        continue;
+                    }
+
+                    LOD[] lods = group.GetLODs();
+                    for (int l = 1; l < lods.Length; l++)
+                    {
+                        foreach (Renderer renderer in lods[l].renderers)
+                        {
+                            var filter = renderer != null ? renderer.GetComponent<MeshFilter>() : null;
+                            if (filter == null || filter.sharedMesh == null || filter.sharedMesh.subMeshCount < 2)
+                            {
+                                continue;
+                            }
+
+                            Mesh copy = Instantiate(filter.sharedMesh);
+                            copy.SetTriangles(new int[0], 0);
+                            filter.sharedMesh = copy;
+                        }
+                    }
+                }
+            }
+        }
+
+        private void TickDecemberKeys()
+        {
+            // daySpeed=D: game days per second (a year in seconds); the hour runs with it.
+            if (F("daySpeed") > 0f && _startHours >= 0f)
+            {
+                float hours = _startHours + F("daySpeed") * 24f * ClipSeconds;
+                int day = Mathf.FloorToInt(hours / 24f);
+                float hour = _holdHour >= 0f ? _holdHour : Mathf.Repeat(hours, 24f);
+                _clock.SetTime(day, hour);
+            }
+
+            // snowSeason=1: the snow cover the season allows right now (for year time-lapses).
+            if (On("snowSeason") && NAV.World.Weather.SnowCover.Instance != null && NAV.World.Seasons.SeasonSystem.Instance != null)
+            {
+                NAV.World.Weather.SnowCover.Instance.SetCover(NAV.World.Seasons.SeasonSystem.Instance.SnowCover);
+            }
+
+            // snow=a;snow2=b: snow cover from a to b over the clip.
+            if (_clip.ContainsKey("snow") && NAV.World.Weather.SnowCover.Instance != null)
+            {
+                float t = Mathf.Clamp01(ClipSeconds / Mathf.Max(0.1f, F("recLen", 8f)));
+                NAV.World.Weather.SnowCover.Instance.SetCover(Mathf.Lerp(F("snow"), F("snow2", F("snow")), t));
+            }
+
+            // provoke=t: the first spawned creature is hit at t seconds (the boar, the small Leshy).
+            if (!_provoked && _clip.ContainsKey("provoke") && ClipSeconds >= F("provoke") && _foe != null)
+            {
+                _provoked = true;
+                _foe.Provoke(_motor.GetComponent<PlayerCombat>(), _motor.transform);
+                _foe.TakeDamage(F("provokeDmg", 5f));
+            }
+
+            // dieAt=t: the player dies at t, comes back 1.5 s later respawnDist metres away (S97).
+            if (_clip.ContainsKey("dieAt"))
+            {
+                var death = _motor.GetComponent<PlayerDeath>();
+                if (_diedAt < 0f && ClipSeconds >= F("dieAt"))
+                {
+                    _diedAt = ClipSeconds;
+                    _health.Invulnerable = false;
+                    _health.TakeDamage(100000f);
+                }
+                else if (_diedAt >= 0f && !_respawned && ClipSeconds >= _diedAt + 1.5f && death != null)
+                {
+                    _respawned = true;
+                    death.Respawn();
+                    Vector3 far = _motor.transform.position + _motor.transform.forward * F("respawnDist", 300f);
+                    far.y = _world.GroundHeight(far.x, far.z) + 1f;
+                    _motor.Teleport(far, _motor.transform.rotation);
+                }
+            }
+
+            // chase=1: reconstruction of the old aggro - the creature keeps its target through death and distance.
+            if (On("chase") && _foe != null && _foe.IsAlive && _health.IsAlive)
+            {
+                var target = typeof(Creature).GetField("_target", Any);
+                if (target.GetValue(_foe) == null)
+                {
+                    typeof(Creature).GetMethod("Notice", Any)?.Invoke(_foe, new object[] { _motor.GetComponent<PlayerCombat>(), _motor.transform, false });
+                }
+            }
+        }
+
+        private FieldInfo _demoField;
+        private bool _demoWas;
+
+        private void OnDestroy()
+        {
+            if (_demoField != null && NAV.Gameplay.Demo.DemoMode.Config != null)
+            {
+                _demoField.SetValue(NAV.Gameplay.Demo.DemoMode.Config, _demoWas);
+            }
+
+            foreach ((Material material, string pass) in _passesOff)
+            {
+                if (material != null)
+                {
+                    material.SetShaderPassEnabled(pass, true);
+                }
+            }
         }
 
         private void TrySetUp()
@@ -298,6 +496,7 @@ namespace NAV.Dev
             SpawnProps();
             SpawnArsenal();
             SpawnCreatures();
+            ApplyDecemberKeys();
             if (_clip.ContainsKey("hp"))
             {
                 _health.SetHealth(F("hp"));
@@ -598,7 +797,8 @@ namespace NAV.Dev
         private void Perform()
         {
             Vector3 direction = Vector3.zero;
-            if (_clip.ContainsKey("walk") && ReadyToWalk() && !ReachedBall())
+            if (_clip.ContainsKey("walk") && ReadyToWalk() && !ReachedBall()
+                && (!_clip.ContainsKey("walkFor") || ClipSeconds < F("walkFor")))
             {
                 direction = Quaternion.Euler(0f, F("walk"), 0f) * Vector3.forward;
             }
@@ -714,6 +914,10 @@ namespace NAV.Dev
             float distance = Mathf.Lerp(F("dist", 6f), F("dist2", F("dist", 6f)), t);
             float height = Mathf.Lerp(F("h", 2f), F("h2", F("h", 2f)), t);
             Vector3 centre = On("track", true) ? _motor.transform.position : _orbitCentre;
+            if (S("centre") == "foe" && _foe != null)
+            {
+                centre = _foe.transform.position;
+            }
             Quaternion around = Quaternion.Euler(0f, F("yaw") + F("orbit") * ClipSeconds, 0f);
             Vector3 position = centre + Vector3.up * height - around * Vector3.forward * distance;
 

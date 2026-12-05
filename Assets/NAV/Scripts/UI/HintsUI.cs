@@ -83,6 +83,18 @@ namespace NAV.UI
             host.AddComponent<HintsUI>().Init(player, any.panelSettings);
         }
 
+        private NAV.World.Encounters.ForestWrath _wrath;
+
+        private bool LeshyAsleep()
+        {
+            if (_wrath == null)
+            {
+                _wrath = FindAnyObjectByType<NAV.World.Encounters.ForestWrath>();
+            }
+
+            return _wrath != null && _wrath.IsLeshyAsleep;
+        }
+
         private T Find<T>() where T : Component
         {
             T found = _player.GetComponentInParent<T>();
@@ -175,7 +187,10 @@ namespace NAV.UI
                 () => _sleep != null && _sleep.HasBed);
             Add("tanning", () => Loc.T("Build a Tanning Rack by the workbench: it raises the workbench to level 2 and turns hides into leather for armour."),
                 () => Has("Leather"));
-            Add("leshy", () => Loc.T("Felling trees angers the forest, and its master, the Leshy, will come. Defeat him: a stone pickaxe needs his heartwood."),
+            // The Leshy sleeps from mid-autumn to spring (ForestWrath, 2026-12-04).
+            Add("leshy", () => LeshyAsleep()
+                    ? Loc.T("The Leshy sleeps until spring: in winter the master of the forest can't be found or angered. Get ready for him - a stone pickaxe needs his heartwood.")
+                    : Loc.T("Felling trees angers the forest, and its master, the Leshy, will come. Defeat him before mid-autumn, when he falls asleep until spring: a stone pickaxe needs his heartwood."),
                 () => Has("LeshyHeartwood"));
             Add("copper", () => Loc.T("Craft a Stone Pickaxe and mine copper ore on the rocks of the dense forest."),
                 () => Has("CopperOre"));

@@ -256,6 +256,10 @@ namespace NAV.Gameplay.AI
             _agent = GetComponent<NavMeshAgent>();
             _agent.speed = _definition.MoveSpeed;
             _customAttack = GetComponent<ICreatureAttack>();
+            if (_definition.PeacefulUntilProvoked && _definition.IsHostile)
+            {
+                IsPeaceful = true;
+            }
 
             SphereCollider detector = GetComponent<SphereCollider>();
             detector.isTrigger = true;
@@ -510,9 +514,42 @@ namespace NAV.Gameplay.AI
             _agent.speed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
         }
 
+        // 2026-12-06 (developer: enemies kept hunting the player after he died and came back 300 m away): a dead
+        // target is forgotten - not kept for when it is alive again - and a target that got this far away is lost.
+        private float LoseTargetDistance => Mathf.Max(40f, _definition.DetectionRadius * 4f);
+
+        private void DropTarget()
+        {
+            if (ReferenceEquals(_candidate, _target))
+            {
+                _candidate = null;
+                _candidateTransform = null;
+            }
+
+            _target = null;
+            _targetTransform = null;
+        }
+
+        private bool TargetGone()
+        {
+            if (_target == null || _targetTransform == null || !_target.IsAlive)
+            {
+                DropTarget();
+                return true;
+            }
+
+            if (Vector3.Distance(transform.position, _targetTransform.position) > LoseTargetDistance)
+            {
+                DropTarget();
+                return true;
+            }
+
+            return false;
+        }
+
         private void TickChase()
         {
-            if (_target == null || !_target.IsAlive)
+            if (TargetGone())
             {
                 EnterSearch();
                 return;
@@ -540,7 +577,7 @@ namespace NAV.Gameplay.AI
 
         private void TickAttack()
         {
-            if (_target == null || !_target.IsAlive)
+            if (TargetGone())
             {
                 EnterSearch();
                 return;
@@ -626,6 +663,12 @@ namespace NAV.Gameplay.AI
         private void EnterReturn()
         {
             _state = CreatureState.Return;
+            // A boar that lost the one who hit it calms down again.
+            if (_definition.PeacefulUntilProvoked && _definition.IsHostile && _target == null)
+            {
+                IsPeaceful = true;
+            }
+
             _agent.speed = _definition.MoveSpeed * SpeedMultiplier;
             _agent.SetDestination(_spawnPosition);
         }

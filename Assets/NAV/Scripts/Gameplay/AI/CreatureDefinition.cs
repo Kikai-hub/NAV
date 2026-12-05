@@ -18,6 +18,8 @@ namespace NAV.Gameplay.AI
         [Header("Identity")]
         [SerializeField] private string _displayName;
         [SerializeField] private bool _isHostile;
+        [Tooltip("Hostile, but leaves everyone alone until hit (the wild boar, 2026-12-06): it wanders, and turns on whoever strikes it.")]
+        [SerializeField] private bool _peacefulUntilProvoked;
         [Tooltip("Нечисть (the unclean): silver weapons hurt it more (WeaponDefinition.UncleanDamageMultiplier).")]
         [SerializeField] private bool _isUnclean;
         [Tooltip("What a hit on it sounds and looks like (flesh for animals, wood for a living tree).")]
@@ -71,6 +73,7 @@ namespace NAV.Gameplay.AI
         /// <summary>Hostile creatures chase/attack on sight; neutral creatures only flee once
         /// actually damaged.</summary>
         public bool IsHostile => _isHostile;
+        public bool PeacefulUntilProvoked => _peacefulUntilProvoked;
         public bool IsUnclean => _isUnclean;
         public HitSurface Surface => _surface;
         public float TurnSpeed => _turnSpeed;

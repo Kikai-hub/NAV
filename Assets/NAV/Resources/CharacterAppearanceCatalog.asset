@@ -13,9 +13,16 @@ MonoBehaviour:
   m_Name: CharacterAppearanceCatalog
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Character.CharacterAppearanceCatalog
   _maleBody: {fileID: -6353328694612610988, guid: 05412db916351e14db8d677e47a2866b, type: 3}
-  _femaleBody: {fileID: 0}
+  _femaleBody: {fileID: 2237318789140830031, guid: fff63fc4f3248c94b82faf7e2182ad63, type: 3}
+  _maleBodyModel: {fileID: 919132149155446097, guid: 05412db916351e14db8d677e47a2866b, type: 3}
+  _femaleBodyModel: {fileID: 919132149155446097, guid: fff63fc4f3248c94b82faf7e2182ad63, type: 3}
+  _maleMaterial: {fileID: 2100000, guid: 9d646deeec5b2d34cbb45135d1c7b993, type: 2}
+  _femaleMaterial: {fileID: 2100000, guid: f1ce0cb1d85dfb149af55f9f0606b3e6, type: 2}
+  _femaleSkinMask: {fileID: 2800000, guid: eb12523938d13484d95b542851294dae, type: 3}
+  _femaleAnimator: {fileID: 22100000, guid: b5127755f7f20d24b940987ed5b60203, type: 2}
+  _femaleReferenceSkinColor: {r: 0.6562918, g: 0.44815004, b: 0.3173419, a: 1}
   _skinMask: {fileID: 2800000, guid: 5346a62930831c94c84d674c57f28ec7, type: 3}
-  _referenceSkinColor: {r: 0.5218256, g: 0.36688367, b: 0.27341318, a: 1}
+  _referenceSkinColor: {r: 0.7031212, g: 0.4523947, b: 0.32830492, a: 1}
   _skinTintShader: {fileID: 4800000, guid: af77ee4f1fc31184887118a265faa5c0, type: 3}
   _skinTones:
   - Name: Pale

@@ -25,7 +25,10 @@ MonoBehaviour:
     _weight: 0.25
   - _target: {fileID: 11400000, guid: bae530de2d7bec646aa3ba1899e25d87, type: 2}
     _weight: 0.1
+  - _target: {fileID: 11400000, guid: 166855f6162cb53459988845b708a912, type: 2}
+    _weight: 0.3
   _rainRate: 1500
+  _snowRate: 0
   _sunMultiplier: 0.3
   _ambientMultiplier: 0.75
   _skyExposureMultiplier: 0.6
