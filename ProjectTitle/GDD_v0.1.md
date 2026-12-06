@@ -212,6 +212,72 @@ The exact list and formulas are not final.
 
 Skills should be implemented as modular data-driven systems.
 
+### 7.1 Levels and growth (design agreed with the team, 2026-12-06)
+
+-   Same model as Valheim: **a skill grows only by use** (jump often -> Jumping grows; chop trees -> Woodcutting
+    grows). Every skill has levels **0--100** (Valheim's maximum, not more).
+-   Each level of a skill gives its own **base bonus** (e.g. Swords: more damage; Running: less stamina use,
+    faster run; Mining/Woodcutting: faster/stronger gathering).
+-   The XP curve per level is data (`SkillDefinition`), tuned in play. **Decided 2026-12-06:** Valheim-like base
+    (`0.5 x (L+1)^1.5 + 0.5`, ~20 300 XP in total to level 100) with an **MMO-style "saw" inside each perk segment**: the 3 levels after a
+    perk are cheap (x0.55), the middle is smooth, the last 4 levels before the next perk are a plateau (x1.7) - anticipation of the "gift".
+    Death penalty never drops a skill below its last perk level. Details: `SKILLS_AND_PERKS_v0.1.md` §7.
+
+### 7.2 Perks - the "talent tree" layer (new, on top of Valheim's model)
+
+On top of the base bonus every skill grants **perks** at fixed levels. At each threshold the player is offered
+**a choice of one of two perks** (as the talent tree in Dota 2). The choice is permanent unless a respec is added
+(open question).
+
+-   **7 perk stages per skill, at skill levels 15, 30, 45, 60, 75, 90, 100.** The last one is the reward for a fully
+    levelled skill.
+-   Example (Woodcutting, first stage): "stronger attacks with heavy weapons (two-handers and axes)" **or**
+    "more slashing damage".
+-   A perk may affect something other than its own skill (a cross-bonus: woodcutting -> axe damage). That is allowed
+    and intended.
+-   Perks are **data** (`SkillPerk` ScriptableObjects inside `SkillDefinition`), not code per perk. A perk is a stat
+    modifier (flat or percent) with a scope: a stat id, optionally restricted to a weapon tag (two-handed, axe, ...)
+    or a damage type (slashing, ...). The combat system must therefore calculate damage through one modifier
+    pipeline (base + flat + percent) fed by skills, equipment, food and set bonuses alike.
+-   Volume warning: ~11 skills x 7 stages x 2 perks = **~154 perks**. Authoring must stay data-only; each perk needs
+    a name, a description and an icon (localisation RU + EN).
+
+### 7.3 Decisions (2026-12-06)
+
+1.  **Perk choice is permanent in the demo** (no respec). **Later (full game) a reset/respec function will be added** -
+    planned, not designed yet (who/what resets it - NPC, resource, item - is open). Store the chosen perks so a reset
+    can be added without changing the save format.
+2.  **Death penalty stays** (as in Valheim: skills drop a little on death). Open sub-question: are chosen perks lost
+    if a skill falls below a threshold? Default until decided: a perk, once chosen, is kept.
+3.  **Cross-bonuses are implemented** (a perk may affect another skill's area, see 7.2).
+4.  **Steam demo: skills only up to level 20.** That means the base bonus per level up to 20 and **only the first perk
+    stage (level 15)** - one two-option choice per skill. **Full game: the whole system** (levels 0-100, all 7
+    stages). The level cap is a data value (`SkillDefinition`/demo config), not hard-coded.
+
+### 7.4 Skill list and perks (2026-12-06)
+
+-   **Skill list = Valheim's skills that have a mechanic in NAV; all of them ship in the demo** (decision 2026-12-06):
+    Swords, Knives, Clubs, Spears, Axes, Bows, Unarmed, Blocking, Woodcutting, Pickaxes (Mining), Run, Jump, Sneak, Swim
+    (14). Not taken (no mechanic): Crossbows, magic, Ride, Fishing, Exploration. Farming is added when farming exists.
+-   **A first draft of all perks (14 x 7 x 2 = 196) is in `SKILLS_AND_PERKS_v0.1.md`.** The perks still have to be
+    finalised: all values/names are provisional, tuned in play; descriptions, icons, RU + EN are to be written.
+-   **Combat code check (2026-12-06):** `WeaponClass` and `WeaponAttackStyle` exist, but **there are no damage types and no
+    weapon tags**, and no modifier pipeline (details and the plan in `SKILLS_AND_PERKS_v0.1.md` §3).
+
+### 7.5 Skills window
+
+Not a separate window: the **inventory window gets two tabs - "Inventory" and "Skills"** (developer's idea, 2026-12-06). The Skills tab
+shows the list of skills (level, XP bar, a mark for an unspent perk choice) and, on click, one skill with its 7-stage perk ladder
+(two perk cards per stage: locked / available / chosen). Full layout, keys and states: `SKILLS_AND_PERKS_v0.1.md` §6.
+
+### 7.6 Still open
+
+1.  Interaction with settlement residents' "trade skill level" (GDD §19) - separate system or the same one.
+2.  Respec design for the full game.
+3.  Which perks marked with a dagger in `SKILLS_AND_PERKS_v0.1.md` (mechanics that do not exist yet) are built; none is
+    needed for the demo's first stage.
+4.  A Seafaring skill for the boat; Farming when the mechanic appears.
+
 ------------------------------------------------------------------------
 
 ## 8. Inventory

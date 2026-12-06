@@ -174,6 +174,12 @@ altar + ritual items; - bosses tied to progression.
 
 ## Technical Debt
 
+-   **UI does not adapt to screen resolutions (tester's report, 2026-12-06):** on a **32:9** monitor the icon size does not change and
+    the icons look very small on the huge screen. Inventory window and HUD first, then every other window (crafting, chest, build menu,
+    settings, pause, death, menus, and the planned Skills tab). Found in the config: both PanelSettings assets
+    (`Scripts/UI/NAV_PanelSettings.asset`, `UI Toolkit/PanelSettings.asset`) = Scale With Screen Size, reference 1200x800, match = width;
+    **the cause is not found yet** and was not reproduced. Plan in ROADMAP Phase 16 "UI polish" and STEAM_DEMO_PLAN stage 3. Not started.
+
 -   **New packs - fire, wind, GPU grass (2026-11-18, Change Log entry of that day):** not checked in a player build
     (grass compute shaders, the pack's `#if UNITY_EDITOR` patches); the GPU grass has no shadow-caster or depth pass
     (doesn't cast shadows, isn't in the depth texture: ValleyMist and soft particles see the ground behind it) -
@@ -7536,3 +7542,72 @@ Developer's list (2026-12-06). **Uncommitted.**
     30 drafts in ProjectTitle/Video, VideoCapture keys added (day, daySpeed, snow/snow2, snowSeason, female, wide,
     grassDepth=0, grassBlock=0, noTrunk, provoke, dieAt/respawnDist, chase, small, demo, walkFor, centre=foe).
     Output: D:\Новые_SHORTS_NAV\<S>\ (video, narrator script, description).
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skills with talent-tree perks)
+
+Developer (RU): the team discussed the skill mechanic. **No code or Unity assets changed - documents only.**
+
+-   Skills work as in Valheim (grow by use), **levels 0--100** (the first idea of 300 levels was dropped).
+-   New layer: at levels **15, 30, 45, 60, 75, 90, 100** (7 stages) the player chooses **one of two perks** (Dota 2
+    talent tree). Example: Woodcutting stage 1 - heavy-weapon (two-hander/axe) attack bonus **or** slashing damage bonus.
+    Perks may be cross-skill.
+-   Architecture consequence: combat needs a **modifier pipeline** (base + flat + percent with scopes: stat, weapon
+    tag, damage type); perks are data (`SkillDefinition` / `SkillPerk` ScriptableObjects), ~154 perks for 11 skills.
+-   Edited: `GDD_v0.1.md` (§7.1-7.3), `DEVELOPMENT_ROADMAP_v0.1.md` (new **Phase 7b**).
+-   Open decisions (GDD §7.3): permanent vs respec, death penalty, demo scope, final skill list, link to settlers' trade skills.
+-   Next: inspect the Phase 7 combat code for existing weapon tags / damage types before building the pipeline.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skills - developer's decisions)
+
+Documents only, nothing implemented. Developer's answers to the open questions:
+1.  Perk choice is **permanent in the demo**; a **reset function is planned for the full game** (not designed).
+2.  **Death penalty on skills stays** (Valheim-like).
+3.  **Cross-bonuses are implemented.**
+4.  **Steam demo: skills only up to level 20** (= only the first perk stage at level 15); **full game: levels 0-100, all 7 stages.** The cap is data/demo-config.
+-   Edited: `GDD_v0.1.md` (§7.3 decisions, §7.4 still open), `DEVELOPMENT_ROADMAP_v0.1.md` (Phase 7b: demo cap, respec items),
+    `STEAM_DEMO_PLAN.md` (new stage 1в).
+-   Still open: final skill list and which skills go to the demo; weapon tags / damage types; link to settlers' trade skills; respec design.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skill list, perk draft, combat code check)
+
+Documents only, **no code written** (developer: "код пока не пиши, делаем подробный план").
+-   **Skill list:** Valheim's skills that have a mechanic in NAV, **all in the demo** (14): Swords, Knives, Clubs, Spears, Axes, Bows,
+    Unarmed, Blocking, Woodcutting, Pickaxes, Run, Jump, Sneak, Swim. Not taken (no mechanic): Crossbows, magic, Ride, Fishing,
+    Exploration; Farming later; a boat skill undecided.
+-   **Combat code check:** exists - `WeaponClass` (12), `WeaponAttackStyle`, `ToolType`, `WeaponDefinition` (damage, range, cooldown,
+    stamina, unclean multiplier, block/parry, bow draw). **Missing:** damage types, weapon tags, any modifier pipeline; damage is a single
+    float (`IDamageable.TakeDamage(float)`). Plan: `DamageType` data on `WeaponDefinition` (default by class), tags derived from existing
+    fields, modifier pipeline with scopes; hook points listed in `SKILLS_AND_PERKS_v0.1.md` §3.
+-   **New:** `SKILLS_AND_PERKS_v0.1.md` - rules, skill table, code check, stat vocabulary, **first draft of all 196 perks** (flagged as
+    provisional; to be finalised). Perks needing mechanics that do not exist yet are marked with a dagger; none is in stage 15 (the demo).
+-   Edited: `GDD_v0.1.md` (§7.4-7.5), `DEVELOPMENT_ROADMAP_v0.1.md` (Phase 7b), `STEAM_DEMO_PLAN.md` (stage 1в).
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skills window as a tab of the inventory window)
+
+Documents only, no code. Developer's idea: the skills window is the **inventory window with two tabs, "Inventory" and "Skills"**.
+-   Checked first: `InventoryUIController` (UI Toolkit, left-anchored so crafting/chest panels sit on the right, `NAVTheme.uss` kit,
+    chest/gravestone panel force-opens the inventory via `Show()` and closes with it, inventory key does the build menu in build mode).
+-   Designed in `SKILLS_AND_PERKS_v0.1.md` §6: tab strip, separate `SkillsPanel`, screen 1 (list of 14 skills), screen 2 (one skill, 7-stage perk
+    ladder, two cards per stage, locked/available/chosen, confirmation that the choice is permanent), new key (proposed `K`), Skills tab
+    disabled while a chest/gravestone is open, HUD toasts (level-up, new perk choice, skills dropped after death), demo shows stages
+    above level 20 as locked ("???", "opens in the full game").
+-   Edited: `SKILLS_AND_PERKS_v0.1.md` (new §6, open items now §7), `GDD_v0.1.md` (§7.5 Skills window, open items §7.6),
+    `DEVELOPMENT_ROADMAP_v0.1.md` (Phase 7b UI items), `STEAM_DEMO_PLAN.md` (stage 1в).
+-   To decide: tab key, locked stages in the demo ("???" recommended vs hidden), perk icons (shared set by stat recommended vs unique).
+-   **Decided 2026-12-06 (skills window):** Skills tab key = `K`; locked stages shown as "???" in the demo; perk icons = a shared set by stat
+    (not 196 unique), 14 own skill icons. Recorded in `SKILLS_AND_PERKS_v0.1.md` §6.8 and the roadmap.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: UI resolution adaptation noted)
+
+Documents only. Developer: a tester on a **32:9** monitor saw icons that do not change size and look very small; the inventory window and
+HUD must later be adapted to resolutions. Checked the config: both PanelSettings = Scale With Screen Size, 1200x800, match width - cause
+not found, not reproduced. Recorded in Technical Debt, ROADMAP Phase 16 (UI polish) and Phase 7b (Skills tab follows the same rule),
+STEAM_DEMO_PLAN stage 3, `SKILLS_AND_PERKS_v0.1.md` §6.7.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skill XP curve)
+
+Documents only. Developer's idea (MMO-style: smooth growth, a pause, growth, a pause) accepted. Curve: Valheim-like base
+`0.5 x (L+1)^1.5 + 0.5` (~20 300 XP to level 100) x a "saw" inside every perk segment (15/30/45/60/75/90/100): x0.55 for the 3 levels after a perk,
+x1.0 in the middle, x1.7 for the last 4 before the next perk, normalised. Calculated: level 15 ~230 XP, 20 ~360, 30 ~1 100, 60 ~5 800.
+Numbers are starting values, to be tuned in tests. Death penalty never drops a skill below its last perk level. Data in `SkillDefinition`,
+per-skill growth-speed factor. Still open: XP per action, anti-farm. Written to `SKILLS_AND_PERKS_v0.1.md` §7, GDD §7.1, ROADMAP Phase 7b.

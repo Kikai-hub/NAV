@@ -136,6 +136,42 @@ system.
 
 ------------------------------------------------------------------------
 
+## Phase 7b --- Skills and perks (design agreed 2026-12-06, GDD §7; not started)
+
+Valheim-style skills (levels 0--100, grow by use) plus a talent-tree layer: at levels 15/30/45/60/75/90/100 the
+player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the demo, respec later in the full game; death penalty kept; cross-bonuses on; **demo: skills only up to level 20 = first perk stage only**). Skill list (14, all in the demo) and the perk draft: `SKILLS_AND_PERKS_v0.1.md`. Still open: GDD §7.5.
+
+-   [ ] **Combat code check (done 2026-12-06):** `WeaponClass`, `WeaponAttackStyle`, `ToolType` exist; **no damage types, no
+    weapon tags, no modifier pipeline** (`SKILLS_AND_PERKS_v0.1.md` §3)
+-   [ ] **`DamageType` (Slash/Pierce/Blunt)** in `WeaponDefinition`, default derived from `WeaponClass`; weapon tags derived from
+    `AttackStyle`/`WeaponClass`/`IsRanged` (no new data field unless needed)
+-   [ ] **Combat modifier pipeline** (prerequisite): damage and the other combat/movement numbers computed as
+    (base + flat) x (1 + percent) from a list of modifiers, with scopes (stat id, weapon class/tag, damage type, tool type);
+    hook points: `PlayerCombat` hit/incoming damage/stamina, `PlayerArchery`/`ArrowProjectile`, `PlayerMotor`/`PlayerMovementStats`, gathering
+-   [ ] **Perk content:** the 196 perks of `SKILLS_AND_PERKS_v0.1.md` §5 are a draft that must still be finalised (values, names, descriptions, icons, RU + EN)
+-   [ ] `SkillDefinition` (id, name, icon, XP curve, base bonus per level, 7 perk stages) + `SkillPerk` (two options
+    per stage; modifier data) ScriptableObjects
+-   [ ] **XP curve (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7):** Valheim-like base x a per-segment "saw" (x0.55 after a perk, x1.0 middle, x1.7 before the next perk), normalised; data in `SkillDefinition` + per-skill growth-speed factor; death penalty never goes below the last perk level; starting numbers tuned in tests
+-   [ ] Runtime skill state (level, XP, chosen perks) - serializable, no UI dependency
+-   [ ] Skill growth hooks via events from existing systems: jump, run, melee/bow hits, block, mining, woodcutting, farming
+-   [ ] Base bonus per level applied through the modifier pipeline
+-   [ ] **Skills window = a second tab "Skills" in the inventory window** (tabs "Inventory" | "Skills", design agreed 2026-12-06,
+    `SKILLS_AND_PERKS_v0.1.md` §6): tab strip added to `InventoryUIController`'s window, separate `SkillsPanel` class; screen 1 = list
+    of 14 skills (level, XP bar, (!) for an unspent choice), screen 2 = one skill with the 7-stage perk ladder (two cards per stage:
+    locked / available / chosen); new key `K` (decided) opens the window on the Skills tab; tab disabled while a chest/gravestone is open
+-   [ ] Perk choice: notification at a threshold + click a card -> confirmation ("cannot be changed") -> the choice applies modifiers
+-   [ ] **Skills tab and its toasts must follow the resolution-scaling rule** (Phase 16 "UI polish": adapt windows to resolutions) - design them with relative sizes from the start
+-   [ ] HUD toasts: level-up, "new perk choice", "skills dropped a little" after death; RU + EN strings, placeholder sounds, icons
+-   [ ] Save/load: skill levels, XP and chosen perks (closes the "Skill save" item in Phase 11); save version bump
+-   [ ] First vertical cut: 2--3 skills (e.g. Woodcutting, Swords, Running) with all 7 stages, to prove the pipeline
+    before authoring all ~154 perks
+-   [ ] Content: all skills' perks, RU + EN localisation, icons
+-   [ ] **Demo cap:** skill level cap is a data/demo-config value (20 in the demo, 100 in the full game); stages above the cap are shown locked ("???", "opens in the full game") - decided, see `SKILLS_AND_PERKS_v0.1.md` §6.5
+-   [ ] Full game later: perk reset/respec (store chosen perks in a form that allows it; design open)
+-   [ ] Multiplayer: skill state is per-player, host-authoritative (Phase 15)
+
+------------------------------------------------------------------------
+
 ## Phase 8 --- Creatures and AI
 
 -   [x] Creature data
@@ -508,6 +544,13 @@ single-player.
         container. Full plan: `CHARACTER_CREATION_PLAN.md`. Assets (female body, haircuts, beards)
         still to be decided by the developer
     -   [ ] Check the fog in a build after the Fog Modes = Custom fix (2026-11-10)
+    -   [ ] **Adapt the inventory window and the HUD (and then all other windows) to screen resolutions / aspect ratios** (tester's report, 2026-12-06:
+        on a **32:9** monitor the **icon size does not change and the icons look very small** on the huge screen). Both PanelSettings
+        assets (`Scripts/UI/NAV_PanelSettings.asset`, `UI Toolkit/PanelSettings.asset`) are set to Scale With Screen Size, reference 1200x800,
+        match = width - the cause of the tester's case is **not found yet**. To do: reproduce at 32:9 (and 21:9, 16:10, 4K, 1080p, low res),
+        find what stays fixed (a per-window or per-icon pixel size, another UIDocument/Canvas, the match mode), choose one scaling rule
+        (e.g. scale by height with a cap on ultrawide, or a user "UI scale" slider in Settings > Graphics), then bring the inventory
+        window, HUD, crafting/chest, build menu and the new Skills tab to it and check each in a build. Not started
 -   [x] Input rebinding (2026-10-22: keyboard/mouse, Settings window; gamepad not yet)
 -   [ ] Accessibility
 -   [ ] Audio polish
