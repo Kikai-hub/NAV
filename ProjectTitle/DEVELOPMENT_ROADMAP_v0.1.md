@@ -145,6 +145,8 @@ player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the d
     weapon tags, no modifier pipeline** (`SKILLS_AND_PERKS_v0.1.md` §3)
 -   [ ] **`DamageType` (Slash/Pierce/Blunt)** in `WeaponDefinition`, default derived from `WeaponClass`; weapon tags derived from
     `AttackStyle`/`WeaponClass`/`IsRanged` (no new data field unless needed)
+-   [ ] **Modifier pipeline - detailed plan in `MODIFIER_PIPELINE_PLAN_v0.1.md` (2026-12-06), steps P1-P6:** P1 core + tests, P2 `DamageType`/tags, P3 combat hooks (+ check `Range`),
+    P4 movement/stamina/health hooks + food as a source + **stamina cost for jumping (decided: added, Valheim-like, data value)**, P5 gathering (fractional-hit accumulator) + bow, P6 `stat` console command + manual test plan. The game must behave exactly as before while no modifiers exist
 -   [ ] **Combat modifier pipeline** (prerequisite): damage and the other combat/movement numbers computed as
     (base + flat) x (1 + percent) from a list of modifiers, with scopes (stat id, weapon class/tag, damage type, tool type);
     hook points: `PlayerCombat` hit/incoming damage/stamina, `PlayerArchery`/`ArrowProjectile`, `PlayerMotor`/`PlayerMovementStats`, gathering
@@ -152,6 +154,8 @@ player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the d
 -   [ ] `SkillDefinition` (id, name, icon, XP curve, base bonus per level, 7 perk stages) + `SkillPerk` (two options
     per stage; modifier data) ScriptableObjects
 -   [ ] **XP curve (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7):** Valheim-like base x a per-segment "saw" (x0.55 after a perk, x1.0 middle, x1.7 before the next perk), normalised; data in `SkillDefinition` + per-skill growth-speed factor; death penalty never goes below the last perk level; starting numbers tuned in tests
+-   [ ] **XP sources (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7.1):** 1 XP per weapon/pick/axe hit, +3 per kill, +5 per felled tree / mined node, parry 3, slow rates for run/jump/sneak/swim;
+    anti-farm: 25 XP cap per creature, soft cap 60 XP/min per skill (50% then 25%), dummy x0.3, jump interval + distance; numbers tuned in tests
 -   [ ] Runtime skill state (level, XP, chosen perks) - serializable, no UI dependency
 -   [ ] Skill growth hooks via events from existing systems: jump, run, melee/bow hits, block, mining, woodcutting, farming
 -   [ ] Base bonus per level applied through the modifier pipeline

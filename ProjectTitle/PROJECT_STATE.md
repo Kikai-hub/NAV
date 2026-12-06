@@ -7611,3 +7611,26 @@ Documents only. Developer's idea (MMO-style: smooth growth, a pause, growth, a p
 x1.0 in the middle, x1.7 for the last 4 before the next perk, normalised. Calculated: level 15 ~230 XP, 20 ~360, 30 ~1 100, 60 ~5 800.
 Numbers are starting values, to be tuned in tests. Death penalty never drops a skill below its last perk level. Data in `SkillDefinition`,
 per-skill growth-speed factor. Still open: XP per action, anti-farm. Written to `SKILLS_AND_PERKS_v0.1.md` §7, GDD §7.1, ROADMAP Phase 7b.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: skill XP sources and anti-farm)
+
+Documents only. XP table accepted: 1 XP per melee/bow/pick/axe hit, +3 per kill (+25 boss), +5 per felled tree / fully mined node, block 1 / parry 3,
+run 0.1/s, jump 0.4 (interval 2 s + 2 m), sneak 0.05/s (+1 near an unaware creature), swim 0.1/s. Anti-farm: 25 XP cap per creature, soft cap 60 XP/min per
+skill (x0.5 then x0.25), training dummy x0.3 up to level 15. Code hooks exist (`PlayerCombat.HitLanded/DamageReceived`, `Creature.Died`, `ResourceNode`,
+`FallingTree.AnyFelled`, `PlayerMotor` flags, `JumpRequested`); `CreatureDefinition` has no tier field (no difficulty multiplier yet).
+Written to `SKILLS_AND_PERKS_v0.1.md` §7.1, GDD §7.1, ROADMAP Phase 7b. Numbers are starting values, tuned in tests.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: the 28 demo perks (stage 15) reviewed)
+
+Documents only. The demo shows only stage 15, so its 28 perks were reviewed: values raised ~a third (e.g. damage +6% -> +8%, stamina -10% -> -15%, movement
+perks made noticeable), the "damage or stamina" pattern broken up, cross-bonuses added at stage 15 for Knives (sneak), Axes (woodcutting), Pickaxes (piercing damage),
+Run (jump); Woodcutting kept exactly as the developer's example. Displaced perks moved to later stages of their own skills (Knives 45, Axes 30, Pickaxes 30, Run 30).
+Stages 30-100 to be re-tuned after the demo test. Written to `SKILLS_AND_PERKS_v0.1.md` §5 and STEAM_DEMO_PLAN stage 1в.
+
+### v0.1 --- 2026-12-06 (PLANNING ONLY: modifier pipeline plan; jumping will cost stamina)
+
+Documents only. Read the code at every hook point and wrote `MODIFIER_PIPELINE_PLAN_v0.1.md`: formula `(base + flat) x (1 + percent)` with per-stat limits, `StatContainer` (pure C#),
+`PlayerStats`, scopes (weapon class/tags/damage type/tool/unclean target), sources (skills, food, armour), nothing saved, steps P1-P6.
+Findings: **jumping has no stamina cost** (decided: add one, Valheim-like, 5-8, data value - needed for the Jump skill and the `jump stamina` perks, incl. two demo perks);
+gathering uses whole hits (fractional-hit accumulator on the player); food uses a "set bonus" slot (becomes a source); attack speed lives in cooldown + animation speed (scaled together);
+`WeaponDefinition.Range` may not lengthen the contact hitbox (check in P3). Recorded in ROADMAP Phase 7b, GDD §7.4a.

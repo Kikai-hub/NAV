@@ -221,7 +221,7 @@ Skills should be implemented as modular data-driven systems.
 -   The XP curve per level is data (`SkillDefinition`), tuned in play. **Decided 2026-12-06:** Valheim-like base
     (`0.5 x (L+1)^1.5 + 0.5`, ~20 300 XP in total to level 100) with an **MMO-style "saw" inside each perk segment**: the 3 levels after a
     perk are cheap (x0.55), the middle is smooth, the last 4 levels before the next perk are a plateau (x1.7) - anticipation of the "gift".
-    Death penalty never drops a skill below its last perk level. Details: `SKILLS_AND_PERKS_v0.1.md` §7.
+    XP sources: about 1 XP per hit/chop/mined hit, bonuses for kills and felled trees, slower rates for movement skills; anti-farm (25 XP cap per creature, soft cap per minute) - `SKILLS_AND_PERKS_v0.1.md` §7.1. Death penalty never drops a skill below its last perk level. Details: `SKILLS_AND_PERKS_v0.1.md` §7.
 
 ### 7.2 Perks - the "talent tree" layer (new, on top of Valheim's model)
 
@@ -263,6 +263,11 @@ On top of the base bonus every skill grants **perks** at fixed levels. At each t
     finalised: all values/names are provisional, tuned in play; descriptions, icons, RU + EN are to be written.
 -   **Combat code check (2026-12-06):** `WeaponClass` and `WeaponAttackStyle` exist, but **there are no damage types and no
     weapon tags**, and no modifier pipeline (details and the plan in `SKILLS_AND_PERKS_v0.1.md` §3).
+
+### 7.4a Jumping costs stamina (decided 2026-12-06)
+
+Jumping currently costs nothing. For the Jump skill (and the `jump stamina` perks) to mean something, **a jump gets a small stamina cost** (Valheim-like, 5-8, a data value in the
+stamina stats; no jump without the stamina). Implementation: `MODIFIER_PIPELINE_PLAN_v0.1.md` step P4.
 
 ### 7.5 Skills window
 
