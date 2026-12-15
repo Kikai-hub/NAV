@@ -84,5 +84,6 @@ MonoBehaviour:
   _feedbackUrl: 
   _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
   _finaleStyle: {fileID: 7433441132597879392, guid: 0a7d20aba5d8d6944979ea9f9634f519, type: 3}
+  _skillLevelCap: 20
   _hideMultiplayer: 1
   _devConsoleOnlyInDevelopmentBuilds: 1

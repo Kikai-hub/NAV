@@ -8206,3 +8206,17 @@ Developer: a glow on a skill level-up like Valheim's, but as light coming down f
     shade themselves, farther ones are lit through. `TreeWind.hlsl` NAVLitPassFragment, deciduous crowns only (_NAV_DECIDUOUS):
     darkened by up to 40 % past the shadow distance (URP GetMainLightShadowFade), scaled by the sun's strength, applied under
     the already-mixed fog. Checked at 10:00 in the mist: the far crowns are muted grey-green now. Impostors (past LOD2) untouched.
+
+### v0.1 --- 2026-12-15 (Demo build 1.2.7; Shorts S101-S106)
+
+-   **Demo build 1.2.7:** bundleVersion 1.2.6 -> 1.2.7; Build Demo Config + Validate (OK); DemoConfig on for the build only
+    (restored off, checked). `Builds/NAV_v1.2.7_Demo/NAV.exe` (MainMenu + WorldGenTest, Win64): Succeeded, 0 errors, 54 warnings,
+    1.3 GB, 22.7 min (new shader variants). Launch check: started minimized, 40 s in the main menu, no exceptions in the log.
+    Zip `Builds/NAV_v1.2.7_Demo.zip` without the Burst debug folder. Smoke test (new world / load) NOT run; not played by hand.
+    In it since 1.2.6: scanned ground + variants, GPU grass relit/ground-coloured/denser, snow surface + grass under snow,
+    fog fixes (morning mist, wind particles, far crowns), village V1-V4 + residents' hammering, skills + level-up light,
+    saplings, Tripo props.
+-   **Shorts S101-S106** (drafts + `S1xx_RU_script.txt` in ProjectTitle/Video, same rules: RU only, no voice, no subtitles, no
+    placeholder music): S101 земля из сканов, S102 трава цвета земли, S103 три засвета в тумане, S104 зима (снег с фактурой,
+    трава под снегом), S105 житель идёт домой (притолока), S106 свет с неба (новый уровень). Reference frames (before/after)
+    copied to `D:\Новые_SHORTS_NAV\_refs_2026-12-15`. Not rendered yet.
