@@ -202,6 +202,19 @@ void NAVLitPassFragment(
 #endif
     );
     outColor.rgb = NAVSeasonLeafColor(outColor.rgb);
+#if defined(_NAV_DECIDUOUS)
+    // 2026-12-15 (developer: far small-tree crowns "glow" pale green in the haze and stop when you walk up):
+    // past the shadow distance (90 m) a crown loses its own shadows and is lit through and through, so it
+    // shone against the near, self-shadowed crowns. Out there it's darkened by about what its shadows take
+    // in the sun, fading in with URP's shadow fade; scaled by the sun's strength (night, overcast: ~none).
+    // Applied under the fog already mixed in: fogged * k + (1 - k) * (1 - fog) * fogColour.
+    float3 positionWS = input.positionWS;
+    half fade = GetMainLightShadowFade(positionWS);
+    half sun = saturate(dot(_MainLightColor.rgb, half3(0.3, 0.59, 0.11)) / 1.5);
+    half k = 1.0 - 0.4 * fade * sun;
+    half fogKeep = ComputeFogIntensity(ComputeFogFactor(TransformWorldToHClip(positionWS).z));
+    outColor.rgb = outColor.rgb * k + (1.0 - k) * (1.0 - fogKeep) * unity_FogColor.rgb;
+#endif
 }
 #endif
 

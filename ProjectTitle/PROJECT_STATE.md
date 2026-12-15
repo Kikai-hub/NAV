@@ -8183,3 +8183,26 @@ a bed) built by script.
 -   Follow-up: the developer added Human Crafting Animations FREE (Kevin Iglesias, `Animations/*/Work`). Residents' "Working" state
     now plays HammeringGround01_R Loop (NpcSetup + the controller); per-job clips planned in VILLAGE_PLAN addendum 2026-12-15.
     The pack's zip `Animations/HumanCraftingAnimationsFREE.zip` was left in Assets - not committed, the developer can delete it.
+
+### v0.1 --- 2026-12-15 (Skill level-up "enlightenment" light)
+
+Developer: a glow on a skill level-up like Valheim's, but as light coming down from the sky. **Uncommitted. Checked in Play Mode.**
+-   `Shaders/LightBeam.shader` (NAV/LightBeam, additive, no textures, fogged to black): mode 0 the beam (tapered open cylinder,
+    soft rim from any side, fades out high up and into the ground, slow streaks running down), 1 the ground glow (disc + ring),
+    2 the motes (soft particle dots).
+-   `Presentation/Effects/SkillLevelUpGlow.cs` on the "Skill Level-Up Light" object in WorldGenTest: listens to
+    PlayerSkills.LevelChanged (only gains - it also reports levels lost on death), builds everything in code: a 14 m column
+    (r 1.1 m at the ground, 0.35 m at the top) on the player, 45 motes drifting down inside, a growing ring on the ground, a warm
+    point light (4, range 7 m) lighting the hero; 2.4 s - fast in, holds, fades; follows the player. `Play()` for tests/videos.
+    Colour tuned in play to (0.9, 0.7, 0.42), motes x4 (brighter whitened the column through bloom and hid the hero).
+-   Not done: a sound for it (no clip yet).
+-   Bright dots in the sunset haze (developer's screenshot, 2026-12-15): the Vefects wind particles (dust specs, petals, leaves,
+    grass blades, flows - WindEffects) ignored the fog - the pack's shaders compile fog only `#if ASE_FOG`, never defined. Added
+    `#define ASE_FOG 1` after `#pragma multi_compile_fog` in the 5 `Vefects/Wind VFX URP/VFX/Shaders/*.shader` (all their
+    materials blend SrcAlpha/OneMinusSrcAlpha, so fog to the fog colour is right). Compiles; **re-importing the pack reverts it**.
+    Not yet seen in play at sunset.
+-   Far small-tree crowns "glowing" soft green in the haze (developer's screenshot; gone when walking up): not LOD, not ValleyMist
+    (both switched off/forced to LOD0 - the same or brighter). Cause: shadows end at 90 m (shadowDistance) - nearer crowns
+    shade themselves, farther ones are lit through. `TreeWind.hlsl` NAVLitPassFragment, deciduous crowns only (_NAV_DECIDUOUS):
+    darkened by up to 40 % past the shadow distance (URP GetMainLightShadowFade), scaled by the sun's strength, applied under
+    the already-mixed fog. Checked at 10:00 in the mist: the far crowns are muted grey-green now. Impostors (past LOD2) untouched.

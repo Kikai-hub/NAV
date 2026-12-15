@@ -256,6 +256,7 @@ Shader "Vefects/SH_Vefects_URP_Wind_Dust_Specs_01_Unlit"
 			#include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 			#else
 			#pragma multi_compile_fog
+			#define ASE_FOG 1 // NAV 2026-12-15: the pack shipped with fog off - wind particles glowed through the haze
 			#endif
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Color.hlsl"
 			#include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Texture.hlsl"
