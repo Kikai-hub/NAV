@@ -4,15 +4,15 @@ MonoImporter:
   externalObjects: {}
   serializedVersion: 2
   defaultReferences: []
-  executionOrder: -50
+  executionOrder: 0
   icon: {instanceID: 0}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 335880
-  packageName: Human Archer Animations FREE
-  packageVersion: 1.0
+  productId: 157920
+  packageName: Human Crafting Animations FREE
+  packageVersion: 2.2
   assetPath: Assets/Kevin Iglesias/Human Animations/Scripts/SpineProxy.cs
-  uploadId: 825246
+  uploadId: 825240

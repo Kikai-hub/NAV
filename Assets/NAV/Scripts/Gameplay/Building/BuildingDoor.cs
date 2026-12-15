@@ -65,12 +65,51 @@ namespace NAV.Gameplay.Building
             // The leaves are left out of the NavMesh (VILLAGE_PLAN 12.1): the way through a shut
             // door stays on the mesh and residents open it themselves (NpcLocomotion); creatures
             // still bump into the real leaf collider.
+            float leafBottom = float.MaxValue;
             foreach (Leaf leaf in _leaves)
             {
                 if (leaf.Hinge != null && leaf.Hinge.GetComponent<Unity.AI.Navigation.NavMeshModifier>() == null)
                 {
                     leaf.Hinge.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
                 }
+
+                if (leaf.Hinge != null)
+                {
+                    foreach (Collider collider in leaf.Hinge.GetComponentsInChildren<Collider>(true))
+                    {
+                        leafBottom = Mathf.Min(leafBottom, collider.bounds.min.y);
+                    }
+                }
+            }
+
+            IgnoreOverheadParts(leafBottom);
+        }
+
+        // Parts above the opening (the lintel) are left out of the NavMesh too (2026-12-15, V4): the
+        // NavMesh rounds floor and ceiling inwards by a voxel each, so the 1.9 m under a lintel standing
+        // on a foundation became less than the agent's 1.75 m and the doorway dropped out of the mesh -
+        // residents couldn't get in. Overhead parts never stop anyone on foot; creatures still bump
+        // into their real colliders.
+        private const float OverheadClearance = 1.2f;
+
+        private void IgnoreOverheadParts(float leafBottom)
+        {
+            if (leafBottom == float.MaxValue)
+            {
+                return;
+            }
+
+            foreach (Collider collider in GetComponentsInChildren<Collider>(true))
+            {
+                if (collider.isTrigger || collider.bounds.min.y < leafBottom + OverheadClearance
+                    || collider.GetComponentInParent<Unity.AI.Navigation.NavMeshModifier>() != null)
+                {
+                    continue;
+                }
+
+                var modifier = collider.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>();
+                modifier.ignoreFromBuild = true;
+                modifier.applyToChildren = false;
             }
         }
 

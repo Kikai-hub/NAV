@@ -182,8 +182,8 @@ MonoBehaviour:
   _animator: {fileID: 4065484409302894604}
   _ragdoll: {fileID: 5798823035883143423}
   _fallPush: 2.5
-  _bedOffset: {x: 0, y: 0.32, z: 0.85}
-  _groundOffset: {x: 0, y: 0.12, z: 0.85}
+  _bedOffset: {x: 0, y: 0.32, z: -0.1}
+  _groundOffset: {x: 0, y: 0.12, z: -0.1}
 --- !u!114 &4307479721496841073
 MonoBehaviour:
   m_ObjectHideFlags: 0

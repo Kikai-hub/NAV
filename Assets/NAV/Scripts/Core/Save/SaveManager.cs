@@ -282,6 +282,13 @@ namespace NAV.Core.Save
 
             _playerMotor.Teleport(playerPosition, playerRotation);
             ApplyBuildings(data.Buildings);
+            // The local NavMesh was built with the world, before the loaded buildings stood - without a
+            // rebuild creatures and residents walked through loaded houses and missed their doors (V4).
+            if (data.Buildings != null && data.Buildings.Count > 0)
+            {
+                _worldGenerator.RequestNavMeshRebuild();
+            }
+
             ApplyBeds(data.Beds);
             if (_settlement != null)
             {

@@ -8154,3 +8154,32 @@ Developer: import the textures from "Рабочий стол\текстуры" i
         assigns them. Checked at noon in winter: no grass speckle, wind ripples/cracks visible near the player, boar tracks.
     -   Test saves mine: ea394489, 73ce396d.
 -   All saves (10 files, incl. the developer's e7466bf1 / fb63e7b4) moved to the Recycle Bin at the developer's request.
+
+### v0.1 --- 2026-12-15 (Village residents V4 - the OPEN list closed)
+
+Developer: "закоммить и запушь, потом приступи к V4". Commit cf6b922f pushed (everything up to the winter fixes). Then the V4
+OPEN list (Change Log 2026-12-12). **Uncommitted. Checked in editor Play Mode** on a test hut (4 foundations, 7 walls, a door,
+a bed) built by script.
+-   (1) **Doorway not on the NavMesh - fixed.** Found by switching the door's colliders off one by one on a separate small test
+    NavMesh: the **Lintel**. 1.9 m under it on a foundation, but the NavMesh rounds the floor up and the ceiling down by a voxel
+    (0.25 m), so less than the agent's 1.75 m was left (without a foundation, 2.05 m, it passed - why some huts worked).
+    `BuildingDoor.Awake` now also marks every collider of the piece that starts 1.2 m above the leaf's bottom (the lintel) Ignore
+    From Build (NavMeshModifier), like the leaves. Result: the line through the door fully on the mesh, path outside -> inside
+    PathComplete. (Trigger colliders are not collected - checked.)
+-   (2) **NavMesh rebuilt after loading buildings**: `SaveManager` requests `WorldGenerator.RequestNavMeshRebuild()` right after
+    ApplyBuildings when the save has buildings.
+-   (3) Checked in play: walks home through the door at 21:20 (AtHome), lies in the bed at 21:30, wakes at 7:24 and walks out to
+    work; flees a wolf ("A beast! Run!", runs 4.2 m/s; the wolf bit it to 44/80); hit -> Downed -> ragdoll; the wolf drops a downed
+    target and patrols; `Recover` -> stands up at the hips, says "Спасибо… живой." in the bubble; LOD: 130 m away -> inactive,
+    back after the clock moved to 21:42 -> snapped straight into the bed; bleed-out: down + 3.2 game hours -> Died event, Dead.
+-   **Sleep pose redone**: the standing idle played on a body turned on its back (knees up in the air, feet through the footboard
+    and the wall). `NpcSetup` now builds a still pose from humanoid muscles (`Animations/Npc/Npc_Lie.anim`: straight spine and
+    legs - Upper Leg Front-Back +0.53, 0 lifts the legs ~24 deg - arms along the body) and a "Lying" bool/state (any state ->
+    Lying); **NAV > Npc > Add Lying Pose** adds it in place (run). `NpcAnimator` sets Lying; `_bedOffset`/`_groundOffset` z
+    0.85 -> -0.1 (code + NpcBase prefab). Checked: head at the headboard, hips mid-bed, feet inside the bed, all at mattress height.
+-   Test-only notes: pieces instantiated without `BuildingPiece.Configure` don't register as grass blockers (GPU grass through the
+    floor) - normal building does. Test saves of these runs moved to the Recycle Bin.
+-   Next by VILLAGE_PLAN: V5 dialogues.
+-   Follow-up: the developer added Human Crafting Animations FREE (Kevin Iglesias, `Animations/*/Work`). Residents' "Working" state
+    now plays HammeringGround01_R Loop (NpcSetup + the controller); per-job clips planned in VILLAGE_PLAN addendum 2026-12-15.
+    The pack's zip `Animations/HumanCraftingAnimationsFREE.zip` was left in Assets - not committed, the developer can delete it.

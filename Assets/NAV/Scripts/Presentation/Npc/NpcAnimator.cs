@@ -17,6 +17,9 @@ namespace NAV.Presentation.Npc
         private static readonly int SpeedHash = UnityEngine.Animator.StringToHash("Speed");
         private static readonly int WorkingHash = UnityEngine.Animator.StringToHash("Working");
         private static readonly int TalkingHash = UnityEngine.Animator.StringToHash("Talking");
+        // A still lying pose (NpcSetup "Lying" state, 2026-12-15) - the standing idle on a body turned
+        // on its back had the knees up in the air.
+        private static readonly int LyingHash = UnityEngine.Animator.StringToHash("Lying");
 
         [SerializeField] private UnityEngine.Animator _animator;
         [SerializeField] private Ragdoll _ragdoll;
@@ -25,8 +28,10 @@ namespace NAV.Presentation.Npc
 
         [Header("Lying down (placeholder pose until a sleep clip exists)")]
         [Tooltip("Model offset while lying in a bed, in the bed's space: height of the mattress, feet towards +Z.")]
-        [SerializeField] private Vector3 _bedOffset = new(0f, 0.32f, 0.85f);
-        [SerializeField] private Vector3 _groundOffset = new(0f, 0.12f, 0.85f);
+        // 2026-12-15: z -0.1 with the straight lying pose (NpcSetup "Lying") - 0.85 put the feet through the
+        // footboard and the wall; the head now rests at the headboard's end.
+        [SerializeField] private Vector3 _bedOffset = new(0f, 0.32f, -0.1f);
+        [SerializeField] private Vector3 _groundOffset = new(0f, 0.12f, -0.1f);
 
         private NpcActor _actor;
         private NpcBrain _brain;
@@ -82,6 +87,7 @@ namespace NAV.Presentation.Npc
             _animator.SetBool(TalkingHash, _brain.State == NpcBrainState.Talking);
 
             bool lying = _brain.IsLying;
+            _animator.SetBool(LyingHash, lying);
             if (lying != _lying)
             {
                 _lying = lying;

@@ -89,7 +89,9 @@ namespace NAV.Editor
             AnimationClip walk = Clip("HumanM@Walk01_Forward");
             AnimationClip run = Clip("HumanM@Run01_Forward");
             AnimationClip talk = Clip("HumanM@Talk01");
-            AnimationClip work = Clip("HumanM@Attack2H01");
+            // Work: hammering from the developer's Human Crafting Animations FREE (2026-12-15); the 2H swing
+            // stays as the fallback. Per-job clips (Gathering, Mining, Fishing, Farming) - VILLAGE_PLAN V6.
+            AnimationClip work = Clip("HumanM@HammeringGround01_R - Loop") ?? Clip("HumanM@Attack2H01");
             if (idle == null || walk == null || run == null || talk == null || work == null)
             {
                 Debug.LogError("NpcSetup: a Kevin Iglesias clip is missing - controller not built.");
@@ -154,8 +156,120 @@ namespace NAV.Editor
                 again.duration = 0.15f;
             }
 
+            EnsureLying(controller);
             EditorUtility.SetDirty(controller);
             return controller;
+        }
+
+        // ---- Lying (2026-12-15, V4 check: the standing idle played on a body turned on its back -
+        // knees bent up in the air) ----
+
+        private const string LieClipPath = ControllerFolder + "/Npc_Lie.anim";
+
+        [MenuItem("NAV/Npc/Add Lying Pose")]
+        private static void AddLyingPose()
+        {
+            if (EditorApplication.isPlaying)
+            {
+                Debug.LogError("NpcSetup: exit Play Mode first.");
+                return;
+            }
+
+            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
+            if (controller == null)
+            {
+                Debug.LogError("NpcSetup: no controller - run NAV > Npc > Build Npc Base.");
+                return;
+            }
+
+            EnsureLying(controller);
+            EditorUtility.SetDirty(controller);
+            AssetDatabase.SaveAssets();
+            Debug.Log($"NpcSetup: lying pose ({LieClipPath}) in {ControllerPath}.");
+        }
+
+        /// <summary>A "Lying" bool and state playing a still pose made of humanoid muscles: straight
+        /// spine and legs, arms along the body, head level - NpcAnimator turns the body flat on its back.
+        /// Added in place (parameter/state kept if already there).</summary>
+        private static void EnsureLying(AnimatorController controller)
+        {
+            AnimationClip clip = LieClip();
+            bool hasParameter = false;
+            foreach (AnimatorControllerParameter parameter in controller.parameters)
+            {
+                hasParameter |= parameter.name == "Lying";
+            }
+
+            if (!hasParameter)
+            {
+                controller.AddParameter("Lying", AnimatorControllerParameterType.Bool);
+            }
+
+            AnimatorStateMachine machine = controller.layers[0].stateMachine;
+            AnimatorState lying = null;
+            foreach (ChildAnimatorState child in machine.states)
+            {
+                if (child.state.name == "Lying")
+                {
+                    lying = child.state;
+                }
+            }
+
+            if (lying == null)
+            {
+                lying = machine.AddState("Lying");
+                AnimatorStateTransition enter = machine.AddAnyStateTransition(lying);
+                enter.hasExitTime = false;
+                enter.duration = 0.1f;
+                enter.canTransitionToSelf = false;
+                enter.AddCondition(AnimatorConditionMode.If, 0f, "Lying");
+                AnimatorStateTransition leave = lying.AddTransition(machine.defaultState);
+                leave.hasExitTime = false;
+                leave.duration = 0.2f;
+                leave.AddCondition(AnimatorConditionMode.IfNot, 0f, "Lying");
+            }
+
+            lying.motion = clip;
+        }
+
+        private static AnimationClip LieClip()
+        {
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(LieClipPath);
+            if (clip == null)
+            {
+                clip = new AnimationClip { name = "Npc_Lie" };
+                AssetDatabase.CreateAsset(clip, LieClipPath);
+            }
+
+            clip.ClearCurves();
+            // Every muscle at its middle (straight), then the few that differ from a flat, relaxed body.
+            var pose = new System.Collections.Generic.Dictionary<string, float>();
+            foreach (string muscle in HumanTrait.MuscleName)
+            {
+                pose[muscle] = 0f;
+            }
+
+            foreach (string side in new[] { "Left", "Right" })
+            {
+                pose[side + " Arm Down-Up"] = -0.6f;          // arms along the body
+                pose[side + " Arm Front-Back"] = 0.1f;
+                pose[side + " Forearm Stretch"] = 0.9f;       // elbows almost straight
+                pose[side + " Upper Leg Front-Back"] = 0.53f; // legs straight along the body (0 lifts them ~24 deg; + lowers)
+                pose[side + " Upper Leg In-Out"] = -0.05f;
+                pose[side + " Lower Leg Stretch"] = 1f;       // knees straight
+                pose[side + " Foot Up-Down"] = 0.1f;
+            }
+
+            foreach (KeyValuePair<string, float> muscle in pose)
+            {
+                clip.SetCurve(string.Empty, typeof(Animator), muscle.Key, AnimationCurve.Constant(0f, 1f, muscle.Value));
+            }
+
+            var settings = AnimationUtility.GetAnimationClipSettings(clip);
+            settings.loopTime = true;
+            AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
+            return clip;
         }
 
         private static void Link(AnimatorState from, AnimatorState to, string parameter, bool value)

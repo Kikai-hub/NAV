@@ -702,3 +702,16 @@ Editor/          SettlementSetup, BlueprintCapture, NpcPrefabSetup, SettlementSa
 - **V7 (дом).** Заселение — только при выполнении четырёх условий; проверка — при завершении стройки и при постановке станции.
 - **V9 (UI).** Клавиши V/L, диалог E/Пробел/1–4 — добавить действия в `InputSystem_Actions`.
 - **7.2 (анимации).** Mixamo; лицензию проверить до закупки клипов; все клипы пропускать через Humanoid retarget.
+
+## Addendum 2026-12-15 - resident animations (developer: "использовать анимации для нпс из пака Human Crafting Animations FREE")
+
+The pack is in `Assets/Kevin Iglesias/Human Animations/Animations/{Male,Female}/Work` (Humanoid, Kevin Iglesias rig - fits the
+NpcBase model). Done now: the "Working" state plays `HumanM@HammeringGround01_R - Loop` (was the 2H sword swing placeholder).
+To do with the jobs (V6): one work clip per job, chosen by the work spot / station -
+-   woodcutter / builder: Hammering (Begin - Loop - Stop), the axe from the pack's demo tools as a held prop;
+-   miner: MiningOneHand01 (Ground / Wall by the ore's height);
+-   gatherer / herbalist: Gathering01-03 (random per bend);
+-   fisher: Fishing01 Begin - Loop - Stop, FishingThrow01, FishingPullOut;
+-   farmer: FarmingWithPlow01 (later, with fields).
+Female residents: the same clips from `Female/Work`. Begin/Stop clips as enter/exit transitions of a per-job sub-state machine;
+tools held via the existing B-handProp sockets.

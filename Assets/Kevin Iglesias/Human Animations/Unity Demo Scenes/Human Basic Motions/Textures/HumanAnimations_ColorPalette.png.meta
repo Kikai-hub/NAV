@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 30fbefa97781c5c4bbf6be111390061d
+guid: a6486d18783cbb04eb1a1e0e8569d3a5
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -140,9 +140,9 @@ TextureImporter:
   assetBundleVariant: 
 AssetOrigin:
   serializedVersion: 1
-  productId: 335880
-  packageName: Human Archer Animations FREE
-  packageVersion: 1.0
+  productId: 157920
+  packageName: Human Crafting Animations FREE
+  packageVersion: 2.2
   assetPath: Assets/Kevin Iglesias/Human Animations/Unity Demo Scenes/Human Basic
     Motions/Textures/HumanAnimations_ColorPalette.png
-  uploadId: 825246
+  uploadId: 825240
