@@ -43,6 +43,7 @@ namespace NAV.UI
             ("Use / Pick Up", "Interact", null),
             ("Inventory", "ToggleInventory", null),
             ("Crafting", "ToggleCrafting", null),
+            ("Skills", "ToggleSkills", null),
             ("Rotate Building Piece", "RotatePiece", null),
         };
 

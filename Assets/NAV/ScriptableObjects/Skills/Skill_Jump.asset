@@ -1,0 +1,274 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Jump
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Jump
+  _displayName: Jump
+  _description: Grows with jumps (not on the spot). Higher jumps for less stamina.
+  _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+  _group: 2
+  _activities: 16
+  _weaponClasses: 
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 14
+    _operation: 1
+    _value: -0.3
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 13
+    _operation: 1
+    _value: 0.15
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: jump15a
+      _name: Light Jump
+      _description: -15% jump stamina.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 14
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: jump15b
+      _name: High Jump
+      _description: +12% jump height.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 13
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: jump30a
+      _name: Soft Landing
+      _description: -15% fall damage. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: jump30b
+      _name: Second Wind
+      _description: +6% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: jump45a
+      _name: Light Feet
+      _description: -8% sprint stamina.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 12
+        _operation: 1
+        _value: -0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: jump45b
+      _name: Nimble
+      _description: +4% attack speed with every weapon.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.04
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: jump60a
+      _name: Higher Jump
+      _description: +12% jump height.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 13
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: jump60b
+      _name: Strong Legs
+      _description: +10 max stamina.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: jump75a
+      _name: Landing
+      _description: -30% fall damage. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: jump75b
+      _name: Springy Legs
+      _description: -15% jump stamina.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 14
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: jump90a
+      _name: Supple
+      _description: +10% crouched speed.
+      _icon: {fileID: 21300000, guid: e8e61c9b353f89444a75f610644ad997, type: 3}
+      _modifiers:
+      - _stat: 15
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: jump90b
+      _name: Brisk
+      _description: +4% sprint speed.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 11
+        _operation: 1
+        _value: 0.04
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: jump100a
+      _name: Master of the Jump
+      _description: +20% jump height, -20% jump stamina.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 13
+        _operation: 1
+        _value: 0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 14
+        _operation: 1
+        _value: -0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: jump100b
+      _name: Master of Nimbleness
+      _description: +6% attack speed, +15 max stamina.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 9
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0

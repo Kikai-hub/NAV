@@ -87,6 +87,9 @@ namespace NAV.Core.Characters
         public List<string> WornArmorItemIds = new();
         public List<string> DiscoveredItemIds = new();
         public List<StationLevelSaveData> StationLevels = new();
+        /// <summary>Skills and chosen perks (PlayerSkills) - travel with the character. Empty in
+        /// profiles from before skills (format 1): every skill starts at 0.</summary>
+        public List<SkillSaveData> Skills = new();
     }
 
     /// <summary>One character profile - one file in Characters/ (CharacterProfileStore), shared

@@ -73,7 +73,7 @@ MonoBehaviour:
     m_ColorSpace: -1
     m_NumColorKeys: 4
     m_NumAlphaKeys: 2
-  grassBladesPerPoint: 5
-  grassSegments: 4
-  bladeInstanceRadius: 0.35
+  grassBladesPerPoint: 6
+  grassSegments: 3
+  bladeInstanceRadius: 0.25
   exponent: 0.7

@@ -62,6 +62,20 @@ namespace NAV.World.Generation
         private Vector2Int _queuedFrom = new(int.MinValue, int.MinValue);
         private LocalNavMesh _localNav;
 
+        // RequestNavMeshRebuild: a rebuild where the player is, as soon as no build runs and the
+        // last requested one is NavRebuildMinInterval seconds ago (a village fence, later houses).
+        private const float NavRebuildMinInterval = 20f;
+        private bool _navRebuildRequested;
+        private float _lastRequestedNavRebuild = float.NegativeInfinity;
+
+        /// <summary>Asks for the local NavMesh to be rebuilt soon (debounced, at most every
+        /// NavRebuildMinInterval s) - for things that change what is walkable near the player
+        /// without the player moving away: the village fence (VILLAGE_PLAN 12.1).</summary>
+        public void RequestNavMeshRebuild()
+        {
+            _navRebuildRequested = true;
+        }
+
         /// <summary>How far around the player chunks are kept loaded: the object draw distance
         /// (0 = no limit -> the view distance), within MinStreamRadius..MaxStreamRadius.</summary>
         public float StreamRadius
@@ -316,6 +330,14 @@ namespace NAV.World.Generation
 
             if (!_localNav.IsBuilding && FlatDistance(position, _localNav.Centre) > NavMeshRebuildDistance)
             {
+                _localNav.Build(position, false);
+                _navRebuildRequested = false;
+            }
+            else if (_navRebuildRequested && !_localNav.IsBuilding && _localNav.HasMesh
+                && Time.time - _lastRequestedNavRebuild >= NavRebuildMinInterval)
+            {
+                _navRebuildRequested = false;
+                _lastRequestedNavRebuild = Time.time;
                 _localNav.Build(position, false);
             }
         }

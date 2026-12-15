@@ -138,7 +138,13 @@ namespace NAV.Gameplay.Combat
             {
                 if (target.IsAlive)
                 {
-                    target.TakeDamage(_bow != null ? _bow.DamageAgainst(target, _damage) : _damage);
+                    // Damage modifiers (bow skill, pierce, нечисть perks) at the hit, from the raw
+                    // bow + arrow damage; the silver bow's own multiplier stays separate.
+                    bool unclean = target is IUncleanTarget uncleanTarget && uncleanTarget.IsUnclean;
+                    var stats = _shooter != null ? _shooter.GetComponent<NAV.Gameplay.Stats.PlayerStats>() : null;
+                    float damage = NAV.Gameplay.Stats.PlayerStats.Read(stats, NAV.Gameplay.Stats.StatId.Damage, _damage,
+                        NAV.Gameplay.Stats.WeaponStats.QueryFor(_bow, targetIsUnclean: unclean));
+                    target.TakeDamage(_bow != null ? _bow.DamageAgainst(target, damage) : damage);
                     (target as IHitReactive)?.ReactToHit(away);
                     _shooter?.ReportProjectileHit(new MeleeHitInfo(hit.collider, hit.point, direction, away, _bow, surface, true, true, !target.IsAlive));
                 }

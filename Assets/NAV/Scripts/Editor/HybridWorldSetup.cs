@@ -183,8 +183,7 @@ namespace NAV.Editor
             EditorSceneManager.MarkSceneDirty(generator.gameObject.scene);
         }
 
-        // Placeholder landmarks from primitives until the 3D artist's models exist
-        // (MODELS_FOR_3D_ARTIST_v0.1.md); a POI that already has a prefab keeps it.
+        // A POI that already has a prefab keeps it; otherwise BuildPoiPrefab makes one.
         private static void AssignPlaceholderPrefab(PoiDefinition poi)
         {
             var serialized = new SerializedObject(poi);
@@ -194,6 +193,18 @@ namespace NAV.Editor
                 return;
             }
 
+            prefabProperty.objectReferenceValue = BuildPoiPrefab(poi.Id);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>
+        /// (Re)builds Prefabs/World/Poi/Poi_&lt;id&gt; in place (same GUID, so POI definitions keep
+        /// it). Ruins, shrine and the boss arena slot are laid out from the developer's Tripo models
+        /// (TripoProps) when they are in the project; anything else, or a missing model, gets the
+        /// old landmark from primitives.
+        /// </summary>
+        internal static GameObject BuildPoiPrefab(string id)
+        {
             if (!AssetDatabase.IsValidFolder(PoiPrefabFolder.TrimEnd('/')))
             {
                 AssetDatabase.CreateFolder("Assets/NAV/Prefabs/World", "Poi");
@@ -204,12 +215,119 @@ namespace NAV.Editor
                 AssetDatabase.CreateFolder("Assets/NAV/Materials", "Poi");
             }
 
+            var root = new GameObject("Poi_" + id);
+            if (!BuildModelLayout(root, id))
+            {
+                BuildPrimitiveLayout(root, id);
+            }
+
+            string path = PoiPrefabFolder + root.name + ".prefab";
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        // Ruins: three layouts picked per spot by PoiVariants - a ring of six standing stones round
+        // a fallen altar; the ring with a trilith gateway and a split altar; a broken ring by a
+        // half-fallen trilith. Shrine: one of two idols in a ring of eight low stones. Boss arena
+        // slot: eight dark menhirs facing the centre. Stones sit a little in the ground so slopes
+        // show no gap under them.
+        private static bool BuildModelLayout(GameObject root, string id)
+        {
+            switch (id)
+            {
+                case "Ruins":
+                    if (!TripoProps.Has("StandingStone_A") || !TripoProps.Has("StandingStone_B") || !TripoProps.Has("Trilith_A")
+                        || !TripoProps.Has("Trilith_B") || !TripoProps.Has("Altar_A") || !TripoProps.Has("Altar_B"))
+                    {
+                        return false;
+                    }
+
+                    root.AddComponent<PoiVariants>();
+                    float[] heights = { 2.4f, 3.2f, 1.6f, 3.5f, 2.6f, 1.3f };
+                    Transform ring = Group(root, "Variant_StoneCircle");
+                    RuinStones(ring, heights, -1, -1);
+                    TripoProps.Add(ring, "Altar_A", new Vector3(0.5f, -0.05f, -0.4f), Quaternion.Euler(0f, 25f, 0f), Vector3.one * 3f, true);
+
+                    Transform gate = Group(root, "Variant_Gateway");
+                    RuinStones(gate, heights, 0, -1);
+                    TripoProps.AddByHeight(gate, "Trilith_A", new Vector3(5f, -0.15f, 0f), TripoProps.FacingCentre(0f), 3.6f);
+                    TripoProps.Add(gate, "Altar_B", new Vector3(-0.3f, -0.05f, 0.2f), Quaternion.Euler(0f, -15f, 0f), Vector3.one * 3f, true);
+
+                    Transform broken = Group(root, "Variant_Fallen");
+                    RuinStones(broken, heights, 3, 1);
+                    float fallenAngle = Mathf.PI;
+                    TripoProps.AddByHeight(broken, "Trilith_B", new Vector3(-5f, -0.15f, 0f), TripoProps.FacingCentre(fallenAngle) + 20f, 3f);
+                    TripoProps.Add(broken, "Altar_A", new Vector3(0.3f, -0.05f, 0.5f), Quaternion.Euler(0f, 70f, 0f), Vector3.one * 2.8f, true);
+                    return true;
+                case "Shrine":
+                    if (!TripoProps.Has("Idol_A") || !TripoProps.Has("Idol_B") || !TripoProps.Has("RingStone_A") || !TripoProps.Has("RingStone_B"))
+                    {
+                        return false;
+                    }
+
+                    root.AddComponent<PoiVariants>();
+                    TripoProps.AddByHeight(Group(root, "Variant_Idol"), "Idol_A", new Vector3(0f, -0.1f, 0f), 0f, 3f);
+                    TripoProps.AddByHeight(Group(root, "Variant_FourFaces"), "Idol_B", new Vector3(0f, -0.1f, 0f), 0f, 3.2f);
+                    Transform stones = Group(root, "Stones");
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float angle = i * Mathf.PI / 4f;
+                        TripoProps.Add(stones, i % 2 == 0 ? "RingStone_A" : "RingStone_B", new Vector3(Mathf.Cos(angle) * 3.5f, -0.05f, Mathf.Sin(angle) * 3.5f),
+                            Quaternion.Euler(0f, i * 23f, 0f), Vector3.one * (i % 2 == 0 ? 0.85f : 0.75f), true);
+                    }
+
+                    return true;
+                case "BossArenaSlot":
+                    if (!TripoProps.Has("Menhir_A") || !TripoProps.Has("Menhir_B"))
+                    {
+                        return false;
+                    }
+
+                    for (int i = 0; i < 8; i++)
+                    {
+                        float angle = i * Mathf.PI / 4f;
+                        TripoProps.AddByHeight(root.transform, i % 2 == 0 ? "Menhir_A" : "Menhir_B", new Vector3(Mathf.Cos(angle) * 12f, -0.3f, Mathf.Sin(angle) * 12f),
+                            TripoProps.FacingCentre(angle) + (i % 3 - 1) * 6f, 5f + (i % 3) * 0.3f, true, new Vector3((i % 2) * 2f - 1f, 0f, 0f));
+                    }
+
+                    return true;
+                default:
+                    return false;
+            }
+        }
+
+        // Six standing stones on a 5 m ring, every 60 degrees, turned to the centre with a little
+        // jitter and lean; skipA / skipB leave those places empty (a gateway or a gap).
+        private static void RuinStones(Transform parent, float[] heights, int skipA, int skipB)
+        {
+            for (int i = 0; i < 6; i++)
+            {
+                if (i == skipA || i == skipB)
+                {
+                    continue;
+                }
+
+                float angle = i * Mathf.PI / 3f;
+                var tilt = new Vector3((i % 3 - 1) * 3f, 0f, ((i + 1) % 3 - 1) * 2.5f);
+                TripoProps.AddByHeight(parent, i % 2 == 0 ? "StandingStone_A" : "StandingStone_B", new Vector3(Mathf.Cos(angle) * 5f, -0.15f, Mathf.Sin(angle) * 5f),
+                    TripoProps.FacingCentre(angle) + (i * 17 % 30 - 15), heights[i], true, tilt);
+            }
+        }
+
+        private static Transform Group(GameObject root, string name)
+        {
+            var group = new GameObject(name).transform;
+            group.SetParent(root.transform, false);
+            return group;
+        }
+
+        private static void BuildPrimitiveLayout(GameObject root, string id)
+        {
             Material stone = PlaceholderMaterial("PoiStone", new Color(0.52f, 0.5f, 0.47f));
             Material darkStone = PlaceholderMaterial("PoiDarkStone", new Color(0.22f, 0.21f, 0.23f));
             Material wood = PlaceholderMaterial("PoiWood", new Color(0.42f, 0.28f, 0.16f));
-
-            var root = new GameObject("Poi_" + poi.Id);
-            switch (poi.Id)
+            switch (id)
             {
                 case "Ruins":
                     // Broken pillars round a fallen block.
@@ -248,12 +366,6 @@ namespace NAV.Editor
 
                     break;
             }
-
-            string path = PoiPrefabFolder + root.name + ".prefab";
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, path);
-            Object.DestroyImmediate(root);
-            prefabProperty.objectReferenceValue = prefab;
-            serialized.ApplyModifiedPropertiesWithoutUndo();
         }
 
         private static void Part(GameObject root, PrimitiveType type, Material material, Vector3 position, Vector3 scale, float yaw, Vector3 tilt = default)

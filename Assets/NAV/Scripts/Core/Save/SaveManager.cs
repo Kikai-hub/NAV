@@ -59,6 +59,12 @@ namespace NAV.Core.Save
         [SerializeField] private NAV.Presentation.Map.MapExploration _map;
         [SerializeField] private ItemDatabase _itemDatabase;
         [SerializeField] private BuildingPieceDatabase _buildingPieceDatabase;
+        [Tooltip("Optional - the player's village (found in the scene when empty).")]
+        [SerializeField] private NAV.Gameplay.Settlements.Settlement _settlement;
+        [Tooltip("Optional - planted trees (found in the scene when empty).")]
+        [SerializeField] private NAV.World.Trees.TreeGrowthSystem _treeGrowth;
+        [Tooltip("Optional - village residents (found in the scene when empty).")]
+        [SerializeField] private NAV.Gameplay.Npc.NpcManager _npcs;
         [Tooltip("How often this world autosaves into its own save slot (overwriting the previous autosave, never creating a second file).")]
         [SerializeField] private float _autosaveIntervalSeconds = 180f;
 
@@ -69,6 +75,21 @@ namespace NAV.Core.Save
             {
                 Debug.LogError($"{nameof(SaveManager)} on '{name}' is missing a required reference.", this);
                 enabled = false;
+            }
+
+            if (_settlement == null)
+            {
+                _settlement = FindAnyObjectByType<NAV.Gameplay.Settlements.Settlement>();
+            }
+
+            if (_treeGrowth == null)
+            {
+                _treeGrowth = FindAnyObjectByType<NAV.World.Trees.TreeGrowthSystem>();
+            }
+
+            if (_npcs == null)
+            {
+                _npcs = FindAnyObjectByType<NAV.Gameplay.Npc.NpcManager>();
             }
         }
 
@@ -191,6 +212,21 @@ namespace NAV.Core.Save
 
             ApplyRespawnPoint();
             ApplyBeds(null);
+            if (_settlement != null)
+            {
+                _settlement.Restore(null);
+            }
+
+            if (_treeGrowth != null)
+            {
+                _treeGrowth.Restore(null, 1);
+            }
+
+            if (_npcs != null)
+            {
+                _npcs.Restore(null, 1);
+            }
+
             if (_character != null)
             {
                 ApplyState(_character.State);
@@ -247,6 +283,24 @@ namespace NAV.Core.Save
             _playerMotor.Teleport(playerPosition, playerRotation);
             ApplyBuildings(data.Buildings);
             ApplyBeds(data.Beds);
+            if (_settlement != null)
+            {
+                // After the buildings: the chief's seat is one of them.
+                _settlement.Restore(data.Settlement);
+            }
+
+            if (_treeGrowth != null)
+            {
+                // After the clock: a tree's stage comes from the time since it was planted.
+                _treeGrowth.Restore(data.PlantedTrees, data.NextPlantedTreeId);
+            }
+
+            if (_npcs != null)
+            {
+                // After the buildings: a resident's home is found by its bed.
+                _npcs.Restore(data.Residents, data.NextNpcId);
+            }
+
             ApplyGravestones(data.Gravestones);
             if (_character == null)
             {
@@ -381,9 +435,13 @@ namespace NAV.Core.Save
                 MainHandItemId = player.MainHandItemId,
                 WornArmorItemIds = player.WornArmorItemIds,
                 DiscoveredItemIds = player.DiscoveredItemIds,
-                StationLevels = player.StationLevels
+                StationLevels = player.StationLevels,
+                Skills = player.Skills ?? new List<SkillSaveData>()
             };
         }
+
+        // Skills live on the player's own object (PlayerSkills) - no extra reference to wire.
+        private NAV.Gameplay.Skills.PlayerSkills Skills => _playerMotor != null ? _playerMotor.GetComponent<NAV.Gameplay.Skills.PlayerSkills>() : null;
 
         /// <summary>Puts a character's things on the player: food before health (its max-health
         /// bonus), inventory before what is held and worn (those must be in it). A character that
@@ -394,6 +452,9 @@ namespace NAV.Core.Save
             {
                 return;
             }
+
+            // Skills first: their max-health/stamina perks must be on before health is set.
+            Skills?.Restore(state.Skills);
 
             if (state.HasState)
             {
@@ -632,7 +693,12 @@ namespace NAV.Core.Save
                 Gravestones = BuildGravestonesData(),
                 CompletedHints = NAV.Gameplay.Tutorial.TutorialProgress.Save(),
                 DroppedItems = BuildDroppedItemsData(),
-                Beds = BuildBedsData()
+                Beds = BuildBedsData(),
+                Settlement = _settlement != null ? _settlement.Save() : new SettlementSaveData(),
+                PlantedTrees = _treeGrowth != null ? _treeGrowth.Save() : new List<PlantedTreeSaveData>(),
+                NextPlantedTreeId = _treeGrowth != null ? _treeGrowth.NextId : 1,
+                Residents = _npcs != null ? _npcs.Save() : new List<ResidentSaveData>(),
+                NextNpcId = _npcs != null ? _npcs.NextId : 1
             };
 
             SaveSystem.Save(data);
@@ -659,6 +725,7 @@ namespace NAV.Core.Save
                 player.WornArmorItemIds = state.WornArmorItemIds;
                 player.DiscoveredItemIds = state.DiscoveredItemIds;
                 player.StationLevels = state.StationLevels;
+                player.Skills = state.Skills;
             }
 
             return player;
@@ -700,6 +767,17 @@ namespace NAV.Core.Save
                 // Without a PlayerCrafting the scene can't change recipe knowledge - keep it.
                 state.DiscoveredItemIds = _character.State.DiscoveredItemIds;
                 state.StationLevels = _character.State.StationLevels;
+            }
+
+            NAV.Gameplay.Skills.PlayerSkills skills = Skills;
+            if (skills != null)
+            {
+                state.Skills = skills.BuildSaveData();
+            }
+            else if (_character != null)
+            {
+                // A scene without PlayerSkills can't change skills - keep the character's.
+                state.Skills = _character.State.Skills;
             }
 
             if (_playerFood != null)

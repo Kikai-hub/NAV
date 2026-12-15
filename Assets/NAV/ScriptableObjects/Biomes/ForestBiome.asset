@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Forest
   _terrainLayer: {fileID: 8574412962073106934, guid: 526b0480996617546ad70677a4ab1857, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: e9988a9360c44374995a67f46cc18fc6, type: 2}
+  - {fileID: 8574412962073106934, guid: 98043cd1b0694d94fb3e1d207462b42d, type: 2}
   _isWater: 0
   _mapColor: {r: 0.24, g: 0.52, b: 0.24, a: 1}
   _heightVariation: 0.65
@@ -65,11 +68,13 @@ MonoBehaviour:
     _minSpacing: 14
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 7000480892539141789, guid: e14dea2f61bf28549875fb6463133d6a, type: 3}
     _density: 0.04
     _minSpacing: 18
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   _decorSpawns:
   - _prefab: {fileID: 7663410815729985492, guid: 10c433e5fed076d47abd0770632e3322, type: 3}
     _density: 0.08

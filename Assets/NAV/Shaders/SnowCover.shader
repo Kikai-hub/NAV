@@ -18,6 +18,7 @@ Shader "Hidden/NAV/SnowCover"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
     #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
     #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+    #include "SnowDetail.hlsl"
 
     float4x4 _SnowInvViewProj;
     float4 _SnowSun;             // global: rgb = main light colour x intensity (linear)
@@ -141,9 +142,12 @@ Shader "Hidden/NAV/SnowCover"
 
                 // Lit like the scene: the main light (sun or moon) with its shadows, plus the ambient light -
                 // both handed in by the feature (a fullscreen pass has no per-object probe).
+                // NAV 2026-12-15: the scanned snow's colour and relief (SnowDetail.hlsl), as on SnowVolume.
+                half3 albedo = _SnowColor.rgb;
+                NavSnowDetail(position, distance(position, _SnowCamera.xyz), albedo, normal);
                 float shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(position));
                 float lambert = saturate(dot(normal, _SnowSunDir.xyz)) * shadow;
-                half3 colour = _SnowColor.rgb * (_SnowAmbient.rgb * lerp(0.75, 1.0, saturate(normal.y)) + _SnowSun.rgb * lambert);
+                half3 colour = albedo * (_SnowAmbient.rgb * lerp(0.75, 1.0, saturate(normal.y)) + _SnowSun.rgb * lambert);
 
                 float fog = ComputeFogFactor(TransformWorldToHClip(position).z);
                 colour = MixFog(colour, fog);

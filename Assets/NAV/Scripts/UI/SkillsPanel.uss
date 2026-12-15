@@ -1,0 +1,250 @@
+/* Skills tab of the inventory window (SKILLS_AND_PERKS §6). Frame, title, buttons, bars and the
+   tooltip come from NAVTheme.uss; sizes follow the inventory grid (312 px wide). */
+
+/* ---- tab strip ---- */
+.window-tabs {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 6px;
+    margin-bottom: 8px;
+}
+
+.window-tab {
+    height: 40px;
+    min-width: 128px;
+    font-size: 15px;
+    padding: 0 18px 3px 18px;
+    margin: 0 2px;
+    opacity: 0.75;
+}
+
+.window-tab--active {
+    opacity: 1;
+    color: rgb(255, 222, 140);
+}
+
+/* ---- skills content ---- */
+.skills-content {
+    width: 312px;
+    height: 372px;
+}
+
+.skills-scroll {
+    flex-grow: 1;
+}
+
+.skills-group {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(214, 186, 120);
+    margin: 8px 0 2px 4px;
+}
+
+.skill-row {
+    flex-direction: row;
+    align-items: center;
+    height: 42px;
+    margin: 1px 0;
+    padding: 0 6px;
+    border-radius: 4px;
+}
+
+.skill-row:hover {
+    background-color: rgba(255, 220, 150, 0.12);
+}
+
+.skill-row--pending {
+    background-color: rgba(230, 180, 60, 0.18);
+}
+
+.skill-badge {
+    width: 36px;
+    height: 36px;
+    margin-right: 8px;
+    background-image: url("../../Art/UI/Kit/Slot.png");
+    -unity-background-scale-mode: stretch-to-fill;
+    justify-content: center;
+    align-items: center;
+    -unity-text-align: middle-center;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(250, 232, 190);
+}
+
+.skill-badge__icon {
+    width: 26px;
+    height: 26px;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.skill-row__text {
+    flex-grow: 1;
+}
+
+.skill-row__line {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.skill-row__name {
+    font-size: 14px;
+}
+
+.skill-row__level {
+    font-size: 13px;
+    color: rgb(225, 210, 175);
+}
+
+.skill-row__mark {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(255, 205, 80);
+    margin-left: 4px;
+    width: 14px;
+}
+
+.skill-row .nav-bar-small {
+    margin-top: 3px;
+}
+
+/* ---- one skill: header + perk ladder ---- */
+.skill-detail__header {
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 4px;
+}
+
+.skill-back {
+    height: 34px;
+    min-width: 70px;
+    font-size: 13px;
+    padding: 0 10px 2px 10px;
+}
+
+.skill-detail__title {
+    flex-grow: 1;
+    font-size: 17px;
+    -unity-font-style: bold;
+    -unity-text-align: middle-center;
+}
+
+.skill-detail__line {
+    font-size: 12px;
+    margin: 1px 4px;
+    white-space: normal;
+}
+
+.perk-stage {
+    margin-top: 8px;
+}
+
+.perk-stage__header {
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(214, 186, 120);
+    margin-left: 4px;
+}
+
+.perk-stage__header--available {
+    color: rgb(255, 205, 80);
+}
+
+.perk-stage__cards {
+    flex-direction: row;
+    justify-content: space-between;
+}
+
+.perk-card {
+    width: 148px;
+    min-height: 64px;
+    margin: 2px 0;
+    padding: 5px 7px;
+    border-width: 2px;
+    border-radius: 5px;
+    border-color: rgba(140, 110, 70, 0.7);
+    background-color: rgba(30, 20, 12, 0.55);
+}
+
+.perk-card__head {
+    flex-direction: row;
+    align-items: center;
+}
+
+.perk-card__icon {
+    width: 20px;
+    height: 20px;
+    margin-right: 5px;
+    flex-shrink: 0;
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.perk-card__name {
+    font-size: 13px;
+    -unity-font-style: bold;
+    white-space: normal;
+    flex-shrink: 1;
+}
+
+.perk-card__text {
+    font-size: 11px;
+    white-space: normal;
+    color: rgb(215, 200, 170);
+}
+
+.perk-card--locked {
+    opacity: 0.45;
+}
+
+.perk-card--available {
+    border-color: rgb(235, 190, 80);
+    background-color: rgba(90, 65, 25, 0.6);
+}
+
+.perk-card--available:hover {
+    background-color: rgba(130, 95, 35, 0.75);
+}
+
+.perk-card--chosen {
+    border-color: rgb(255, 215, 100);
+    background-color: rgba(110, 80, 30, 0.75);
+}
+
+.perk-card--dimmed {
+    opacity: 0.35;
+}
+
+/* ---- confirmation ---- */
+.perk-confirm {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    background-color: rgba(10, 6, 3, 0.78);
+    justify-content: center;
+    align-items: center;
+}
+
+.perk-confirm__box {
+    width: 290px;
+    padding: 14px;
+    align-items: center;
+}
+
+.perk-confirm__text {
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 12px;
+}
+
+.perk-confirm__buttons {
+    flex-direction: row;
+}
+
+.perk-confirm__buttons .nav-button {
+    min-width: 120px;
+    height: 44px;
+    font-size: 15px;
+    margin: 0 4px;
+}

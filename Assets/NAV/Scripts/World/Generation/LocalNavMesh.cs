@@ -17,6 +17,10 @@ namespace NAV.World.Generation
     public class LocalNavMesh
     {
         private const float VoxelSize = 0.25f;
+        private const float AgentHeight = 1.75f;
+        // One voxel: the radius erodes in whole voxels (0.4 m took 0.5 m from each jamb and closed a
+        // 1.2 m doorway); 0.25 leaves a 0.7 m way through it.
+        private const float AgentRadius = 0.25f;
         private const int TileSizeVoxels = 192; // 48 m tiles
         private readonly int _agentTypeId;
         private readonly LayerMask _layers;
@@ -80,6 +84,11 @@ namespace NAV.World.Generation
             settings.voxelSize = VoxelSize;
             settings.overrideTileSize = true;
             settings.tileSize = TileSizeVoxels;
+            // People-sized, not the project default's 2 m x 0.5 m (VILLAGE_PLAN V4, 2026-12-12): a
+            // built door is 1.2 m wide and 1.9 m tall, a flat ceiling on 2 m walls is 2 m up, so
+            // with the default no house was ever on the mesh and residents couldn't get home.
+            settings.agentHeight = Mathf.Min(settings.agentHeight, AgentHeight);
+            settings.agentRadius = Mathf.Min(settings.agentRadius, AgentRadius);
             if (_data == null)
             {
                 _data = new NavMeshData(_agentTypeId) { name = "Local NavMesh" };

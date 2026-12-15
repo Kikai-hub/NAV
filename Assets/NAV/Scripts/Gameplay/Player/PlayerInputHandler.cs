@@ -62,6 +62,9 @@ namespace NAV.Gameplay.Player
         public event Action InteractPerformed;
         public event Action ToggleInventoryPerformed;
         public event Action ToggleCraftingPerformed;
+
+        /// <summary>The Skills key (J, rebindable) - opens the inventory window on its Skills tab.</summary>
+        public event Action ToggleSkillsPerformed;
         public event Action PausePerformed;
 
         /// <summary>Primary-click action. Consumed by both PlayerBuilding (place ghost, while
@@ -95,6 +98,7 @@ namespace NAV.Gameplay.Player
         private InputAction _interactAction;
         private InputAction _toggleInventoryAction;
         private InputAction _toggleCraftingAction;
+        private InputAction _toggleSkillsAction;
         private InputAction _pauseAction;
         private InputAction _attackAction;
         private InputAction _toggleBuildAction;
@@ -145,6 +149,8 @@ namespace NAV.Gameplay.Player
             _blockAction = playerInput.actions["Player/Block"];
             // Optional: an old actions asset without Crouch just has no crouching.
             _crouchAction = playerInput.actions.FindAction("Player/Crouch");
+            // Optional too (added 2026-12-11 for the Skills tab).
+            _toggleSkillsAction = playerInput.actions.FindAction("Player/ToggleSkills");
             _hotbarSlotAction = playerInput.actions["Player/HotbarSlot"];
 
             // The player's rebound keys (Settings window), now and whenever they change.
@@ -180,6 +186,11 @@ namespace NAV.Gameplay.Player
             if (_toggleCraftingAction != null)
             {
                 _toggleCraftingAction.performed += HandleToggleCraftingPerformed;
+            }
+
+            if (_toggleSkillsAction != null)
+            {
+                _toggleSkillsAction.performed += HandleToggleSkillsPerformed;
             }
 
             if (_pauseAction != null)
@@ -243,6 +254,11 @@ namespace NAV.Gameplay.Player
             if (_toggleCraftingAction != null)
             {
                 _toggleCraftingAction.performed -= HandleToggleCraftingPerformed;
+            }
+
+            if (_toggleSkillsAction != null)
+            {
+                _toggleSkillsAction.performed -= HandleToggleSkillsPerformed;
             }
 
             if (_pauseAction != null)
@@ -324,6 +340,11 @@ namespace NAV.Gameplay.Player
         private void HandleToggleCraftingPerformed(InputAction.CallbackContext context)
         {
             ToggleCraftingPerformed?.Invoke();
+        }
+
+        private void HandleToggleSkillsPerformed(InputAction.CallbackContext context)
+        {
+            ToggleSkillsPerformed?.Invoke();
         }
 
         private void HandlePausePerformed(InputAction.CallbackContext context)

@@ -96,6 +96,15 @@
                     "initialStateCheck": false
                 },
                 {
+                    "name": "ToggleSkills",
+                    "type": "Button",
+                    "id": "b7e1c2d3-5f60-4a71-9b82-c3d4e5f6a7b8",
+                    "expectedControlType": "Button",
+                    "processors": "",
+                    "interactions": "",
+                    "initialStateCheck": false
+                },
+                {
                     "name": "ToggleCrafting",
                     "type": "Button",
                     "id": "7c1d2e3f-4a5b-4c6d-8e7f-1a2b3c4d5e6f",
@@ -555,6 +564,17 @@
                     "processors": "",
                     "groups": "Gamepad",
                     "action": "ToggleInventory",
+                    "isComposite": false,
+                    "isPartOfComposite": false
+                },
+                {
+                    "name": "",
+                    "id": "c8f2d3e4-6071-4b82-8c93-d4e5f6a7b8c9",
+                    "path": "<Keyboard>/j",
+                    "interactions": "",
+                    "processors": "",
+                    "groups": "Keyboard&Mouse",
+                    "action": "ToggleSkills",
                     "isComposite": false,
                     "isPartOfComposite": false
                 },

@@ -78,6 +78,9 @@ namespace NAV.Presentation.Character
             }
 
             Current = appearance.Clone();
+            // The controller first: switching it rebinds the Animator, which puts every bone back to its bind-time
+            // offset - after that the body and its bone lengths (2026-12-06: the female kept the Bogatyr's shoulders).
+            ApplyMotion(appearance.Sex);
             Mesh body = _catalog.BodyFor(appearance.Sex);
             if (body != null && _body.sharedMesh != body)
             {
@@ -91,7 +94,6 @@ namespace NAV.Presentation.Character
                 _body.sharedMaterial = material;
             }
 
-            ApplyMotion(appearance.Sex);
             ApplySkin(_catalog.SkinColor(appearance.SkinToneIndex), appearance.Sex);
             Color hairColor = _catalog.HairColorAt(appearance.HairColorIndex);
             _hair = ReplacePart(_hair, _catalog.Find(_catalog.HairStyles, appearance.HairStyleId, appearance.Sex), hairColor);
@@ -113,9 +115,56 @@ namespace NAV.Presentation.Character
             RuntimeAnimatorController current = animator.runtimeAnimatorController;
             RuntimeAnimatorController male = female.runtimeAnimatorController;
             RuntimeAnimatorController wanted = sex == CharacterSex.Female ? female : male;
-            if ((current == male || current == female) && current != wanted)
+            Avatar avatar = _catalog.AvatarFor(sex);
+            bool switchController = (current == male || current == female) && current != wanted;
+            bool switchAvatar = (current == male || current == female) && avatar != null && animator.avatar != avatar;
+            if (!switchController && !switchAvatar)
+            {
+                return;
+            }
+
+            // Switching the controller or rebinding resets every parameter: a hero that already held a sword (body
+            // applied after the save's equipment) opened the hand round it (2026-12-06). The values are carried over.
+            AnimatorControllerParameter[] parameters = animator.isInitialized ? animator.parameters : new AnimatorControllerParameter[0];
+            var values = new float[parameters.Length];
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                values[i] = parameters[i].type switch
+                {
+                    AnimatorControllerParameterType.Bool => animator.GetBool(parameters[i].nameHash) ? 1f : 0f,
+                    AnimatorControllerParameterType.Int => animator.GetInteger(parameters[i].nameHash),
+                    AnimatorControllerParameterType.Float => animator.GetFloat(parameters[i].nameHash),
+                    _ => 0f,
+                };
+            }
+
+            if (switchController)
             {
                 animator.runtimeAnimatorController = wanted;
+            }
+
+            // Her own avatar: the humanoid Animator puts every bone at its avatar's offset each frame (her shoulders).
+            if (switchAvatar)
+            {
+                animator.avatar = avatar;
+                animator.Rebind();
+            }
+
+            // Both controllers share the player's parameters (the female one overrides clips only).
+            for (int i = 0; i < parameters.Length; i++)
+            {
+                switch (parameters[i].type)
+                {
+                    case AnimatorControllerParameterType.Bool:
+                        animator.SetBool(parameters[i].nameHash, values[i] > 0.5f);
+                        break;
+                    case AnimatorControllerParameterType.Int:
+                        animator.SetInteger(parameters[i].nameHash, (int)values[i]);
+                        break;
+                    case AnimatorControllerParameterType.Float:
+                        animator.SetFloat(parameters[i].nameHash, values[i]);
+                        break;
+                }
             }
         }
 

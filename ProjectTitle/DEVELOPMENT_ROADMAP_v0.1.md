@@ -145,32 +145,32 @@ player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the d
     weapon tags, no modifier pipeline** (`SKILLS_AND_PERKS_v0.1.md` §3)
 -   [ ] **`DamageType` (Slash/Pierce/Blunt)** in `WeaponDefinition`, default derived from `WeaponClass`; weapon tags derived from
     `AttackStyle`/`WeaponClass`/`IsRanged` (no new data field unless needed)
--   [ ] **Modifier pipeline - detailed plan in `MODIFIER_PIPELINE_PLAN_v0.1.md` (2026-12-06), steps P1-P6:** P1 core + tests, P2 `DamageType`/tags, P3 combat hooks (+ check `Range`),
+-   [x] **Modifier pipeline - detailed plan in `MODIFIER_PIPELINE_PLAN_v0.1.md` (2026-12-06), steps P1-P6 (all done 2026-12-11; jumping costs 6 stamina; dev console `stat`):** P1 core + tests, P2 `DamageType`/tags, P3 combat hooks (+ check `Range`),
     P4 movement/stamina/health hooks + food as a source + **stamina cost for jumping (decided: added, Valheim-like, data value)**, P5 gathering (fractional-hit accumulator) + bow, P6 `stat` console command + manual test plan. The game must behave exactly as before while no modifiers exist
 -   [ ] **Combat modifier pipeline** (prerequisite): damage and the other combat/movement numbers computed as
     (base + flat) x (1 + percent) from a list of modifiers, with scopes (stat id, weapon class/tag, damage type, tool type);
     hook points: `PlayerCombat` hit/incoming damage/stamina, `PlayerArchery`/`ArrowProjectile`, `PlayerMotor`/`PlayerMovementStats`, gathering
 -   [ ] **Perk content:** the 196 perks of `SKILLS_AND_PERKS_v0.1.md` §5 are a draft that must still be finalised (values, names, descriptions, icons, RU + EN)
--   [ ] `SkillDefinition` (id, name, icon, XP curve, base bonus per level, 7 perk stages) + `SkillPerk` (two options
+-   [x] (2026-12-11) `SkillDefinition` (id, name, icon, XP curve, base bonus per level, 7 perk stages) + `SkillPerk` (two options
     per stage; modifier data) ScriptableObjects
--   [ ] **XP curve (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7):** Valheim-like base x a per-segment "saw" (x0.55 after a perk, x1.0 middle, x1.7 before the next perk), normalised; data in `SkillDefinition` + per-skill growth-speed factor; death penalty never goes below the last perk level; starting numbers tuned in tests
--   [ ] **XP sources (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7.1):** 1 XP per weapon/pick/axe hit, +3 per kill, +5 per felled tree / mined node, parry 3, slow rates for run/jump/sneak/swim;
+-   [x] (2026-12-11, `SkillSettings`) **XP curve (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7):** Valheim-like base x a per-segment "saw" (x0.55 after a perk, x1.0 middle, x1.7 before the next perk), normalised; data in `SkillDefinition` + per-skill growth-speed factor; death penalty never goes below the last perk level; starting numbers tuned in tests
+-   [x] (2026-12-11, `SkillXpSources`; bow-miss XP and "sneak past an unaware creature" not yet) **XP sources (decided 2026-12-06, `SKILLS_AND_PERKS_v0.1.md` §7.1):** 1 XP per weapon/pick/axe hit, +3 per kill, +5 per felled tree / mined node, parry 3, slow rates for run/jump/sneak/swim;
     anti-farm: 25 XP cap per creature, soft cap 60 XP/min per skill (50% then 25%), dummy x0.3, jump interval + distance; numbers tuned in tests
--   [ ] Runtime skill state (level, XP, chosen perks) - serializable, no UI dependency
--   [ ] Skill growth hooks via events from existing systems: jump, run, melee/bow hits, block, mining, woodcutting, farming
--   [ ] Base bonus per level applied through the modifier pipeline
--   [ ] **Skills window = a second tab "Skills" in the inventory window** (tabs "Inventory" | "Skills", design agreed 2026-12-06,
+-   [x] (2026-12-11, `PlayerSkills`) Runtime skill state (level, XP, chosen perks) - serializable, no UI dependency
+-   [x] (2026-12-11, farming later) Skill growth hooks via events from existing systems: jump, run, melee/bow hits, block, mining, woodcutting, farming
+-   [x] (2026-12-11) Base bonus per level applied through the modifier pipeline
+-   [x] (2026-12-11; key **J**, not K - K is Crafting, developer chose J) **Skills window = a second tab "Skills" in the inventory window** (tabs "Inventory" | "Skills", design agreed 2026-12-06,
     `SKILLS_AND_PERKS_v0.1.md` §6): tab strip added to `InventoryUIController`'s window, separate `SkillsPanel` class; screen 1 = list
     of 14 skills (level, XP bar, (!) for an unspent choice), screen 2 = one skill with the 7-stage perk ladder (two cards per stage:
     locked / available / chosen); new key `K` (decided) opens the window on the Skills tab; tab disabled while a chest/gravestone is open
--   [ ] Perk choice: notification at a threshold + click a card -> confirmation ("cannot be changed") -> the choice applies modifiers
+-   [x] (2026-12-11) Perk choice: notification at a threshold + click a card -> confirmation ("cannot be changed") -> the choice applies modifiers
 -   [ ] **Skills tab and its toasts must follow the resolution-scaling rule** (Phase 16 "UI polish": adapt windows to resolutions) - design them with relative sizes from the start
--   [ ] HUD toasts: level-up, "new perk choice", "skills dropped a little" after death; RU + EN strings, placeholder sounds, icons
--   [ ] Save/load: skill levels, XP and chosen perks (closes the "Skill save" item in Phase 11); save version bump
--   [ ] First vertical cut: 2--3 skills (e.g. Woodcutting, Swords, Running) with all 7 stages, to prove the pipeline
+-   [x] (2026-12-11; sounds and icons still placeholders/none) HUD toasts: level-up, "new perk choice", "skills dropped a little" after death; RU + EN strings, placeholder sounds, icons
+-   [x] (2026-12-11, profile format 2) Save/load: skill levels, XP and chosen perks (closes the "Skill save" item in Phase 11); save version bump
+-   [x] (2026-12-11: Swords, Woodcutting, Run - perks chosen with the console `perk` until the Skills tab) First vertical cut: 2--3 skills (e.g. Woodcutting, Swords, Running) with all 7 stages, to prove the pipeline
     before authoring all ~154 perks
--   [ ] Content: all skills' perks, RU + EN localisation, icons
--   [ ] **Demo cap:** skill level cap is a data/demo-config value (20 in the demo, 100 in the full game); stages above the cap are shown locked ("???", "opens in the full game") - decided, see `SKILLS_AND_PERKS_v0.1.md` §6.5
+-   [~] (2026-12-11: all 14 skills, 196 perks as data from §5, RU + EN names and descriptions; 21 † perks wait for their mechanics; placeholder gold glyph icons 2026-12-11 - painted icons later) Content: all skills' perks, RU + EN localisation, icons
+-   [x] (2026-12-11: cap in DemoConfig, 20; stages above it say "opens in the full game") **Demo cap:** skill level cap is a data/demo-config value (20 in the demo, 100 in the full game); stages above the cap are shown locked ("???", "opens in the full game") - decided, see `SKILLS_AND_PERKS_v0.1.md` §6.5
 -   [ ] Full game later: perk reset/respec (store chosen perks in a form that allows it; design open)
 -   [ ] Multiplayer: skill state is per-player, host-authoritative (Phase 15)
 
@@ -248,7 +248,7 @@ player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the d
 -   [x] Player save (position/rotation, health, inventory contents)
 -   [x] Inventory save (part of Player save above - same JSON, same slot indices)
 -   [x] Equipment save (held main-hand item)
--   [ ] Skill save (no Skills system exists yet)
+-   [x] Skill save (2026-12-11 - PlayerSkills in the character profile)
 -   [x] World seed save (world is regenerated from the saved seed on load, not stored as terrain data - see PROJECT_STATE.md's "known limitation" note on generation-settings changes invalidating old saves)
 -   [x] World changes (gathered/depleted resource nodes saved as spawn-index ids - 2026-10-15; partly hit nodes, items lying on the ground and killed creatures are still not saved)
 -   [x] Building save (placed pieces only - position/rotation/definition; no structural/snap state beyond that)

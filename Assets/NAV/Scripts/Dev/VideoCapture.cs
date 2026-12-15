@@ -205,21 +205,10 @@ namespace NAV.Dev
                 view.Apply(look);
                 if (On("wide"))
                 {
-                    // Reconstruction of her first fit: the Bogatyr's joint offsets on her body (shoulders spread).
-                    var male = LoadAsset<GameObject>("Assets/NAV/Art/Models/Characters/Hero/Hero.fbx");
-                    var bones = new Dictionary<string, Transform>();
-                    foreach (Transform t in _motor.GetComponentsInChildren<Transform>(true))
-                    {
-                        bones[t.name] = t;
-                    }
-
-                    foreach (Transform t in male.GetComponentsInChildren<Transform>(true))
-                    {
-                        if (t.name.StartsWith("mixamorig:") && t.name != "mixamorig:Hips" && bones.TryGetValue(t.name, out Transform target))
-                        {
-                            target.localPosition = t.localPosition;
-                        }
-                    }
+                    // Reconstruction of her first fit: the Bogatyr's avatar (his bone offsets) on her body.
+                    var animator = _motor.GetComponentInChildren<Animator>();
+                    animator.avatar = catalog.AvatarFor(NAV.Core.Characters.CharacterSex.Male);
+                    animator.Rebind();
                 }
             }
 

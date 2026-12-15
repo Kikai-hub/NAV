@@ -120,6 +120,18 @@ namespace NAV.Gameplay.Items
             // (a copper axe fells a tree in fewer swings than a stone one).
             int hits = 1 + ExtraHitsFromTool(interactor);
 
+            // Gather-damage perks (Woodcutting, Mining, the axe's "forest blow"): the player's
+            // modifier pipeline turns the count into a possibly fractional one, the fraction is
+            // carried to later swings - the network still gets a whole number.
+            var stats = interactor != null ? interactor.GetComponent<NAV.Gameplay.Stats.PlayerStats>() : null;
+            if (stats != null && _definition.RequiredTool != ToolType.None)
+            {
+                var equipment = interactor.GetComponent<PlayerEquipment>();
+                ItemDefinition held = equipment != null ? equipment.MainHand : null;
+                var query = NAV.Gameplay.Stats.WeaponStats.QueryFor(held != null ? held.Weapon : null, _definition.RequiredTool, onResource: true);
+                hits = Mathf.Max(1, stats.GatherHits(_definition.RequiredTool, hits, query));
+            }
+
             // Online: the network decides (a shared count, felled once for everyone). Here the
             // hit only shows - the count drops as a guess, the authority's answer corrects it.
             if (Network != null && Network.InterceptGather(this, interactor, hits))

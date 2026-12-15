@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cbe2a9b4ce291884fb9aa2c78e514fe9, type: 3}
+  m_Name: Birch
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Trees.TreeSpeciesDefinition
+  _id: Birch
+  _displayName: Birch
+  _saplingItem: {fileID: 11400000, guid: d28770eab9a8cbd498f5b5ce5077f0c5, type: 2}
+  _maturePrefabs:
+  - {fileID: 2853830331436078175, guid: d6059cbdf4e5cd94095fac209d22a962, type: 3}
+  - {fileID: 3137309274800340295, guid: 47da67ea22c10a74e8662c4705052871, type: 3}
+  - {fileID: 1422625811682923130, guid: 6ac34138037ff9f438787dec23aad58a, type: 3}
+  _saplingPrefab: {fileID: 5094013075725826238, guid: 5f06c9b1d1915d1429afdc346a703568, type: 3}
+  _saplingScale: 0.12
+  _youngScale: 0.45
+  _daysToYoung: 5
+  _daysToMature: 10
+  _saplingDropChance: 0.5
+  _minTreeSpacing: 2.5
+  _maxSlopeDegrees: 30

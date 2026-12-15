@@ -115,6 +115,9 @@ namespace NAV.World.Biomes
         [Header("Identity")]
         [SerializeField] private string _displayName;
         [SerializeField] private TerrainLayer _terrainLayer;
+        [Tooltip("Other grounds of this biome, mixed with the main layer in soft patches tens of metres across (world noise, " +
+                 "TerrainTiles) - so the ground isn't one texture everywhere. Each extra layer costs terrain shading.")]
+        [SerializeField] private TerrainLayer[] _groundVariants = new TerrainLayer[0];
         [SerializeField] private bool _isWater;
         [Tooltip("Colour of this biome on the world map (and the generator's preview).")]
         [SerializeField] private Color _mapColor = new(0.5f, 0.6f, 0.4f, 1f);
@@ -160,6 +163,7 @@ namespace NAV.World.Biomes
 
         public string DisplayName => NAV.Core.Localization.Loc.T(_displayName);
         public TerrainLayer TerrainLayer => _terrainLayer;
+        public IReadOnlyList<TerrainLayer> GroundVariants => _groundVariants ?? System.Array.Empty<TerrainLayer>();
         public bool IsWater => _isWater;
         public Color MapColor => _mapColor;
         public float HeightVariation => _heightVariation;

@@ -254,6 +254,8 @@ namespace NAV.UI
 
                 return string.Join("\n", DevConsole.All.Select(c => $"{c.Usage}  -  {c.Help}"));
             });
+            StatConsoleCommands.Register(() => Player);
+            SkillConsoleCommands.Register(() => Player);
             DevConsole.Register("clear", "clear", "Clears the console.", _ =>
             {
                 _log.Clear();
@@ -488,7 +490,197 @@ namespace NAV.UI
 
                 return $"Snow cover {snow.Cover:F2}.";
             });
-            DevConsole.Register("seed", "seed", "The world's seed.", _ => $"Seed {SaveSystem.CurrentSeed}, world '{SaveSystem.CurrentWorldName}'.");
+            DevConsole.Register("npc", "npc [spawn <id>|home|work|hit <dmg>|revive]", "Village residents: lists them; spawns one in front of you; gives the nearest one the nearest bed as home / your spot as work; hurts or revives the nearest one.", args =>
+            {
+                var npcs = NAV.Gameplay.Npc.NpcManager.Instance;
+                if (npcs == null)
+                {
+                    return "No residents system in this world.";
+                }
+
+                if (Player == null)
+                {
+                    return "No player.";
+                }
+
+                string action = args.Length > 0 ? args[0].ToLowerInvariant() : string.Empty;
+                Vector3 here = Player.transform.position;
+                if (action == "spawn")
+                {
+                    string id = args.Length > 1 ? args[1] : (npcs.Definitions.Count > 0 && npcs.Definitions[0] != null ? npcs.Definitions[0].Id : string.Empty);
+                    var definition = npcs.DefinitionById(id);
+                    if (definition == null)
+                    {
+                        return "Definitions: " + string.Join(", ", npcs.Definitions.Where(d => d != null).Select(d => d.Id)) + ".";
+                    }
+
+                    npcs.Spawn(definition, here + Player.transform.forward * 2.5f, Player.transform.eulerAngles.y + 180f);
+                }
+                else if (action.Length > 0)
+                {
+                    var actor = npcs.Nearest(here);
+                    if (actor == null)
+                    {
+                        return "No residents.";
+                    }
+
+                    var brain = actor.GetComponent<NAV.Gameplay.Npc.NpcBrain>();
+                    switch (action)
+                    {
+                        case "home":
+                            var bed = NAV.Gameplay.Building.Bed.FindNear(here, 30f);
+                            if (bed == null)
+                            {
+                                return "No bed within 30 m.";
+                            }
+
+                            brain.HomePosition = bed.transform.position;
+                            break;
+                        case "work":
+                            brain.WorkPosition = here;
+                            break;
+                        case "hit":
+                            actor.TakeDamage(args.Length > 1 ? DevConsole.Float(args, 1, "the damage") : 30f);
+                            actor.ReactToHit((actor.transform.position - here).normalized);
+                            break;
+                        case "revive":
+                            if (!actor.Recover(actor.MaxHealth * 0.3f))
+                            {
+                                return $"{actor.name} is not down.";
+                            }
+
+                            break;
+                        default:
+                            return "Unknown: npc, npc spawn <id>, npc home, npc work, npc hit <dmg>, npc revive.";
+                    }
+                }
+
+                if (npcs.Residents.Count == 0)
+                {
+                    return "No residents.";
+                }
+
+                var lines = new List<string>();
+                foreach (var actor in npcs.Residents)
+                {
+                    if (actor == null)
+                    {
+                        continue;
+                    }
+
+                    var brain = actor.GetComponent<NAV.Gameplay.Npc.NpcBrain>();
+                    string down = actor.State == NAV.Gameplay.Npc.NpcLifeState.Downed ? $", {actor.BleedOutHoursLeft:F1} h to save" : "";
+                    lines.Add($"{actor.name}: {actor.State} {actor.CurrentHealth:F0}/{actor.MaxHealth:F0} hp{down}, {brain.State} ({brain.Activity}), " +
+                        $"{(brain.IsHomeless ? "homeless" : "has home")}, {(brain.WorkPosition.HasValue ? "has work" : "no work")}, " +
+                        $"{Vector3.Distance(here, actor.transform.position):F0} m{(actor.gameObject.activeSelf ? "" : ", away")}");
+                }
+
+                return string.Join("\n", lines);
+            });
+            DevConsole.Register("tree","tree [plant <species>|grow <days>]", "Planted trees: shows them, plants one in front of you (ignores the rules) or makes every planted tree this many growing days older.", args =>
+            {
+                var growth = NAV.World.Trees.TreeGrowthSystem.Instance;
+                if (growth == null)
+                {
+                    return "No tree growth in this world.";
+                }
+
+                string action = args.Length > 0 ? args[0].ToLowerInvariant() : string.Empty;
+                if (action == "plant")
+                {
+                    string id = args.Length > 1 ? args[1] : string.Empty;
+                    NAV.World.Trees.TreeSpeciesDefinition species = null;
+                    var names = new List<string>();
+                    foreach (var candidate in growth.Species)
+                    {
+                        if (candidate == null)
+                        {
+                            continue;
+                        }
+
+                        names.Add(candidate.Id);
+                        if (string.Equals(candidate.Id, id, StringComparison.OrdinalIgnoreCase))
+                        {
+                            species = candidate;
+                        }
+                    }
+
+                    if (species == null || Player == null)
+                    {
+                        return "Species: " + string.Join(", ", names) + ".";
+                    }
+
+                    var world = FindAnyObjectByType<NAV.World.Generation.WorldGenerator>();
+                    Vector3 spot = Player.transform.position + Player.transform.forward * 3f;
+                    if (world != null)
+                    {
+                        spot.y = world.GroundHeight(spot.x, spot.z);
+                    }
+
+                    growth.Plant(species, spot, UnityEngine.Random.Range(0f, 360f));
+                }
+                else if (action == "grow")
+                {
+                    growth.GrowAll(DevConsole.Float(args, 1, "the days"));
+                }
+                else if (action.Length > 0)
+                {
+                    return "Unknown: tree, tree plant <species>, tree grow <days>.";
+                }
+
+                return growth.Describe();
+            });
+            DevConsole.Register("village","village [found|level N|reset]", "The player's village: shows it, founds one around you (no seat needed, it starts dormant), sets its level (the fence moves) or removes it.", args =>
+            {
+                var village = NAV.Gameplay.Settlements.Settlement.Instance;
+                if (village == null)
+                {
+                    return "No village system in this world.";
+                }
+
+                string action = args.Length > 0 ? args[0].ToLowerInvariant() : string.Empty;
+                if (action == "found")
+                {
+                    if (Player == null)
+                    {
+                        return "No player.";
+                    }
+
+                    if (village.IsFounded)
+                    {
+                        return "The village is already founded - 'village reset' first.";
+                    }
+
+                    village.DebugFoundAt(Player.transform.position, Player.transform.eulerAngles.y);
+                }
+                else if (action == "level")
+                {
+                    if (!village.IsFounded)
+                    {
+                        return "No village yet.";
+                    }
+
+                    village.SetLevel(DevConsole.Int(args, 1, village.Level + 1));
+                }
+                else if (action == "reset")
+                {
+                    village.Abandon();
+                    return "The village is removed.";
+                }
+                else if (action.Length > 0)
+                {
+                    return "Unknown: village, village found, village level N, village reset.";
+                }
+
+                if (!village.IsFounded)
+                {
+                    return "No village yet: build the chief's seat in your house.";
+                }
+
+                string seat = village.IsDormant ? "dormant (no chief's seat)" : $"seat at {village.Seat.transform.position:F0}";
+                return $"Village level {village.Level}, radius {village.Radius:F0} m, centre {village.Centre:F0}, {seat}, fence {village.Fence.PostCount} parts / {village.Fence.GateCount} gates.";
+            });
+            DevConsole.Register("seed", "seed","The world's seed.", _ => $"Seed {SaveSystem.CurrentSeed}, world '{SaveSystem.CurrentWorldName}'.");
         }
 
         private ItemDefinition FindItem(string id)

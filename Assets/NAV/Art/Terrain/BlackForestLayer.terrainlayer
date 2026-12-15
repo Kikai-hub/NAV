@@ -7,17 +7,17 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: BlackForestLayer
-  m_DiffuseTexture: {fileID: 2800000, guid: 5edd0aaa57578b84da829c036eecf914, type: 3}
-  m_NormalMapTexture: {fileID: 0}
-  m_MaskMapTexture: {fileID: 0}
-  m_TileSize: {x: 4, y: 4}
+  m_DiffuseTexture: {fileID: 2800000, guid: 3d89d984bfa94a64d80a989e81b46d20, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 1892d72e573443d45b5aa931749a2da9, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: 797b4f0c965ea034dbac73de2f7a1b96, type: 3}
+  m_TileSize: {x: 3, y: 3}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0
   m_Smoothness: 0
   m_NormalScale: 1
   m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_DiffuseRemapMax: {x: 0.2, y: 0.21, z: 0.19, w: 1}
+  m_DiffuseRemapMax: {x: 1.25, y: 1.25, z: 1.25, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
   m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_SmoothnessSource: 1

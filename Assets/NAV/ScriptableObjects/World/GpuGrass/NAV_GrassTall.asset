@@ -12,9 +12,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8816f11f4540da64c95065a307d67cad, type: 3}
   m_Name: NAV_GrassTall
   m_EditorClassIdentifier: 
-  height: 0.55
-  heightRandom: 0.2
-  width: 0.03
+  height: 0.36
+  heightRandom: 0.12
+  width: 0.035
   widthRandom: 0.01
   tilt: 0.1
   tiltRandom: 0.4

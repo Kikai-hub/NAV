@@ -2835,6 +2835,1818 @@
         {
             "en": "{0} m",
             "ru": "{0} м"
+        },
+        {
+            "en": "New perk choice: {0}",
+            "ru": "Новый выбор баффа: {0}"
+        },
+        {
+            "en": "Your skills dropped a little.",
+            "ru": "Навыки немного снизились."
+        },
+        {
+            "en": "Swords",
+            "ru": "Мечи"
+        },
+        {
+            "en": "Woodcutting",
+            "ru": "Рубка дерева"
+        },
+        {
+            "en": "Run",
+            "ru": "Бег"
+        },
+        {
+            "en": "Grows with every sword hit on a living foe. More damage and less stamina with swords.",
+            "ru": "Растёт с каждым ударом мечом по живому врагу. Больше урона и меньше стамины с мечами."
+        },
+        {
+            "en": "Grows with every axe blow on a tree, and more for a felled one. Trees fall faster.",
+            "ru": "Растёт с каждым ударом топора по дереву, а за поваленное дерево больше. Деревья падают быстрее."
+        },
+        {
+            "en": "Grows while sprinting. Sprinting costs less stamina and gets faster.",
+            "ru": "Растёт, пока вы бежите. Бег тратит меньше стамины и становится быстрее."
+        },
+        {
+            "en": "Sharp Steel",
+            "ru": "Острая сталь"
+        },
+        {
+            "en": "+8% damage with swords.",
+            "ru": "+8% урона мечами."
+        },
+        {
+            "en": "Light Hand",
+            "ru": "Лёгкая рука"
+        },
+        {
+            "en": "-15% stamina per sword swing.",
+            "ru": "-15% стамины на удар мечом."
+        },
+        {
+            "en": "Long Lunge",
+            "ru": "Длинный выпад"
+        },
+        {
+            "en": "+0.2 m sword reach.",
+            "ru": "+0,2 м дальности удара мечом."
+        },
+        {
+            "en": "Keen Blade",
+            "ru": "Чуткий клинок"
+        },
+        {
+            "en": "+0.08 s parry window.",
+            "ru": "+0,08 с окна парирования."
+        },
+        {
+            "en": "Quick Blade",
+            "ru": "Быстрый клинок"
+        },
+        {
+            "en": "+8% attack speed with swords.",
+            "ru": "+8% скорости атаки мечами."
+        },
+        {
+            "en": "Bane of the Unclean",
+            "ru": "Против нечисти"
+        },
+        {
+            "en": "+10% damage against the unclean.",
+            "ru": "+10% урона по нечисти."
+        },
+        {
+            "en": "Cleaving Blow",
+            "ru": "Рубящий удар"
+        },
+        {
+            "en": "+10% slashing damage.",
+            "ru": "+10% рубящего урона."
+        },
+        {
+            "en": "Fighter's Stamina",
+            "ru": "Выносливость бойца"
+        },
+        {
+            "en": "+10 max stamina.",
+            "ru": "+10 к максимуму стамины."
+        },
+        {
+            "en": "Flurry",
+            "ru": "Серия"
+        },
+        {
+            "en": "The third blow of a combo deals +30% damage. (Not in the game yet.)",
+            "ru": "Третий удар серии наносит +30% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "Steel Stance",
+            "ru": "Стальная стойка"
+        },
+        {
+            "en": "+8% block strength.",
+            "ru": "+8% к силе блока."
+        },
+        {
+            "en": "Whirlwind",
+            "ru": "Вихрь"
+        },
+        {
+            "en": "+12% attack speed with swords.",
+            "ru": "+12% скорости атаки мечами."
+        },
+        {
+            "en": "Riposte",
+            "ru": "Ответный удар"
+        },
+        {
+            "en": "The blow after a parry deals +40% damage. (Not in the game yet.)",
+            "ru": "Удар после парирования наносит +40% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "Master of the Blade",
+            "ru": "Мастер клинка"
+        },
+        {
+            "en": "+15% damage with swords.",
+            "ru": "+15% урона мечами."
+        },
+        {
+            "en": "Master of Defence",
+            "ru": "Мастер обороны"
+        },
+        {
+            "en": "+3 armour, +0.1 s parry window.",
+            "ru": "+3 брони, +0,1 с окна парирования."
+        },
+        {
+            "en": "Woodcutter's Might",
+            "ru": "Мощь дровосека"
+        },
+        {
+            "en": "+8% damage with heavy weapons (two-handers and axes).",
+            "ru": "+8% урона тяжёлым оружием (двуручным и топорами)."
+        },
+        {
+            "en": "Cleaver",
+            "ru": "Рассекающий"
+        },
+        {
+            "en": "+8% slashing damage.",
+            "ru": "+8% рубящего урона."
+        },
+        {
+            "en": "True Axe",
+            "ru": "Меткий топор"
+        },
+        {
+            "en": "+10% axe damage to trees.",
+            "ru": "+10% урона топором по деревьям."
+        },
+        {
+            "en": "Forest Stamina",
+            "ru": "Лесная выносливость"
+        },
+        {
+            "en": "Easy Hand",
+            "ru": "Лёгкая рука"
+        },
+        {
+            "en": "-10% stamina for chopping.",
+            "ru": "-10% стамины на рубку."
+        },
+        {
+            "en": "Strong Back",
+            "ru": "Крепкая спина"
+        },
+        {
+            "en": "+10 max health.",
+            "ru": "+10 к максимуму здоровья."
+        },
+        {
+            "en": "Splitter",
+            "ru": "Раскол"
+        },
+        {
+            "en": "+8% two-handed damage.",
+            "ru": "+8% урона двуручным оружием."
+        },
+        {
+            "en": "Running Woodsman",
+            "ru": "Дровосек-бегун"
+        },
+        {
+            "en": "-8% sprint stamina.",
+            "ru": "-8% стамины на бег."
+        },
+        {
+            "en": "Mighty Swing",
+            "ru": "Могучий замах"
+        },
+        {
+            "en": "+15% axe damage to trees.",
+            "ru": "+15% урона топором по деревьям."
+        },
+        {
+            "en": "Cleaving Might",
+            "ru": "Рассекающая мощь"
+        },
+        {
+            "en": "Forest Giant",
+            "ru": "Лесной великан"
+        },
+        {
+            "en": "+15 max health.",
+            "ru": "+15 к максимуму здоровья."
+        },
+        {
+            "en": "Generous Felling",
+            "ru": "Щедрая рубка"
+        },
+        {
+            "en": "15% chance of extra wood from a trunk. (Not in the game yet.)",
+            "ru": "15% шанс лишнего дерева со ствола. (Пока нет в игре.)"
+        },
+        {
+            "en": "Master Woodcutter",
+            "ru": "Мастер лесоруба"
+        },
+        {
+            "en": "+20% axe damage to trees, +10% two-handed damage.",
+            "ru": "+20% урона топором по деревьям, +10% урона двуручным оружием."
+        },
+        {
+            "en": "Master of the Forest",
+            "ru": "Хозяин леса"
+        },
+        {
+            "en": "+20 max stamina, +10% slashing damage.",
+            "ru": "+20 к максимуму стамины, +10% рубящего урона."
+        },
+        {
+            "en": "Easy Stride",
+            "ru": "Лёгкий бег"
+        },
+        {
+            "en": "-12% sprint stamina.",
+            "ru": "-12% стамины на бег."
+        },
+        {
+            "en": "Light Feet",
+            "ru": "Лёгкие ноги"
+        },
+        {
+            "en": "-12% jump stamina.",
+            "ru": "-12% стамины на прыжок."
+        },
+        {
+            "en": "Quick Step",
+            "ru": "Быстрый шаг"
+        },
+        {
+            "en": "+4% sprint speed.",
+            "ru": "+4% скорости бега."
+        },
+        {
+            "en": "Second Wind",
+            "ru": "Бодрость"
+        },
+        {
+            "en": "+8% stamina regeneration.",
+            "ru": "+8% восстановления стамины."
+        },
+        {
+            "en": "Long Road",
+            "ru": "Дальний путь"
+        },
+        {
+            "en": "+15 max stamina.",
+            "ru": "+15 к максимуму стамины."
+        },
+        {
+            "en": "Hunter's Step",
+            "ru": "Охотничий шаг"
+        },
+        {
+            "en": "+10% crouched speed.",
+            "ru": "+10% скорости в приседе."
+        },
+        {
+            "en": "Swifter than Wind",
+            "ru": "Быстрее ветра"
+        },
+        {
+            "en": "+6% sprint speed.",
+            "ru": "+6% скорости бега."
+        },
+        {
+            "en": "Enduring Runner",
+            "ru": "Выносливый бегун"
+        },
+        {
+            "en": "Hunted",
+            "ru": "Гонимый"
+        },
+        {
+            "en": "Tireless",
+            "ru": "Неутомимый"
+        },
+        {
+            "en": "+12% stamina regeneration.",
+            "ru": "+12% восстановления стамины."
+        },
+        {
+            "en": "Dash",
+            "ru": "Рывок"
+        },
+        {
+            "en": "+8% sprint speed.",
+            "ru": "+8% скорости бега."
+        },
+        {
+            "en": "Light Strike",
+            "ru": "Лёгкая атака"
+        },
+        {
+            "en": "-8% stamina for every attack.",
+            "ru": "-8% стамины на любую атаку."
+        },
+        {
+            "en": "Master Runner",
+            "ru": "Мастер бега"
+        },
+        {
+            "en": "+10% sprint speed, -15% sprint stamina.",
+            "ru": "+10% скорости бега, -15% стамины на бег."
+        },
+        {
+            "en": "Untiring",
+            "ru": "Бегун без устали"
+        },
+        {
+            "en": "+25 max stamina, +15% stamina regeneration.",
+            "ru": "+25 к максимуму стамины, +15% восстановления стамины."
+        },
+        {
+            "en": "Skills",
+            "ru": "Навыки"
+        },
+        {
+            "en": "Lv {0}",
+            "ru": "Ур. {0}"
+        },
+        {
+            "en": "Lv {0} (demo max)",
+            "ru": "Ур. {0} (максимум в демо)"
+        },
+        {
+            "en": "Bonus now:",
+            "ru": "Бонус сейчас:"
+        },
+        {
+            "en": "chosen",
+            "ru": "выбрано"
+        },
+        {
+            "en": "choose one",
+            "ru": "выберите один"
+        },
+        {
+            "en": "opens in the full game",
+            "ru": "откроется в полной версии игры"
+        },
+        {
+            "en": "opens at level {0}",
+            "ru": "откроется на {0} уровне"
+        },
+        {
+            "en": "Level {0}",
+            "ru": "Уровень {0}"
+        },
+        {
+            "en": "Choose \"{0}\"?\nThe choice can't be changed.",
+            "ru": "Выбрать «{0}»?\nВыбор нельзя изменить."
+        },
+        {
+            "en": "Choose",
+            "ru": "Выбрать"
+        },
+        {
+            "en": "This perk needs something not in the game yet.",
+            "ru": "Для этого баффа нужно то, чего пока нет в игре."
+        },
+        {
+            "en": "No bonus yet - use the skill to grow it.",
+            "ru": "Бонуса пока нет - используйте навык, чтобы он рос."
+        },
+        {
+            "en": "Mastered.",
+            "ru": "Навык освоен полностью."
+        },
+        {
+            "en": "The most the demo allows.",
+            "ru": "Это максимум в демо."
+        },
+        {
+            "en": "Experience {0:0} / {1:0}",
+            "ru": "Опыт {0:0} / {1:0}"
+        },
+        {
+            "en": "Weapons",
+            "ru": "Оружие"
+        },
+        {
+            "en": "Defence and gathering",
+            "ru": "Защита и добыча"
+        },
+        {
+            "en": "Movement",
+            "ru": "Движение"
+        },
+        {
+            "en": "Skills are not available.",
+            "ru": "Навыки недоступны."
+        },
+        {
+            "en": "damage",
+            "ru": "урона"
+        },
+        {
+            "en": "attack speed",
+            "ru": "скорости атаки"
+        },
+        {
+            "en": "attack stamina",
+            "ru": "стамины на удар"
+        },
+        {
+            "en": "reach",
+            "ru": "дальности удара"
+        },
+        {
+            "en": "block strength",
+            "ru": "к силе блока"
+        },
+        {
+            "en": "block stamina",
+            "ru": "стамины на блок"
+        },
+        {
+            "en": "parry window",
+            "ru": "окна парирования"
+        },
+        {
+            "en": "max health",
+            "ru": "к максимуму здоровья"
+        },
+        {
+            "en": "max stamina",
+            "ru": "к максимуму стамины"
+        },
+        {
+            "en": "stamina regeneration",
+            "ru": "восстановления стамины"
+        },
+        {
+            "en": "sprint speed",
+            "ru": "скорости бега"
+        },
+        {
+            "en": "sprint stamina",
+            "ru": "стамины на бег"
+        },
+        {
+            "en": "jump height",
+            "ru": "высоты прыжка"
+        },
+        {
+            "en": "jump stamina",
+            "ru": "стамины на прыжок"
+        },
+        {
+            "en": "crouched speed",
+            "ru": "скорости в приседе"
+        },
+        {
+            "en": "how far creatures notice you",
+            "ru": "дальности, с которой вас замечают"
+        },
+        {
+            "en": "swim speed",
+            "ru": "скорости плавания"
+        },
+        {
+            "en": "swim stamina",
+            "ru": "стамины на плавание"
+        },
+        {
+            "en": "gathering power",
+            "ru": "силы удара по дереву и камню"
+        },
+        {
+            "en": "bow draw time",
+            "ru": "времени натяжения лука"
+        },
+        {
+            "en": "arrow speed",
+            "ru": "скорости стрелы"
+        },
+        {
+            "en": "tools",
+            "ru": "инструменты"
+        },
+        {
+            "en": "knives",
+            "ru": "ножи"
+        },
+        {
+            "en": "greatswords",
+            "ru": "двуручные мечи"
+        },
+        {
+            "en": "axes",
+            "ru": "топоры"
+        },
+        {
+            "en": "battle axes",
+            "ru": "боевые топоры"
+        },
+        {
+            "en": "maces",
+            "ru": "булавы"
+        },
+        {
+            "en": "warhammers",
+            "ru": "боевые молоты"
+        },
+        {
+            "en": "spears",
+            "ru": "копья"
+        },
+        {
+            "en": "shields",
+            "ru": "щиты"
+        },
+        {
+            "en": "bows",
+            "ru": "луки"
+        },
+        {
+            "en": "two-handed",
+            "ru": "двуручное"
+        },
+        {
+            "en": "one-handed",
+            "ru": "одноручное"
+        },
+        {
+            "en": "polearms",
+            "ru": "древковое"
+        },
+        {
+            "en": "ranged",
+            "ru": "дальнобойное"
+        },
+        {
+            "en": "axe on trees",
+            "ru": "топор по деревьям"
+        },
+        {
+            "en": "pickaxe on rock",
+            "ru": "кирка по камню"
+        },
+        {
+            "en": "slashing",
+            "ru": "рубящий"
+        },
+        {
+            "en": "piercing",
+            "ru": "колющий"
+        },
+        {
+            "en": "crushing",
+            "ru": "дробящий"
+        },
+        {
+            "en": "against the unclean",
+            "ru": "против нечисти"
+        },
+        {
+            "en": "Clubs",
+            "ru": "Дубины"
+        },
+        {
+            "en": "Unarmed",
+            "ru": "Кулаки"
+        },
+        {
+            "en": "Blocking",
+            "ru": "Блок"
+        },
+        {
+            "en": "Mining",
+            "ru": "Добыча"
+        },
+        {
+            "en": "Sneak",
+            "ru": "Скрытность"
+        },
+        {
+            "en": "Swim",
+            "ru": "Плавание"
+        },
+        {
+            "en": "Grows with every knife hit on a living foe. More damage and less stamina with knives.",
+            "ru": "Растёт с каждым ударом ножом по живому врагу. Больше урона и меньше стамины с ножами."
+        },
+        {
+            "en": "Grows with every hit of a mace or a hammer on a living foe. More damage and less stamina with them.",
+            "ru": "Растёт с каждым ударом булавой или молотом по живому врагу. Больше урона и меньше стамины с ними."
+        },
+        {
+            "en": "Grows with every spear thrust into a living foe. More damage and less stamina with spears.",
+            "ru": "Растёт с каждым уколом копья в живого врага. Больше урона и меньше стамины с копьями."
+        },
+        {
+            "en": "Grows with every axe blow on a living foe (trees count for Woodcutting). More damage and less stamina with axes.",
+            "ru": "Растёт с каждым ударом топора по живому врагу (деревья идут в Рубку дерева). Больше урона и меньше стамины с топорами."
+        },
+        {
+            "en": "Grows with every arrow that hits a living foe. Arrows hit harder and the bow draws faster.",
+            "ru": "Растёт с каждой стрелой, попавшей в живого врага. Стрелы бьют сильнее, лук натягивается быстрее."
+        },
+        {
+            "en": "Grows with every punch that lands on a living foe. Harder fists for less stamina.",
+            "ru": "Растёт с каждым ударом кулаком по живому врагу. Кулаки бьют сильнее и тратят меньше стамины."
+        },
+        {
+            "en": "Grows with every blow you block or parry. A stronger block for less stamina.",
+            "ru": "Растёт с каждым отбитым или парированным ударом. Блок крепче и тратит меньше стамины."
+        },
+        {
+            "en": "Grows with every pickaxe blow on rock and ore, and more for a node mined out. Rock breaks faster.",
+            "ru": "Растёт с каждым ударом кирки по камню и руде, а за добытую жилу больше. Камень поддаётся быстрее."
+        },
+        {
+            "en": "Grows with jumps (not on the spot). Higher jumps for less stamina.",
+            "ru": "Растёт от прыжков (не на месте). Прыжок выше и тратит меньше стамины."
+        },
+        {
+            "en": "Grows while you move crouched. Creatures notice you closer, and you creep faster.",
+            "ru": "Растёт, пока вы двигаетесь в приседе. Существа замечают вас ближе, а крадётесь вы быстрее."
+        },
+        {
+            "en": "Grows while you swim in deep water. Swimming costs less stamina and gets faster.",
+            "ru": "Растёт, пока вы плывёте на глубине. Плавание тратит меньше стамины и становится быстрее."
+        },
+        {
+            "en": "Sharp Sting",
+            "ru": "Острое жало"
+        },
+        {
+            "en": "+8% damage with knives.",
+            "ru": "+8% урона ножами."
+        },
+        {
+            "en": "Soft Tread",
+            "ru": "Лёгкая поступь"
+        },
+        {
+            "en": "Strike from the Shadow",
+            "ru": "Удар из тени"
+        },
+        {
+            "en": "+30% damage to a target that hasn't noticed you. (Not in the game yet.)",
+            "ru": "+30% урона по цели, не заметившей вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "Thrifty Stab",
+            "ru": "Экономный удар"
+        },
+        {
+            "en": "-10% stamina per knife strike.",
+            "ru": "-10% стамины на удар ножом."
+        },
+        {
+            "en": "Piercer",
+            "ru": "Колющий"
+        },
+        {
+            "en": "+10% piercing damage.",
+            "ru": "+10% колющего урона."
+        },
+        {
+            "en": "Quick Hands",
+            "ru": "Быстрые руки"
+        },
+        {
+            "en": "+8% attack speed with knives.",
+            "ru": "+8% скорости атаки ножами."
+        },
+        {
+            "en": "Steady Hand",
+            "ru": "Рука не дрогнет"
+        },
+        {
+            "en": "+0.15 m knife reach.",
+            "ru": "+0,15 м дальности удара ножом."
+        },
+        {
+            "en": "Finishing Blow",
+            "ru": "Добивание"
+        },
+        {
+            "en": "+15% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+15% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "Shadow",
+            "ru": "Тень"
+        },
+        {
+            "en": "Creatures notice you 10% closer.",
+            "ru": "Существа замечают вас на 10% ближе."
+        },
+        {
+            "en": "Whirl of Blades",
+            "ru": "Вихрь ножей"
+        },
+        {
+            "en": "+12% attack speed with knives.",
+            "ru": "+12% скорости атаки ножами."
+        },
+        {
+            "en": "Hardy",
+            "ru": "Живучий"
+        },
+        {
+            "en": "Master of the Knife",
+            "ru": "Мастер ножа"
+        },
+        {
+            "en": "+15% damage with knives.",
+            "ru": "+15% урона ножами."
+        },
+        {
+            "en": "Ghost",
+            "ru": "Призрак"
+        },
+        {
+            "en": "Creatures notice you 15% closer, -10% sprint stamina.",
+            "ru": "Существа замечают вас на 15% ближе, -10% стамины на бег."
+        },
+        {
+            "en": "Heavy Hand",
+            "ru": "Тяжёлая рука"
+        },
+        {
+            "en": "+8% damage with maces and hammers.",
+            "ru": "+8% урона булавами и молотами."
+        },
+        {
+            "en": "Hard Head",
+            "ru": "Крепкая голова"
+        },
+        {
+            "en": "Crusher",
+            "ru": "Дробящий"
+        },
+        {
+            "en": "+8% crushing damage.",
+            "ru": "+8% дробящего урона."
+        },
+        {
+            "en": "Less Weary",
+            "ru": "Меньше усталости"
+        },
+        {
+            "en": "-10% stamina per mace or hammer swing.",
+            "ru": "-10% стамины на удар булавой или молотом."
+        },
+        {
+            "en": "Stunning Blow",
+            "ru": "Оглушающий удар"
+        },
+        {
+            "en": "+15% chance to stun. (Not in the game yet.)",
+            "ru": "+15% шанс оглушить. (Пока нет в игре.)"
+        },
+        {
+            "en": "Wide Swing",
+            "ru": "Размах"
+        },
+        {
+            "en": "+0.2 m mace and hammer reach.",
+            "ru": "+0,2 м дальности удара булавой и молотом."
+        },
+        {
+            "en": "Thick Hide",
+            "ru": "Толстая шкура"
+        },
+        {
+            "en": "+2 armour.",
+            "ru": "+2 брони."
+        },
+        {
+            "en": "Heavy Tread",
+            "ru": "Тяжёлая поступь"
+        },
+        {
+            "en": "Stone Brow",
+            "ru": "Каменный лоб"
+        },
+        {
+            "en": "Quick Swing",
+            "ru": "Быстрый замах"
+        },
+        {
+            "en": "+10% attack speed with maces and hammers.",
+            "ru": "+10% скорости атаки булавами и молотами."
+        },
+        {
+            "en": "Breaker",
+            "ru": "Разрушитель"
+        },
+        {
+            "en": "+12% crushing damage.",
+            "ru": "+12% дробящего урона."
+        },
+        {
+            "en": "Master of the Club",
+            "ru": "Мастер дубины"
+        },
+        {
+            "en": "+15% damage with maces and hammers.",
+            "ru": "+15% урона булавами и молотами."
+        },
+        {
+            "en": "Unbreakable",
+            "ru": "Несокрушимый"
+        },
+        {
+            "en": "+20 max health, +3 armour.",
+            "ru": "+20 к максимуму здоровья, +3 брони."
+        },
+        {
+            "en": "Sharp Point",
+            "ru": "Острый наконечник"
+        },
+        {
+            "en": "+8% damage with spears.",
+            "ru": "+8% урона копьями."
+        },
+        {
+            "en": "Long Shaft",
+            "ru": "Длинное древко"
+        },
+        {
+            "en": "+0.3 m spear reach.",
+            "ru": "+0,3 м дальности удара копьём."
+        },
+        {
+            "en": "+8% piercing damage.",
+            "ru": "+8% колющего урона."
+        },
+        {
+            "en": "Light Thrust",
+            "ru": "Лёгкий укол"
+        },
+        {
+            "en": "-10% stamina per spear thrust.",
+            "ru": "-10% стамины на укол копьём."
+        },
+        {
+            "en": "Quick Lunge",
+            "ru": "Быстрый выпад"
+        },
+        {
+            "en": "+8% attack speed with spears.",
+            "ru": "+8% скорости атаки копьями."
+        },
+        {
+            "en": "Braced",
+            "ru": "Упор"
+        },
+        {
+            "en": "+6% block strength with a spear.",
+            "ru": "+6% к силе блока с копьём."
+        },
+        {
+            "en": "Hunter's Stride",
+            "ru": "Охотничий шаг"
+        },
+        {
+            "en": "+5% sprint speed.",
+            "ru": "+5% скорости бега."
+        },
+        {
+            "en": "Armour Piercer",
+            "ru": "Пробивающий"
+        },
+        {
+            "en": "A thrust ignores 10% of the target's armour. (Not in the game yet.)",
+            "ru": "Укол пробивает 10% брони цели. (Пока нет в игре.)"
+        },
+        {
+            "en": "Spear Guard",
+            "ru": "Оборона копьём"
+        },
+        {
+            "en": "+0.1 s parry window.",
+            "ru": "+0,1 с окна парирования."
+        },
+        {
+            "en": "Flurry of Thrusts",
+            "ru": "Серия уколов"
+        },
+        {
+            "en": "+12% attack speed with spears.",
+            "ru": "+12% скорости атаки копьями."
+        },
+        {
+            "en": "Hunter's Stamina",
+            "ru": "Выносливость охотника"
+        },
+        {
+            "en": "Master of the Spear",
+            "ru": "Мастер копья"
+        },
+        {
+            "en": "+15% damage with spears.",
+            "ru": "+15% урона копьями."
+        },
+        {
+            "en": "Warden",
+            "ru": "Страж"
+        },
+        {
+            "en": "+3 armour, +0.2 m spear reach.",
+            "ru": "+3 брони, +0,2 м дальности удара копьём."
+        },
+        {
+            "en": "Heavy Axe",
+            "ru": "Тяжёлый топор"
+        },
+        {
+            "en": "+8% damage with axes.",
+            "ru": "+8% урона топорами."
+        },
+        {
+            "en": "Forest Blow",
+            "ru": "Лесной удар"
+        },
+        {
+            "en": "+12% axe damage to trees.",
+            "ru": "+12% урона топором по деревьям."
+        },
+        {
+            "en": "True Swing",
+            "ru": "Меткий замах"
+        },
+        {
+            "en": "-10% stamina per axe swing.",
+            "ru": "-10% стамины на удар топором."
+        },
+        {
+            "en": "+8% attack speed with axes.",
+            "ru": "+8% скорости атаки топорами."
+        },
+        {
+            "en": "Strong Shoulders",
+            "ru": "Крепкие плечи"
+        },
+        {
+            "en": "Sweeping Cut",
+            "ru": "Рассекающий удар"
+        },
+        {
+            "en": "+0.2 m axe reach.",
+            "ru": "+0,2 м дальности удара топором."
+        },
+        {
+            "en": "Axe and Shield",
+            "ru": "Топор-щит"
+        },
+        {
+            "en": "+6% block strength with an axe.",
+            "ru": "+6% к силе блока с топором."
+        },
+        {
+            "en": "Woodsman Warrior",
+            "ru": "Дровосек-воин"
+        },
+        {
+            "en": "+12% attack speed with axes.",
+            "ru": "+12% скорости атаки топорами."
+        },
+        {
+            "en": "Hewer's Stamina",
+            "ru": "Выносливость рубаки"
+        },
+        {
+            "en": "Master of the Axe",
+            "ru": "Мастер топора"
+        },
+        {
+            "en": "+15% damage with axes.",
+            "ru": "+15% урона топорами."
+        },
+        {
+            "en": "Terror of the Unclean",
+            "ru": "Гроза нечисти"
+        },
+        {
+            "en": "+20% damage against the unclean.",
+            "ru": "+20% урона по нечисти."
+        },
+        {
+            "en": "Stiff Bow",
+            "ru": "Тугой лук"
+        },
+        {
+            "en": "+8% damage with bows.",
+            "ru": "+8% урона луками."
+        },
+        {
+            "en": "Quick String",
+            "ru": "Быстрая тетива"
+        },
+        {
+            "en": "-12% bow draw time.",
+            "ru": "-12% времени натяжения лука."
+        },
+        {
+            "en": "Swift Arrow",
+            "ru": "Быстрая стрела"
+        },
+        {
+            "en": "+8% arrow speed.",
+            "ru": "+8% скорости стрелы."
+        },
+        {
+            "en": "Thrifty Shot",
+            "ru": "Экономный выстрел"
+        },
+        {
+            "en": "-10% stamina per shot.",
+            "ru": "-10% стамины на выстрел."
+        },
+        {
+            "en": "Thrifty Hunter",
+            "ru": "Бережливый охотник"
+        },
+        {
+            "en": "10% chance not to use up an arrow. (Not in the game yet.)",
+            "ru": "10% шанс не потратить стрелу. (Пока нет в игре.)"
+        },
+        {
+            "en": "Keen Eye",
+            "ru": "Меткий глаз"
+        },
+        {
+            "en": "+12% arrow speed.",
+            "ru": "+12% скорости стрелы."
+        },
+        {
+            "en": "Rapid Archer",
+            "ru": "Скорострел"
+        },
+        {
+            "en": "-15% bow draw time.",
+            "ru": "-15% времени натяжения лука."
+        },
+        {
+            "en": "Stalking Archer",
+            "ru": "Стрелок-скрытник"
+        },
+        {
+            "en": "Master of the Bow",
+            "ru": "Мастер лука"
+        },
+        {
+            "en": "+15% damage with bows.",
+            "ru": "+15% урона луками."
+        },
+        {
+            "en": "Hunter",
+            "ru": "Охотник"
+        },
+        {
+            "en": "20% chance not to use up an arrow. (Not in the game yet.)",
+            "ru": "20% шанс не потратить стрелу. (Пока нет в игре.)"
+        },
+        {
+            "en": "Hard Fist",
+            "ru": "Крепкий кулак"
+        },
+        {
+            "en": "+10% damage with fists.",
+            "ru": "+10% урона кулаками."
+        },
+        {
+            "en": "Fighter's Breath",
+            "ru": "Дыхание бойца"
+        },
+        {
+            "en": "-15% stamina per punch.",
+            "ru": "-15% стамины на удар кулаком."
+        },
+        {
+            "en": "+8% attack speed with fists.",
+            "ru": "+8% скорости атаки кулаками."
+        },
+        {
+            "en": "Stone Fists",
+            "ru": "Каменные кулаки"
+        },
+        {
+            "en": "+2 armour while fighting bare-handed.",
+            "ru": "+2 брони, пока вы деретесь без оружия."
+        },
+        {
+            "en": "Sturdy",
+            "ru": "Крепкий"
+        },
+        {
+            "en": "Gut Punch",
+            "ru": "Поддых"
+        },
+        {
+            "en": "+12% attack speed with fists.",
+            "ru": "+12% скорости атаки кулаками."
+        },
+        {
+            "en": "Bare-handed Guard",
+            "ru": "Неуклюжий враг"
+        },
+        {
+            "en": "+6% block strength without a weapon.",
+            "ru": "+6% к силе блока без оружия."
+        },
+        {
+            "en": "Iron Will",
+            "ru": "Железная воля"
+        },
+        {
+            "en": "Heavy Fist",
+            "ru": "Тяжёлый кулак"
+        },
+        {
+            "en": "+12% damage with fists.",
+            "ru": "+12% урона кулаками."
+        },
+        {
+            "en": "Master of the Fist",
+            "ru": "Мастер кулака"
+        },
+        {
+            "en": "+20% damage with fists.",
+            "ru": "+20% урона кулаками."
+        },
+        {
+            "en": "Bogatyr",
+            "ru": "Богатырь"
+        },
+        {
+            "en": "+20 max health, +15 max stamina.",
+            "ru": "+20 к максимуму здоровья, +15 к максимуму стамины."
+        },
+        {
+            "en": "Firm Block",
+            "ru": "Крепкий блок"
+        },
+        {
+            "en": "Thrifty Block",
+            "ru": "Экономный блок"
+        },
+        {
+            "en": "-15% stamina per blocked blow.",
+            "ru": "-15% стамины на отбитый удар."
+        },
+        {
+            "en": "Keen Shield",
+            "ru": "Чуткий щит"
+        },
+        {
+            "en": "Steadfast",
+            "ru": "Стойкий"
+        },
+        {
+            "en": "Iron Shield",
+            "ru": "Железный щит"
+        },
+        {
+            "en": "Spare Your Strength",
+            "ru": "Не тратить силы"
+        },
+        {
+            "en": "Tempered",
+            "ru": "Закалка"
+        },
+        {
+            "en": "Master of the Parry",
+            "ru": "Мастер парирования"
+        },
+        {
+            "en": "+0.12 s parry window.",
+            "ru": "+0,12 с окна парирования."
+        },
+        {
+            "en": "Shield Riposte",
+            "ru": "Ответ щитом"
+        },
+        {
+            "en": "The blow after a parry deals +30% damage. (Not in the game yet.)",
+            "ru": "Удар после парирования наносит +30% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "Unbreakable Shield",
+            "ru": "Несокрушимый щит"
+        },
+        {
+            "en": "+10% block strength.",
+            "ru": "+10% к силе блока."
+        },
+        {
+            "en": "Heavy Armour",
+            "ru": "Тяжёлая броня"
+        },
+        {
+            "en": "+4 armour.",
+            "ru": "+4 брони."
+        },
+        {
+            "en": "Master of the Block",
+            "ru": "Мастер блока"
+        },
+        {
+            "en": "+12% block strength, -20% stamina per blocked blow.",
+            "ru": "+12% к силе блока, -20% стамины на отбитый удар."
+        },
+        {
+            "en": "Bastion",
+            "ru": "Бастион"
+        },
+        {
+            "en": "+5 armour, +15 max health.",
+            "ru": "+5 брони, +15 к максимуму здоровья."
+        },
+        {
+            "en": "Strong Pickaxe",
+            "ru": "Крепкая кирка"
+        },
+        {
+            "en": "+12% pickaxe damage to rock.",
+            "ru": "+12% урона киркой по камню."
+        },
+        {
+            "en": "+6% piercing damage.",
+            "ru": "+6% колющего урона."
+        },
+        {
+            "en": "Thrifty Swing",
+            "ru": "Экономный замах"
+        },
+        {
+            "en": "-10% stamina for mining.",
+            "ru": "-10% стамины на добычу."
+        },
+        {
+            "en": "Miner's Stamina",
+            "ru": "Шахтёрская выносливость"
+        },
+        {
+            "en": "Heavy Hammer",
+            "ru": "Тяжёлый молот"
+        },
+        {
+            "en": "+6% crushing damage.",
+            "ru": "+6% дробящего урона."
+        },
+        {
+            "en": "Tough Skin",
+            "ru": "Крепкая кожа"
+        },
+        {
+            "en": "Rich Vein",
+            "ru": "Богатая жила"
+        },
+        {
+            "en": "10% chance of a double yield. (Not in the game yet.)",
+            "ru": "10% шанс двойной добычи. (Пока нет в игре.)"
+        },
+        {
+            "en": "Strong Arms",
+            "ru": "Сильные руки"
+        },
+        {
+            "en": "Precise Blow",
+            "ru": "Меткий удар"
+        },
+        {
+            "en": "+15% pickaxe damage to rock.",
+            "ru": "+15% урона киркой по камню."
+        },
+        {
+            "en": "Miner's Grip",
+            "ru": "Шахтёрская хватка"
+        },
+        {
+            "en": "+6% block strength.",
+            "ru": "+6% к силе блока."
+        },
+        {
+            "en": "Enduring Miner",
+            "ru": "Выносливый рудокоп"
+        },
+        {
+            "en": "Solid",
+            "ru": "Прочный"
+        },
+        {
+            "en": "+3 armour.",
+            "ru": "+3 брони."
+        },
+        {
+            "en": "Master Miner",
+            "ru": "Мастер-рудокоп"
+        },
+        {
+            "en": "+20% pickaxe damage to rock.",
+            "ru": "+20% урона киркой по камню."
+        },
+        {
+            "en": "Veins of the Earth",
+            "ru": "Жилы земли"
+        },
+        {
+            "en": "20% chance of a double yield. (Not in the game yet.)",
+            "ru": "20% шанс двойной добычи. (Пока нет в игре.)"
+        },
+        {
+            "en": "Light Jump",
+            "ru": "Лёгкий прыжок"
+        },
+        {
+            "en": "-15% jump stamina.",
+            "ru": "-15% стамины на прыжок."
+        },
+        {
+            "en": "High Jump",
+            "ru": "Высокий прыжок"
+        },
+        {
+            "en": "+12% jump height.",
+            "ru": "+12% высоты прыжка."
+        },
+        {
+            "en": "Soft Landing",
+            "ru": "Мягкое приземление"
+        },
+        {
+            "en": "-15% fall damage. (Not in the game yet.)",
+            "ru": "-15% урона от падения. (Пока нет в игре.)"
+        },
+        {
+            "en": "+6% stamina regeneration.",
+            "ru": "+6% восстановления стамины."
+        },
+        {
+            "en": "Nimble",
+            "ru": "Ловкач"
+        },
+        {
+            "en": "+4% attack speed with every weapon.",
+            "ru": "+4% скорости атаки любым оружием."
+        },
+        {
+            "en": "Higher Jump",
+            "ru": "Выше прыжок"
+        },
+        {
+            "en": "Strong Legs",
+            "ru": "Крепкие ноги"
+        },
+        {
+            "en": "Landing",
+            "ru": "Приземление"
+        },
+        {
+            "en": "-30% fall damage. (Not in the game yet.)",
+            "ru": "-30% урона от падения. (Пока нет в игре.)"
+        },
+        {
+            "en": "Supple",
+            "ru": "Гибкость"
+        },
+        {
+            "en": "Brisk",
+            "ru": "Резвость"
+        },
+        {
+            "en": "Master of the Jump",
+            "ru": "Мастер прыжка"
+        },
+        {
+            "en": "+20% jump height, -20% jump stamina.",
+            "ru": "+20% высоты прыжка, -20% стамины на прыжок."
+        },
+        {
+            "en": "Master of Nimbleness",
+            "ru": "Ловкач-мастер"
+        },
+        {
+            "en": "+6% attack speed, +15 max stamina.",
+            "ru": "+6% скорости атаки, +15 к максимуму стамины."
+        },
+        {
+            "en": "Quiet Step",
+            "ru": "Тихий шаг"
+        },
+        {
+            "en": "Quick Crouch",
+            "ru": "Быстрый присед"
+        },
+        {
+            "en": "+15% crouched speed.",
+            "ru": "+15% скорости в приседе."
+        },
+        {
+            "en": "From the Shadow",
+            "ru": "Из тени"
+        },
+        {
+            "en": "+20% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+20% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "-6% sprint stamina.",
+            "ru": "-6% стамины на бег."
+        },
+        {
+            "en": "Unseen",
+            "ru": "Незаметный"
+        },
+        {
+            "en": "Creatures notice you 12% closer.",
+            "ru": "Существа замечают вас на 12% ближе."
+        },
+        {
+            "en": "Hunter's Breath",
+            "ru": "Дыхание охотника"
+        },
+        {
+            "en": "Hunter's Cunning",
+            "ru": "Охотничья хитрость"
+        },
+        {
+            "en": "+8% damage with knives and bows.",
+            "ru": "+8% урона ножами и луками."
+        },
+        {
+            "en": "Careful",
+            "ru": "Осторожный"
+        },
+        {
+            "en": "Invisible",
+            "ru": "Невидимка"
+        },
+        {
+            "en": "Creatures notice you 15% closer.",
+            "ru": "Существа замечают вас на 15% ближе."
+        },
+        {
+            "en": "Deep Breath",
+            "ru": "Глубокий вдох"
+        },
+        {
+            "en": "Deadly Thrust",
+            "ru": "Смертельный укол"
+        },
+        {
+            "en": "+40% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+40% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "Slip Away",
+            "ru": "Ускользнуть"
+        },
+        {
+            "en": "Master of Stealth",
+            "ru": "Мастер скрытности"
+        },
+        {
+            "en": "Creatures notice you 20% closer, +20% crouched speed.",
+            "ru": "Существа замечают вас на 20% ближе, +20% скорости в приседе."
+        },
+        {
+            "en": "Shadow of the Forest",
+            "ru": "Тень леса"
+        },
+        {
+            "en": "Creatures notice you 15% closer, +10% damage with knives and bows.",
+            "ru": "Существа замечают вас на 15% ближе, +10% урона ножами и луками."
+        },
+        {
+            "en": "Easy Stroke",
+            "ru": "Лёгкий гребок"
+        },
+        {
+            "en": "-15% swim stamina.",
+            "ru": "-15% стамины на плавание."
+        },
+        {
+            "en": "Faster in Water",
+            "ru": "Быстрее в воде"
+        },
+        {
+            "en": "+12% swim speed.",
+            "ru": "+12% скорости плавания."
+        },
+        {
+            "en": "Long Breath",
+            "ru": "Долгий вдох"
+        },
+        {
+            "en": "+15% time without air. (Not in the game yet.)",
+            "ru": "+15% времени без воздуха. (Пока нет в игре.)"
+        },
+        {
+            "en": "Hardened",
+            "ru": "Закалка"
+        },
+        {
+            "en": "Cold water chills you 15% slower. (Not in the game yet.)",
+            "ru": "Холодная вода студит на 15% медленнее. (Пока нет в игре.)"
+        },
+        {
+            "en": "Fast Swimmer",
+            "ru": "Быстрый пловец"
+        },
+        {
+            "en": "Light Load",
+            "ru": "Лёгкая ноша"
+        },
+        {
+            "en": "+30% time without air. (Not in the game yet.)",
+            "ru": "+30% времени без воздуха. (Пока нет в игре.)"
+        },
+        {
+            "en": "Fish",
+            "ru": "Рыба"
+        },
+        {
+            "en": "Swimmer Warrior",
+            "ru": "Пловец-воин"
+        },
+        {
+            "en": "Shore Runner",
+            "ru": "Береговой бег"
+        },
+        {
+            "en": "Master of Swimming",
+            "ru": "Мастер плавания"
+        },
+        {
+            "en": "+20% swim speed, -20% swim stamina.",
+            "ru": "+20% скорости плавания, -20% стамины на плавание."
+        },
+        {
+            "en": "Master of the Water",
+            "ru": "Хозяин воды"
+        },
+        {
+            "en": "+50% time without air, +15 max health. (Not in the game yet.)",
+            "ru": "+50% времени без воздуха, +15 к максимуму здоровья. (Пока нет в игре.)"
+        },
+        {
+            "en": "Springy Legs",
+            "ru": "Пружина"
+        },
+        {
+            "en": "armour",
+            "ru": "брони"
+        },
+        {
+            "en": "fists",
+            "ru": "кулаки"
+        },
+        {
+            "en": "swords",
+            "ru": "мечи"
+        },
+        {
+            "en": "Knives",
+            "ru": "Ножи"
+        },
+        {
+            "en": "Spears",
+            "ru": "Копья"
+        },
+        {
+            "en": "Axes",
+            "ru": "Топоры"
+        },
+        {
+            "en": "Bows",
+            "ru": "Луки"
+        },
+        {
+            "en": "New perk choice",
+            "ru": "Новый выбор баффа"
+        },
+        {
+            "en": "{0} - open Skills ({1})",
+            "ru": "{0} - откройте навыки ({1})"
+        },
+        {
+            "en": "Perk {0}",
+            "ru": "Бафф {0}"
+        },
+        {
+            "en": "More perks lie ahead - keep using the skill.",
+            "ru": "Впереди ещё баффы - развивайте навык."
+        },
+        {
+            "en": "Keep using the skill - it will open perks to choose from.",
+            "ru": "Развивайте навык - он откроет баффы на выбор."
+        },
+        {
+            "en": "gate",
+            "ru": "ворота"
+        },
+        {
+            "en": "Found the village",
+            "ru": "Основать деревню"
+        },
+        {
+            "en": "Chief's Seat",
+            "ru": "Кресло вождя"
+        },
+        {
+            "en": "The chief's seat must be built first.",
+            "ru": "Сначала поставьте кресло вождя."
+        },
+        {
+            "en": "The village is already founded.",
+            "ru": "Деревня уже основана."
+        },
+        {
+            "en": "Put the chief's seat inside your village's fence.",
+            "ru": "Поставьте кресло вождя внутри забора своей деревни."
+        },
+        {
+            "en": "The chief's seat needs a house: there is no roof over it.",
+            "ru": "Креслу вождя нужен дом: над ним нет крыши."
+        },
+        {
+            "en": "The chief's seat needs a house: there are not enough walls around it.",
+            "ru": "Креслу вождя нужен дом: вокруг мало стен."
+        },
+        {
+            "en": "The chief's house needs a door.",
+            "ru": "В доме вождя нужна дверь."
+        },
+        {
+            "en": "The village wakes again.",
+            "ru": "Деревня снова ожила."
+        },
+        {
+            "en": "The village is founded!",
+            "ru": "Деревня основана!"
+        },
+        {
+            "en": "The village has grown.",
+            "ru": "Деревня выросла."
+        },
+        {
+            "en": "The chief's seat is gone. The village sleeps until a new one stands in your house inside the fence.",
+            "ru": "Кресла вождя больше нет. Деревня дремлет, пока в вашем доме внутри забора не встанет новое."
+        },
+        {
+            "en": "Spruce",
+            "ru": "Ель"
+        },
+        {
+            "en": "Oak",
+            "ru": "Дуб"
+        },
+        {
+            "en": "Birch Sapling",
+            "ru": "Росток берёзы"
+        },
+        {
+            "en": "Spruce Sapling",
+            "ru": "Росток ели"
+        },
+        {
+            "en": "Oak Sapling",
+            "ru": "Росток дуба"
+        },
+        {
+            "en": "A young birch dug up with its roots. Plant it in the ground: in a few days a birch grows there. Winter halts it.",
+            "ru": "Молодая берёзка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет берёза. Зимой рост замирает."
+        },
+        {
+            "en": "A young spruce dug up with its roots. Plant it in the ground: in a few days a spruce grows there. Winter halts it.",
+            "ru": "Молодая ёлочка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет ель. Зимой рост замирает."
+        },
+        {
+            "en": "A young oak dug up with its roots. Plant it in the ground: in a few days an oak grows there. Winter halts it.",
+            "ru": "Молодой дубок, выкопанный с корнями. Посадите его в землю: через несколько дней там вырастет дуб. Зимой рост замирает."
+        },
+        {
+            "en": "[LMB] Plant: {0}",
+            "ru": "[ЛКМ] Посадить: {0}"
+        },
+        {
+            "en": "Dig up the sapling",
+            "ru": "Выкопать росток"
+        },
+        {
+            "en": "This can't be planted.",
+            "ru": "Это нельзя посадить."
+        },
+        {
+            "en": "The ground is frozen. Plant it in spring.",
+            "ru": "Земля промёрзла. Сажайте весной."
+        },
+        {
+            "en": "Plant it in the ground.",
+            "ru": "Сажайте в землю."
+        },
+        {
+            "en": "Not in the water.",
+            "ru": "В воду сажать нельзя."
+        },
+        {
+            "en": "Too steep here.",
+            "ru": "Здесь слишком круто."
+        },
+        {
+            "en": "Too close to another tree.",
+            "ru": "Слишком близко к другому дереву."
+        },
+        {
+            "en": "Something is in the way.",
+            "ru": "Здесь что-то мешает."
+        },
+        {
+            "en": "Villager",
+            "ru": "Житель"
+        },
+        {
+            "en": "Talk: {0}",
+            "ru": "Говорить: {0}"
+        },
+        {
+            "en": "Mm... let me sleep.",
+            "ru": "М-м... дай поспать."
+        },
+        {
+            "en": "A beast! Run!",
+            "ru": "Зверь! Бежим!"
+        },
+        {
+            "en": "Time to work.",
+            "ru": "Пора за работу."
+        },
+        {
+            "en": "Time to sleep.",
+            "ru": "Пора спать."
+        },
+        {
+            "en": "Home, then.",
+            "ru": "Ну, домой."
+        },
+        {
+            "en": "Ow! What was that for?",
+            "ru": "Ай! За что?"
+        },
+        {
+            "en": "Thank you... I live.",
+            "ru": "Спасибо... живой."
+        },
+        {
+            "en": "A roof of my own would be good... and a bed.",
+            "ru": "Своя бы крыша... да кровать."
+        },
+        {
+            "en": "Good day to you.",
+            "ru": "Доброго дня."
+        },
+        {
+            "en": "It's good in our village.",
+            "ru": "Хорошо у нас в деревне."
+        },
+        {
+            "en": "Much work, few hands.",
+            "ru": "Работы много, а рук мало."
+        },
+        {
+            "en": "Mind the wolves past the fence.",
+            "ru": "За забором берегись волков."
         }
     ]
 }

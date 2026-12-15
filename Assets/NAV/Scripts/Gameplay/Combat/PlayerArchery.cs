@@ -4,6 +4,7 @@ using NAV.Gameplay.Equipment;
 using NAV.Gameplay.Inventory;
 using NAV.Gameplay.Items;
 using NAV.Gameplay.Player;
+using NAV.Gameplay.Stats;
 using UnityEngine;
 
 namespace NAV.Gameplay.Combat
@@ -16,6 +17,10 @@ namespace NAV.Gameplay.Combat
     /// scaled down for a short draw. Block cancels a draw. Stamina (the bow's Attack Stamina Cost)
     /// is spent on the loose; a draw doesn't start without stamina or arrows (NoAmmo fires for the
     /// HUD). The body faces the aim while drawing. PlayerCombat leaves Attack alone for bows.
+    ///
+    /// Modifier pipeline (PlayerStats, MODIFIER_PIPELINE_PLAN step P5): draw time, arrow speed
+    /// and the shot's stamina (computed once when the draw starts, the same number checked and
+    /// spent) go through it; the damage does too, but at the hit, in ArrowProjectile.
     /// </summary>
     public class PlayerArchery : MonoBehaviour
     {
@@ -42,6 +47,19 @@ namespace NAV.Gameplay.Combat
         [SerializeField] private Vector2 _launchOffset = new(1.45f, 0.7f);
 
         private PlayerMotor _motor;
+        private PlayerStats _stats;
+        private float _drawStaminaCost;
+
+        /// <summary>Seconds to a full draw of the bow in hand, after modifiers (PlayerAnimator
+        /// paces the draw animation by it).</summary>
+        public float DrawSeconds
+        {
+            get
+            {
+                WeaponDefinition bow = Bow;
+                return bow == null ? 1f : Mathf.Max(0.05f, PlayerStats.Read(_stats, StatId.DrawTime, bow.DrawSeconds, WeaponStats.QueryFor(bow)));
+            }
+        }
 
         public bool IsDrawing { get; private set; }
         /// <summary>0 at the start of a draw, 1 at full draw.</summary>
@@ -75,6 +93,7 @@ namespace NAV.Gameplay.Combat
             }
 
             _motor = GetComponent<PlayerMotor>();
+            _stats = GetComponent<PlayerStats>();
         }
 
         private void Update()
@@ -110,7 +129,7 @@ namespace NAV.Gameplay.Combat
                 _motor.FaceAim(0.2f);
             }
 
-            DrawProgress = Mathf.Min(1f, DrawProgress + Time.deltaTime / bow.DrawSeconds);
+            DrawProgress = Mathf.Min(1f, DrawProgress + Time.deltaTime / DrawSeconds);
             if (!_inputHandler.AttackHeld)
             {
                 Loose(bow);
@@ -158,11 +177,14 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            if (_stamina.CurrentStamina < bow.AttackStaminaCost)
+            // The shot's cost, fixed for this draw: checked now, spent on the loose.
+            float cost = PlayerStats.Read(_stats, StatId.AttackStamina, bow.AttackStaminaCost, WeaponStats.QueryFor(bow));
+            if (_stamina.CurrentStamina < cost)
             {
                 return;
             }
 
+            _drawStaminaCost = cost;
             IsDrawing = true;
             DrawProgress = 0f;
             DrawStarted?.Invoke();
@@ -197,7 +219,7 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            _stamina.Spend(bow.AttackStaminaCost);
+            _stamina.Spend(_drawStaminaCost);
 
             Vector3 aimForward = _cameraTransform.forward;
             Vector3 flatForward = new Vector3(aimForward.x, 0f, aimForward.z).normalized;
@@ -213,7 +235,9 @@ namespace NAV.Gameplay.Combat
             }
 
             Vector3 direction = (target - start).normalized;
-            float speed = bow.ProjectileSpeed * Mathf.Lerp(MinSpeedFactor, 1f, draw);
+            float fullSpeed = PlayerStats.Read(_stats, StatId.ProjectileSpeed, bow.ProjectileSpeed, WeaponStats.QueryFor(bow));
+            float speed = fullSpeed * Mathf.Lerp(MinSpeedFactor, 1f, draw);
+            // Raw damage (bow + arrow) x draw; damage modifiers apply at the hit (ArrowProjectile).
             float damage = (bow.Damage + CurrentAmmo.Ammo.Damage) * Mathf.Lerp(MinDamageFactor, 1f, draw);
 
             GameObject arrow = Instantiate(arrowItem.Ammo.ProjectilePrefab, start, Quaternion.LookRotation(direction));

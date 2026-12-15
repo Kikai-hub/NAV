@@ -1,0 +1,292 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Run
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Run
+  _displayName: Run
+  _description: Grows while sprinting. Sprinting costs less stamina and gets faster.
+  _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+  _group: 2
+  _activities: 8
+  _weaponClasses: 
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 12
+    _operation: 1
+    _value: -0.33
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 11
+    _operation: 1
+    _value: 0.1
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: run15a
+      _name: Easy Stride
+      _description: -12% sprint stamina.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 12
+        _operation: 1
+        _value: -0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run15b
+      _name: Light Feet
+      _description: -12% jump stamina.
+      _icon: {fileID: 21300000, guid: e9fbc091eb2788d4995b049481c6c6a5, type: 3}
+      _modifiers:
+      - _stat: 14
+        _operation: 1
+        _value: -0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: run30a
+      _name: Quick Step
+      _description: +4% sprint speed.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 11
+        _operation: 1
+        _value: 0.04
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run30b
+      _name: Second Wind
+      _description: +8% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: run45a
+      _name: Long Road
+      _description: +15 max stamina.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run45b
+      _name: Hunter's Step
+      _description: +10% crouched speed.
+      _icon: {fileID: 21300000, guid: e8e61c9b353f89444a75f610644ad997, type: 3}
+      _modifiers:
+      - _stat: 15
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: run60a
+      _name: Swifter than Wind
+      _description: +6% sprint speed.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 11
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run60b
+      _name: Enduring Runner
+      _description: -12% sprint stamina.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 12
+        _operation: 1
+        _value: -0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: run75a
+      _name: Hunted
+      _description: +10 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run75b
+      _name: Tireless
+      _description: +12% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: run90a
+      _name: Dash
+      _description: +8% sprint speed.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 11
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run90b
+      _name: Light Strike
+      _description: -8% stamina for every attack.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 2
+        _operation: 1
+        _value: -0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: run100a
+      _name: Master Runner
+      _description: +10% sprint speed, -15% sprint stamina.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 11
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 12
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: run100b
+      _name: Untiring
+      _description: +25 max stamina, +15% stamina regeneration.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 25
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 10
+        _operation: 1
+        _value: 0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0

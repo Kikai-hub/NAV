@@ -11,18 +11,30 @@ namespace NAV.Gameplay.Player
     /// PlayerFood) - this class doesn't know food exists. Regeneration pauses for
     /// Stats.RegenDelayAfterDamage after every hit. Mirrors PlayerStamina's shape (stats SO + a Changed event for UI to observe, per
     /// ARCHITECTURE_v0.1.md's "UI observes gameplay state" rule).
+    ///
+    /// Max health goes through the modifier pipeline (PlayerStats, MODIFIER_PIPELINE_PLAN step P4)
+    /// when the player has one: food's bonus is the source "food.health" and perks add theirs;
+    /// without PlayerStats the food bonus is added here as before.
     /// </summary>
     public class PlayerHealth : MonoBehaviour
     {
+        private const string FoodSource = "food.health";
+
         [SerializeField] private PlayerHealthStats _stats;
 
         private float _bonusMaxHealth;
         private float _bonusRegenPerSecond;
         private float _regenDelayTimer;
+        private NAV.Gameplay.Stats.PlayerStats _playerStats;
 
         public float CurrentHealth { get; private set; }
-        public float MaxHealth => _stats.MaxHealth + _bonusMaxHealth;
+        public float MaxHealth => _playerStats != null
+            ? _playerStats.Get(NAV.Gameplay.Stats.StatId.MaxHealth, _stats.MaxHealth)
+            : _stats.MaxHealth + _bonusMaxHealth;
         public bool IsAlive => CurrentHealth > 0f;
+
+        /// <summary>Max health before any modifier (the Stats asset) - the dev console's `stat` base.</summary>
+        public float BaseMaxHealth => _stats.MaxHealth;
 
         public event Action Changed;
         public event Action Died;
@@ -36,7 +48,33 @@ namespace NAV.Gameplay.Player
                 return;
             }
 
+            _playerStats = GetComponent<NAV.Gameplay.Stats.PlayerStats>();
+            if (_playerStats != null)
+            {
+                _playerStats.Changed += HandleStatsChanged;
+            }
+
             CurrentHealth = _stats.MaxHealth;
+        }
+
+        private void OnDestroy()
+        {
+            if (_playerStats != null)
+            {
+                _playerStats.Changed -= HandleStatsChanged;
+            }
+        }
+
+        // A smaller max (food ran out, a source removed) clamps current health down; a bigger one
+        // leaves it to regenerate into the headroom (Valheim) - the old SetBonusMaxHealth rule.
+        private void HandleStatsChanged()
+        {
+            if (CurrentHealth > MaxHealth)
+            {
+                CurrentHealth = MaxHealth;
+            }
+
+            Changed?.Invoke();
         }
 
         /// <summary>Developer console "god": takes no damage.</summary>
@@ -93,6 +131,16 @@ namespace NAV.Gameplay.Player
         public void SetBonusMaxHealth(float bonus)
         {
             _bonusMaxHealth = Mathf.Max(0f, bonus);
+            if (_playerStats != null)
+            {
+                // Food as a modifier source (replaced whole each time); Changed comes back
+                // through HandleStatsChanged.
+                _playerStats.SetSource(FoodSource, _bonusMaxHealth > 0f
+                    ? new[] { NAV.Gameplay.Stats.StatModifier.Flat(NAV.Gameplay.Stats.StatId.MaxHealth, _bonusMaxHealth) }
+                    : null);
+                return;
+            }
+
             if (CurrentHealth > MaxHealth)
             {
                 CurrentHealth = MaxHealth;

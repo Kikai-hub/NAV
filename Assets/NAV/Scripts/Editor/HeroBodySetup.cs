@@ -31,8 +31,9 @@ namespace NAV.Editor
             var female = (ModelImporter)AssetImporter.GetAtPath(Folder + "Hero_Female.fbx");
             female.globalScale = male.globalScale;
             female.useFileScale = male.useFileScale;
-            female.animationType = ModelImporterAnimationType.Generic;
-            female.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
+            // Humanoid with its own avatar: the Animator takes the bone offsets from the avatar (her proportions).
+            female.animationType = ModelImporterAnimationType.Human;
+            female.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             female.importAnimation = false;
             female.materialImportMode = ModelImporterMaterialImportMode.None;
             female.SaveAndReimport();
@@ -77,6 +78,8 @@ namespace NAV.Editor
             so.FindProperty("_referenceSkinColor").colorValue = maleSkin;
             so.FindProperty("_femaleReferenceSkinColor").colorValue = femaleSkin;
             so.FindProperty("_femaleAnimator").objectReferenceValue = BuildFemaleAnimator();
+            so.FindProperty("_maleAvatar").objectReferenceValue = AvatarOf(Folder + "Hero.fbx");
+            so.FindProperty("_femaleAvatar").objectReferenceValue = AvatarOf(Folder + "Hero_Female.fbx");
             so.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
@@ -90,8 +93,8 @@ namespace NAV.Editor
         private const string FemaleClips = "Assets/Kevin Iglesias/Human Animations/Animations/Female";
 
         // The player's controller with every HumanM@ clip that has a HumanF@ twin in the pack (idle, walk, run,
-        // sprint, fall - same lengths and loop settings) replaced by it. The re-baked .anim clips (attacks, stances,
-        // crouch, swim, bow) stay: they were made for the combat layers and their timing.
+        // sprint, fall - same lengths and loop settings) replaced by it, and the baked combat clips (attacks, stances,
+        // bow) replaced by their female re-bakes (BakeFemaleCombat). Crouch, swim and unarmed have no female source.
         private static AnimatorOverrideController BuildFemaleAnimator()
         {
             var baseController = Load<RuntimeAnimatorController>(PlayerController);
@@ -117,6 +120,7 @@ namespace NAV.Editor
             controller.runtimeAnimatorController = baseController;
             var overrides = new System.Collections.Generic.List<System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>>();
             controller.GetOverrides(overrides);
+            System.Collections.Generic.Dictionary<string, AnimationClip> combat = BakeFemaleCombat();
             int swapped = 0;
             for (int i = 0; i < overrides.Count; i++)
             {
@@ -125,6 +129,10 @@ namespace NAV.Editor
                 if (original.name.StartsWith("HumanM@"))
                 {
                     female.TryGetValue("HumanF@" + original.name.Substring(7), out twin);
+                }
+                else
+                {
+                    combat.TryGetValue(original.name, out twin);
                 }
 
                 overrides[i] = new System.Collections.Generic.KeyValuePair<AnimationClip, AnimationClip>(original, twin);
@@ -135,6 +143,102 @@ namespace NAV.Editor
             EditorUtility.SetDirty(controller);
             Debug.Log($"Hero bodies: female controller - {swapped} clips swapped for the pack's female ones.");
             return controller;
+        }
+
+        // The player's baked combat clips (PlayerCombatAnimatorSetup: a copy of the pack clip + the upper-body twist
+        // curve + HitActive round the blade's speed peak) re-baked from the pack's female clips (2026-12-06,
+        // developer: "женские атаки"). Same bake, so each strike window is measured on HER swing - the timing of the
+        // hits follows her animation. Unarmed (Brawler) and the carry poses have no female version and stay.
+        private sealed class FemaleBake
+        {
+            public string Source;
+            public bool Mirror;
+            public string Strike;
+            public string Twist = "AttackTwist";
+            public float ExtraYaw;
+        }
+
+        private static readonly System.Collections.Generic.Dictionary<string, FemaleBake> FemaleCombat = new()
+        {
+            ["Attack1H01_R"] = new FemaleBake { Source = "Combat/1H/HumanF@Attack1H01_R.fbx", Strike = "Weapon" },
+            ["Attack1H01_L"] = new FemaleBake { Source = "Combat/1H/HumanF@Attack1H01_L.fbx", Strike = "Weapon" },
+            ["Attack2H01"] = new FemaleBake { Source = "Combat/2H/HumanF@Attack2H01.fbx", Strike = "Weapon" },
+            ["Attack2H01_Mirror"] = new FemaleBake { Source = "Combat/2H/HumanF@Attack2H01.fbx", Mirror = true, Strike = "Weapon" },
+            ["AttackPolearm01"] = new FemaleBake { Source = "Combat/Polearm/HumanF@AttackPolearm01.fbx", Strike = "Weapon" },
+            ["AttackPolearm01_Mirror"] = new FemaleBake { Source = "Combat/Polearm/HumanF@AttackPolearm01.fbx", Mirror = true, Strike = "Weapon" },
+            ["AttackShield01"] = new FemaleBake { Source = "Combat/Shield/HumanF@AttackShield01.fbx", Strike = "Fists" },
+            ["Stance1H"] = new FemaleBake { Source = "Combat/1H/HumanF@CombatIdle1H01.fbx", Strike = "None" },
+            ["Stance2H"] = new FemaleBake { Source = "Combat/2H/HumanF@CombatIdle2H01.fbx", Strike = "None" },
+            ["StancePolearm"] = new FemaleBake { Source = "Combat/Polearm/HumanF@CombatIdlePolearm01.fbx", Strike = "None", ExtraYaw = 45f },
+            ["FullStance1H"] = new FemaleBake { Source = "Combat/1H/HumanF@CombatIdle1H01.fbx", Strike = "None", Twist = "FullStanceTwist" },
+            ["FullStance2H"] = new FemaleBake { Source = "Combat/2H/HumanF@CombatIdle2H01.fbx", Strike = "None", Twist = "FullStanceTwist" },
+            ["FullStancePolearm"] = new FemaleBake { Source = "Combat/Polearm/HumanF@CombatIdlePolearm01.fbx", Strike = "None", Twist = "FullStanceTwist" },
+            ["StanceBow"] = new FemaleBake { Source = "Combat/Bow/HumanF@BowIdle01.fbx", Strike = "None" },
+            ["FullStanceBow"] = new FemaleBake { Source = "Combat/Bow/HumanF@BowIdle01.fbx", Strike = "None", Twist = "FullStanceTwist" },
+            ["BowLoad"] = new FemaleBake { Source = "Combat/Bow/HumanF@BowShot01 - Load.fbx", Strike = "None" },
+            ["BowHold"] = new FemaleBake { Source = "Combat/Bow/HumanF@BowShot01 - Hold.fbx", Strike = "None" },
+            ["BowRelease"] = new FemaleBake { Source = "Combat/Bow/HumanF@BowShot01 - Release.fbx", Strike = "None" },
+        };
+
+        private static System.Collections.Generic.Dictionary<string, AnimationClip> BakeFemaleCombat()
+        {
+            var result = new System.Collections.Generic.Dictionary<string, AnimationClip>();
+            System.Type setup = typeof(HeroBodySetup).Assembly.GetType("NAV.Editor.PlayerCombatAnimatorSetup");
+            var bake = setup?.GetMethod("Bake", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static);
+            System.Type strikeType = setup?.GetNestedType("Strike", System.Reflection.BindingFlags.NonPublic);
+            var modelAsset = Load<GameObject>("Assets/Kevin Iglesias/Human Character Dummy/Models/HumanCharacterDummy_M.fbx");
+            if (bake == null || strikeType == null || modelAsset == null)
+            {
+                Debug.LogError("Hero bodies: PlayerCombatAnimatorSetup.Bake or the bake model not found - female combat clips not baked.");
+                return result;
+            }
+
+            GameObject model = Object.Instantiate(modelAsset);
+            try
+            {
+                foreach (var entry in FemaleCombat)
+                {
+                    AnimationClip source = null;
+                    foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(FemaleClips + "/" + entry.Value.Source))
+                    {
+                        if (asset is AnimationClip clip && !clip.name.StartsWith("__preview"))
+                        {
+                            source = clip;
+                        }
+                    }
+
+                    if (source == null)
+                    {
+                        Debug.LogWarning($"Hero bodies: no female clip {entry.Value.Source} - {entry.Key} stays the male one.");
+                        continue;
+                    }
+
+                    object strike = System.Enum.Parse(strikeType, entry.Value.Strike);
+                    result[entry.Key] = (AnimationClip)bake.Invoke(null, new object[]
+                    {
+                        source, "F_" + entry.Key, model, entry.Value.Mirror, entry.Value.Twist, strike, entry.Value.ExtraYaw,
+                    });
+                }
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+            }
+
+            return result;
+        }
+
+        private static Avatar AvatarOf(string fbx)
+        {
+            foreach (Object asset in AssetDatabase.LoadAllAssetsAtPath(fbx))
+            {
+                if (asset is Avatar avatar)
+                {
+                    return avatar;
+                }
+            }
+
+            return null;
         }
 
         private static Mesh MeshOf(string fbx)

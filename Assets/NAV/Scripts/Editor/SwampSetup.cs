@@ -74,6 +74,7 @@ namespace NAV.Editor
             GameObject sunkenLog = BuildSunkenLog(bogWood);
             GameObject reeds = BuildReeds();
             GameObject hummock = BuildHummock();
+            GameObject mossyHummock = BuildMossyHummock();
 
             // ---- The biome ----
             ConfigureBiome(swamp);
@@ -98,6 +99,11 @@ namespace NAV.Editor
             var decor = new SerializedObject(swamp);
             UpsertDecor(decor, reeds, 0.55f, 4f, new Vector2(0.8f, 1.3f));
             UpsertDecor(decor, hummock, 0.3f, 5f, new Vector2(0.7f, 1.4f));
+            if (mossyHummock != null)
+            {
+                UpsertDecor(decor, mossyHummock, 0.15f, 6f, new Vector2(0.7f, 1.3f));
+            }
+
             if (mushrooms != null)
             {
                 UpsertDecor(decor, mushrooms, 0.08f, 12f, new Vector2(0.8f, 1.2f));
@@ -196,10 +202,42 @@ namespace NAV.Editor
         /// out. seed varies the shape; height and girth are the base size (the biome scales it).</summary>
         private static GameObject BuildBareTree(string name, ResourceNodeDefinition node, int seed, float height, float radius, int branches)
         {
+            var root = new GameObject(name);
+            var collider = root.AddComponent<CapsuleCollider>();
+            if (TripoProps.Has("DeadTree"))
+            {
+                // The developer's Tripo dead tree: one model, each prefab turned, leaning and
+                // sized differently so the three read as different trees. Its trunk is ~0.065 of
+                // the height in radius and leans higher up, so only the lower trunk blocks.
+                TripoProps.AddByHeight(root.transform, "DeadTree", new Vector3(0f, -0.1f, 0f), seed * 113f, height, false,
+                    new Vector3((seed % 2) * 4f - 2f, 0f, (seed - 2) * 2.5f));
+                collider.radius = height * 0.06f;
+                collider.height = height * 0.4f;
+                collider.center = new Vector3(0f, height * 0.2f, 0f);
+            }
+            else
+            {
+                BuildPrimitiveTree(root, seed, height, radius, branches);
+
+                // Only the trunk's foot blocks: branches overhead never stop the player.
+                collider.radius = radius * 1.1f;
+                collider.height = height * 0.7f;
+                collider.center = new Vector3(0f, height * 0.35f, 0f);
+            }
+
+            TreeFellingSetup.AddNode(root, node, null);
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{SwampPrefabFolder}/{name}.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>The model-free dead tree from cylinders (used while the Tripo model is missing).</summary>
+        private static void BuildPrimitiveTree(GameObject root, int seed, float height, float radius, int branches)
+        {
             Material bark = Mat("DeadBark_material", new Color(0.4f, 0.37f, 0.33f));
             Material wood = Mat("DeadWood_material", new Color(0.58f, 0.54f, 0.47f));
             var random = new System.Random(seed * 7919);
-            var root = new GameObject(name);
 
             // Trunk: 3 segments, each leaning a little more, thinner towards the top.
             const int segments = 3;
@@ -243,17 +281,6 @@ namespace NAV.Editor
                     Limb(root.transform, "Twig", bark, forkFrom, forkFrom + forkDirection * length * 0.45f, branchRadius * 0.45f, branchRadius * 0.12f);
                 }
             }
-
-            // Only the trunk's foot blocks: branches overhead never stop the player.
-            var collider = root.AddComponent<CapsuleCollider>();
-            collider.radius = radius * 1.1f;
-            collider.height = height * 0.7f;
-            collider.center = new Vector3(0f, height * 0.35f, 0f);
-            TreeFellingSetup.AddNode(root, node, null);
-
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{SwampPrefabFolder}/{name}.prefab");
-            Object.DestroyImmediate(root);
-            return prefab;
         }
 
         private static float Signed(System.Random random) => (float)random.NextDouble() * 2f - 1f;
@@ -386,6 +413,11 @@ namespace NAV.Editor
         /// <summary>A mossy tussock (кочка) with a tuft of sedge on top (decor).</summary>
         private static GameObject BuildHummock()
         {
+            if (TripoProps.Has("Hummock_A"))
+            {
+                return BuildModelHummock("Hummock", "Hummock_A");
+            }
+
             Material moss = Mat("Hummock_material", new Color(0.3f, 0.36f, 0.16f));
             Material sedge = Mat("Sedge_material", new Color(0.5f, 0.52f, 0.26f));
             var root = new GameObject("Hummock");
@@ -400,6 +432,47 @@ namespace NAV.Editor
             GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{SwampPrefabFolder}/Hummock.prefab");
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// <summary>A Tripo tussock, 0.9 m across, sunk a little into the mud (decor, no collider).</summary>
+        private static GameObject BuildModelHummock(string name, string key)
+        {
+            var root = new GameObject(name);
+            TripoProps.Add(root.transform, key, new Vector3(0f, -0.05f, 0f), Quaternion.identity, Vector3.one * 0.9f, false);
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, $"{SwampPrefabFolder}/{name}.prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        /// <summary>The second tussock (moss, red moss and mushrooms), when its model is in the project.</summary>
+        private static GameObject BuildMossyHummock() =>
+            TripoProps.Has("Hummock_B") ? BuildModelHummock("Hummock_Mossy", "Hummock_B") : null;
+
+        /// <summary>NAV > World > Apply Tripo Props: rebuilds the dead trees and hummocks in place
+        /// (same GUIDs, so the biome keeps them) and adds the mossy hummock to the swamp's decor -
+        /// without re-running the whole swamp setup.</summary>
+        internal static void ApplyTripoModels()
+        {
+            var swamp = AssetDatabase.LoadAssetAtPath<BiomeDefinition>(SwampBiomePath);
+            if (swamp == null)
+            {
+                Debug.LogError("SwampSetup: no SwampBiome - run NAV > World > Build Swamp (Tier 4) first.");
+                return;
+            }
+
+            ResourceNodeDefinition deadNode = BuildDeadTreeDefinition();
+            BuildBareTree("DeadTree_A", deadNode, 1, 7.5f, 0.24f, 10);
+            BuildBareTree("DeadTree_B", deadNode, 2, 9f, 0.28f, 8);
+            BuildBareTree("DeadTree_C", deadNode, 3, 5.5f, 0.2f, 11);
+            BuildHummock();
+            GameObject mossy = BuildMossyHummock();
+            if (mossy != null)
+            {
+                var decor = new SerializedObject(swamp);
+                UpsertDecor(decor, mossy, 0.15f, 6f, new Vector2(0.7f, 1.3f));
+                decor.ApplyModifiedPropertiesWithoutUndo();
+                EditorUtility.SetDirty(swamp);
+            }
         }
 
         private static void ConfigureBiome(BiomeDefinition swamp)

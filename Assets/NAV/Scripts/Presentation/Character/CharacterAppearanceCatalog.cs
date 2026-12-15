@@ -64,6 +64,9 @@ namespace NAV.Presentation.Character
         [SerializeField] private Texture2D _femaleSkinMask;
         [Tooltip("The player's controller with the pack's female locomotion clips (HumanF@) - the female body moves with it (2026-12-05).")]
         [SerializeField] private AnimatorOverrideController _femaleAnimator;
+        [Tooltip("Humanoid avatars of the two bodies (Hero.fbx / Hero_Female.fbx): the Animator writes each bone's offset from its avatar every frame, so a body's own proportions need its own avatar (2026-12-06).")]
+        [SerializeField] private Avatar _maleAvatar;
+        [SerializeField] private Avatar _femaleAvatar;
         [SerializeField] private Color _femaleReferenceSkinColor = new(0.55f, 0.39f, 0.29f);
 
         [Header("Skin")]
@@ -90,6 +93,7 @@ namespace NAV.Presentation.Character
         public Mesh FemaleBody => _femaleBody;
         public bool HasFemaleBody => _femaleBody != null;
         public AnimatorOverrideController FemaleAnimator => _femaleAnimator;
+        public Avatar AvatarFor(CharacterSex sex) => sex == CharacterSex.Female && _femaleAvatar != null ? _femaleAvatar : _maleAvatar;
         public Texture2D SkinMask => _skinMask;
         public Color ReferenceSkinColor => _referenceSkinColor;
         public Shader SkinTintShader => _skinTintShader;

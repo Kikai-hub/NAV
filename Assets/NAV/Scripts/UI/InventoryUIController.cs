@@ -18,6 +18,10 @@ namespace NAV.UI
     /// drag gesture itself, which only ever calls into Inventory/PlayerInventory's own
     /// public methods (MoveSlot, DropItem) rather than mutating state directly, and RMB, which
     /// uses the clicked item (PlayerFood eats food, PlayerEquipment equips tools/weapons).
+    ///
+    /// Two tabs (2026-12-11, SKILLS_AND_PERKS §6.2): Inventory and Skills (SkillsPanel). The
+    /// inventory key opens the window on the last tab, the Skills key (J) opens it on Skills (again
+    /// closes it); a chest/gravestone forces Inventory and greys Skills out while it is open.
     /// </summary>
     [RequireComponent(typeof(UIDocument))]
     public class InventoryUIController : MonoBehaviour
@@ -48,6 +52,14 @@ namespace NAV.UI
         private bool _visible;
 
         private VisualElement _dragGhost;
+
+        // Tabs: the inventory's own content (grid + footer) and the Skills tab.
+        private Label _title;
+        private Button _inventoryTab;
+        private Button _skillsTab;
+        private readonly List<VisualElement> _inventoryContent = new();
+        private SkillsPanel _skillsPanel;
+        private bool _skillsTabActive;
         private int _dragSourceIndex = -1;
 
         /// <summary>Fires whenever this panel's shown/hidden state actually changes - lets
@@ -102,6 +114,7 @@ namespace NAV.UI
             // On the whole screen, not the panel, so it can sit beside the panel's edge.
             _tooltip = new ItemTooltip(documentRoot);
             BuildSlots();
+            BuildTabs(documentRoot);
             SetVisible(false);
         }
 
@@ -110,6 +123,7 @@ namespace NAV.UI
             if (_inputHandler != null)
             {
                 _inputHandler.ToggleInventoryPerformed += HandleToggleInventoryPerformed;
+                _inputHandler.ToggleSkillsPerformed += HandleToggleSkillsPerformed;
             }
         }
 
@@ -118,6 +132,7 @@ namespace NAV.UI
             if (_inputHandler != null)
             {
                 _inputHandler.ToggleInventoryPerformed -= HandleToggleInventoryPerformed;
+                _inputHandler.ToggleSkillsPerformed -= HandleToggleSkillsPerformed;
             }
         }
 
@@ -161,6 +176,137 @@ namespace NAV.UI
             if (!_visible)
             {
                 SetVisible(true);
+            }
+
+            // Only the container panel calls this: its items go to and from the inventory grid.
+            SelectTab(false);
+        }
+
+        // ---- tabs (Inventory | Skills) ----
+
+        private void BuildTabs(VisualElement documentRoot)
+        {
+            VisualElement panel = documentRoot.Q<VisualElement>("inventory-panel");
+            if (panel == null)
+            {
+                return;
+            }
+
+            _title = panel.Q<Label>(className: "nav-title");
+            _inventoryContent.Add(_slotContainer);
+            VisualElement footer = panel.Q<VisualElement>(className: "inventory-footer");
+            if (footer != null)
+            {
+                _inventoryContent.Add(footer);
+            }
+
+            var tabs = new VisualElement();
+            tabs.AddToClassList("window-tabs");
+            _inventoryTab = new Button(() => SelectTab(false)) { text = NAV.Core.Localization.Loc.T("Inventory") };
+            _skillsTab = new Button(() => SelectTab(true)) { text = NAV.Core.Localization.Loc.T("Skills") };
+            foreach (Button tab in new[] { _inventoryTab, _skillsTab })
+            {
+                tab.AddToClassList("nav-button");
+                tab.AddToClassList("window-tab");
+                tabs.Add(tab);
+            }
+
+            panel.Insert(_title != null ? panel.IndexOf(_title) + 1 : 0, tabs);
+
+            var skillsContent = new VisualElement();
+            panel.Add(skillsContent);
+            _skillsPanel = new SkillsPanel(skillsContent, _tooltip, () => _playerInventory.GetComponent<NAV.Gameplay.Skills.PlayerSkills>());
+            _skillsPanel.PendingChanged += RefreshSkillsTabLabel;
+            SelectTab(false);
+        }
+
+        private bool ContainerOpen => _containerPanel != null && _containerPanel.IsOpen;
+
+        private void SelectTab(bool skills)
+        {
+            if (_skillsPanel == null)
+            {
+                return;
+            }
+
+            _skillsTabActive = skills && !ContainerOpen;
+            foreach (VisualElement element in _inventoryContent)
+            {
+                element.style.display = _skillsTabActive ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+
+            if (_skillsTabActive)
+            {
+                CancelDrag();
+                _tooltip?.Hide();
+                _skillsPanel.Show();
+            }
+            else
+            {
+                _skillsPanel.Hide();
+            }
+
+            if (_title != null)
+            {
+                _title.text = NAV.Core.Localization.Loc.T(_skillsTabActive ? "Skills" : "Inventory");
+            }
+
+            _inventoryTab.EnableInClassList("window-tab--active", !_skillsTabActive);
+            _skillsTab.EnableInClassList("window-tab--active", _skillsTabActive);
+            RefreshSkillsTabLabel();
+        }
+
+        private void RefreshSkillsTabLabel()
+        {
+            if (_skillsTab == null)
+            {
+                return;
+            }
+
+            int pending = _skillsPanel.PendingChoices;
+            _skillsTab.text = NAV.Core.Localization.Loc.T("Skills") + (pending > 0 ? " (!)" : string.Empty);
+            _skillsTab.SetEnabled(!ContainerOpen);
+        }
+
+        private void HandleToggleSkillsPerformed()
+        {
+            if (_skillsPanel == null)
+            {
+                return;
+            }
+
+            if (_visible && _skillsTabActive)
+            {
+                SetVisible(false);
+                return;
+            }
+
+            if (!_visible)
+            {
+                if (_building != null && _building.IsBuildModeActive)
+                {
+                    return;
+                }
+
+                SetVisible(true);
+            }
+
+            SelectTab(true);
+        }
+
+        private void Update()
+        {
+            // XP bars live while the tab is shown; the (!) mark follows skill events; the tab
+            // greys out while a chest is open beside the window.
+            _skillsPanel?.Tick();
+            if (_visible && _skillsTab != null && _skillsTab.enabledSelf == ContainerOpen)
+            {
+                if (ContainerOpen && _skillsTabActive)
+                {
+                    SelectTab(false);
+                }
+
+                RefreshSkillsTabLabel();
             }
         }
 

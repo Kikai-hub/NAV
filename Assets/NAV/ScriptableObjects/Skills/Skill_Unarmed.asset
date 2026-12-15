@@ -1,0 +1,275 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Unarmed
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Unarmed
+  _displayName: Unarmed
+  _description: Grows with every punch that lands on a living foe. Harder fists for
+    less stamina.
+  _icon: {fileID: 21300000, guid: ae946121aaaa6604fb85408f88422749, type: 3}
+  _group: 0
+  _activities: 1
+  _weaponClasses: 00000000
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 0
+    _operation: 1
+    _value: 0.5
+    _scope:
+      _weaponClasses: 00000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 2
+    _operation: 1
+    _value: -0.15
+    _scope:
+      _weaponClasses: 00000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: unarmed15a
+      _name: Hard Fist
+      _description: +10% damage with fists.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed15b
+      _name: Fighter's Breath
+      _description: -15% stamina per punch.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 2
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: unarmed30a
+      _name: Crusher
+      _description: +8% crushing damage.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 3
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed30b
+      _name: Quick Hands
+      _description: +8% attack speed with fists.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: unarmed45a
+      _name: Stone Fists
+      _description: +2 armour while fighting bare-handed.
+      _icon: {fileID: 21300000, guid: 910dc58471e762443a3cdd77096d8523, type: 3}
+      _modifiers:
+      - _stat: 7
+        _operation: 0
+        _value: 2
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed45b
+      _name: Sturdy
+      _description: +10 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: unarmed60a
+      _name: Gut Punch
+      _description: +15% chance to stun. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: unarmed60b
+      _name: Second Wind
+      _description: +8% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: unarmed75a
+      _name: Flurry
+      _description: +12% attack speed with fists.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed75b
+      _name: Bare-handed Guard
+      _description: +6% block strength without a weapon.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: unarmed90a
+      _name: Iron Will
+      _description: +15 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed90b
+      _name: Heavy Fist
+      _description: +12% damage with fists.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: unarmed100a
+      _name: Master of the Fist
+      _description: +20% damage with fists.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.2
+        _scope:
+          _weaponClasses: 00000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: unarmed100b
+      _name: Bogatyr
+      _description: +20 max health, +15 max stamina.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 20
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 9
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0

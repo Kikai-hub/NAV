@@ -77,6 +77,7 @@ namespace NAV.UI
         private PlayerDrowning _drowning;
         // Found on the combat's object - optional (bow draw on the crosshair, arrow count).
         private PlayerArchery _archery;
+        private NAV.Gameplay.Player.PlayerTreePlanting _planting;
         private float _noArrowsUntil;
         private const float NoArrowsMessageSeconds = 1.5f;
         private VisualElement _staminaBar;
@@ -148,6 +149,7 @@ namespace NAV.UI
                 _cold.Changed += RefreshHealth;
             }
 
+            _planting = _combat.GetComponent<NAV.Gameplay.Player.PlayerTreePlanting>();
             _archery = _combat.GetComponent<PlayerArchery>();
             if (_archery != null)
             {
@@ -253,6 +255,11 @@ namespace NAV.UI
                 // In build mode the line under the crosshair says why a piece can't go here
                 // ("Needs a workbench nearby", ...), instead of an [E] prompt.
                 prompt = _building.PlacementHint;
+            }
+            else if (_planting != null && _planting.IsActive && _interactor.CurrentInteractable == null)
+            {
+                // A sapling in the hand: what LMB does here, or why it can't be planted.
+                prompt = _planting.PlantingHint;
             }
             else if (_interactor.CurrentInteractable != null)
             {
@@ -530,6 +537,10 @@ namespace NAV.UI
             else if (_building != null && _building.IsBuildModeActive)
             {
                 state = _building.CanPlace ? "valid" : "invalid";
+            }
+            else if (_planting != null && _planting.IsActive && _interactor.CurrentInteractable == null)
+            {
+                state = _planting.CanPlantNow ? "valid" : "invalid";
             }
             else if (_interactor.CurrentInteractable != null)
             {

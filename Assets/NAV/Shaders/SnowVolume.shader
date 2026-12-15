@@ -178,12 +178,22 @@ Shader "NAV/SnowVolume"
             #pragma multi_compile_fog
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/AmbientOcclusion.hlsl"
+            #include "SnowDetail.hlsl"
 
             half4 Frag(SnowVaryings input) : SV_Target
             {
                 clip(input.amount - 0.04);
                 float3 normal = SnowNormal(input.uv, input.amount);
                 float trail = TrailAt(input.uv);
+                // Pressed snow is packed and a little greyer.
+                half3 albedo = _Color.rgb * lerp(1.0, 0.62, saturate(trail));
+                // NAV 2026-12-15: the scanned snow's colour and relief (SnowDetail.hlsl) - less in a packed print.
+                half3 detailed = albedo;
+                float3 detailNormal = normal;
+                NavSnowDetail(input.positionWS, distance(input.positionWS, GetCameraPositionWS()), detailed, detailNormal);
+                float packed = saturate(trail);
+                albedo = lerp(detailed, albedo, packed * 0.7);
+                normal = normalize(lerp(detailNormal, normal, packed * 0.7));
 
                 // Lit exactly like the screen-space snow (SnowCover.shader), so the two meet unseen.
                 float shadow = MainLightRealtimeShadow(TransformWorldToShadowCoord(input.positionWS));
@@ -191,8 +201,6 @@ Shader "NAV/SnowVolume"
                 half3 ambient = _SnowAmbient.rgb * lerp(0.75, 1.0, saturate(normal.y));
                 float2 screenUv = GetNormalizedScreenSpaceUV(input.positionCS);
                 AmbientOcclusionFactor ao = GetScreenSpaceAmbientOcclusion(screenUv);
-                // Pressed snow is packed and a little greyer.
-                half3 albedo = _Color.rgb * lerp(1.0, 0.62, saturate(trail));
                 half3 colour = albedo * (ambient * ao.indirectAmbientOcclusion + _SnowSun.rgb * lambert * ao.directAmbientOcclusion);
                 // A faint sparkle-free sheen towards the light.
                 float3 view = normalize(GetWorldSpaceViewDir(input.positionWS));

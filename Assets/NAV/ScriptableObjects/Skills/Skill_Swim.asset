@@ -1,0 +1,248 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Swim
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Swim
+  _displayName: Swim
+  _description: Grows while you swim in deep water. Swimming costs less stamina and
+    gets faster.
+  _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+  _group: 2
+  _activities: 64
+  _weaponClasses: 
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 18
+    _operation: 1
+    _value: -0.4
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 17
+    _operation: 1
+    _value: 0.15
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: swim15a
+      _name: Easy Stroke
+      _description: -15% swim stamina.
+      _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+      _modifiers:
+      - _stat: 18
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swim15b
+      _name: Faster in Water
+      _description: +12% swim speed.
+      _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+      _modifiers:
+      - _stat: 17
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: swim30a
+      _name: Long Breath
+      _description: +15% time without air. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: swim30b
+      _name: Second Wind
+      _description: +6% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: swim45a
+      _name: Strong Arms
+      _description: +10 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swim45b
+      _name: Hardened
+      _description: Cold water chills you 15% slower. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+  - _level: 60
+    _optionA:
+      _id: swim60a
+      _name: Fast Swimmer
+      _description: +12% swim speed.
+      _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+      _modifiers:
+      - _stat: 17
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swim60b
+      _name: Light Load
+      _description: +15 max stamina.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: swim75a
+      _name: Deep Breath
+      _description: +30% time without air. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: swim75b
+      _name: Fish
+      _description: -15% swim stamina.
+      _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+      _modifiers:
+      - _stat: 18
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: swim90a
+      _name: Swimmer Warrior
+      _description: -8% stamina for every attack.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 2
+        _operation: 1
+        _value: -0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swim90b
+      _name: Shore Runner
+      _description: -8% sprint stamina.
+      _icon: {fileID: 21300000, guid: 5ae834105241b22458d533e4b301b95f, type: 3}
+      _modifiers:
+      - _stat: 12
+        _operation: 1
+        _value: -0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: swim100a
+      _name: Master of Swimming
+      _description: +20% swim speed, -20% swim stamina.
+      _icon: {fileID: 21300000, guid: fe22dbcc5cc5b244cb620abdb35e28a7, type: 3}
+      _modifiers:
+      - _stat: 17
+        _operation: 1
+        _value: 0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 18
+        _operation: 1
+        _value: -0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swim100b
+      _name: Master of the Water
+      _description: +50% time without air, +15 max health. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1

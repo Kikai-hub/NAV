@@ -376,53 +376,10 @@ namespace NAV.Editor
 
             // Fitted on the model asset in its bind pose (the scene pose can be any frame), then
             // mapped onto the scene character's bones by path.
-            GameObject model = Object.Instantiate(source);
-            model.hideFlags = HideFlags.HideAndDontSave;
-            List<RagdollPart> parts;
-            try
+            List<RagdollPart> parts = FitHumanoid(source, character.transform, HeroMass, "hero");
+            if (parts == null)
             {
-                var animator = model.GetComponent<Animator>();
-                var bones = new (HumanBodyBones bone, Role role)[]
-                {
-                    (HumanBodyBones.Hips, Role.Root), (HumanBodyBones.Chest, Role.Spine), (HumanBodyBones.Head, Role.Head),
-                    (HumanBodyBones.LeftUpperArm, Role.UpperLimb), (HumanBodyBones.LeftLowerArm, Role.LowerLimb),
-                    (HumanBodyBones.RightUpperArm, Role.UpperLimb), (HumanBodyBones.RightLowerArm, Role.LowerLimb),
-                    (HumanBodyBones.LeftUpperLeg, Role.UpperLimb), (HumanBodyBones.LeftLowerLeg, Role.LowerLimb),
-                    (HumanBodyBones.RightUpperLeg, Role.UpperLimb), (HumanBodyBones.RightLowerLeg, Role.LowerLimb),
-                };
-                var picked = new List<(Transform, Role)>();
-                foreach ((HumanBodyBones bone, Role role) in bones)
-                {
-                    Transform t = animator.GetBoneTransform(bone);
-                    if (t == null && bone == HumanBodyBones.Chest)
-                    {
-                        t = animator.GetBoneTransform(HumanBodyBones.Spine);
-                    }
-
-                    if (t == null)
-                    {
-                        Debug.LogWarning($"RagdollSetup: the hero model has no {bone} - hero ragdoll not built.");
-                        return false;
-                    }
-
-                    picked.Add((t, role));
-                }
-
-                parts = Fit(model.GetComponentInChildren<SkinnedMeshRenderer>(), picked, HeroMass);
-                foreach (RagdollPart part in parts)
-                {
-                    string path = AnimationUtility.CalculateTransformPath(part.Bone, model.transform);
-                    part.Bone = character.transform.Find(path);
-                    if (part.Bone == null)
-                    {
-                        Debug.LogWarning($"RagdollSetup: the scene hero has no bone '{path}' - hero ragdoll not built.");
-                        return false;
-                    }
-                }
-            }
-            finally
-            {
-                Object.DestroyImmediate(model);
+                return false;
             }
 
             Ragdoll ragdoll = character.GetComponent<Ragdoll>() ?? character.gameObject.AddComponent<Ragdoll>();
@@ -456,6 +413,69 @@ namespace NAV.Editor
 
         /// <summary>Capsules fitted to each part's share of the skinned mesh (in the bone's own
         /// space), parents linked (nearest part above), mass split by volume; root first.</summary>
+        /// <summary>Ragdoll parts for a humanoid character: fitted on its model asset in the bind
+        /// pose, then mapped onto the character's own bones by path (character = the instance
+        /// whose root matches the model's root). Null (and a warning) when a bone is missing.
+        /// Used for the hero and the village residents (NpcSetup).</summary>
+        internal static List<RagdollPart> FitHumanoid(GameObject modelAsset, Transform character, float mass, string who)
+        {
+            GameObject model = Object.Instantiate(modelAsset);
+            model.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                var animator = model.GetComponent<Animator>();
+                if (animator == null || !animator.isHuman)
+                {
+                    Debug.LogWarning($"RagdollSetup: the {who} model has no humanoid Animator - ragdoll not built.");
+                    return null;
+                }
+
+                var bones = new (HumanBodyBones bone, Role role)[]
+                {
+                    (HumanBodyBones.Hips, Role.Root), (HumanBodyBones.Chest, Role.Spine), (HumanBodyBones.Head, Role.Head),
+                    (HumanBodyBones.LeftUpperArm, Role.UpperLimb), (HumanBodyBones.LeftLowerArm, Role.LowerLimb),
+                    (HumanBodyBones.RightUpperArm, Role.UpperLimb), (HumanBodyBones.RightLowerArm, Role.LowerLimb),
+                    (HumanBodyBones.LeftUpperLeg, Role.UpperLimb), (HumanBodyBones.LeftLowerLeg, Role.LowerLimb),
+                    (HumanBodyBones.RightUpperLeg, Role.UpperLimb), (HumanBodyBones.RightLowerLeg, Role.LowerLimb),
+                };
+                var picked = new List<(Transform, Role)>();
+                foreach ((HumanBodyBones bone, Role role) in bones)
+                {
+                    Transform t = animator.GetBoneTransform(bone);
+                    if (t == null && bone == HumanBodyBones.Chest)
+                    {
+                        t = animator.GetBoneTransform(HumanBodyBones.Spine);
+                    }
+
+                    if (t == null)
+                    {
+                        Debug.LogWarning($"RagdollSetup: the {who} model has no {bone} - ragdoll not built.");
+                        return null;
+                    }
+
+                    picked.Add((t, role));
+                }
+
+                List<RagdollPart> parts = Fit(model.GetComponentInChildren<SkinnedMeshRenderer>(), picked, mass);
+                foreach (RagdollPart part in parts)
+                {
+                    string path = AnimationUtility.CalculateTransformPath(part.Bone, model.transform);
+                    part.Bone = character.Find(path);
+                    if (part.Bone == null)
+                    {
+                        Debug.LogWarning($"RagdollSetup: the {who} has no bone '{path}' - ragdoll not built.");
+                        return null;
+                    }
+                }
+
+                return parts;
+            }
+            finally
+            {
+                Object.DestroyImmediate(model);
+            }
+        }
+
         private static List<RagdollPart> Fit(SkinnedMeshRenderer skin, List<(Transform bone, Role role)> picked, float totalMass)
         {
             // Parents before children.

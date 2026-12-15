@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Black Forest
   _terrainLayer: {fileID: 8574412962073106934, guid: 0b9f228bb01e44744ab33a00ef8bc0dc, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: dc7bfb5d90bc4154f8f0a32103a08288, type: 2}
+  - {fileID: 8574412962073106934, guid: 6badfb0b37ba9ee49b659a0ff37030e7, type: 2}
   _isWater: 0
   _mapColor: {r: 0.16, g: 0.13, b: 0.18, a: 1}
   _heightVariation: 0.8

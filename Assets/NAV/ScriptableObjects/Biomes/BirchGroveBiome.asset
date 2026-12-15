@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Birch Grove
   _terrainLayer: {fileID: 8574412962073106934, guid: b56436fb7a3e9cc44b518597819d1599, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: 7438a999de897a849b61c9e194af352a, type: 2}
+  - {fileID: 8574412962073106934, guid: 093059c209b70994ca8cf4662e828a4b, type: 2}
   _isWater: 0
   _mapColor: {r: 0.55, g: 0.78, b: 0.45, a: 1}
   _heightVariation: 0.45

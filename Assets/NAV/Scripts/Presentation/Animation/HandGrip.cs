@@ -9,9 +9,10 @@ namespace NAV.Presentation.Animation
     /// the same muscles over-curl that chain back into the wrist, a lump with no room for a
     /// handle, so weapons looked held in the air.
     ///
-    /// Here the chain is posed from its rest (open) pose by fixed curl angles about the hand's
-    /// own right axis - the axis the grip runs along (HeldItemView's B-handProp sockets sit in
-    /// the middle of the ring this makes; NAV > Animation > Setup Hero Hand Grip places them).
+    /// Here, for the body worn (refitted whenever the avatar changes), the four fingers wrap from
+    /// their rest (open) pose round a handle lying across the palm at their base, and the thumb
+    /// closes over the index; HeldItemView's B-handProp sockets go to the handle's axis.
+    /// NAV > Animation > Setup Hero Hand Grip captures the rest pose and the curl axis.
     /// The right hand grips whenever the animator's HoldingItem is on, the left one with
     /// HoldingLeftItem or a two-handed / polearm HoldStyle (both hands on the haft). Blended in
     /// and out, applied in LateUpdate after the Animator, so it wins over the hand layers.
@@ -29,7 +30,7 @@ namespace NAV.Presentation.Animation
         private const int TwoHandedStyle = 2;
         private const int PolearmStyle = 3;
 
-        [Tooltip("Curl (degrees) of the finger chain's first, second and third bone toward the palm. Fitted to the hero: a ring ~2.5 cm round a grip.")]
+        [Tooltip("Edit-mode only: the curl (degrees) NAV > Animation > Setup Hero Hand Grip uses to place the sockets in the scene. In play the fingers wrap the handle per body (see Grip shape).")]
         [SerializeField] private Vector3 _curl = new(15f, 80f, 95f);
         [Tooltip("How fast the grip closes/opens (weight per second).")]
         [SerializeField, Min(0.1f)] private float _blendSpeed = 10f;
@@ -45,8 +46,24 @@ namespace NAV.Presentation.Animation
         [SerializeField, Min(0.05f)] private float _minHandGap = 0.1f;
 
         [Header("Rest pose (open hand) - filled by the setup from the model")]
-        [SerializeField] private Quaternion[] _rightRest = new Quaternion[3];
-        [SerializeField] private Quaternion[] _leftRest = new Quaternion[3];
+        // Four finger chains (index, middle, ring, little) x 3 bones; 2026-12-06 - the developer's heroes have
+        // five-fingered hands (the old Mixamo hero had one chain carrying all four fingers).
+        [Tooltip("The curl axis in the hand's own space (from the little finger's knuckle to the index's, signed so a positive curl closes the hand) - filled by the setup.")]
+        [SerializeField] private Vector3 _rightAxis = Vector3.right;
+        [SerializeField] private Vector3 _leftAxis = Vector3.right;
+        [SerializeField] private Quaternion[] _rightRest = new Quaternion[12];
+        [SerializeField] private Quaternion[] _leftRest = new Quaternion[12];
+        [Tooltip("The thumbs' rest rotations (proximal, intermediate, distal) - filled by the setup.")]
+        [SerializeField] private Quaternion[] _rightThumbRest = new Quaternion[0];
+        [SerializeField] private Quaternion[] _leftThumbRest = new Quaternion[0];
+
+        [Header("Grip shape (fitted per body at runtime)")]
+        [Tooltip("Half the thickness (m) of the handle the fingers wrap: the hero's weapons' handles are 4-5 cm thick.")]
+        [SerializeField, Range(0.01f, 0.04f)] private float _handleRadius = 0.021f;
+        [Tooltip("From a finger joint's centre to the skin on the palm side (m): the fingers stop that far off the handle.")]
+        [SerializeField, Range(0f, 0.02f)] private float _fingerDepth = 0.008f;
+        [Tooltip("From the knuckles' joint centres to the palm's skin under them (m): the handle lies on the palm that far below them.")]
+        [SerializeField, Range(0f, 0.03f)] private float _palmDepth = 0.011f;
 
         private Animator _animator;
         private Transform _rightHand;
@@ -58,7 +75,7 @@ namespace NAV.Presentation.Animation
         private bool _hasHoldStyle;
         private float _rightWeight;
         private float _leftWeight;
-        private readonly Quaternion[] _animated = new Quaternion[3];
+        private readonly Quaternion[] _animated = new Quaternion[12];
         private Transform _leftUpperArm;
         private Transform _leftLowerArm;
         private bool _twoHanded;
@@ -66,6 +83,13 @@ namespace NAV.Presentation.Animation
         private Transform _measuredItem;
         private float _hiltMin;
         private float _hiltMax;
+        private Avatar _fittedAvatar;
+        private readonly Quaternion[] _rightPose = new Quaternion[12];
+        private readonly Quaternion[] _leftPose = new Quaternion[12];
+        private Transform[] _rightThumb;
+        private Transform[] _leftThumb;
+        private readonly Quaternion[] _rightThumbPose = new Quaternion[3];
+        private readonly Quaternion[] _leftThumbPose = new Quaternion[3];
 
         private void Awake()
         {
@@ -79,13 +103,21 @@ namespace NAV.Presentation.Animation
 
             _rightHand = _animator.GetBoneTransform(HumanBodyBones.RightHand);
             _leftHand = _animator.GetBoneTransform(HumanBodyBones.LeftHand);
-            _rightChain = Chain(HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal);
-            _leftChain = Chain(HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal);
-            if (_rightChain == null || _leftChain == null || _rightRest == null || _rightRest.Length != 3 || _leftRest == null || _leftRest.Length != 3)
+            _rightChain = Fingers(true);
+            _leftChain = Fingers(false);
+            if (_rightChain == null || _leftChain == null || _rightRest == null || _rightRest.Length != _rightChain.Length || _leftRest == null || _leftRest.Length != _leftChain.Length)
             {
                 Debug.LogError($"{nameof(HandGrip)} on '{name}': no index finger chain or no rest pose - run NAV > Animation > Setup Hero Hand Grip.", this);
                 enabled = false;
                 return;
+            }
+
+            _rightThumb = Bones(ThumbBones(true));
+            _leftThumb = Bones(ThumbBones(false));
+            if (_rightThumbRest == null || _rightThumbRest.Length != 3 || _leftThumbRest == null || _leftThumbRest.Length != 3)
+            {
+                _rightThumb = null;
+                _leftThumb = null;
             }
 
             _leftUpperArm = _animator.GetBoneTransform(HumanBodyBones.LeftUpperArm);
@@ -104,16 +136,49 @@ namespace NAV.Presentation.Animation
             }
         }
 
-        private Transform[] Chain(HumanBodyBones a, HumanBodyBones b, HumanBodyBones c)
+        /// <summary>The four finger chains of a hand, 3 bones each (index, middle, ring, little), in that order.</summary>
+        public static HumanBodyBones[] FingerBones(bool right) => right
+            ? new[]
+            {
+                HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal,
+                HumanBodyBones.RightMiddleProximal, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightMiddleDistal,
+                HumanBodyBones.RightRingProximal, HumanBodyBones.RightRingIntermediate, HumanBodyBones.RightRingDistal,
+                HumanBodyBones.RightLittleProximal, HumanBodyBones.RightLittleIntermediate, HumanBodyBones.RightLittleDistal,
+            }
+            : new[]
+            {
+                HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal,
+                HumanBodyBones.LeftMiddleProximal, HumanBodyBones.LeftMiddleIntermediate, HumanBodyBones.LeftMiddleDistal,
+                HumanBodyBones.LeftRingProximal, HumanBodyBones.LeftRingIntermediate, HumanBodyBones.LeftRingDistal,
+                HumanBodyBones.LeftLittleProximal, HumanBodyBones.LeftLittleIntermediate, HumanBodyBones.LeftLittleDistal,
+            };
+
+        /// <summary>The thumb chain of a hand: proximal, intermediate, distal.</summary>
+        public static HumanBodyBones[] ThumbBones(bool right) => right
+            ? new[] { HumanBodyBones.RightThumbProximal, HumanBodyBones.RightThumbIntermediate, HumanBodyBones.RightThumbDistal }
+            : new[] { HumanBodyBones.LeftThumbProximal, HumanBodyBones.LeftThumbIntermediate, HumanBodyBones.LeftThumbDistal };
+
+        private Transform[] Fingers(bool right) => Bones(FingerBones(right));
+
+        private Transform[] Bones(HumanBodyBones[] ids)
         {
-            Transform first = _animator.GetBoneTransform(a);
-            Transform second = _animator.GetBoneTransform(b);
-            Transform third = _animator.GetBoneTransform(c);
-            return first != null && second != null && third != null ? new[] { first, second, third } : null;
+            var bones = new Transform[ids.Length];
+            for (int i = 0; i < ids.Length; i++)
+            {
+                bones[i] = _animator.GetBoneTransform(ids[i]);
+                if (bones[i] == null)
+                {
+                    return null;
+                }
+            }
+
+            return bones;
         }
 
         private void LateUpdate()
         {
+            FitSocketsToBody();
+
             bool right = _hasHolding && _animator.GetBool(HoldingItemHash);
             int style = _hasHoldStyle ? _animator.GetInteger(HoldStyleHash) : 0;
             bool twoHanded = right && (style == TwoHandedStyle || style == PolearmStyle);
@@ -129,8 +194,187 @@ namespace NAV.Presentation.Animation
                 ReachForHaft(_leftWeight);
             }
 
-            Apply(_rightHand, _rightChain, _rightRest, _rightWeight);
-            Apply(_leftHand, _leftChain, _leftRest, _leftWeight);
+            Apply(_rightHand, _rightChain, _rightPose, _rightWeight, _rightThumb, _rightThumbPose);
+            Apply(_leftHand, _leftChain, _leftPose, _leftWeight, _leftThumb, _leftThumbPose);
+        }
+
+        /// <summary>2026-12-06 (the developer: "the grip is rubbish"): each body gets its own grip. The fixed curl
+        /// shut both heroes' fingers into a fist ~3 cm across, round handles 4-5 cm thick, so the fingertips came
+        /// out through the wood, the thumb stood up, and the warrior woman's hand - a quarter shorter than the
+        /// hero's (knuckles 10.4 cm from the wrist, his 14.1 cm) - closed past the handle. Each time the avatar
+        /// changes (CharacterAppearanceView swaps it with the body) both hands are fitted again.</summary>
+        private void FitSocketsToBody()
+        {
+            if (_animator.avatar == _fittedAvatar)
+            {
+                return;
+            }
+
+            _fittedAvatar = _animator.avatar;
+            Fit(_rightHand, _rightChain, _rightRest, _rightAxis, _rightSocket, _rightThumb, _rightThumbRest, _rightPose, _rightThumbPose);
+            Fit(_leftHand, _leftChain, _leftRest, _leftAxis, _leftSocket, _leftThumb, _leftThumbRest, _leftPose, _leftThumbPose);
+        }
+
+        /// <summary>Fits one hand round a handle: a cylinder of <see cref="_handleRadius"/> lying across the palm at
+        /// the base of the fingers (along the line from the index's knuckle to the little finger's). From the open
+        /// rest pose each finger bone turns toward the palm until the next joint (or the fingertip) lies on the
+        /// handle's surface, so the fingers wrap it whatever their length. The thumb swings over the index finger's
+        /// middle bone. The socket (where the item hangs; its up along the handle) goes to the cylinder's axis.
+        /// The poses are stored in hand space and put back the frame's animated pose.</summary>
+        private void Fit(Transform hand, Transform[] chain, Quaternion[] rest, Vector3 localAxis, Transform socket,
+            Transform[] thumb, Quaternion[] thumbRest, Quaternion[] pose, Quaternion[] thumbPose)
+        {
+            if (hand == null)
+            {
+                return;
+            }
+
+            bool hasThumb = thumb != null;
+            var thumbAnimated = new Quaternion[3];
+            for (int i = 0; i < chain.Length; i++)
+            {
+                _animated[i] = chain[i].localRotation;
+                chain[i].localRotation = rest[i];
+            }
+
+            for (int i = 0; hasThumb && i < 3; i++)
+            {
+                thumbAnimated[i] = thumb[i].localRotation;
+                thumb[i].localRotation = thumbRest[i];
+            }
+
+            Vector3 curlAxis = hand.TransformDirection(localAxis).normalized;
+            Vector3 across = (chain[0].position - chain[9].position).normalized;
+            Vector3 knuckles = Vector3.zero;
+            Vector3 along = Vector3.zero;
+            for (int f = 0; f < chain.Length; f += 3)
+            {
+                knuckles += chain[f].position * 0.25f;
+                along += (chain[f + 1].position - chain[f].position).normalized;
+            }
+
+            along = (along - across * Vector3.Dot(along, across)).normalized;
+            // Where a fingertip goes as the finger closes: the palm's side.
+            Vector3 palm = Vector3.Cross(curlAxis, along).normalized;
+            Vector3 centre = knuckles + palm * (_handleRadius + _palmDepth);
+            float wrap = _handleRadius + _fingerDepth;
+
+            for (int f = 0; f < chain.Length; f += 3)
+            {
+                for (int b = f; b < f + 3; b++)
+                {
+                    Transform next = b < f + 2 ? chain[b + 1] : null;
+                    WrapBone(chain[b], () => next != null ? next.position : Tip(chain[b], chain[b - 1]), curlAxis, centre, across, wrap, MaxBend[b - f]);
+                }
+            }
+
+            for (int i = 0; i < chain.Length; i++)
+            {
+                pose[i] = chain[i].localRotation;
+            }
+
+            if (hasThumb)
+            {
+                Vector3 joint = chain[1].position;
+                Vector3 radial = joint - centre;
+                radial -= across * Vector3.Dot(radial, across);
+                FitThumb(thumb, thumbRest, thumbPose, joint + radial.normalized * _fingerDepth * 1.5f);
+            }
+
+            if (socket != null && socket.parent == hand)
+            {
+                socket.position = centre;
+            }
+
+            for (int i = 0; i < chain.Length; i++)
+            {
+                chain[i].localRotation = _animated[i];
+            }
+
+            for (int i = 0; hasThumb && i < 3; i++)
+            {
+                thumb[i].localRotation = thumbAnimated[i];
+            }
+        }
+
+        // Most a finger's bones may bend (degrees): first, second, third.
+        private static readonly float[] MaxBend = { 95f, 110f, 90f };
+
+        /// <summary>Turns a finger bone toward the palm, a degree at a time, until the point it carries (the next
+        /// joint or the tip) is on the handle's surface - or stops coming nearer to it.</summary>
+        private static void WrapBone(Transform bone, System.Func<Vector3> carried, Vector3 axis, Vector3 centre, Vector3 across, float wrap, float maxBend)
+        {
+            float Distance()
+            {
+                Vector3 offset = carried() - centre;
+                return (offset - across * Vector3.Dot(offset, across)).magnitude;
+            }
+
+            float last = Distance();
+            for (float bent = 0f; bent < maxBend && last > wrap; bent += 1f)
+            {
+                Turn(bone, axis, 1f);
+                float now = Distance();
+                if (now > last + 1e-5f)
+                {
+                    Turn(bone, axis, -1f);
+                    return;
+                }
+
+                last = now;
+            }
+        }
+
+        private static Vector3 Tip(Transform distal, Transform before) => distal.childCount > 0
+            ? distal.GetChild(0).position
+            : distal.position + (distal.position - before.position) * 0.8f;
+
+        /// <summary>Swings the thumb from its rest pose about the axis that carries its tip toward
+        /// <paramref name="target"/> (just outside the index finger's middle bone: the thumb closes over the index,
+        /// round the handle); the first bone takes the swing, the other two bend a little after it.</summary>
+        private static void FitThumb(Transform[] thumb, Quaternion[] thumbRest, Quaternion[] thumbPose, Vector3 target)
+        {
+            PoseThumb(thumb, thumbRest, Vector3.up, 0f);
+            Vector3 swingAxis = Vector3.Cross(Tip(thumb[2], thumb[1]) - thumb[0].position, target - thumb[0].position);
+            float bestAngle = 0f;
+            if (swingAxis.sqrMagnitude > 1e-10f)
+            {
+                swingAxis.Normalize();
+                float best = float.MaxValue;
+                for (float angle = 0f; angle <= 120f; angle += 2f)
+                {
+                    PoseThumb(thumb, thumbRest, swingAxis, angle);
+                    float distance = Vector3.Distance(Tip(thumb[2], thumb[1]), target);
+                    if (distance < best)
+                    {
+                        best = distance;
+                        bestAngle = angle;
+                    }
+                }
+            }
+
+            PoseThumb(thumb, thumbRest, swingAxis, bestAngle);
+            for (int i = 0; i < 3; i++)
+            {
+                thumbPose[i] = thumb[i].localRotation;
+            }
+        }
+
+        private static void PoseThumb(Transform[] thumb, Quaternion[] thumbRest, Vector3 axis, float angle)
+        {
+            for (int i = 0; i < 3; i++)
+            {
+                thumb[i].localRotation = thumbRest[i];
+            }
+
+            if (angle == 0f)
+            {
+                return;
+            }
+
+            Turn(thumb[0], axis, angle);
+            Turn(thumb[1], axis, angle * 0.25f);
+            Turn(thumb[2], axis, angle * 0.35f);
         }
 
         /// <summary>Puts the left fist on the weapon's axis (the right socket's up line) where the
@@ -166,7 +410,7 @@ namespace NAV.Presentation.Animation
 
             Vector3 ringTarget = origin + axis * position;
             Quaternion handRotation = _leftHand.rotation;
-            Vector3 ringAxis = _leftHand.right;
+            Vector3 ringAxis = _leftHand.TransformDirection(_leftAxis).normalized;
             Quaternion turn = Quaternion.FromToRotation(ringAxis, Vector3.Dot(ringAxis, axis) >= 0f ? axis : -axis);
             Quaternion targetRotation = turn * handRotation;
             Vector3 ringOffset = turn * (_leftSocket.position - _leftHand.position);
@@ -247,32 +491,22 @@ namespace NAV.Presentation.Animation
             upper.rotation = Quaternion.FromToRotation(end.position - a, target - a) * upper.rotation;
         }
 
-        private void Apply(Transform hand, Transform[] chain, Quaternion[] rest, float weight)
+        /// <summary>Blends the hand from the animated pose to its fitted grip.</summary>
+        private static void Apply(Transform hand, Transform[] chain, Quaternion[] pose, float weight, Transform[] thumb, Quaternion[] thumbPose)
         {
             if (weight <= 0f || hand == null)
             {
                 return;
             }
 
-            for (int i = 0; i < 3; i++)
+            for (int i = 0; i < chain.Length; i++)
             {
-                _animated[i] = chain[i].localRotation;
-                chain[i].localRotation = rest[i];
+                chain[i].localRotation = Quaternion.Slerp(chain[i].localRotation, pose[i], weight);
             }
 
-            // Curl about the hand's right axis (the grip's axis), first bone to last - each turn
-            // carries the bones after it.
-            Vector3 axis = hand.right;
-            Turn(chain[0], axis, _curl.x);
-            Turn(chain[1], axis, _curl.y);
-            Turn(chain[2], axis, _curl.z);
-
-            if (weight < 1f)
+            for (int i = 0; thumb != null && i < 3; i++)
             {
-                for (int i = 0; i < 3; i++)
-                {
-                    chain[i].localRotation = Quaternion.Slerp(_animated[i], chain[i].localRotation, weight);
-                }
+                thumb[i].localRotation = Quaternion.Slerp(thumb[i].localRotation, thumbPose[i], weight);
             }
         }
 
@@ -283,10 +517,22 @@ namespace NAV.Presentation.Animation
 
 #if UNITY_EDITOR
         /// <summary>Editor setup: the open-hand rest rotations of both finger chains.</summary>
+        public void EditorSetAxes(Vector3 right, Vector3 left)
+        {
+            _rightAxis = right;
+            _leftAxis = left;
+        }
+
         public void EditorSetRest(Quaternion[] right, Quaternion[] left)
         {
             _rightRest = right;
             _leftRest = left;
+        }
+
+        public void EditorSetThumbRest(Quaternion[] right, Quaternion[] left)
+        {
+            _rightThumbRest = right;
+            _leftThumbRest = left;
         }
 
         /// <summary>Editor setup: the grip sockets (B-handProp.R/.L).</summary>

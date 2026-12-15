@@ -1,0 +1,284 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Blocking
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Blocking
+  _displayName: Blocking
+  _description: Grows with every blow you block or parry. A stronger block for less
+    stamina.
+  _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+  _group: 1
+  _activities: 2
+  _weaponClasses: 
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 4
+    _operation: 1
+    _value: 0.25
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 5
+    _operation: 1
+    _value: -0.3
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: block15a
+      _name: Firm Block
+      _description: +8% block strength.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block15b
+      _name: Thrifty Block
+      _description: -15% stamina per blocked blow.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 5
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: block30a
+      _name: Keen Shield
+      _description: +0.08 s parry window.
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers:
+      - _stat: 6
+        _operation: 0
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block30b
+      _name: Steadfast
+      _description: +2 armour.
+      _icon: {fileID: 21300000, guid: 910dc58471e762443a3cdd77096d8523, type: 3}
+      _modifiers:
+      - _stat: 7
+        _operation: 0
+        _value: 2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: block45a
+      _name: Iron Shield
+      _description: +8% block strength.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block45b
+      _name: Spare Your Strength
+      _description: -15% stamina per blocked blow.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 5
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: block60a
+      _name: Second Wind
+      _description: +8% stamina regeneration.
+      _icon: {fileID: 21300000, guid: cfe601e52d799b44fb2aa696376189b6, type: 3}
+      _modifiers:
+      - _stat: 10
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block60b
+      _name: Tempered
+      _description: +10 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: block75a
+      _name: Master of the Parry
+      _description: +0.12 s parry window.
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers:
+      - _stat: 6
+        _operation: 0
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block75b
+      _name: Shield Riposte
+      _description: The blow after a parry deals +30% damage. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+  - _level: 90
+    _optionA:
+      _id: block90a
+      _name: Unbreakable Shield
+      _description: +10% block strength.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block90b
+      _name: Heavy Armour
+      _description: +4 armour.
+      _icon: {fileID: 21300000, guid: 910dc58471e762443a3cdd77096d8523, type: 3}
+      _modifiers:
+      - _stat: 7
+        _operation: 0
+        _value: 4
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: block100a
+      _name: Master of the Block
+      _description: +12% block strength, -20% stamina per blocked blow.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 5
+        _operation: 1
+        _value: -0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: block100b
+      _name: Bastion
+      _description: +5 armour, +15 max health.
+      _icon: {fileID: 21300000, guid: 910dc58471e762443a3cdd77096d8523, type: 3}
+      _modifiers:
+      - _stat: 7
+        _operation: 0
+        _value: 5
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 8
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0

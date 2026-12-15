@@ -50,6 +50,10 @@ namespace NAV.Gameplay.Demo
         [SerializeField] private PanelSettings _panelSettings;
         [SerializeField] private StyleSheet _finaleStyle;
 
+        [Header("Skills (GDD §7.3)")]
+        [Tooltip("Highest skill level in the demo (full game 100). 20 = base bonus to 20 and only the level-15 perk stage.")]
+        [SerializeField, Range(1, 100)] private int _skillLevelCap = 20;
+
         [Header("Menus")]
         [SerializeField] private bool _hideMultiplayer = true;
         [Tooltip("The developer console (give, god...) only in Development Builds and the editor.")]
@@ -66,6 +70,7 @@ namespace NAV.Gameplay.Demo
         public PanelSettings PanelSettings => _panelSettings;
         public StyleSheet FinaleStyle => _finaleStyle;
         public bool HideMultiplayer => _hideMultiplayer;
+        public int SkillLevelCap => _skillLevelCap;
         public bool DevConsoleOnlyInDevelopmentBuilds => _devConsoleOnlyInDevelopmentBuilds;
 
 #if UNITY_EDITOR

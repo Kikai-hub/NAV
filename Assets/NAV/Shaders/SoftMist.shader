@@ -14,6 +14,8 @@ Shader "NAV/SoftMist"
         _SoftFade("Soft Fade at the Ground (m)", Float) = 3
         _CameraFadeNear("Camera Fade Start (m)", Float) = 4
         _CameraFadeFar("Camera Fade End (m)", Float) = 14
+        _SunTrace("Own Lit Colour vs Haze Colour", Range(0, 1)) = 0.3
+        _DistanceFade("Distance Fade (x start, y end, m)", Vector) = (40, 70, 0, 0)
     }
 
     SubShader
@@ -44,6 +46,8 @@ Shader "NAV/SoftMist"
                 float _SoftFade;
                 float _CameraFadeNear;
                 float _CameraFadeFar;
+                half _SunTrace;
+                float4 _DistanceFade;
             CBUFFER_END
 
             TEXTURE2D(_BaseMap);
@@ -91,6 +95,12 @@ Shader "NAV/SoftMist"
                 Light mainLight = GetMainLight();
                 half3 light = SampleSH(half3(0, 1, 0)) + mainLight.color * _LightAmount;
                 color.rgb *= light;
+                // NAV 2026-12-15 (the developer's "засветы на горизонте в тумане"): each puff lit by the low
+                // morning sun came out a warm golden-brown, brighter than the haze around it, and the 10-18 m
+                // sprites read as separate stains far off and from above. Now the mist takes most of its colour
+                // from the scene haze (unity_FogColor) - a trace of the sun stays - and fades out with distance
+                // (the far haze is ValleyMist's job) and when looked at from above.
+                color.rgb = lerp(unity_FogColor.rgb, color.rgb, _SunTrace);
                 color.rgb = MixFog(color.rgb, input.fogFactor);
 
                 // Soft where the puff meets the ground; gone right in front of the camera.
@@ -99,7 +109,10 @@ Shader "NAV/SoftMist"
                 float puffDepth = input.screenPos.w;
                 float soft = saturate((sceneDepth - puffDepth) / max(_SoftFade, 0.01));
                 float near = saturate((puffDepth - _CameraFadeNear) / max(_CameraFadeFar - _CameraFadeNear, 0.01));
-                color.a *= soft * near;
+                float far = 1.0 - smoothstep(_DistanceFade.x, _DistanceFade.y, puffDepth);
+                float3 view = normalize(input.positionWS - GetCameraPositionWS());
+                float side = 1.0 - smoothstep(0.25, 0.6, -view.y); // looking down onto the puff
+                color.a *= soft * near * far * side;
                 return color;
             }
             ENDHLSL

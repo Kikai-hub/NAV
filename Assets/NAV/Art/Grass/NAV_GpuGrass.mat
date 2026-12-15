@@ -24,10 +24,10 @@ Material:
   m_Shader: {fileID: 4800000, guid: ee5c3b52ed81d2243b9966d685306ace, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
-  m_ValidKeywords:
-  - _WhiteAmbient
+  m_ValidKeywords: []
   m_InvalidKeywords:
   - _RECEIVESHADOWS_ON
+  - _WhiteAmbient
   m_LightmapFlags: 4
   m_EnableInstancingVariants: 0
   m_DoubleSidedGI: 0
@@ -130,6 +130,11 @@ Material:
     - _GlossyReflections: 0
     - _GrassBladesPerPoint: 1
     - _Metallic: 0
+    - _NAV_GroundNormal: 0.6
+    - _NAV_GroundRootShade: 0.7
+    - _NAV_GroundTintAmount: 0.85
+    - _NAV_GroundTipShade: 1.05
+    - _NAV_Translucency: 0.25
     - _OcclusionStrength: 1
     - _Parallax: 0.005
     - _PushTipOscillationForward: 1

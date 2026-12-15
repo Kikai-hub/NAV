@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using NAV.Gameplay.Interaction;
 
@@ -28,11 +29,31 @@ namespace NAV.Gameplay.Building
 
         public bool IsOpen { get; private set; }
 
+        /// <summary>The swinging leaves' hinge Transforms (each leaf's collider is under its hinge).</summary>
+        public IEnumerable<Transform> Hinges
+        {
+            get
+            {
+                foreach (Leaf leaf in _leaves)
+                {
+                    if (leaf.Hinge != null)
+                    {
+                        yield return leaf.Hinge;
+                    }
+                }
+            }
+        }
+
+        /// <summary>Name shown in the prompt when the door is not a building piece (the village
+        /// fence's gates); the piece's own name wins.</summary>
+        public string DisplayNameOverride { get; set; }
+
         public string InteractionPrompt
         {
             get
             {
-                string name = _piece != null && _piece.Definition != null ? _piece.Definition.DisplayName : NAV.Core.Localization.Loc.T("door");
+                string name = _piece != null && _piece.Definition != null ? _piece.Definition.DisplayName
+                    : NAV.Core.Localization.Loc.T(string.IsNullOrEmpty(DisplayNameOverride) ? "door" : DisplayNameOverride);
                 return IsOpen ? NAV.Core.Localization.Loc.F("Close {0}", name) : NAV.Core.Localization.Loc.F("Open {0}", name);
             }
         }
@@ -40,6 +61,17 @@ namespace NAV.Gameplay.Building
         private void Awake()
         {
             _piece = GetComponent<BuildingPiece>();
+
+            // The leaves are left out of the NavMesh (VILLAGE_PLAN 12.1): the way through a shut
+            // door stays on the mesh and residents open it themselves (NpcLocomotion); creatures
+            // still bump into the real leaf collider.
+            foreach (Leaf leaf in _leaves)
+            {
+                if (leaf.Hinge != null && leaf.Hinge.GetComponent<Unity.AI.Navigation.NavMeshModifier>() == null)
+                {
+                    leaf.Hinge.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+                }
+            }
         }
 
         public bool CanInteract(GameObject interactor) => enabled && (_piece == null || _piece.IsPlaced);

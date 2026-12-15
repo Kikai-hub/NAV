@@ -14,6 +14,14 @@ Shader "NAV/GpuGrass"
         _SpecFadeStart("Specular Fade Start (m)", Float) = 12
         _SpecFadeEnd("Specular Fade End (m)", Float) = 35
 
+        [Header(NAV Ground Colour and Light)]
+        _NAV_GroundTintAmount("Ground Colour Amount", Range(0, 1)) = 0.85
+        _NAV_GroundMip("Ground Texture Mip (detail of the colour under a blade)", Range(0, 10)) = 4
+        _NAV_GroundRootShade("Root Shade", Range(0, 1.5)) = 0.7
+        _NAV_GroundTipShade("Tip Shade", Range(0, 2)) = 1.3
+        _NAV_GroundNormal("Light Normal To Ground", Range(0, 1)) = 0.7
+        _NAV_Translucency("Back Light Translucency", Range(0, 1)) = 0.35
+
         [Header(Grass Properties)]
         _BaseMap("Albedo Texture", 2D) = "white" {}
         _TaperAmount("Taper Tip Amount", Range(0.0, 1.0)) = 0
@@ -132,6 +140,34 @@ Shader "NAV/GpuGrass"
             int _NAV_GrassBlockerCount;
             float _ColorAlbedoStrength;
             float _MaxInteractors;
+            // NAV 2026-12-15: colour of the ground texture under the blades (GpuGrassRenderer, per
+            // patch: xy = texture origin in world xz, z = 1 / its world size), lighting closer to the ground's.
+            TEXTURE2D(_NAV_GroundColor);
+            SAMPLER(sampler_NAV_GroundColor);
+            float4 _NAV_GroundRect;
+            // NAV 2026-12-15: the ground textures themselves under each blade (GpuGrassRenderer.BuildLayerWeights):
+            // the patch's 4 main terrain layers, their weights on the same 1 m grid as _NAV_GroundColor, their
+            // tiling (1 / tile size) from the terrain tile's corner, their tint (diffuse remap max).
+            TEXTURE2D(_NAV_LayerWeights);
+            TEXTURE2D(_NAV_Layer0);
+            TEXTURE2D(_NAV_Layer1);
+            TEXTURE2D(_NAV_Layer2);
+            TEXTURE2D(_NAV_Layer3);
+            SAMPLER(sampler_linear_repeat);
+            float4 _NAV_LayerTint0;
+            float4 _NAV_LayerTint1;
+            float4 _NAV_LayerTint2;
+            float4 _NAV_LayerTint3;
+            float4 _NAV_LayerScale;
+            float4 _NAV_TerrainOrigin;
+            float _NAV_LayerCount;
+            float _NAV_GroundMip;
+            float4 _NAV_Widen; // x..y = distance range over which blades widen to z (thinned points)
+            float _NAV_GroundTintAmount;
+            float _NAV_GroundRootShade;
+            float _NAV_GroundTipShade;
+            float _NAV_GroundNormal;
+            float _NAV_Translucency;
 
             float3 _WSpaceCameraPos;
             sampler2D _BaseMap;
@@ -221,7 +257,9 @@ Shader "NAV/GpuGrass"
                 // NAV: blades sink into the ground towards the draw distance - no line where the grass ends.
                 float bladeCamDist = distance(blade.position, _WSpaceCameraPos);
                 float height = blade.height * (1 - smoothstep(_FadeStart, _FadeEnd, bladeCamDist));
-                height *= 1 - saturate(_NAV_SnowCover) * 0.92; // NAV: under the snow
+                // NAV: under the snow - gone completely once ~70 % lies (2026-12-15: the 8 % left before poked out of
+                // the snow as grey speckle in 32 m squares).
+                height *= saturate(1 - saturate(_NAV_SnowCover) * 1.4);
                 for (int bi = 0; bi < _NAV_GrassBlockerCount; bi++) // NAV: not through floors, walls, stations
                 {
                     float3 bmin = _NAV_GrassBlockers[bi * 2].xyz;
@@ -275,6 +313,8 @@ Shader "NAV/GpuGrass"
 
                 float width = (blade.width) * (1-_TaperAmount*vertexHeight0_1);
                 width = width * (1 - _TaperInverseAmount * (1 - vertexHeight0_1));
+                // NAV: thinned far points draw wider blades - the meadow keeps its fullness.
+                width *= lerp(1, max(_NAV_Widen.z, 1), smoothstep(_NAV_Widen.x, _NAV_Widen.y, bladeCamDist));
 
                 float3 vertexPos = cubicBezier(p0,p1,p2,p3,vertexHeight0_1);
                 pos = vertexPos;
@@ -298,6 +338,28 @@ Shader "NAV/GpuGrass"
                 o.pos = mul(UNITY_MATRIX_VP, float4(pos,1));
                 o.fogCoord = ComputeFogFactor(o.pos.z); // NAV
                 o.color = lerp(_DefaultColors[vertexBladeIndex/2],_SecondaryColors[vertexBladeIndex/2],blade.clumpBaseToSecondaryRatio);
+                // NAV 2026-12-15: the blade takes the ground texture's colour (darker root, lighter tip,
+                // a little per-blade variation); the pack's gradient only keeps a trace of its hue.
+                if (_NAV_GroundRect.z > 0)
+                {
+                    float2 groundUV = (blade.position.xz - _NAV_GroundRect.xy) * _NAV_GroundRect.z;
+                    float3 ground = SAMPLE_TEXTURE2D_LOD(_NAV_GroundColor, sampler_NAV_GroundColor, groundUV, 0).rgb;
+                    if (_NAV_LayerCount > 0.5)
+                    {
+                        // The texel of the ground under this blade's root (a few cm across - _NAV_GroundMip),
+                        // so the grass follows the texture's own patches of moss, dirt, leaves.
+                        float4 w = SAMPLE_TEXTURE2D_LOD(_NAV_LayerWeights, sampler_NAV_GroundColor, groundUV, 0);
+                        float2 local = blade.position.xz - _NAV_TerrainOrigin.xy;
+                        float3 c = 0;
+                        c += w.x * SAMPLE_TEXTURE2D_LOD(_NAV_Layer0, sampler_linear_repeat, local * _NAV_LayerScale.x, _NAV_GroundMip).rgb * _NAV_LayerTint0.rgb;
+                        if (_NAV_LayerCount > 1.5) c += w.y * SAMPLE_TEXTURE2D_LOD(_NAV_Layer1, sampler_linear_repeat, local * _NAV_LayerScale.y, _NAV_GroundMip).rgb * _NAV_LayerTint1.rgb;
+                        if (_NAV_LayerCount > 2.5) c += w.z * SAMPLE_TEXTURE2D_LOD(_NAV_Layer2, sampler_linear_repeat, local * _NAV_LayerScale.z, _NAV_GroundMip).rgb * _NAV_LayerTint2.rgb;
+                        if (_NAV_LayerCount > 3.5) c += w.w * SAMPLE_TEXTURE2D_LOD(_NAV_Layer3, sampler_linear_repeat, local * _NAV_LayerScale.w, _NAV_GroundMip).rgb * _NAV_LayerTint3.rgb;
+                        ground = c;
+                    }
+                    float shade = lerp(_NAV_GroundRootShade, _NAV_GroundTipShade, vertexHeight0_1) * lerp(0.85, 1.15, frac(blade.hash * 7.31));
+                    o.color.rgb = lerp(o.color.rgb, ground * shade, _NAV_GroundTintAmount);
+                }
                 if (_NAV_SeasonOn > 0.5) o.color.rgb *= _NAV_GrassTint.rgb; // NAV: the season's tone
                 o.color.rgb = lerp(o.color.rgb, float3(0.62, 0.6, 0.48), saturate(_NAV_SnowCover) * 0.6); // NAV: dry winter tips
 
@@ -312,7 +374,9 @@ Shader "NAV/GpuGrass"
                 }
                 float distToCam = distance(pos, _WSpaceCameraPos);
                 float surfaceNormalBlendSmoothstep = smoothstep(_BlendSurfaceNormalDistLower,_BlendSurfaceNormalDistUpper, distToCam);
-                o.normal = normalize(lerp(curvedNormal, surfaceNorm,surfaceNormalBlendSmoothstep));
+                // NAV 2026-12-15: lit mostly like the ground under it - upright blades with sideways normals
+                // caught almost no sun from above and the meadow looked shaded.
+                o.normal = normalize(lerp(curvedNormal, surfaceNorm, max(surfaceNormalBlendSmoothstep, _NAV_GroundNormal)));
 
                 return o;
             }
@@ -341,88 +405,78 @@ Shader "NAV/GpuGrass"
             #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT
-            #pragma multi_compile_fragment _ _SCREEN_SPACE_OCCLUSION
-            #pragma multi_compile_fragment _ _LIGHT_LAYERS
+            // NAV 2026-12-15: no SSAO on the blades - inside a dense meadow it darkened all of it. No light
+            // layers either: the indirect draw has no renderer rendering-layer mask, so with _LIGHT_LAYERS the
+            // sun never matched and the meadow was lit by the sky alone - "тёмная, как будто под тенью".
             #pragma multi_compile_fragment _ _LIGHT_COOKIES
             #pragma shader_feature _Unlit
-            #pragma shader_feature _WhiteAmbient
-            #pragma shader_feature _ExtraSpecular
-            #pragma shader_feature _ExtraSpecularMonoColor
             #pragma shader_feature _StaticWind
             #pragma multi_compile_fog // NAV
 
 
+            // NAV 2026-12-15: lighting rewritten (the developer: "редкая и тёмная, как будто под тенью"). The pack lit
+            // the blades with occlusion 0 (no sky light at all), a black baked GI, back faces with flipped (downward)
+            // normals and a constant max() "ambient". Now: sky light from the SH, mild root occlusion, the sun with
+            // its real shadow (the grass casts none itself) and a soft back-light glow when looking towards the sun.
             float4 frag(v2f i, float facing : VFACE) : SV_Target
             {
+                float4 baseTex = tex2D(_BaseMap, i.uv);
                 #ifdef _Unlit
-                    float4 unlitColor = i.color * tex2D(_BaseMap, i.uv);
-                    unlitColor.rgb = MixFog(unlitColor.rgb, i.fogCoord); // NAV
+                    float4 unlitColor = i.color * baseTex;
+                    unlitColor.rgb = MixFog(unlitColor.rgb, i.fogCoord);
                     return unlitColor;
                 #endif
-                // NAV: no sun glare off far blades (they take the ground's normal out there).
                 float specFade = 1 - smoothstep(_SpecFadeStart, _SpecFadeEnd, distance(i.worldPos, _WSpaceCameraPos));
-                InputData inputData;
+                float3 normalWS = normalize(i.normal); // mostly the ground's normal - not flipped for back faces
 
+                InputData inputData = (InputData)0;
                 inputData.positionWS = i.worldPos;
                 inputData.positionCS = i.pos;
-                inputData.normalWS = i.normal;
+                inputData.normalWS = normalWS;
                 inputData.viewDirectionWS = normalize(_WSpaceCameraPos - i.worldPos);
-                inputData.shadowCoord = TransformWorldToShadowCoord(inputData.positionWS);
+                inputData.shadowCoord = TransformWorldToShadowCoord(i.worldPos);
                 inputData.fogCoord = 0.0;
                 inputData.vertexLighting = half3(0, 0, 0);
-                inputData.bakedGI = half3(0, 0, 0);
-                inputData.normalizedScreenSpaceUV = float2(0, 0);
-                inputData.shadowMask = half4(0, 0, 0, 0);
+                inputData.bakedGI = SampleSH(normalWS) * _AmbientStrength;
+                inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.pos);
+                inputData.shadowMask = half4(1, 1, 1, 1);
                 inputData.tangentToWorld = half3x3(1, 0, 0, 0, 1, 0, 0, 0, 1);
 
-                SurfaceData surfaceData;
-
-                surfaceData.albedo =  lerp(float4(1, 1, 1, 1), i.color, _ColorAlbedoStrength) * tex2D(_BaseMap, i.uv);
-                surfaceData.specular = float4(1,1,1,1);
+                SurfaceData surfaceData = (SurfaceData)0;
+                float3 albedo = (lerp(float4(1, 1, 1, 1), i.color, _ColorAlbedoStrength) * baseTex).rgb;
+                surfaceData.albedo = albedo;
+                surfaceData.specular = float3(0, 0, 0);
                 surfaceData.metallic = _Metallic;
-                surfaceData.smoothness = _Smoothness * specFade; // NAV
+                surfaceData.smoothness = _Smoothness * specFade;
                 surfaceData.normalTS = half3(0, 0, 1);
                 surfaceData.emission = half3(0, 0, 0);
-                surfaceData.occlusion = 0.0;
+                surfaceData.occlusion = lerp(0.65, 1.0, saturate(i.uv.y)); // a little darker at the roots
                 surfaceData.alpha = 1.0;
-                surfaceData.clearCoatMask = 0.0;
-                surfaceData.clearCoatSmoothness = 0.0;
 
-                if(facing == 0){
-                    inputData.normalWS = -inputData.normalWS;
-                }
-                float4 ambientColor = float4(0,0,0,1);
-                #ifdef _WhiteAmbient
-                    ambientColor.rgb = max(unity_SHAr.w, max(unity_SHAg.w,unity_SHAb.w));
-                #else
-                    ambientColor = half4(unity_SHAr.w, unity_SHAg.w, unity_SHAb.w,1);
+                // Own lighting (URP's UniversalFragmentPBR skipped the sun for this indirect draw - its renderer
+                // has no rendering-layer mask): sky light from the SH, the sun with its real shadow and a soft wrap
+                // (blades are thin and let light through), a back-light glow towards the sun, then point and
+                // spot lights (the campfire at night) through the Forward+ light loop.
+                Light mainLight = GetMainLight(inputData.shadowCoord, i.worldPos, inputData.shadowMask);
+                float3 lighting = inputData.bakedGI * surfaceData.occlusion;
+                // Not * distanceAttenuation: for the main light that is the per-object unity_LightData.z, which an
+                // indirect draw doesn't get (0) - that alone kept the sun off the grass.
+                float sunShadow = mainLight.shadowAttenuation;
+                float wrap = saturate((dot(normalWS, mainLight.direction) + 0.3) / 1.3);
+                lighting += mainLight.color * sunShadow * wrap;
+                float back = pow(saturate(dot(-mainLight.direction, inputData.viewDirectionWS)), 3);
+                lighting += mainLight.color * sunShadow * back * _NAV_Translucency * saturate(i.uv.y);
+                #if defined(_ADDITIONAL_LIGHTS)
+                uint lightsCount = GetAdditionalLightsCount(); // the loop macros read "inputData"
+                LIGHT_LOOP_BEGIN(lightsCount)
+                    Light extra = GetAdditionalLight(lightIndex, i.worldPos, inputData.shadowMask);
+                    float extraWrap = saturate((dot(normalWS, extra.direction) + 0.3) / 1.3);
+                    lighting += extra.color * (extra.distanceAttenuation * extra.shadowAttenuation) * extraWrap;
+                LIGHT_LOOP_END
                 #endif
-                ambientColor = ambientColor * i.color * tex2D(_BaseMap, i.uv) * _AmbientStrength;
-                #ifdef _ExtraSpecular
-                    float gloss = tex2D(_ExtraSpecMap, i.uv);
-                    AmbientOcclusionFactor aoFactor = CreateAmbientOcclusionFactor(inputData, surfaceData);
-                    Light mainLight = GetMainLight(inputData, inputData.shadowMask, aoFactor);
-                    float3 l = normalize(mainLight.direction);
-                    float3 r = normalize(reflect(-l,i.normal));
-                    float3 r2 = normalize(reflect(-l,-i.normal));
-                    float3 v = normalize(_WSpaceCameraPos - i.worldPos);
-                    float shininess = lerp(0, 1, gloss);
-                    float spec = saturate(dot(r,v)) * shininess * _ExtraSpecStrength * specFade; // NAV: * specFade
-                    float4 specColor = float4(0,0,0,1);
-                    #ifdef _ExtraSpecularMonoColor
-                        specColor = (spec * _ExtraSpecColor * tex2D(_BaseMap, i.uv));
-                    #else
-                        specColor = (spec * i.color * tex2D(_BaseMap, i.uv));
-                    #endif
-                    half4 finalColor =  max(UniversalFragmentPBR(inputData, surfaceData),ambientColor);
-                    if (any(finalColor.rgb != ambientColor.rgb)) {
-                        finalColor += finalColor * specColor;
-                    }
-                    finalColor.rgb = MixFog(finalColor.rgb, i.fogCoord); // NAV
-                    return finalColor;
-                #endif
-                half4 litColor = max(UniversalFragmentPBR(inputData, surfaceData),ambientColor);
-                litColor.rgb = MixFog(litColor.rgb, i.fogCoord); // NAV
+                half4 litColor = half4(albedo * lighting, 1);
+
+                litColor.rgb = MixFog(litColor.rgb, i.fogCoord);
                 return litColor;
             }
             ENDHLSL

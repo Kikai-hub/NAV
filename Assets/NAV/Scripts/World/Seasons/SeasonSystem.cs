@@ -166,6 +166,22 @@ namespace NAV.World.Seasons
         private float AbsoluteDays(int day, float hour) =>
             _settings.NewWorldDayOfYear + (day - 1) + (hour - _clock.Settings.NewGameStartHour) / 24f;
 
+        /// <summary>Growing days (every day except winter's) from the world's first year start to a
+        /// clock time - what plants count (TreeGrowthSystem): the difference between two such
+        /// values is how long something has grown between them, winters left out.</summary>
+        public float GrowingDaysAt(int day, float hour)
+        {
+            float absolute = AbsoluteDays(day, hour);
+            float year = _settings.DaysPerYear;
+            float growingPerYear = 3f * _settings.DaysPerSeason; // spring, summer, autumn
+            float years = Mathf.Floor(absolute / year);
+            float inYear = absolute - years * year;
+            return years * growingPerYear + Mathf.Min(inYear, growingPerYear);
+        }
+
+        /// <summary>Growing days now (see GrowingDaysAt).</summary>
+        public float GrowingDaysNow => GrowingDaysAt(_clock.Day, _clock.Hour);
+
         private void Evaluate()
         {
             float absolute = AbsoluteDays(_clock.Day, _clock.Hour);

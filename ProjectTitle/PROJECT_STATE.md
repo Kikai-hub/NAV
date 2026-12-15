@@ -350,6 +350,10 @@ altar + ritual items; - bosses tied to progression.
 
 ## Current Next Step
 
+**Update 2026-12-11 (village):** VILLAGE_PLAN_v0.2 started - foundation done (chief's seat, fence + gates, save, console; Change Log
+2026-12-11 "Village: foundation"). Open: village in the demo or not (plan 10.1). Quest-journal key = L (developer 2026-12-11; J is Skills). Next by the plan:
+V2 saplings + tree growth DONE 2026-12-12; V4 residents IN PROGRESS (see Change Log 2026-12-12 "Village residents V4" - OPEN list), then V5 dialogues.
+
 **Update 2026-12-04:** Photon cut out (code archived in `ProjectTitle/Archive/Network`), `_Recovery`/`Screenshots` removed, **season core done** (`World/Seasons`, see Change Log 2026-12-04). **Leshy winter sleep (N6), Leshy two forms, season-change message (N7; no season in the HUD by decision), snow (N4) done.** Deep snow with tracks (SnowVolume) and winter arriving with a snowfall done too. Next: stage 1b wave 2 - season light/sky/grass and terrain plants in winter (N5); then the foliage shader + birch proof (needs the developer's birch model).
 
 **Update 2026-11-30:** plans now include **Seasons in the Steam demo** (`STEAM_DEMO_PLAN.md` stage 1b - the biggest
@@ -7542,6 +7546,62 @@ Developer's list (2026-12-06). **Uncommitted.**
     30 drafts in ProjectTitle/Video, VideoCapture keys added (day, daySpeed, snow/snow2, snowSeason, female, wide,
     grassDepth=0, grassBlock=0, noTrunk, provoke, dieAt/respawnDist, chase, small, demo, walkFor, centre=foe).
     Output: D:\Новые_SHORTS_NAV\<S>\ (video, narrator script, description).
+-   **Female proportions, real fix (2026-12-06):** the ApplyProportions offsets never held in play - the humanoid
+    Animator writes every human bone's offset from its Avatar each frame (and switching the controller rebinds it), so
+    she still had the Bogatyr's skeleton. Now Hero_Female.fbx is imported Humanoid with its own avatar
+    (Hero_FemaleAvatar, valid); catalog `_maleAvatar` / `_femaleAvatar`; CharacterAppearanceView.ApplyMotion sets the
+    body's avatar (+ Rebind) before the mesh. Checked in play: LeftArm offset 0.108 (hers; his 0.134) holds after 1.5 s;
+    idle and 2H attack fine; she is visibly narrower and shorter than him.
+-   **Winter birches:** NAVSeasonLeafKeep (TreeWind.hlsl) clips all leaves at foliage <= 0.02 - the birch's blob crowns
+    carry one UV per blob, so the noise was one value per tree and some trees kept whole brown crowns all winter.
+-   **Shorts rendered (2026-12-06):** 37 Russian Shorts in D:\Новые_SHORTS_NAV (S71-S100 + backlog S57, S63, S64, S65,
+    S67, S69, S70): video without voice/captions/music, narrator script, upload texts. Pipeline: drafts here ->
+    F:\Dev\RebonkVideo\tools\shorts_dec.mjs (capture queue + generated compositions, music={0}) -> render_dec.sh.
+    Not made: S68 (no mist on film), S58-S62, S66, E2-E18, S07-S41 gaps.
+-   **Hand grip on the five-fingered heroes + female attacks (2026-12-06, developer: "Хват и женские атаки"):**
+    HandGrip curled only the index chain (the old Mixamo hand carried four fingers on one chain) and about the hand's
+    right axis, and the B-handProp sockets sat where the old hand's ring was - the new fist closed beside the handle.
+    Now HandGrip curls all four finger chains (12 bones) about a per-hand grip axis taken from the model (little
+    knuckle -> index knuckle, signed so a positive curl closes toward the thumb; `_rightAxis`/`_leftAxis`), the support
+    hand's ring uses the same axis; Setup Hero Hand Grip measures the axes and puts each socket at the centre of the
+    curled index ring, midway across the knuckles, its up along the grip axis. ~~Checked~~ - WRONG, see the next entry.
+-   **Hand grip redone, fitted per body (2026-12-06, developer: "хват полное хрень", screenshot: open hand beside the
+    handle):** checked from 8 angles on a plain background (only the hero + weapon rendered), the old grip was broken
+    for both bodies: the fixed curl shut the fingers into a ~3 cm fist round handles 4-5 cm thick (stone sword handle
+    = box 5.2 x 4.0 cm), fingertips came out through the wood, the thumb stood up, and the socket was measured on the
+    hero's hand only - the warrior woman's hand is a quarter shorter (knuckles 10.4 cm from the wrist, his 14.1), so
+    her handle sat past the fingertips. Now `HandGrip` fits each hand at runtime whenever the Animator's avatar
+    changes (body swap): a handle cylinder (`_handleRadius` 2.1 cm) lies across the palm at the base of the fingers
+    (knuckle line, `_palmDepth` 1.1 cm under the knuckle joints); from the rest pose each finger bone turns toward the
+    palm a degree at a time until the next joint/tip is on the handle's surface (+`_fingerDepth` 0.8 cm; caps
+    95/110/90 deg) - so fingers of any length wrap it; the thumb (new `_rightThumbRest`/`_leftThumbRest`, filled by
+    Setup Hero Hand Grip) swings over the index finger's middle bone; the B-handProp socket moves to the cylinder's
+    axis. Poses are stored per hand and blended in LateUpdate as before. `_curl` is now only used by the editor setup.
+    Also `CharacterAppearanceView.ApplyMotion` carries the Animator parameters across the controller switch / Rebind
+    (they were reset: a hero whose body was applied after equipping held the sword with an open hand).
+    Checked (Play Mode, renders along the handle axis and from the gameplay camera): both bodies with the stone sword,
+    stone axe (2H) and spear (polearm) - fingers wrap the handle, tips on its far side, weapon sits in the fist.
+    Not checked: the left support hand on 2H/polearm close up, attacks frame by frame, other weapon handles thinner/
+    thicker than ~4.5 cm (one fixed handle radius for all items).
+-   **Grip was on the back of the hand (2026-12-07, developer: "рука берёт рукоять с внешней стороны"):** the curl
+    axis sign came from a heuristic (index tip turned +30 deg nearer the thumb's base) that was wrong for the right
+    hand: the fingers bent backwards and the handle lay on the back of the hand. `HandGripSetup.GripAxis` now asks
+    the avatar: `PalmSide` poses a copy with HumanPoseHandler, "Index 1/2 Stretched" +1 -> -1, and the fingertip's
+    move across the finger is the palm side; the axis is signed so a positive turn goes that way (right axis flipped
+    to (-0.69,-0.14,-0.71), left unchanged). Re-run NAV > Animation > Setup Hero Hand Grip (done, scene saved).
+    Held items measured by slicing every right-hand held prefab at the socket: the pack (LPW_*) models are centred
+    on the socket axis; our six `*Axe_held` prefabs (one axe1H9 model) put the fist on the thick, tilted butt
+    (7.5 cm, 3.7 cm off-axis) - model and MeleeHitbox moved by (0.022, -0.08, 0) so the fist is 8 cm higher, on a
+    centred ~5.9 cm section. Pickaxes OK (2.9 cm handle). Checked (renders from the palm side / back of the hand /
+    gameplay camera, both bodies): stone sword, stone axe, stone pickaxe, spear - handle inside the fist, knuckles
+    outside. Open: WoodHammer_held - the model's handle is ~9.5 cm thick (head 23x36 cm), no fist closes round it.
+    Female combat: HeroBodySetup.BakeFemaleCombat re-bakes 18 combat clips (1H/2H/polearm/shield attacks + mirrors,
+    stances, full stances, bow) from the pack's HumanF@ clips with PlayerCombatAnimatorSetup's own Bake (twist curve,
+    HitActive measured on HER swing) into Animations/Player/Combat/F_*.anim; PlayerAnimator_Female overrides them.
+    Strike windows ~the male ones (1H right opens 0.1 s earlier). Checked with VideoCapture fights (stone sword vs
+    wolf, fight=1.6): aimed like in play (follow cam, pitch 28) female 3/3 hits, kill at 2.7 s (male 4.2 s); with
+    an orbit camera her higher swings pass over a wolf (1 hit in 9 s) - the swing tilts to the aim, so this is how
+    aiming feels, not a bug. Unarmed (Brawler), crouch and swim stay the shared clips. Not checked: 2H/polearm by eye.
 
 ### v0.1 --- 2026-12-06 (PLANNING ONLY: skills with talent-tree perks)
 
@@ -7634,3 +7694,463 @@ Documents only. Read the code at every hook point and wrote `MODIFIER_PIPELINE_P
 Findings: **jumping has no stamina cost** (decided: add one, Valheim-like, 5-8, data value - needed for the Jump skill and the `jump stamina` perks, incl. two demo perks);
 gathering uses whole hits (fractional-hit accumulator on the player); food uses a "set bonus" slot (becomes a source); attack speed lives in cooldown + animation speed (scaled together);
 `WeaponDefinition.Range` may not lengthen the contact hitbox (check in P3). Recorded in ROADMAP Phase 7b, GDD §7.4a.
+
+### v0.1 --- 2026-12-11 (Developer's Tripo models: ruins, shrine, boss arena stones, bed, dead tree, hummocks)
+
+Developer (2026-12-11): models made in Tripo from the prompt pages "руины и святилища" and "оставшиеся заглушки",
+folder `Модели_демо_навь` (17 zips). **Uncommitted.**
+-   **Models:** `Art/Models/Props/NAV_<Key>.fbx` + `.png` (base colour only; Tripo normalises to a 1 m box, pivot at the
+    base centre, metres, 600-4900 triangles). Keys: Menhir_A/B, StandingStone_A/B, Trilith_A (whole) / _B (half fallen),
+    Altar_A (whole) / _B (split), RingStone_A/B, Idol_A (one face) / _B (four faces), WoodBed_A (birds, fur) / _B (sun,
+    folded blanket - not used), DeadTree, Hummock_A (sedge) / _B (moss). Import: no materials/animation; textures 2048
+    (small stones and hummocks 1024). Materials `Materials/Props/NAV_<Key>.mat` (URP Lit).
+-   **`Editor/TripoProps.cs`** (new): sizing/placing helpers + menu **NAV > World > Apply Tripo Props** - rebuilds every
+    prefab below in place (same GUIDs), then re-runs Set Up Tree Wind.
+-   **POIs (`HybridWorldSetup.BuildPoiPrefab`):** Ruins - three layouts in one prefab (ring of 6 standing stones + altar;
+    ring with a trilith gateway + split altar; broken ring + half-fallen trilith); Shrine - idol A or B in a ring of 8 low
+    stones; Boss arena slot (all 4 arena slots share it) - 8 dark menhirs, 5-5.6 m, carved face to the centre. MeshColliders
+    of the models. Replaces the partner's single-mesh "Visual" and the primitive colliders (his Poi_Ruins/Shrine/
+    BossArenaSlot.fbx with their materials and textures were deleted at the developer's request, 15 assets; Poi_Shipwreck
+    unchanged - no new ladya yet).
+-   **`World/Generation/PoiVariants.cs`** (new, runtime): keeps one "Variant…" child per instance, picked by a hash of the
+    world position (same for every player of a seed, nothing saved).
+-   **Bed (`BedSetup`):** Tripo bed A scaled (1.75, 1.81, 2.1): 1.11 x 1.14 x 2.10 m, mattress top at the body top (0.5 m),
+    headboard at -Z as before; colliders, BuildingPiece, Bed unchanged; icon re-rendered. Cubes remain as fallback.
+-   **Swamp (`SwampSetup`):** DeadTree_A/B/C from one model (7.5 / 9 / 5.5 m, each turned and leaned differently),
+    capsule fitted to the thicker trunk (r = 0.06 h, lower 40 %); Hummock = model A; new `Hummock_Mossy` (model B) in the
+    swamp decor (density 0.15).
+-   **Checked:** compiles; prefabs rendered in the editor (every ruins/shrine variant, arena from its centre, bed, tree,
+    hummocks) - sizes as specified. **Not checked:** in Play Mode (variant pick, walking into the stones, sleeping in the
+    new bed). Open: shipwreck (ladya), birches, reeds, flowers still placeholders; WoodBed_B unused.
+
+### v0.1 --- 2026-12-11 (Skills start: modifier pipeline step P1 - the core; planning docs pulled from GitHub)
+
+Developer: "скачай все новые планы и начни с реализации навыков". **Uncommitted.**
+-   **Pulled** origin/main 76f9d4d (3 doc-only commits of 2026-12-06/07: SKILLS_AND_PERKS_v0.1, MODIFIER_PIPELINE_PLAN_v0.1,
+    VILLAGE_PLAN_v0.2, GDD/ROADMAP/STEAM_DEMO_PLAN/PROJECT_STATE edits) by fast-forward with autostash; the only clash was this file's
+    change log - both sides kept (the 06-07.12 notes, then the planning entries, then the 11.12 Tripo entry). Local work untouched.
+-   **P1 - modifier core (`Scripts/Gameplay/Stats/`, namespace `NAV.Gameplay.Stats`):** `StatId` (22 stats, explicit values),
+    `ModifierOperation` (Flat / Percent as a fraction), `DamageType` (Slash/Pierce/Blunt - filled into weapons in P2), `WeaponTags`
+    (flags, derived in P2), `StatQuery` (weapon class, tags, damage type, tool, target is нечисть), `StatScope` (filters; entries inside
+    a filter are alternatives, filters combine; empty = always), `StatModifier`, `StatDefinition` + `StatDefinitionSet` asset type
+    (min/max/round), `StatContainer` (pure C#: sources by key, SetSource replaces, RemoveSource, Changed, Get = (base + flat) x
+    (1 + percent) clamped by limits; with no modifiers the base comes back untouched; unscoped sums cached per change, Get allocates
+    nothing; Explain for the future `stat` console command). Nothing in the game uses it yet - the game is unchanged.
+-   **Checks:** `Editor/StatSanityChecks.cs` - 31 assertions on every recompile (the project has no asmdefs, so Test Runner tests would
+    need an architecture change; same approach as Item/Inventory/Crafting checks). All passed.
+-   **Next:** P2 - `DamageType` field in WeaponDefinition (default from WeaponClass) and tag derivation, checked over all weapons.
+
+### v0.1 --- 2026-12-11 (Modifier pipeline step P2: damage types and weapon tags)
+
+Developer: "Да" (go on to P2). **Uncommitted. The game is unchanged.**
+-   `WeaponDefinition._damageType` (DamageType, None = follow the class) + `DamageTypeOverride`; no asset was edited - all 170 weapons
+    use the class default.
+-   `Scripts/Gameplay/Stats/WeaponStats.cs`: `DamageTypeOf` (Sword/Greatsword/HandAxe/BattleAxe slash; Dagger/Spear/Bow pierce;
+    Mace/Warhammer/Unarmed/Shield blunt; Tool by the item's ToolType - axe slash, pickaxe pierce, hammer blunt), `TagsOf` (swing tag
+    from AttackStyle, Ranged for bows, Axe for hand/battle axes and the axe tool, Tool only on a resource), `QueryFor(weapon, itemTool,
+    onResource, targetIsUnclean)` - what P3/P5 hooks will pass to StatContainer.Get. No weapon = fists.
+-   `Editor/WeaponStatsReport.cs` - NAV > Stats > Report Weapon Tags: 170 weapons, 12 groups, 0 problems. Note: HandAxe weapons swing
+    two-handed (AttackStyle.TwoHanded), so [TwoHanded] perks also apply to them.
+-   `StatSanityChecks` + 11 derivation checks (axe in a fight vs on a tree, pickaxe, spear, bow, override, fists, unclean): all pass.
+-   **Next:** P3 - `PlayerStats` on the player and the combat hooks (damage, attack stamina, attack speed, block, parry, armour) + check
+    whether `Range` really lengthens a melee hit.
+
+### v0.1 --- 2026-12-11 (Modifier pipeline step P3: PlayerStats and the combat hooks; Tripo props made readable)
+
+Developer: "Делай" (P3). **Uncommitted. With no modifiers the game is unchanged (checked in Play Mode).**
+-   `Gameplay/Stats/PlayerStats.cs` (MonoBehaviour on the player): owns the StatContainer with limits from
+    `ScriptableObjects/Stats/StatDefinitions.asset`; `Get`, `SetSource`, `RemoveSource`, `Changed`, static `Read(stats, ...)` for optional refs.
+-   `Editor/StatSetup.cs` - NAV > Stats > Build Stat Definitions: writes the limits (starting values: attack speed 0.5-2, block
+    reduction <= 0.9, parry window <= 0.6 s, range <= 6 m, stealth 0.2-2, minimums elsewhere) and adds PlayerStats to the player
+    (`Player` in WorldGenTest, not a prefab - scene saved).
+-   `PlayerCombat` hooks (optional `_stats`, else GetComponent): damage at the hit from the raw base with the target's нечисть flag (the
+    silver weapon's own multiplier stays separate), attack stamina computed once (check + spend), attack speed (cooldown / speed,
+    fallback hit window paced, `SwingSpeed` for presentation), reach, block reduction, block stamina, parry window, armour (worn +
+    modifiers -> ArmorMath). Query = `WeaponStats.QueryFor(weapon, held item's ToolType)`, captured per swing.
+-   **Finding 5 (Range):** contact hits never used `WeaponDefinition.Range` (only the crosshair, the ray fallback and the gathering aim
+    assist did). Reach perks now lengthen the striking capsules by (Range after modifiers - weapon Range) past the tip; fists stretch
+    forward. Aim checks read Range through the pipeline.
+-   `PlayerAnimator` attack speed x `SwingSpeed`; `HitFeedback` whoosh strike time / `SwingSpeed`.
+-   **Checked in Play Mode** (reflection driver: HandleAttack, Strike on a temporary CombatDummy, TakeDamage, block/parry), fists:
+    base - stamina 6, cooldown 0.5, damage 4, hit 10 -> 10, block 10 -> 8.5 (8 stamina), 0.2 s after block-start not a parry;
+    with test modifiers (+50 % dmg, -50 % stamina, speed x2, +1 m reach, +10 armour, block +20 %, block stamina -50 %, parry +0.3 s) -
+    3, 0.25, 6, 2.5, 1.681 (4 stamina), parried; source removed - base again. No errors. Not checked by eye: the faster swing animation.
+-   **Fix for today's Tripo props:** the in-game NavMesh builder reads the POI MeshColliders and warned "does not allow read access ...
+    will not work in player" - all 17 `Art/Models/Props` FBX now import Read/Write enabled (in a build the stones would have been missing
+    from the NavMesh).
+-   Test save from this run: `78e35893-ded9-4f31-b737-7fcfc1a41dff` (developer to delete).
+-   **Next:** P4 - movement/stamina/health hooks, food as a modifier source, stamina cost for jumping.
+
+### v0.1 --- 2026-12-11 (Modifier pipeline step P4: movement, stamina, health, food as a source; jumping costs stamina)
+
+Developer: "Делай" (P4). **Uncommitted. Gameplay change: a jump on land costs 6 stamina; everything else unchanged with no modifiers.**
+-   `PlayerHealth`: MaxHealth via PlayerStats (StatId.MaxHealth); `SetBonusMaxHealth` kept - with PlayerStats it sets source `food.health`
+    (Flat), without it adds as before; PlayerStats.Changed clamps current health down to a smaller max and raises Changed (HUD).
+-   `PlayerStamina`: MaxStamina (food -> `food.stamina`), StaminaRegen, SprintStamina, SwimStamina (moving and idle), `JumpCost` /
+    `TrySpendJump()`; Changed clamps current stamina. Overload drain untouched (no stat for it).
+-   `PlayerStaminaStats._jumpStaminaCost = 6` (GDD §7.4a, 5-8 range; tune in play; existing asset picks up the default).
+-   `PlayerMotor`: SprintSpeed (on SprintSpeedMultiplier), CrouchSpeed, SwimSpeed, JumpHeight, Stealth (crouched visibility only - the
+    Sneak skill is about crouching; standing stays 1). Ground jump needs `TrySpendJump()`; swimming up onto a bank stays free. New event
+    `Jumped` (for the Jump skill's XP). The jump animation follows IsGrounded, so a refused jump shows nothing.
+-   **Checked in Play Mode:** base - sprint 10/s, swim 3/s, afloat 1/s, regen 15/s (30 in 2 s), jump refused at 3 stamina, costs 6 at
+    50, max HP 100 / stamina 100; food wrapper +25/+30 -> 125/130 with sources food.health/food.stamina, removed -> 100/100 and current
+    values clamped from 125/130; test modifiers (-50 % sprint/swim/jump stamina, +20 % regen, +10 HP, +15 stamina) -> 5, 1.5, 0.5, 36,
+    jump at 3 allowed (cost 3), 110/115; removed -> base. Real frames: queued jump with 2 stamina (regen delay on) - no jump; with ~48 -
+    jumped once. No errors.
+-   Test saves from these runs: `e8e94512-08ed-4768-a90e-c3c0d97453ba`, `d14cc196-e781-49ec-bcc0-77f1a1248718` (developer to delete).
+-   **Next:** P5 - gathering (fractional-hit accumulator in ResourceNode for GatherDamage) and the bow (draw time, arrow speed, damage at
+    the hit in ArrowProjectile).
+
+### v0.1 --- 2026-12-11 (Modifier pipeline step P5: gathering and the bow)
+
+Developer: "Да" (P5). **Uncommitted. Unchanged with no modifiers (checked in Play Mode).**
+-   `Gameplay/Stats/FractionalHits.cs`: per-ToolType carry of fractional gather hits (deterministic, float tolerance); a whole value
+    passes through. `PlayerStats.GatherCarry` / `GatherHits(tool, baseHits, query)`.
+-   `ResourceNode.TryGather`: hits = 1 + tool-tier bonus as before, then (player with PlayerStats, node needs a tool) through
+    GatherDamage with `WeaponStats.QueryFor(held weapon, required tool, onResource: true)`, min 1; the network path still gets an int.
+-   `PlayerArchery`: `DrawSeconds` property (DrawTime after modifiers; draw progress and `PlayerAnimator`'s BowDrawSpeed use it), shot
+    stamina computed when the draw starts and that same number spent on the loose, arrow speed via ProjectileSpeed; the raw damage
+    (bow + arrow) x draw is passed on. `ArrowProjectile`: Damage modifiers at the hit (query = the bow + the target's нечисть flag), then
+    the bow's own unclean multiplier as before.
+-   `StatSanityChecks` + 4 FractionalHits checks (25 x 1.12 = 28, whole passes, 1.5 + 1.5, carries per tool) - all pass.
+-   **Checked in Play Mode:** stone pickaxe on a 10-hit rock - base 1, 1; +50 % (pickaxe scope) 1, 2, 1, 2; an axe-scoped bonus with the
+    pickaxe 1; removed 1 (rock depleted, its drops are on the ground). Stone axe +50 % (axe scope), one hit on each of 4 trees: 1, 2, 1, 2,
+    carry back to 0. Hunting bow: draw 0.9 s, with -20 % DrawTime 0.72, removed 0.9. Real arrow flight into a temporary dummy: raw 10 ->
+    10; with +50 % bow damage and +100 % vs нечисть (dummy is not) -> 15. No errors.
+-   **Open (not demo):** `atk_stamina[Axe-tool]` (Woodcutting stage 45) - swing stamina is paid before we know the swing lands on a
+    tree; decide when stages 30+ are authored (e.g. refund part of it on a resource hit).
+-   Test save: `8c1a68fc-f903-4b2d-9df8-bd78bcb210f5` (developer to delete).
+-   **Next:** P6 - dev console `stat <id>` (breakdown by source) and `stat add/remove` for manual checks; then the skills themselves.
+
+### v0.1 --- 2026-12-11 (Modifier pipeline step P6: the `stat` console commands - pipeline complete)
+
+Developer: "Да" (P6). **Uncommitted.**
+-   `UI/StatConsoleCommands.cs` (registered by DevConsoleUI.RegisterCommands; DevConsole lives in UI, so the gameplay code doesn't know
+    the console): `stat` (modified stats + sources), `stat <id>` (StatContainer.Explain for the weapon in hand: base, each modifier and
+    whether it applies here, limits, result), `stat add <id> <value>[%] [scope words]` (source "console"; class / tag / damage type /
+    tool:X / unclean), `stat remove [n|all]`, `stat list` (sources, console modifiers, gather carry). Bases from the player's own data:
+    `PlayerHealth.BaseMaxHealth`, `PlayerStamina.BaseStats`, `PlayerMotor.BaseSprintSpeed/BaseCrouchSpeed/BaseSwimSpeed/BaseJumpHeight/
+    BaseCrouchVisibility`, the weapon in hand. Explain prints unbounded limits as "no max".
+-   Checked in Play Mode (DevConsole.Execute, 16 lines): breakdowns, scoped modifiers shown "(not here)" for fists, armour +3 -> 3,
+    remove by number / all, wrong id and wrong scope word explained with the usage. No errors.
+-   Manual test plan for the developer: MODIFIER_PIPELINE_PLAN §5 after P6 (8 console steps).
+-   **The modifier pipeline (P1-P6) is complete.** ROADMAP Phase 7b item checked. Next: the skills themselves (Phase 7b) - first
+    vertical cut per the roadmap: SkillDefinition / SkillPerk data, PlayerSkills state, XP from actions, base bonus through PlayerStats,
+    save in the character profile.
+-   Test save: `49967dc9-6383-47bf-82b6-0daf74c40fc5` (developer to delete).
+
+### v0.1 --- 2026-12-11 (Skills - first vertical cut: Swords, Woodcutting, Run)
+
+Developer: "Да" (start the skills). **Uncommitted. Checked in Play Mode.** ROADMAP Phase 7b, SKILLS_AND_PERKS_v0.1.md.
+-   **Data (`Scripts/Gameplay/Skills/`):** `SkillDefinition` (id, name/description = localisation keys, icon, group, SkillActivity
+    flags, weapon classes, gather tool, growth factor, base bonus at level 100 as StatModifiers, perk stages), `SkillPerk` /
+    `SkillPerkStage` (two options; † perks have no modifiers and NeedsMechanic - not choosable), `SkillSettings` (curve, XP per action,
+    anti-farm, death), `SkillDatabase`.
+-   **Curve** = the plan's: Base(L) x saw (first 3 levels of each segment x0.55, last 4 x1.7) x k (total = Valheim's). Measured: levels
+    0-16 cost 0.5, 0.9, 1.5, 3.9 ... 31.6, 35.5, 39.6, 43.8, 15.6, 17.1; total to 15 = 231, 20 = 358, 30 = 1115, 60 = 5802, 100 = 20301.
+-   **`PlayerSkills`** (on the player): level/XP/chosen perks per skill; AddXp (x growth factor, per-creature cap 25 per skill - bosses
+    exempt, soft cap 60/min then 50 %, 120/min then 25 %), level cap = `DemoMode.SkillLevelCap` (new `DemoConfig._skillLevelCap` = 20;
+    100 when the demo is off); `ChoosePerk` (permanent); modifiers on PlayerStats as source `skill:<id>` = base bonus x level/100 +
+    chosen perks; death (PlayerHealth.Died) takes 5 % of each skill's level, never below its last chosen perk's level; events
+    LevelChanged, PerkChoiceAvailable, PerkChosen, SkillsLost; save/restore keeping unknown ids.
+-   **`SkillXpSources`** (on the player), generic by SkillActivity: weapon hits on living targets (melee and arrows; kill +3, boss kill
+    +25 uncapped; training dummy x0.3 and only below 15), counted tool hits on resources (+1) and felling (FallingTree.AnyFelled, +5) /
+    mining out (ResourceNode.Depleted, pickaxe, +5), block (1, max once a second) / parry (3), sprint 0.1/s, sneak 0.05/s, swim 0.1/s,
+    jump 0.4 (2 s and 2 m apart). Not yet: bow-miss XP, "came close to an unaware creature".
+-   **Save:** `SkillSaveData` (Id, Level, Xp, Perks by stage: -1/0/1) in `CharacterStateSaveData.Skills` (profile FormatVersion 1 -> 2,
+    additive) and `PlayerSaveData.Skills` (no-character worlds); SaveManager.BuildState / ApplyState (skills before health) / ToState.
+-   **Editor:** `Editor/SkillSetup.cs` - NAV > Skills > Build Skills: SkillSettings, the 3 skills with all 7 stages from §5.1 / §5.9 /
+    §5.11 (base bonuses at 100 - my starting values, the plan has only the idea: Swords +50 % damage and -15 % attack stamina with
+    swords; Woodcutting +50 % gather damage with the axe; Run -33 % sprint stamina, +10 % sprint speed), the database, PlayerSkills +
+    SkillXpSources on Player (WorldGenTest saved).
+-   **UI:** HUD line (BossHudController): "Мечи: 12" (at most every 6 s per skill), "Новый выбор баффа: Мечи", "Навыки немного
+    снизились." Console (`UI/SkillConsoleCommands.cs`): `skills`, `skill <id> [level]`, `skill xp <id> <n>`, `skill die`,
+    `perk <id> <stage> <A|B>` - the way to choose perks until the Skills tab. RU strings: 88 added to Resources/Localization/Strings.json.
+-   **Checked in Play Mode:** axe on a tree - 3 hits incl. the felling one = 3 XP, the fall +5 (level 0 -> 4); sword on a dummy x0.3;
+    40 sword hits on one (healed) wolf = exactly 25 XP; perk refused below 15, chosen at 15, † perk refused, stages above the level
+    locked; Swords 75 + perk: damage 15 -> 21.8 (+37.5 % +8 %); Run 20: sprint stamina 10 -> 9.34; death: Swords 75.4 -> 71.7, at 15
+    with the perk stays 15, Run 20 -> 19; save JSON -> reset -> ApplyState restores levels, XP, choices and the bonuses. Found and fixed:
+    the blow that fells a tree gave no XP (the node was already inactive). Not seen by eye: the HUD messages.
+-   Test saves: `cae43a87-4ee4-4740-b011-ee951b2a905d`, `ee531d25-1c33-4ae7-a31b-26327700043c` (developer to delete; no character
+    profile was written).
+-   **Next:** the Skills tab (inventory window, K key, perk cards, "???" above the demo cap - §6), then the other 11 skills as data
+    (their XP sources already exist), then the death-penalty / XP numbers in a playtest.
+
+### v0.1 --- 2026-12-11 (Skills tab in the inventory window)
+
+Developer: "Да" (Skills tab); key decided **J** (K is Crafting). **Uncommitted. Checked in Play Mode with screenshots.**
+-   **Input:** new action `Player/ToggleSkills` = `<Keyboard>/j` in `Assets/InputSystem_Actions.inputactions`; PlayerInputHandler reads it as
+    optional (`ToggleSkillsPerformed`); Settings > Controls row "Skills" (rebindable).
+-   **InventoryUIController:** tab strip "Инвентарь | Навыки" under the title plaque (title follows the tab); the grid + footer hide on
+    the Skills tab; I opens the window on the last tab, J opens it on Skills (J again closes, J with Inventory shown switches);
+    `Show()` (only the chest/gravestone calls it) forces Inventory; the Skills tab is greyed while a container is open; tab label
+    "Навыки (!)" while a perk choice waits. `GravestoneUIController.IsOpen` added.
+-   **`UI/SkillsPanel.cs` (+ `SkillsPanel.uss`, linked in InventoryPanel.uxml):** screen 1 - groups Оружие / Защита и добыча / Движение,
+    badge (first letter on Badge.png until skill icons exist), name, "Ур. N", XP bar (live, 4 Hz), (!) and a gold row for a waiting
+    choice; hover = ItemTooltip card (description, current base bonus, XP). Click -> screen 2: Back, title, XP bar/numbers, "Бонус
+    сейчас", the 7 stages - "выберите один" (gold cards, click -> confirmation "Выбрать «…»? Выбор нельзя изменить." -> ChoosePerk),
+    "выбрано" (chosen card gold, the other dimmed), "откроется на N уровне" ("???" cards), "откроется в полной версии игры" above the
+    demo cap; † perks shown with † and not clickable; card hover = perk tooltip with its modifiers.
+-   **`UI/StatText.cs`:** a modifier as text ("+7,5% силы удара по дереву и камню (топор по деревьям)"); `StatScope` got read-only
+    accessors for it. `ItemTooltip.ShowText` - the same card for non-items.
+-   **RU strings:** 61 more in Strings.json (tab, states, stat names, scopes).
+-   **Checked in Play Mode:** list (3 skills, bars, (!) on Woodcutting 15 and on the tab), detail of Woodcutting (bonus line, stage 15
+    choose, stage 30 locked), confirmation dialog, pressing "Выбрать" via a submit event -> choice saved, card gold, (!) gone;
+    key logic J/I/container: all as designed. No errors. Not checked: real mouse hover/click, rebinding J in Settings, 32:9.
+-   **Seen, not changed:** the first-steps hint box (HintsUI, top-left) sits over the window's top and hides the tabs while a hint
+    shows - it already covered the inventory title before.
+-   Test save: `a5b6754c-66e1-4818-ab4f-f78f7a0363da` (developer to delete).
+-   **Next:** the other 11 skills as data (Knives, Clubs, Spears, Axes, Bows, Unarmed, Blocking, Mining, Jump, Sneak, Swim - their XP
+    sources exist); skill icons; numbers in a playtest.
+
+### v0.1 --- 2026-12-11 (All 14 skills as data)
+
+Developer: "Дада" (add the other 11 skills). **Uncommitted. Checked in Play Mode.**
+-   `Editor/SkillSetup.cs` now builds all 14 skills of SKILLS_AND_PERKS §2 with their 7 stages from §5.2-5.14: Knives, Clubs, Spears,
+    Axes, Bows, Unarmed (WeaponHit by class), Blocking (Block), Mining (Gather, pickaxe), Jump, Sneak, Swim - plus the earlier Swords,
+    Woodcutting, Run. 196 perks, 21 marked † (NeedsMechanic: ambush/finishing damage, stun, armour piercing, arrow saving, double yield,
+    extra wood, fall damage, breath, cold, combo, riposte); **none at stage 15** (demo-safe, as the plan says). Order in the tab follows §2.
+    Base bonuses at 100 (starting values, mine - the plan gives only the idea): weapon skills +50 % damage / -15 % attack stamina with
+    their weapons (Bows: -25 % draw time instead); Blocking +25 % block, -30 % block stamina; Mining +50 % gather damage with the pickaxe;
+    Jump -30 % jump stamina, +15 % height; Sneak noticed 30 % closer, +15 % crouched speed; Swim -40 % swim stamina, +15 % speed.
+    Jump stage 75 B renamed "Springy Legs" in English ("Spring" is the season's key; RU "Пружина").
+-   RU strings: 248 + 7 more in Strings.json (skill names, descriptions, perk names/descriptions). Note: the first append was checked
+    case-insensitively and skipped "Knives/Spears/Axes/Bows" (lowercase scope words existed) - fixed with an ordinal re-check.
+-   **Checked in Play Mode:** XP from real hits through PlayerCombat.Strike - fists on a wolf 4 hits = 4 (Unarmed), 2 hits each with a
+    dagger / one-handed hammer / spear = 2 (Knives / Clubs / Spears), battle axe = 8 (each hit killed the healed wolf: 1 + 3), a block +
+    a parry = 4 (Blocking), 2 pickaxe hits = 2 (Mining), a jump = 0.4 (Jump), an arrow into the dummy = 0.3 (Bows, dummy x0.3); the
+    Skills tab lists all 14 in three groups, names in Russian. No errors.
+-   Test saves: `16ede926-b1bc-4fe9-8f30-c9ef1fb4a60f`, `a445ea95-bbbf-450f-b743-c2de7aa21167` (developer to delete).
+-   **Next:** skill icons (14) and perk icons (a shared set by stat, §6.8); the numbers in a playtest (XP rates, base bonuses, death
+    penalty); the † mechanics for the full game.
+
+### v0.1 --- 2026-12-11 (Skill and perk icons - gold glyphs)
+
+Developer: "Делай" (icons). **Uncommitted. Checked in Play Mode with screenshots.** No image AI is configured in Unity (fal / OpenRouter without
+keys) and no paid service was used: the icons are drawn in code.
+-   `ProjectTitle/IconScripts/GlyphIcons.cs` (+ README): System.Drawing generator - 128 px, transparent, gold gradient, dark outline, soft
+    shadow. 24 glyphs in `Assets/NAV/Art/Icons/Skills/Glyph_*.png` (imported as sprites by SkillSetup): skills - Sword, Dagger, Mace,
+    Spear, Axe, Bow, Fist, Shield, Logs, Pickaxe, Boot, JumpUp, Eye, Waves; perks by stat - Chevrons (attack speed), Bolt (stamina),
+    Reach, Hourglass (parry window; also † perks = "later"), Armor, Heart, Regen, Footprints, Arrow, Ward (against the unclean).
+    The game's item icons were tried first - the bow is barely visible and gold-on-gold badges read badly, so all 14 skills use glyphs.
+-   `SkillSetup`: skill icons by id; perk icon = its first modifier's stat (Ward for unclean-scoped, Hourglass for †) - 14/14 skills,
+    196/196 perks. `SkillDefinition.EditorSetIcon`, `SkillPerk.WithIcon`.
+-   Skills tab: the badge is the kit's dark Slot frame with the glyph (26 px); perk cards show a 20 px icon before the name; tooltips
+    show the icon.
+-   Placeholders until painted icons exist (a prompt page for ChatGPT can be made, as for the ruins).
+-   Test save: `aaba65e7-33ac-45ac-99ed-a95bcbf198e2` (developer to delete).
+
+### v0.1 --- 2026-12-11 (Skills: future perk stages hidden; level-up cards under the minimap)
+
+Developer: hide when the next perk comes; show level-ups at the right under the map. **Uncommitted. Checked in Play Mode (screenshots).**
+-   SkillsPanel: only reached stages are shown ("Бафф 1/2 ..."), no stage levels anywhere, a line "Впереди ещё баффы" when more remain.
+-   New `UI/SkillToastUI.cs` + `SkillToast.uss` (HudExtras/SkillToasts, wired by NAV > UI > Set Up Chat, Console and Map, scene saved):
+    cards under the minimap - icon, skill, "Уровень N" (one card per skill, updated), gold "Новый выбор баффа - откройте навыки (J)";
+    max 4, fade after 4 s. BossHud centre line keeps only "Навыки немного снизились". HudExtrasSetup.Child no longer uses `??` on components.
+-   Test save from this run: see Saves (newest) - developer to delete.
+
+### v0.1 --- 2026-12-11 (Skills follow-ups: key name, translation check, test saves removed)
+
+Developer: finish the leftovers. **Uncommitted.**
+-   `SkillToastUI.SkillsKey`: the key's name from the binding path (`InputControlPath.ToHumanReadableString`, like SettingsUIController
+    and HintsUI) - `GetBindingDisplayString` followed the OS layout and showed J as "О" on a Russian layout. Checked in play: "J".
+-   Translation checked in play (lang ru): "Новый выбор баффа", "{0} - откройте навыки ({1})", "Бафф {0}", "Впереди ещё баффы - развивайте
+    навык.", "Развивайте навык - он откроет баффы на выбор.". (A screenshot could not be taken: the Game view was not showing.)
+-   Test saves of today's runs moved to the Recycle Bin (13): 78e35893, e8e94512, d14cc196, 8c1a68fc, 49967dc9, cae43a87, ee531d25,
+    a5b6754c, 16ede926, a445ea95, aaba65e7, 73b92901, bd1a17d4. Left: e7466bf1 (20:10) and fb63e7b4 (20:21) - made while no test of mine
+    was running, taken to be the developer's own.
+
+### v0.1 --- 2026-12-11 (Village: foundation - chief's seat, fence, gates; VILLAGE_PLAN V1 + V3)
+
+Developer: "систему навыков мы сделали, давай приступим к системе деревень" -> start with the foundation (data + save, chief's seat,
+fence), no NPCs yet. The question "village tier 1 in the demo or full game only" is still open (VILLAGE_PLAN 10.1). **Uncommitted.
+Checked in editor Play Mode (screenshots, NavMesh paths, save -> reload).**
+-   `Gameplay/Settlements/` (namespace `NAV.Gameplay.Settlements` - plural, so the class `Settlement` doesn't clash with it):
+    -   `SettlementDefinition` (SO, `ScriptableObjects/Settlement/SettlementTier1`): levels (0: radius 25 m / 4 residents, 1: 35 m / 6),
+        chief's-house rules (8 wall rays, 6 needed, 6 m; door within 8 m), fence look (post every 2.5 m, 1.7 m high, 5 m gate gap,
+        4 s growth).
+    -   `Settlement` (scene service like SeasonSystem, `Instance`): one village per world. Founded when a `ChiefSeat` piece is built
+        (listens to `PlayerBuilding.PieceBuilt`) or E "Основать деревню" on it. Refusals told in the HUD centre line: no roof / not enough
+        walls / no door / already founded. Gate 1 faces the player at founding, gate 2 opposite. Demolished seat -> **dormant** (fence and
+        level stay); a new seat in a house inside the fence wakes it. `SetLevel` moves the fence to the new radius without growth.
+        Events `Founded`, `LevelChanged`, `Message`.
+    -   `ChiefHouseProbe`: roof (RoofProbe) + horizontal wall rays + a placed BuildingDoor nearby - one-off check, no room flood fill.
+    -   `SettlementFence`: posts + two rails per span (placeholder: the palisade stake mesh stretched), one BoxCollider per span, two
+        `OakGate` copies without BuildingPiece (hammer can't demolish them; prompt "Открыть: ворота"; their leaves get NavMeshModifier
+        Ignore so the NavMesh keeps the way through a shut gate). Posts follow the terrain, skip water and placed building pieces on the
+        line; trees on the line are NOT skipped (fence goes through them). Rebuilt from data on load, never saved post by post.
+    -   `ChiefSeat`: on the seat prefab; `All` list, `FindNear` (a loaded village finds its seat again).
+-   `Core/SpawnExclusionZones` (registry like GrassBlockers): `WorldGenerator.TryGetCreaturePoint` refuses points inside the village
+    (+ group spread) - population, start spawns and the Leshy's arrival point.
+-   `WorldGenerator.RequestNavMeshRebuild()` (Chunks): debounced (20 s) rebuild where the player is. The village asks for it after the
+    fence has finished growing (a growing fence is still under the ground - first version rebuilt too early and the fence was missing
+    from the NavMesh; fixed and re-checked: through a gate path 8 m, across the fence the path goes round through a gate, 43-73 m).
+-   Save: `SaveGameData.Settlement` (`SettlementSaveData`: Founded, Centre, Level, GateYaw, SeatPosition) - new field with a safe
+    default, no FormatVersion bump. SaveManager restores it after the buildings (the seat is one of them), new game clears it.
+-   `BuildingDoor`: `Hinges`, `DisplayNameOverride` (gates of the fence).
+-   Console: `village`, `village found` (around the player, no seat - starts dormant), `village level N`, `village reset`.
+-   `Editor/SettlementSetup.cs` - **NAV > Settlement > Set Up Village** (run, scene WorldGenTest saved): the definition, placeholder
+    `Prefabs/Build/ChiefSeat` (carved chair from cubes, fur on the seat, pivot at the floor, front +Z), `ChiefSeatPiece` (20 wood +
+    2 hides, needs a workbench, directional), icon `Art/Icons/Icon_ChiefSeat.png`, BuildingPieceDatabase + Player's known pieces, the
+    `Settlement` object in the scene wired to SaveManager.
+-   Strings.json: 13 new RU lines (seat, founding refusals, founded/woken/grown/dormant, "ворота").
+-   Checked: seat in the open -> "нет крыши"; 4x4 hut without a door -> "нужна дверь"; with a door -> founded, fence grows; second seat ->
+    "уже основана"; level 1 -> 35 m, exclusion grows; save -> scene reload -> same village, one fence (124 parts), seat bound; seat
+    demolished -> dormant; seat in the open inside the fence refused; new seat in the house -> woken. No errors in the console.
+-   Not done here (next stages): ring preview of the radius while placing the seat, map marker, hint, the founding sound; boss kill ->
+    level +1 (V10); grass under the fence is not flattened; the fence model (placeholder = stretched palisade stakes); real seat model
+    (Tripo prompt given to the developer).
+-   Test saves of these runs deleted: f1ca2618, 6dc58569, 67ecc8ab.
+
+### v0.1 --- 2026-12-11 (Chief's seat: the developer's Tripo model)
+
+Developer: "вот я сделал модель стула вождя, импортируй в игру" (`F:\Загрузки\wooden throne 3d model.zip`, made from the prompt given the
+same evening). **Uncommitted. Checked in Play Mode (screenshot next to the hero, founding in a test hut).**
+-   `Art/Models/Props/NAV_ChiefSeat.fbx` + `NAV_ChiefSeat.png` (2048, Tripo base colour), import settings copied from NAV_WoodBed_A.
+    1995 triangles, faces +Z like the placeholder. Material `Materials/Props/NAV_ChiefSeat` (TripoProps, wood smoothness).
+-   `SettlementSetup`: the seat prefab is the Tripo model scaled to 1.6 m (0.90 x 0.67 m), one BoxCollider round it; the cube chair
+    stays as the fallback when the model is missing. `RebuildSeatPrefabAndIcon()` - also run by **NAV > World > Apply Tripo Props**.
+    Prefab rebuilt in place (same GUID), icon re-rendered.
+-   Founding with the new seat works (roof/walls/door check unaffected by its box). Test save 7036ece2 deleted.
+
+### v0.1 --- 2026-12-12 (Saplings and tree growth - VILLAGE_PLAN V2)
+
+Developer: "начинай работу дальше по плану" -> V2 (needed by the lumberjack, usable by the player). **Uncommitted. Checked in editor
+Play Mode (screenshots, save -> reload).**
+-   `World/Trees/TreeSpeciesDefinition` (SO, `ScriptableObjects/World/Trees/Birch|Spruce|Oak`): sapling item, mature prefabs it grows
+    into (Birch_A/B/C, UNS_Spruce, OldOak *_WoodNode), 5 + 10 growing days, 50% sapling drop, spacing 2.5 m, slope 30 degrees, sapling
+    model / scales (young = the mature model at 0.45).
+-   `World/Trees/TreeGrowthSystem` (scene service, object "TreeGrowth"): a planted tree = species + place + clock time of planting; its
+    stage comes from **growing days** (`SeasonSystem.GrowingDaysAt` - winter doesn't count), nothing ticks per tree. Shown object swapped
+    on stage change (checked once a second): sapling (E "Выкопать росток" gives it back, `PlantedSapling`) -> young (no ResourceNode,
+    can't be felled) -> mature (the normal world tree with the whole felling chain; felled -> leaves the list, its stump is not saved).
+    Felling a mature tree of a species (world or planted) may drop its sapling next to the stump - matched by prefab name, so the NSK
+    deciduous trees that share TreeWoodNode with spruce drop nothing. Rules in `FindPlantingProblem` (shared with the future
+    lumberjack): winter "Земля промёрзла", ground only (not on buildings/nodes/rigidbodies), not in water, slope, spacing to world and
+    planted trees, nothing solid where the trunk stands (fence, rocks, walls).
+-   `Gameplay/Player/PlayerTreePlanting` (on Player): sapling in the main hand -> see-through sapling on the ground (PlayerBuilding's
+    green/red ghost materials, now public getters), line under the crosshair "[ЛКМ] Посадить: Берёза" or the reason, crosshair
+    valid/invalid (PlayerHudController); LMB plants and takes one sapling. `PlayerCombat.HandleAttack` doesn't swing while planting.
+-   `ItemDefinition._plantable` / `IsPlantable` (also makes it equippable). `SeasonSystem.GrowingDaysAt/GrowingDaysNow`.
+-   Save: `SaveGameData.PlantedTrees` (`PlantedTreeSaveData`: id, species, position, yaw, planted day/hour, console bonus days) +
+    `NextPlantedTreeId`; SaveManager restores after the clock, clears on a new world.
+-   Console: `tree`, `tree plant <Birch|Spruce|Oak>` (in front of you, no rules), `tree grow <days>`.
+-   `Editor/TreeGrowthSetup.cs` - **NAV > World > Set Up Tree Growth** (run, scene WorldGenTest saved): placeholder sapling models
+    `Prefabs/World/Trees/Sapling_<Species>` (the species' own tree, LOD0 only, 0.9 m), items `ScriptableObjects/Items/Sapling<Species>`
+    (stack 20, 0.3 kg, pickup `Prefabs/Item/Sapling<Species>_item`, held `Prefabs/Item/Held/Sapling<Species>_held`, icons
+    `Art/Icons/Icon_Sapling<Species>.png`) in DefaultItemDatabase, the species, the TreeGrowth object, SaveManager wiring,
+    PlayerTreePlanting on the player.
+-   Strings.json: 18 new RU lines (species, saplings, descriptions, planting refusals, "Выкопать росток").
+-   Checked: equip birch sapling -> ghost + hint -> LMB event plants, one sapling used, no punch; grow 5 days -> young birch (~4.5 m),
+    +10 -> mature, felled -> removed from the list; 20 world birches -> 8 saplings, 20 spruces -> 8, 10 NSK -> none; winter: "ground is
+    frozen", 2 winter days = 0 growth, first spring day = +1; save -> reload -> 1 sapling + 2 young restored; dig up -> sapling back.
+-   Placeholders / not done: sapling models are the grown trees shrunk (the developer's sapling models per species replace them via
+    the species' Sapling Prefab), no planting animation/sound, planted trees are always instantiated (fine for dozens; no distance
+    streaming), a felled planted tree's stump disappears on reload, the lumberjack's 100% sapling is for V8.
+-   Test save 343bbdd8 deleted.
+
+### v0.1 --- 2026-12-12 (Village residents V4 - IN PROGRESS, paused by the developer)
+
+Developer: "Приступай к следующему плану, модели нпс используй красные модели игрока из прошлого, потом заменим" -> V4. Then "сохрани
+изменения, продолжим потом" mid-test. **Uncommitted. Partly checked in Play Mode.**
+-   Done (code): `Gameplay/Npc` - `NpcDefinition` (SO: hp 80, walk 1.6 / run 4.2, bleed-out 3 game hours, day: wake 6, work 7-18 /
+    winter 8.5-16, sleep 21.5, home in rain, flee radius 14), `NpcSchedule` (pure: Sleep/Work/Free), `NpcActor` (IDamageable/IHitReactive:
+    Alive -> Downed (ragdoll, bleed-out timer on WorldClock) -> Dead; Recover), `NpcLocomotion` (NavMeshAgent, opens/closes doors on the
+    way), `NpcBrain` (day by schedule: work spot / home = bed's house / camp when homeless; flees hostile creatures; E talk; sleeps lying
+    in its bed; SnapToSchedule), `NpcInteractable` ("Говорить: Житель"), `NpcManager` (scene service "Residents": spawn, LOD Active <=100 m /
+    off beyond 115 m + snap back on return, save/restore). `Presentation/Npc` - `NpcAnimator` (Speed/Working/Talking, lying pose, ragdoll on
+    down, stand up at the hips on recover), `NpcSpeechBubble` (world-sized lines over the head, NAV/WorldText). Save: `Residents` +
+    `NextNpcId` (ResidentSaveData). Console `npc [spawn <id>|home|work|hit <dmg>|revive]`. 15 RU lines.
+-   `Editor/NpcSetup.cs` - **NAV > Npc > Build Npc Base** (run, scene saved): `Animations/Npc/NpcAnimatorController` (Kevin Iglesias:
+    Idle01/Walk01/Run01 blend, Attack2H01 looped as "Working", Talk01), `Prefabs/Npc/NpcBase` (red `HumanDummy_M Red` as "Model" + Ragdoll
+    11 parts via new `RagdollSetup.FitHumanoid` - BuildHero now uses it too), `ScriptableObjects/Npc/Villager`, "Residents" object wired
+    to SaveManager.
+-   `BuildingDoor.Awake`: every door/gate leaf gets NavMeshModifier Ignore (plan 12.1); `Settlement` asks a NavMesh rebuild when a piece
+    is built inside the fence.
+-   **NavMesh agent size changed** (`LocalNavMesh`): built for height 1.75 m (was 2.0) and radius 0.25 m (was 0.5) - with the old size
+    no house was on the mesh: a built door is 1.2 x 1.9 m, a flat ceiling on 2 m walls is 2 m up, the radius erodes in whole 0.25 m voxels.
+-   Checked: resident spawns, walks to its work spot and "works" (screenshot), at 18:30 says "Ну, домой", walks home, door opens on its
+    own; the save keeps the resident (home, work, position); the hut interior is on the NavMesh after the size change.
+-   **OPEN (resume here):** (1) the doorway itself is still NOT on the NavMesh (interior ends at z -1.6, outside at -2.4 for a door at
+    -2.0) - was testing which door collider blocks it (disable the door's parts one by one, rebuild, sample); (2) after loading a save
+    the NavMesh is built BEFORE the buildings are placed and nobody rebuilds it -> SaveManager should call
+    `WorldGenerator.RequestNavMeshRebuild()` after ApplyBuildings (pre-existing bug, creatures walk through loaded houses too);
+    (3) not yet checked: sleeping in bed (lying pose offsets), fleeing a wolf, hit -> ragdoll -> revive / bleed out -> dead, LOD away and
+    back, talk line in the bubble. The developer was playing in the same Play Mode session (moved the hero, pressed E on the resident).
+-   Test saves of these runs deleted (74b207b1, e61e3d82); 58753abb was not on disk.
+
+### v0.1 --- 2026-12-15 (Scanned ground textures; GPU grass dense, short, ground-coloured and sunlit; horizon check)
+
+Developer: import the textures from "Рабочий стол\текстуры" in place of the placeholders, optimised, smooth transitions ("без резких
+углов"); GPU grass denser, lower, coloured like the ground under it, no shadow casting, darker only in real shadow; check the glows
+("засветы") on the foggy horizon. **Uncommitted. Checked in editor Play Mode (screenshots in Temp/Shots).**
+-   32 Megascans 4K sets reviewed (contact sheet). 13 picked, one per terrain layer, baked by a one-off script into
+    `Art/Terrain/Ground/<Layer>/` (92 MB): `_Albedo.jpg` + `_Normal.jpg` 2048 (4K box-filtered), `_Mask.png` 1024 (R 0, G AO,
+    B height, A 1-roughness). Plains = uncut_grass_oilpt20, Grove = grass_pjdfz0, Forest = forest_floor_vl1lbaolw (brown leaf litter -
+    the rejected grassy floor not brought back), DenseForest = mossy_ground_tkimcejew, BlackForest = swamp_floor_xdoufaa (x1.25),
+    Swamp = mossy_swamp_ground_umphfdgdy, Mountains = rocky_forest_floor_vl0lecrlw (its Bump used as height), Cliff =
+    icelandic_lava_rock_tfyhfgzl (7 m tiles), Desert = desert_outback_ground_dirt_rocky_09, Ocean = military_trenches dirt coarse,
+    SeaIslands = grass_pcciv0, Permafrost = melting_snow_uexjbdudy, SnowPeaks = fresh_snow_ugkieimdy. Unused: the other forest
+    floors, roots, windswept snows, lawn/wild grass, swamp water, rock_cliff, rocky_ground.
+-   `Editor/GroundTexturesSetup.cs` - **NAV > Visual > Apply Ground Textures** (run, re-runnable): import settings (streaming mips,
+    Kaiser mip filter, aniso 8, HQ compression), the 13 layers (albedo/normal/mask, tile 2-4 m ~ the scan's real size, remap tint 1),
+    and `Art/Terrain/NAV_TerrainLit.mat` (URP Terrain Lit, height-based blend, transition 0.35) on the WorldGenTest terrain template
+    (was the package's default TerrainLit) - biome borders now break up along stones/moss instead of a smeared straight line.
+-   GPU grass:
+    -   **Why it was dark**: the indirect draw (Graphics.RenderPrimitivesIndexedIndirect) has no per-object light data - the main
+        light's distanceAttenuation (unity_LightData.z) is 0 there, so URP's UniversalFragmentPBR never added the sun; the pack also
+        set occlusion 0, black baked GI and flipped (downward) normals on back faces, and read SSAO at screen uv 0. NAVGpuGrass.shader
+        now lights the blades itself: SH sky light, the sun x its shadow (wrap lighting), a back-light glow towards the sun, point/spot
+        lights through the Forward+ loop; no SSAO, no light layers; normals 60 % towards the ground's. Casts no shadow (ShadowCasting
+        Off, no ShadowCaster pass), receives tree/rock shadows.
+    -   **Ground colour**: `TerrainTiles.GroundColorAt` / `WorldGenerator.GroundColorAt` (alphamap weights x each layer's colour);
+        GpuGrassRenderer measures every terrain layer's mean albedo once on the GPU (32x32 blit) and bakes a 33x33 colour texture per
+        32 m patch; the shader tints each blade with it (root 0.7, tip 1.05, +-15 % per blade, 85 % ground / 15 % pack gradient -
+        material props `_NAV_Ground*`).
+    -   **Denser and lower**: base blades 0.2 m (+-0.08, was 0.3), tall islands 0.36 (+-0.12, was 0.55), width 3.5 cm; 6 blades per
+        point (was 5), 3 segments (was 4), point spacing 0.2 m (was 0.25), density x2.5 (was 2), thinnest noise patches 0.65 (was 0.35,
+        TerrainTiles), thinning from 35 m; thinned far points draw wider blades (`_NAV_Widen`) so the meadow doesn't look sparse.
+        Roughly 1.3x the old triangle count.
+-   Horizon "засветы": not reproduced as a bug in the morning meadow. Checked: ValleyMist on/off (no difference in the glows), the
+    vegetation shaders' fog (TreeWind / NAVImpostor apply it), Atlas_Seasonal specular (spec map black). The warm-lit birch crowns and
+    small plants just stay a little warmer/brighter than the cyan fog (e.g. 183,200,175 vs 158,183,182). Camera far plane is 367.5 m -
+    terrain past it is cut and the sky shows through near the fog line. Waiting for the developer's screenshot of the exact spot/time.
+-   Test save 759eeaaa (mine) - the developer to delete.
+-   Follow-up (developer: "место где проминается трава очень большое, надо уменьшить раз в 2"): GpuGrassProfile Player Push Radius
+    0.9 -> 0.45 m (force 1.2 unchanged).
+-   Follow-up 2026-12-15 (developer: "соединить вариации на биомах, чтоб земля не выглядела так однородно"):
+    -   `BiomeDefinition._groundVariants` (other grounds of the biome). `TerrainTiles.ComputeGround` splits each biome's share
+        of a texel between its main layer and up to 3 variants by world noise (one 3-octave Perlin field per ground, 30 m,
+        soft "winner takes most", sharpness 45, main +0.05) - world-space, so tile edges match; `DropUnusedLayers` removes
+        layers under 2 % in a tile. Tiles now hold ~7-13 layers (were 3-6) = 2-4 terrain passes.
+    -   17 more sets baked to `Art/Terrain/Ground/Variants/` (+~120 MB): Plains + wild_grass/lawn_grass, Grove + forest_floor_sfjmafua/
+        mossy_floor, Forest + forest_floor_vmhkbiqg/ground_roots_smuqcifp, DenseForest + mossy_forest_floor/forest_floor_vl1nahbfw,
+        BlackForest + ground_roots_vdfmefug/forest_floor_wgssecb, Swamp + swamp_water, Mountains + rocky_ground/icelandic_rocky_ground,
+        Desert + trenches dirt rough, SeaIslands + forest_floor_vl0hagrg, Permafrost/SnowPeaks + the two windswept snows.
+        Layers in `Art/Terrain/Variants/`; brightness pulled 35 % towards the biome's main ground; footsteps copied from the main
+        layer. Apply Ground Textures does all of it.
+    -   **Height-based blend turned OFF** in NAV_TerrainLit: URP does it only on tiles with <= 4 layers, mixed tiles would show a
+        line on their edges. Blends are the soft linear ones.
+-   **Horizon "засветы" found**: the morning ground mist (WindEffects GroundMist, 4:30-9:30 - my earlier checks were in the
+    afternoon). Its 10-18 m puffs at 20-80 m were lit golden by the low sun, brighter/browner than the haze, and read as separate
+    stains far off and from above. NAV/SoftMist: colour 70 % from the haze (unity_FogColor, `_SunTrace` 0.3), fades out 40-70 m
+    (`_DistanceFade`) and when seen from above. Checked: brown blobs gone, grey wisps remain.
+-   Test saves mine: 1da1579e, 4e4f7baa (+759eeaaa earlier). 2815f2d7 / 416adda0 (16:22) are probably the developer's.
+-   Follow-up 2026-12-15 (developer: "трава на равнинах подстраивалась цвету текстуры под ней"): every GPU-grass blade now
+    samples the ground textures themselves at its root, not the layers' mean colour. `TerrainTiles.LayerWeightsAt` /
+    `WorldGenerator.GroundLayersAt`; `GpuGrassRenderer.BuildLayerWeights` picks a patch's 4 most used layers, bakes their weights
+    on the 1 m grid (RGBAHalf) and passes their albedo, 1/tile size, tint and the terrain tile's corner (terrain UVs start there);
+    NAVGpuGrass samples them at mip `_NAV_GroundMip` 4 (a few cm) and weights them. The mean-colour texture stays as the fallback.
+    Checked: grass vs bare ground in the same frame, 5 areas - within 1-9 of 255 (e.g. ground 86,68,26 -> grass 91,74,29).
+    Note: disabling the GpuGrassRenderer component at runtime releases it until the next world start (Begin) - test only.
+    Test save ff84f79d mine.
+-   Winter check + fixes 2026-12-15 (developer asked to see winter, then "исправь оба"):
+    -   GPU grass poked out of the lying snow as grey speckle in 32 m squares (it only sank to 8 %). NAVGpuGrass: height x
+        saturate(1 - cover x 1.4) - gone from ~70 % cover; GpuGrassRenderer.Draw skips all culling/drawing at that cover.
+    -   Lying snow got the scans' surface: `Shaders/SnowDetail.hlsl` (fresh SnowPeaks + wind-swept SnowPeaksB mixed in ~25 m
+        patches, projected from above: albedo variation around its own mean + AO, normal-map relief; fades out 40-90 m),
+        used by NAV/SnowVolume (less inside packed prints) and Hidden/NAV/SnowCover. Textures and strengths on the scene's
+        SnowCover component (new "Snow surface" fields; normal 2, albedo 1), published as globals; Apply Ground Textures
+        assigns them. Checked at noon in winter: no grass speckle, wind ripples/cracks visible near the player, boar tracks.
+    -   Test saves mine: ea394489, 73ce396d.
+-   All saves (10 files, incl. the developer's e7466bf1 / fb63e7b4) moved to the Recycle Bin at the developer's request.

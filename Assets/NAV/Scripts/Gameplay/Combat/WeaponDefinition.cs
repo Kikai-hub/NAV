@@ -19,6 +19,8 @@ namespace NAV.Gameplay.Combat
         [SerializeField] private Sprite _icon;
         [Tooltip("Weapon family (dagger, sword, spear, ...) - see WeaponClass.")]
         [SerializeField] private WeaponClass _weaponClass = WeaponClass.Sword;
+        [Tooltip("Slash / Pierce / Blunt - which damage perks apply (modifier pipeline). None = by Weapon Class (swords, axes slash; daggers, spears, bows pierce; maces, hammers, fists, shields crush; tools by their tool type).")]
+        [SerializeField] private NAV.Gameplay.Stats.DamageType _damageType = NAV.Gameplay.Stats.DamageType.None;
 
         [Header("Attack")]
         [SerializeField] private float _damage = 10f;
@@ -53,6 +55,10 @@ namespace NAV.Gameplay.Combat
         public string DisplayName => NAV.Core.Localization.Loc.T(_displayName);
         public Sprite Icon => _icon;
         public WeaponClass WeaponClass => _weaponClass;
+
+        /// <summary>The damage type set on this asset, or None when it follows the class
+        /// (use NAV.Gameplay.Stats.WeaponStats.DamageTypeOf for the effective one).</summary>
+        public NAV.Gameplay.Stats.DamageType DamageTypeOverride => _damageType;
         public float Damage => _damage;
         public float Range => _range;
         public float AttackCooldown => _attackCooldown;

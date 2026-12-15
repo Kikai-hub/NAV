@@ -69,6 +69,9 @@ namespace NAV.Gameplay.Demo
 
         public static bool HidesMultiplayer => IsActive && Config.HideMultiplayer;
 
+        /// <summary>Highest skill level allowed: the demo's cap, or 100 in the full game.</summary>
+        public static int SkillLevelCap => IsActive ? Mathf.Clamp(Config.SkillLevelCap, 1, 100) : 100;
+
         /// <summary>The developer console may be used (always in the full game).</summary>
         public static bool AllowsDevConsole => !IsActive || !Config.DevConsoleOnlyInDevelopmentBuilds || Debug.isDebugBuild;
 

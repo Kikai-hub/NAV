@@ -37,6 +37,8 @@ namespace NAV.World.Generation.Grass
             public int Count;
             public Bounds Bounds;
             public Texture2D Heights;
+            public Texture2D GroundColours;
+            public Texture2D LayerWeights;
             public GraphicsBuffer Origins;
             public GraphicsBuffer Clumps;
             public GraphicsBuffer Blades;
@@ -52,6 +54,8 @@ namespace NAV.World.Generation.Grass
                 Visible?.Release();
                 Args?.Release();
                 if (Heights != null) Destroy(Heights);
+                if (GroundColours != null) Destroy(GroundColours);
+                if (LayerWeights != null) Destroy(LayerWeights);
             }
         }
 
@@ -145,6 +149,174 @@ namespace NAV.World.Generation.Grass
         private int _bladesPerPoint;
         private int _bladeStride;
 
+        // 2026-12-15: the blades take the colour of the ground texture under them - every terrain
+        // layer's average albedo colour (linear, times its tint), measured once on the GPU.
+        private readonly Dictionary<TerrainLayer, Color> _layerColours = new();
+        private System.Func<TerrainLayer, Color> _colourOf;
+        private static readonly Color FallbackGround = new(0.09f, 0.12f, 0.03f, 1f);
+        private static readonly int GroundColourId = Shader.PropertyToID("_NAV_GroundColor");
+        private static readonly int GroundRectId = Shader.PropertyToID("_NAV_GroundRect");
+        private static readonly int WidenId = Shader.PropertyToID("_NAV_Widen");
+        private static readonly int SnowCoverId = Shader.PropertyToID("_NAV_SnowCover");
+
+        // 2026-12-15 (developer: "трава подстраивалась цвету текстуры под ней"): beyond the layer's mean
+        // colour, every blade samples the ground textures themselves at its root - the patch's 4 main
+        // layers, their weights on the 1 m grid, their tiling from the terrain tile's corner (as the
+        // terrain does) and their tint.
+        private const int PatchLayers = 4;
+        private const float TerrainTileSize = 512f; // TerrainTiles.TileSize - a 32 m patch never straddles two
+        private static readonly int LayerWeightsId = Shader.PropertyToID("_NAV_LayerWeights");
+        private static readonly int LayerCountId = Shader.PropertyToID("_NAV_LayerCount");
+        private static readonly int LayerScaleId = Shader.PropertyToID("_NAV_LayerScale");
+        private static readonly int TerrainOriginId = Shader.PropertyToID("_NAV_TerrainOrigin");
+        private static readonly int[] LayerTextureIds =
+        {
+            Shader.PropertyToID("_NAV_Layer0"), Shader.PropertyToID("_NAV_Layer1"),
+            Shader.PropertyToID("_NAV_Layer2"), Shader.PropertyToID("_NAV_Layer3"),
+        };
+        private static readonly int[] LayerTintIds =
+        {
+            Shader.PropertyToID("_NAV_LayerTint0"), Shader.PropertyToID("_NAV_LayerTint1"),
+            Shader.PropertyToID("_NAV_LayerTint2"), Shader.PropertyToID("_NAV_LayerTint3"),
+        };
+        private readonly List<TerrainLayer> _layerScratch = new();
+        private readonly List<float> _weightScratch = new();
+        private readonly Dictionary<TerrainLayer, float> _layerTotals = new();
+        private readonly List<TerrainLayer> _patchLayers = new();
+
+        /// <summary>The patch's (up to) 4 most used ground layers with a weight map on the height grid;
+        /// false when the ground there has no textured layers (the mean colours are used then).</summary>
+        private bool BuildLayerWeights(Patch patch, float x0, float z0)
+        {
+            var samples = new TerrainLayer[HeightSamples * HeightSamples][];
+            var sampleWeights = new float[HeightSamples * HeightSamples][];
+            _layerTotals.Clear();
+            for (int j = 0; j < HeightSamples; j++)
+            {
+                for (int i = 0; i < HeightSamples; i++)
+                {
+                    _layerScratch.Clear();
+                    _weightScratch.Clear();
+                    if (!_world.GroundLayersAt(x0 + i * HeightStep, z0 + j * HeightStep, _layerScratch, _weightScratch))
+                    {
+                        continue;
+                    }
+
+                    int s = j * HeightSamples + i;
+                    samples[s] = _layerScratch.ToArray();
+                    sampleWeights[s] = _weightScratch.ToArray();
+                    for (int k = 0; k < _layerScratch.Count; k++)
+                    {
+                        if (_layerScratch[k].diffuseTexture == null) continue;
+                        _layerTotals.TryGetValue(_layerScratch[k], out float total);
+                        _layerTotals[_layerScratch[k]] = total + _weightScratch[k];
+                    }
+                }
+            }
+
+            _patchLayers.Clear();
+            _patchLayers.AddRange(_layerTotals.Keys);
+            if (_patchLayers.Count == 0)
+            {
+                return false;
+            }
+
+            _patchLayers.Sort((a, b) => _layerTotals[b].CompareTo(_layerTotals[a]));
+            if (_patchLayers.Count > PatchLayers)
+            {
+                _patchLayers.RemoveRange(PatchLayers, _patchLayers.Count - PatchLayers);
+            }
+
+            var weights = new Color[HeightSamples * HeightSamples];
+            for (int s = 0; s < weights.Length; s++)
+            {
+                var w = new Vector4();
+                float sum = 0f;
+                if (samples[s] != null)
+                {
+                    for (int k = 0; k < samples[s].Length; k++)
+                    {
+                        int slot = _patchLayers.IndexOf(samples[s][k]);
+                        if (slot >= 0)
+                        {
+                            w[slot] += sampleWeights[s][k];
+                            sum += sampleWeights[s][k];
+                        }
+                    }
+                }
+
+                weights[s] = sum > 0f ? (Color)(w / sum) : new Color(1f, 0f, 0f, 0f);
+            }
+
+            patch.LayerWeights = new Texture2D(HeightSamples, HeightSamples, TextureFormat.RGBAHalf, false, true)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                name = $"GpuGrass Layers {patch.Key}",
+            };
+            patch.LayerWeights.SetPixels(weights);
+            patch.LayerWeights.Apply(false, true);
+
+            var scale = new Vector4();
+            for (int k = 0; k < PatchLayers; k++)
+            {
+                TerrainLayer layer = _patchLayers[Mathf.Min(k, _patchLayers.Count - 1)];
+                patch.Properties.SetTexture(LayerTextureIds[k], layer.diffuseTexture);
+                patch.Properties.SetVector(LayerTintIds[k], layer.diffuseRemapMax);
+                scale[k] = 1f / Mathf.Max(0.01f, layer.tileSize.x);
+            }
+
+            patch.Properties.SetTexture(LayerWeightsId, patch.LayerWeights);
+            patch.Properties.SetFloat(LayerCountId, _patchLayers.Count);
+            patch.Properties.SetVector(LayerScaleId, scale);
+            patch.Properties.SetVector(TerrainOriginId, new Vector4(
+                Mathf.Floor(x0 / TerrainTileSize) * TerrainTileSize, Mathf.Floor(z0 / TerrainTileSize) * TerrainTileSize, 0f, 0f));
+            return true;
+        }
+
+        private Color LayerColour(TerrainLayer layer)
+        {
+            if (layer == null)
+            {
+                return FallbackGround;
+            }
+
+            if (_layerColours.TryGetValue(layer, out Color colour))
+            {
+                return colour;
+            }
+
+            colour = FallbackGround;
+            Texture2D albedo = layer.diffuseTexture;
+            if (albedo != null)
+            {
+                // A 32x32 blit makes the GPU pick the matching mip (each pixel = the texture's
+                // average over its 1/32 square); the mean of those is the texture's mean.
+                const int size = 32;
+                var target = RenderTexture.GetTemporary(size, size, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear);
+                Graphics.Blit(albedo, target);
+                var read = new Texture2D(size, size, TextureFormat.RGBAHalf, false, true);
+                RenderTexture previous = RenderTexture.active;
+                RenderTexture.active = target;
+                read.ReadPixels(new Rect(0, 0, size, size), 0, 0, false);
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Color sum = Color.black;
+                foreach (Color c in read.GetPixels())
+                {
+                    sum += c;
+                }
+
+                Destroy(read);
+                colour = sum / (size * size);
+                Vector4 tint = layer.diffuseRemapMax;
+                colour = new Color(colour.r * tint.x, colour.g * tint.y, colour.b * tint.z, 1f);
+            }
+
+            _layerColours[layer] = colour;
+            return colour;
+        }
+
         private readonly Dictionary<Vector2Int, Patch> _patches = new();
         private readonly List<Vector2Int> _wanted = new();
         private readonly List<Vector2Int> _drop = new();
@@ -159,7 +331,9 @@ namespace NAV.World.Generation.Grass
             _world = world;
             _profile = profile;
             _seed = seed;
-            _settings = (ProceduralGrassSettingsSO)profile.Decoration.proceduralSettings;
+            _layerColours.Clear();
+            _colourOf ??= LayerColour;
+            _settings =(ProceduralGrassSettingsSO)profile.Decoration.proceduralSettings;
             _bladesPerPoint = Mathf.Max(1, _settings.grassBladesPerPoint);
 
             TerrainDecorationSO decoration = profile.Decoration;
@@ -372,6 +546,26 @@ namespace NAV.World.Generation.Grass
             patch.Heights.SetPixelData(heights, 0);
             patch.Heights.Apply(false, true);
 
+            // The ground's colour on the same 1 m grid (sampled by the grass shader per blade).
+            patch.GroundColours = new Texture2D(HeightSamples, HeightSamples, TextureFormat.RGBAHalf, false, true)
+            {
+                filterMode = FilterMode.Bilinear,
+                wrapMode = TextureWrapMode.Clamp,
+                name = $"GpuGrass Ground {key}",
+            };
+            var colours = new Color[HeightSamples * HeightSamples];
+            for (int j = 0; j < HeightSamples; j++)
+            {
+                for (int i = 0; i < HeightSamples; i++)
+                {
+                    colours[j * HeightSamples + i] = _world.GroundColorAt(x0 + i * HeightStep, z0 + j * HeightStep, _colourOf, out Color c)
+                        ? c : FallbackGround;
+                }
+            }
+
+            patch.GroundColours.SetPixels(colours);
+            patch.GroundColours.Apply(false, true);
+
             patch.Origins = new GraphicsBuffer(GraphicsBuffer.Target.Structured, patch.Count, 5 * sizeof(float));
             patch.Origins.SetData(_pointScratch);
             patch.Clumps = new GraphicsBuffer(GraphicsBuffer.Target.Structured, 2, 16 * sizeof(float));
@@ -412,6 +606,16 @@ namespace NAV.World.Generation.Grass
             // NAV/GpuGrass: blades sink into the ground over the last 30 % of the draw distance.
             patch.Properties.SetFloat("_FadeStart", _profile.DrawDistance * 0.7f);
             patch.Properties.SetFloat("_FadeEnd", _profile.DrawDistance - 2f);
+            patch.Properties.SetTexture(GroundColourId, patch.GroundColours);
+            patch.Properties.SetVector(GroundRectId, new Vector4(x0 - half, z0 - half, 1f / (HeightSamples * HeightStep), 0f));
+            // Past the thinning distance only every N-th point is drawn - its blades get wider to
+            // cover the same ground (no sparse look further out).
+            patch.Properties.SetVector(WidenId, new Vector4(_profile.ThinningDistance - 8f, _profile.ThinningDistance + 8f, Mathf.Max(1f, _profile.ThinningEvery * 0.85f), 0f));
+            if (!BuildLayerWeights(patch, x0, z0))
+            {
+                patch.Properties.SetFloat(LayerCountId, 0f);
+            }
+
             return true;
         }
 
@@ -477,6 +681,12 @@ namespace NAV.World.Generation.Grass
 
         private void Draw(UnityEngine.Camera camera, Vector3 eye)
         {
+            // Under full snow the shader shrinks every blade to nothing - don't cull and draw them at all.
+            if (Shader.GetGlobalFloat(SnowCoverId) * 1.4f >= 1f)
+            {
+                return;
+            }
+
             GeometryUtility.CalculateFrustumPlanes(camera, _frustum);
             float t = Time.timeSinceLevelLoad;
             _updateShader.SetVector("_Time", new Vector4(t / 20f, t, t * 2f, t * 3f));

@@ -7,17 +7,17 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: GroveLayer
-  m_DiffuseTexture: {fileID: 2800000, guid: 51487f115253bea4099917c031e9fc72, type: 3}
-  m_NormalMapTexture: {fileID: 0}
-  m_MaskMapTexture: {fileID: 0}
+  m_DiffuseTexture: {fileID: 2800000, guid: 4da5bc142af57f64187cb7e66174c689, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: 491ff2e33ffb68b4f9e0afa59b67b8d8, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: b717752accac9574cb31b6b7443e6cf5, type: 3}
   m_TileSize: {x: 2, y: 2}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0
   m_Smoothness: 0
   m_NormalScale: 1
-  m_DiffuseRemapMin: {x: 0.07, y: 0.06, z: 0.04, w: 0}
-  m_DiffuseRemapMax: {x: 0.8, y: 0.68, z: 0.62, w: 1}
+  m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
+  m_DiffuseRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
   m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_SmoothnessSource: 1

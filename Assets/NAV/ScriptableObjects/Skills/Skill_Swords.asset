@@ -1,0 +1,267 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Swords
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Swords
+  _displayName: Swords
+  _description: Grows with every sword hit on a living foe. More damage and less
+    stamina with swords.
+  _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+  _group: 0
+  _activities: 1
+  _weaponClasses: 0300000004000000
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 0
+    _operation: 1
+    _value: 0.5
+    _scope:
+      _weaponClasses: 0300000004000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 2
+    _operation: 1
+    _value: -0.15
+    _scope:
+      _weaponClasses: 0300000004000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: swords15a
+      _name: Sharp Steel
+      _description: +8% damage with swords.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords15b
+      _name: Light Hand
+      _description: -15% stamina per sword swing.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 2
+        _operation: 1
+        _value: -0.15
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: swords30a
+      _name: Long Lunge
+      _description: +0.2 m sword reach.
+      _icon: {fileID: 21300000, guid: 1a13254653fd2b54fa25f9039d26159f, type: 3}
+      _modifiers:
+      - _stat: 3
+        _operation: 0
+        _value: 0.2
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords30b
+      _name: Keen Blade
+      _description: +0.08 s parry window.
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers:
+      - _stat: 6
+        _operation: 0
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: swords45a
+      _name: Quick Blade
+      _description: +8% attack speed with swords.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords45b
+      _name: Bane of the Unclean
+      _description: +10% damage against the unclean.
+      _icon: {fileID: 21300000, guid: 10d8013a19cffa244ba1a56076eb3953, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 1
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: swords60a
+      _name: Cleaving Blow
+      _description: +10% slashing damage.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 1
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords60b
+      _name: Fighter's Stamina
+      _description: +10 max stamina.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: swords75a
+      _name: Flurry
+      _description: The third blow of a combo deals +30% damage. (Not in the game
+        yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+    _optionB:
+      _id: swords75b
+      _name: Steel Stance
+      _description: +8% block strength.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: swords90a
+      _name: Whirlwind
+      _description: +12% attack speed with swords.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords90b
+      _name: Riposte
+      _description: The blow after a parry deals +40% damage. (Not in the game yet.)
+      _icon: {fileID: 21300000, guid: 4fa238c5169876649a93d2a4e03da3ff, type: 3}
+      _modifiers: []
+      _needsMechanic: 1
+  - _level: 100
+    _optionA:
+      _id: swords100a
+      _name: Master of the Blade
+      _description: +15% damage with swords.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.15
+        _scope:
+          _weaponClasses: 0300000004000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: swords100b
+      _name: Master of Defence
+      _description: +3 armour, +0.1 s parry window.
+      _icon: {fileID: 21300000, guid: 910dc58471e762443a3cdd77096d8523, type: 3}
+      _modifiers:
+      - _stat: 7
+        _operation: 0
+        _value: 3
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      - _stat: 6
+        _operation: 0
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0

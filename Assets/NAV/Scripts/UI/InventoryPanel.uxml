@@ -1,6 +1,7 @@
 <ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
     <Style src="NAVTheme.uss" />
     <Style src="InventoryPanel.uss" />
+    <Style src="SkillsPanel.uss" />
     <ui:VisualElement name="inventory-root" class="inventory-root">
         <ui:VisualElement name="inventory-panel" class="inventory-panel nav-window">
             <ui:Label text="Inventory" class="nav-title" />

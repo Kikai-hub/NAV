@@ -11,9 +11,10 @@ namespace NAV.Editor
 {
     /// <summary>
     /// Builds the bed building piece (STEAM_DEMO_PLAN stage 1b, developer 2026-11-30: sleep skips
-    /// the night, the bed you slept in is your respawn point, available from tier 1). A
-    /// placeholder in the chest's style until the developer's model: Unity cubes - a wooden
-    /// frame with a headboard, a straw mattress, a fur blanket and a linen pillow.
+    /// the night, the bed you slept in is your respawn point, available from tier 1). The visual
+    /// is the developer's Tripo bed (TripoProps "WoodBed_A", since 2026-12-11); without it, the old
+    /// placeholder from Unity cubes - a wooden frame with a headboard, a straw mattress, a fur
+    /// blanket and a linen pillow.
     /// Prefabs/Build/WoodBed (BoxColliders + BuildingPiece + Bed), three materials under
     /// Materials/Building, the definition ScriptableObjects/Building/WoodBedPiece (10 wood +
     /// 2 hides, needs a workbench nearby), its icon, registration in BuildingPieceDatabase and
@@ -40,6 +41,11 @@ namespace NAV.Editor
         private const float Width = 1.1f;
         private const float Length = 2.1f;
         private const float BodyHeight = 0.5f;
+
+        // Tripo bed A (carved birds, fur blanket spread out); "WoodBed_B" is the sun-sign one with
+        // a folded blanket - its mattress is lower, so it would need its own scale.
+        private const string ModelKey = "WoodBed_A";
+        private static readonly Vector3 ModelScale = new Vector3(1.75f, 1.81f, 2.1f);
 
         [MenuItem("NAV/Build/Build Bed")]
         private static void Build()
@@ -95,6 +101,27 @@ namespace NAV.Editor
             Debug.Log($"BedSetup: built {PrefabPath} and {DefinitionPath}" + (building != null ? $", added to '{building.name}'" : " (no PlayerBuilding in the open scene)") + $"; {sleepNote}. Save the scene.");
         }
 
+        /// <summary>Rebuilds only the prefab (same path, same GUID) and its icon - used by
+        /// NAV > World > Apply Tripo Props; definition, database and player stay as they are.</summary>
+        internal static void RebuildPrefabAndIcon()
+        {
+            var definition = AssetDatabase.LoadAssetAtPath<BuildingPieceDefinition>(DefinitionPath);
+            if (definition == null)
+            {
+                Debug.LogError("BedSetup: no WoodBedPiece yet - run NAV > Build > Build Bed first.");
+                return;
+            }
+
+            Material wood = AssetDatabase.LoadAssetAtPath<GameObject>(WorkbenchPrefabPath).GetComponentInChildren<Renderer>().sharedMaterial;
+            GameObject prefab = BuildPrefab(wood, AssetDatabase.LoadAssetAtPath<Material>(StrawMaterialPath),
+                AssetDatabase.LoadAssetAtPath<Material>(LinenMaterialPath), AssetDatabase.LoadAssetAtPath<Material>(FurMaterialPath), definition);
+            var serialized = new SerializedObject(definition);
+            serialized.FindProperty("_prefab").objectReferenceValue = prefab;
+            serialized.FindProperty("_icon").objectReferenceValue = RenderIcon(prefab);
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(definition);
+        }
+
         private static GameObject BuildPrefab(Material wood, Material straw, Material linen, Material fur, BuildingPieceDefinition definition)
         {
             var root = new GameObject("WoodBed");
@@ -102,6 +129,38 @@ namespace NAV.Editor
             float halfW = Width * 0.5f - 0.04f;
             float halfL = Length * 0.5f - 0.04f;
 
+            if (TripoProps.Has(ModelKey))
+            {
+                // The developer's Tripo bed (headboard towards -Z like the cubes): stretched to the
+                // bed's length and width, its mattress top at the body's top, headboard ~1.14 m.
+                TripoProps.Add(root.transform, ModelKey, new Vector3(0f, floor, 0f), Quaternion.identity, ModelScale, false);
+            }
+            else
+            {
+                BuildCubes(root.transform, wood, straw, linen, fur, floor, halfW, halfL);
+            }
+
+            var body = root.AddComponent<BoxCollider>();
+            body.size = new Vector3(Width, BodyHeight, Length);
+            var head = root.AddComponent<BoxCollider>();
+            head.center = new Vector3(0f, floor + 0.55f, -halfL);
+            head.size = new Vector3(Width + 0.04f, 1.1f, 0.14f);
+
+            var piece = root.AddComponent<BuildingPiece>();
+            var pieceSerialized = new SerializedObject(piece);
+            pieceSerialized.FindProperty("_definition").objectReferenceValue = definition;
+            pieceSerialized.ApplyModifiedPropertiesWithoutUndo();
+
+            root.AddComponent<Bed>();
+
+            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        // The placeholder from cubes, used while the Tripo model is not in the project.
+        private static void BuildCubes(Transform root, Material wood, Material straw, Material linen, Material fur, float floor, float halfW, float halfL)
+        {
             // Legs (frame corners), side and foot rails, the board the mattress lies on.
             foreach (float x in new[] { -halfW, halfW })
             {
@@ -128,23 +187,6 @@ namespace NAV.Editor
             AddCube(root.transform, "Mattress", straw, new Vector3(0f, floor + 0.3f, 0.02f), new Vector3(Width - 0.14f, 0.16f, Length - 0.16f));
             AddCube(root.transform, "Blanket", fur, new Vector3(0f, floor + 0.4f, 0.38f), new Vector3(Width - 0.06f, 0.05f, 1.2f));
             AddCube(root.transform, "Pillow", linen, new Vector3(0f, floor + 0.42f, -0.72f), new Vector3(0.62f, 0.1f, 0.36f));
-
-            var body = root.AddComponent<BoxCollider>();
-            body.size = new Vector3(Width, BodyHeight, Length);
-            var head = root.AddComponent<BoxCollider>();
-            head.center = new Vector3(0f, floor + 0.55f, -halfL);
-            head.size = new Vector3(Width + 0.04f, 1.1f, 0.14f);
-
-            var piece = root.AddComponent<BuildingPiece>();
-            var pieceSerialized = new SerializedObject(piece);
-            pieceSerialized.FindProperty("_definition").objectReferenceValue = definition;
-            pieceSerialized.ApplyModifiedPropertiesWithoutUndo();
-
-            root.AddComponent<Bed>();
-
-            GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
-            Object.DestroyImmediate(root);
-            return prefab;
         }
 
         /// <summary>Puts a PlayerSleep on the scene's player - on its prefab when it is an instance.</summary>

@@ -78,6 +78,69 @@ namespace NAV.Core.Save
         /// <summary>Each character's bed here - their respawn point (2026-11-30). Empty in older
         /// saves: nobody has slept yet.</summary>
         public List<BedBindingSaveData> Beds = new();
+
+        /// <summary>The player's village (VILLAGE_PLAN V1/V3, 2026-12-11). Founded = false in
+        /// older saves and in worlds without one.</summary>
+        public SettlementSaveData Settlement = new();
+
+        /// <summary>Trees planted by the player or residents (TreeGrowthSystem, 2026-12-12) and
+        /// the next free id. Empty in older saves.</summary>
+        public List<PlantedTreeSaveData> PlantedTrees = new();
+        public int NextPlantedTreeId;
+
+        /// <summary>Village residents (NpcManager, 2026-12-12) and the next free resident id.
+        /// Empty in older saves. The dead are not kept.</summary>
+        public List<ResidentSaveData> Residents = new();
+        public int NextNpcId;
+    }
+
+    /// <summary>One resident: who (NpcDefinition id + own id), where, health, whether down (and
+    /// how long is left to save them), and their places - home (their bed's house), work spot and
+    /// the camp a homeless one stays at.</summary>
+    [Serializable]
+    public class ResidentSaveData
+    {
+        public int NpcId;
+        public string DefinitionId;
+        public Vector3 Position;
+        public float Yaw;
+        public float Health;
+        public int LifeState;
+        public float BleedOutHoursLeft;
+        public bool HasHome;
+        public Vector3 HomePosition;
+        public bool HasWork;
+        public Vector3 WorkPosition;
+        public Vector3 CampPosition;
+    }
+
+    /// <summary>One planted tree: species, where, and when it was planted (clock day and hour) -
+    /// its stage is worked out from that, nothing grows "per tree". BonusDays = growth added by
+    /// the console for tests. A planted tree that is felled is removed from the list.</summary>
+    [Serializable]
+    public class PlantedTreeSaveData
+    {
+        public int Id;
+        public string SpeciesId;
+        public Vector3 Position;
+        public float Yaw;
+        public int PlantedDay;
+        public float PlantedHour;
+        public float BonusDays;
+    }
+
+    /// <summary>The village: the fence's centre and gate direction (the fence is rebuilt from
+    /// these, not saved post by post), its level, and where its chief's seat stood (the seat itself
+    /// is a building piece in Buildings - this finds it again). Residents, building sites and the
+    /// rest of the village plan come in later stages.</summary>
+    [Serializable]
+    public class SettlementSaveData
+    {
+        public bool Founded;
+        public Vector3 Centre;
+        public int Level;
+        public float GateYaw;
+        public Vector3 SeatPosition;
     }
 
     /// <summary>The bed a character last slept in here = their respawn point (PlayerSleep,
@@ -154,6 +217,23 @@ namespace NAV.Core.Save
         /// then rediscovered from the inventory and the next station use.</summary>
         public List<string> DiscoveredItemIds = new();
         public List<StationLevelSaveData> StationLevels = new();
+
+        /// <summary>Skills (PlayerSkills) - empty in older saves (every skill at 0).</summary>
+        public List<SkillSaveData> Skills = new();
+    }
+
+    /// <summary>
+    /// One skill of a character (SkillDefinition.Id): level, XP into the next level, and the perk
+    /// chosen at each stage of its ladder (-1 none, 0 A, 1 B - by stage index, so a respec can be
+    /// added later without changing this shape). An id the game no longer has is kept as it is.
+    /// </summary>
+    [Serializable]
+    public class SkillSaveData
+    {
+        public string Id;
+        public int Level;
+        public float Xp;
+        public List<int> Perks = new();
     }
 
     /// <summary>Highest level the player has reached at a station kind (WorkbenchDefinition asset name).</summary>

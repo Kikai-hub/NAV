@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Mountains
   _terrainLayer: {fileID: 8574412962073106934, guid: d19dd7129dbf443479e6df24dfb776da, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: 4573205ef28254a44a37357dd55ff6a3, type: 2}
+  - {fileID: 8574412962073106934, guid: 9a232ac1d515c7a49bdb866de4d72d1c, type: 2}
   _isWater: 0
   _mapColor: {r: 0.55, g: 0.53, b: 0.5, a: 1}
   _heightVariation: 1
@@ -23,26 +26,31 @@ MonoBehaviour:
     _minSpacing: 16
     _scale: {x: 0.9, y: 1.4}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 5056375507921044682, guid: a28c62f724d2be04b812e4ac5502a361, type: 3}
     _density: 0.2
     _minSpacing: 14
     _scale: {x: 1.2, y: 2.6}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 7000480892539141789, guid: e14dea2f61bf28549875fb6463133d6a, type: 3}
     _density: 0.06
     _minSpacing: 16
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   - _prefab: {fileID: 3560497028252483409, guid: 3846406aab19ff84badfbbc0a187aea5, type: 3}
     _density: 0.08
     _minSpacing: 12
     _scale: {x: 0.45, y: 0.75}
     _heightAboveWater: {x: 0, y: 150}
+    _clearance: 0
   - _prefab: {fileID: 314203175579233507, guid: 919898c5cb5c5974a8b4f3d93e0c2207, type: 3}
     _density: 0.03
     _minSpacing: 18
     _scale: {x: 0.6, y: 0.9}
     _heightAboveWater: {x: -1000, y: 1000}
+    _clearance: 0
   _decorSpawns: []
   _grassDensity: 0.12
   _flowerDensity: 0
@@ -54,6 +62,7 @@ MonoBehaviour:
     _respawnSeconds: 150
   _fogDensity: 0.004
   _fogColor: {r: 0.7, g: 0.74, b: 0.8, a: 0.4}
+  _twilight: 0
   _cold: 1
   _dayAmbience: {fileID: 8300000, guid: 660790bb19a97eb4581a05d90c81f369, type: 3}
   _nightAmbience: {fileID: 8300000, guid: 21538f6160ff48040a8488deb4ed6d5e, type: 3}

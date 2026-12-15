@@ -77,6 +77,8 @@ namespace NAV.World.Generation
         private readonly int _flowerKinds;
         private readonly float _detailDistance;
         private readonly NoiseField _grassPatch;
+        // One noise per ground of a biome (main + variants), compared per texel - see AddGround.
+        private readonly NoiseField[] _variantNoise;
         private readonly float _worldReach;
         private readonly Dictionary<Vector2Int, Tile> _tiles = new();
         private readonly List<Vector2Int> _remove = new();
@@ -106,6 +108,11 @@ namespace NAV.World.Generation
 
             _detailDistance = detailDistance;
             _grassPatch = new NoiseField(new NoiseLayer(GrassPatchScale, 1), seed, DetailSalt);
+            _variantNoise = new NoiseField[MaxGroundVariants + 1];
+            for (int k = 0; k < _variantNoise.Length; k++)
+            {
+                _variantNoise[k] = new NoiseField(new NoiseLayer(VariantNoiseScale, 3), seed, VariantSalt + k);
+            }
             BaseY = shape.MinHeight;
             HeightRange = shape.MaxHeight - shape.MinHeight;
             // Nothing but deep sea floor past the rim - no tiles there.
@@ -270,6 +277,85 @@ namespace NAV.World.Generation
             int ix = Mathf.Clamp(Mathf.FloorToInt((x - key.x * TileSize) / GroundCellSize), 0, GroundResolution - 1);
             int iz = Mathf.Clamp(Mathf.FloorToInt((z - key.y * TileSize) / GroundCellSize), 0, GroundResolution - 1);
             return data.GpuGrass[iz * GroundResolution + ix];
+        }
+
+        /// <summary>The ground texture's colour at a point (2026-12-15, GPU grass takes the colour of
+        /// the ground it grows on): the tile's layer weights there (bilinear between ground cells)
+        /// times each layer's colour from colourOf. False while the tile isn't computed or has no layers.</summary>
+        public bool GroundColorAt(float x, float z, System.Func<TerrainLayer, Color> colourOf, out Color colour)
+        {
+            colour = default;
+            Vector2Int key = KeyAt(x, z);
+            TileData data = DataAt(key);
+            if (data == null || data.Alphamap == null || data.Layers == null || data.Layers.Length == 0)
+            {
+                return false;
+            }
+
+            // Alphamap texels span the tile edge to edge (texel i at i / (res - 1) of the tile).
+            float gx = Mathf.Clamp((x - key.x * TileSize) / TileSize * (GroundResolution - 1), 0f, GroundResolution - 1);
+            float gz = Mathf.Clamp((z - key.y * TileSize) / TileSize * (GroundResolution - 1), 0f, GroundResolution - 1);
+            int ix = Mathf.Min((int)gx, GroundResolution - 2);
+            int iz = Mathf.Min((int)gz, GroundResolution - 2);
+            float tx = gx - ix;
+            float tz = gz - iz;
+            float total = 0f;
+            for (int l = 0; l < data.Layers.Length; l++)
+            {
+                float w = Mathf.Lerp(
+                    Mathf.Lerp(data.Alphamap[iz, ix, l], data.Alphamap[iz, ix + 1, l], tx),
+                    Mathf.Lerp(data.Alphamap[iz + 1, ix, l], data.Alphamap[iz + 1, ix + 1, l], tx), tz);
+                if (w <= 0.001f || data.Layers[l] is null)
+                {
+                    continue;
+                }
+
+                colour += colourOf(data.Layers[l]) * w;
+                total += w;
+            }
+
+            if (total <= 0f)
+            {
+                return false;
+            }
+
+            colour /= total;
+            colour.a = 1f;
+            return true;
+        }
+
+        /// <summary>The tile's ground layers at a point and their weights (bilinear between ground
+        /// cells), appended to the lists; false while the tile isn't computed or has no layers.</summary>
+        public bool LayerWeightsAt(float x, float z, List<TerrainLayer> layers, List<float> weights)
+        {
+            Vector2Int key = KeyAt(x, z);
+            TileData data = DataAt(key);
+            if (data == null || data.Alphamap == null || data.Layers == null || data.Layers.Length == 0)
+            {
+                return false;
+            }
+
+            float gx = Mathf.Clamp((x - key.x * TileSize) / TileSize * (GroundResolution - 1), 0f, GroundResolution - 1);
+            float gz = Mathf.Clamp((z - key.y * TileSize) / TileSize * (GroundResolution - 1), 0f, GroundResolution - 1);
+            int ix = Mathf.Min((int)gx, GroundResolution - 2);
+            int iz = Mathf.Min((int)gz, GroundResolution - 2);
+            float tx = gx - ix;
+            float tz = gz - iz;
+            bool any = false;
+            for (int l = 0; l < data.Layers.Length; l++)
+            {
+                float w = Mathf.Lerp(
+                    Mathf.Lerp(data.Alphamap[iz, ix, l], data.Alphamap[iz, ix + 1, l], tx),
+                    Mathf.Lerp(data.Alphamap[iz + 1, ix, l], data.Alphamap[iz + 1, ix + 1, l], tx), tz);
+                if (w > 0.001f && !(data.Layers[l] is null))
+                {
+                    layers.Add(data.Layers[l]);
+                    weights.Add(w);
+                    any = true;
+                }
+            }
+
+            return any;
         }
 
         /// <summary>The biome at a point: the nearest sample of its tile, else the shape's.</summary>
@@ -477,6 +563,8 @@ namespace NAV.World.Generation
             const int r = BorderBlendCells;
             const int e = g + 2 * r;
             var extLayer = new int[e * e];
+            // Main layer index -> the biome's other grounds (2026-12-15, mixed in below).
+            var variantsOf = new Dictionary<int, IReadOnlyList<TerrainLayer>>();
             float[] extGpu = _gpuGrassBiomes != null ? new float[e * e] : null;
             for (int ez = 0; ez < e; ez++)
             {
@@ -489,6 +577,10 @@ namespace NAV.World.Generation
                         : _shape.Sample(originX + x * CellSize, originZ + z * CellSize).Biome;
                     int index = LayerIndex(layers, biome is null ? null : biome.TerrainLayer);
                     extLayer[ez * e + ex] = index;
+                    if (index >= 0 && !(biome is null) && biome.GroundVariants.Count > 0 && !variantsOf.ContainsKey(index))
+                    {
+                        variantsOf[index] = biome.GroundVariants;
+                    }
                     if (x >= 0 && x < g && z >= 0 && z < g)
                     {
                         cellLayer[z * g + x] = index;
@@ -501,7 +593,6 @@ namespace NAV.World.Generation
                 }
             }
 
-            data.Layers = layers.ToArray();
             if (extGpu != null)
             {
                 data.GpuGrassShare = BlurMargin(extGpu, g, r);
@@ -509,15 +600,18 @@ namespace NAV.World.Generation
 
             if (layers.Count == 0)
             {
+                data.Layers = layers.ToArray();
                 return;
             }
+
+            int mainCount = layers.Count;
 
             // Biome borders blend over ~2*r cells (2026-11-18, developer's "мягкие границы лес ↔
             // равнина" - the forest's brown floor used to stop dead at the meadow): each layer's
             // share of the cells around, a box blur of the one-layer-per-cell map.
-            var shares = new float[layers.Count][];
+            var shares = new float[mainCount][];
             var indicator = new float[e * e];
-            for (int l = 0; l < layers.Count; l++)
+            for (int l = 0; l < mainCount; l++)
             {
                 if (l == cliffIndex && !System.Array.Exists(extLayer, i => i == cliffIndex))
                 {
@@ -532,7 +626,27 @@ namespace NAV.World.Generation
                 shares[l] = BlurMargin(indicator, g, r);
             }
 
-            data.Alphamap = new float[g, g, layers.Count];
+            // Each main layer's variants (its own index first), added to the tile's layers.
+            var split = new int[mainCount][];
+            foreach (KeyValuePair<int, IReadOnlyList<TerrainLayer>> pair in variantsOf)
+            {
+                var indices = new List<int> { pair.Key };
+                foreach (TerrainLayer variant in pair.Value)
+                {
+                    if (!(variant is null) && indices.Count < MaxGroundVariants + 1)
+                    {
+                        indices.Add(LayerIndex(layers, variant));
+                    }
+                }
+
+                if (indices.Count > 1)
+                {
+                    split[pair.Key] = indices.ToArray();
+                }
+            }
+
+            var alphamap = new float[g, g, layers.Count];
+            var weights = new float[MaxGroundVariants + 1];
             for (int z = 0; z < g; z++)
             {
                 for (int x = 0; x < g; x++)
@@ -546,29 +660,144 @@ namespace NAV.World.Generation
                     }
 
                     float total = 0f;
-                    for (int l = 0; l < layers.Count; l++)
+                    for (int l = 0; l < mainCount; l++)
                     {
                         total += shares[l] != null ? shares[l][cell] : 0f;
                     }
 
+                    // World position of this alphamap texel (texels span the tile edge to edge, so
+                    // neighbouring tiles get the same variant mix on their shared edge).
+                    float wx = originX + x * (TileSize / (g - 1));
+                    float wz = originZ + z * (TileSize / (g - 1));
                     if (total <= 0f)
                     {
-                        data.Alphamap[z, x, own] += 1f - rock;
+                        AddGround(alphamap, z, x, own, 1f - rock, split, weights, wx, wz);
                     }
                     else
                     {
-                        for (int l = 0; l < layers.Count; l++)
+                        for (int l = 0; l < mainCount; l++)
                         {
-                            if (shares[l] != null)
+                            if (shares[l] != null && shares[l][cell] > 0f)
                             {
-                                data.Alphamap[z, x, l] += shares[l][cell] / total * (1f - rock);
+                                AddGround(alphamap, z, x, l, shares[l][cell] / total * (1f - rock), split, weights, wx, wz);
                             }
                         }
                     }
 
                     if (cliffIndex >= 0)
                     {
-                        data.Alphamap[z, x, cliffIndex] += rock;
+                        alphamap[z, x, cliffIndex] += rock;
+                    }
+                }
+            }
+
+            DropUnusedLayers(data, layers, alphamap);
+        }
+
+        // Up to this many other grounds per biome (each extra layer in a tile is terrain shading).
+        private const int MaxGroundVariants = 3;
+        // Variant patches: noise about this many metres across; the higher the sharpness, the
+        // shorter the soft transition between two grounds.
+        private const float VariantNoiseScale = 30f;
+        // Perlin values sit near 0.5 (spread ~0.1), so a low sharpness averaged all grounds into one
+        // even mix - 45 gives distinct patches with a soft edge of a few metres.
+        private const float VariantSharpness = 45f;
+        // The main ground keeps a little more of the area than each variant.
+        private const float MainGroundBias = 0.05f;
+        private const int VariantSalt = 401;
+
+        /// <summary>Adds amount of a main layer to a texel - split between the layer and its biome's
+        /// variants by world noise (a soft "winner takes most" of one noise field per ground).</summary>
+        private void AddGround(float[,,] alphamap, int z, int x, int main, float amount, int[][] split, float[] weights, float wx, float wz)
+        {
+            int[] indices = split[main];
+            if (indices == null)
+            {
+                alphamap[z, x, main] += amount;
+                return;
+            }
+
+            float best = float.MinValue;
+            for (int k = 0; k < indices.Length; k++)
+            {
+                weights[k] = _variantNoise[k].Sample(wx, wz) + (k == 0 ? MainGroundBias : 0f);
+                best = Mathf.Max(best, weights[k]);
+            }
+
+            float sum = 0f;
+            for (int k = 0; k < indices.Length; k++)
+            {
+                weights[k] = Mathf.Exp((weights[k] - best) * VariantSharpness);
+                sum += weights[k];
+            }
+
+            for (int k = 0; k < indices.Length; k++)
+            {
+                alphamap[z, x, indices[k]] += amount * weights[k] / sum;
+            }
+        }
+
+        /// <summary>Keeps only the layers a tile really shows (a variant whose patches miss the tile
+        /// would still cost a shading pass); the few hundredths dropped go to the rest of the texel.</summary>
+        private static void DropUnusedLayers(TileData data, List<TerrainLayer> layers, float[,,] alphamap)
+        {
+            const int g = GroundResolution;
+            const float minUse = 0.02f;
+            var keep = new List<int>();
+            for (int l = 0; l < layers.Count; l++)
+            {
+                float most = 0f;
+                for (int z = 0; z < g && most < minUse; z++)
+                {
+                    for (int x = 0; x < g; x++)
+                    {
+                        if (alphamap[z, x, l] > most)
+                        {
+                            most = alphamap[z, x, l];
+                            if (most >= minUse) break;
+                        }
+                    }
+                }
+
+                if (most >= minUse)
+                {
+                    keep.Add(l);
+                }
+            }
+
+            if (keep.Count == layers.Count || keep.Count == 0)
+            {
+                data.Layers = layers.ToArray();
+                data.Alphamap = alphamap;
+                return;
+            }
+
+            data.Layers = new TerrainLayer[keep.Count];
+            data.Alphamap = new float[g, g, keep.Count];
+            for (int k = 0; k < keep.Count; k++)
+            {
+                data.Layers[k] = layers[keep[k]];
+            }
+
+            for (int z = 0; z < g; z++)
+            {
+                for (int x = 0; x < g; x++)
+                {
+                    float sum = 0f;
+                    for (int k = 0; k < keep.Count; k++)
+                    {
+                        sum += alphamap[z, x, keep[k]];
+                    }
+
+                    if (sum <= 0f)
+                    {
+                        data.Alphamap[z, x, 0] = 1f;
+                        continue;
+                    }
+
+                    for (int k = 0; k < keep.Count; k++)
+                    {
+                        data.Alphamap[z, x, k] = alphamap[z, x, keep[k]] / sum;
                     }
                 }
             }
@@ -675,7 +904,8 @@ namespace NAV.World.Generation
                     if (_gpuGrassBiomes != null && biome.GrassDensity > 0f && _gpuGrassBiomes.Contains(biome))
                     {
                         // Drawn by GpuGrassRenderer: only the density is kept (same patchiness).
-                        float gpuPatch = Mathf.Lerp(0.35f, 1.35f, _grassPatch.Sample(originX + x * GroundCellSize, originZ + z * GroundCellSize));
+                        // 2026-12-15: thinnest patches 0.65 (was 0.35 - the meadow looked sparse).
+                        float gpuPatch = Mathf.Lerp(0.65f, 1.35f,_grassPatch.Sample(originX + x * GroundCellSize, originZ + z * GroundCellSize));
                         data.GpuGrass ??= new float[g * g];
                         // Thinner towards the border with a non-GPU biome (the forest floor).
                         float share = data.GpuGrassShare != null ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.45f, 1f, data.GpuGrassShare[z * g + x])) : 1f;

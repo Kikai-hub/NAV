@@ -1,9 +1,17 @@
 using UnityEngine;
 using NAV.Gameplay.Environment;
 using NAV.Gameplay.Inventory;
+using NAV.Gameplay.Stats;
 
 namespace NAV.Gameplay.Player
 {
+    /// <summary>
+    /// The player's movement (CharacterController): walk/sprint/crouch/wade/swim, turning, jumps.
+    /// Sprint, crouch and swim speed, jump height and the crouched visibility (stealth) go through
+    /// the modifier pipeline (PlayerStats, MODIFIER_PIPELINE_PLAN step P4) when the player has one.
+    /// A jump on land costs stamina (PlayerStaminaStats Jump Stamina Cost, decided 2026-12-06,
+    /// GDD §7.4a): without enough stamina the player doesn't jump. Swimming up onto a bank is free.
+    /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMotor : MonoBehaviour, NAV.Gameplay.AI.IStealthTarget
     {
@@ -36,8 +44,21 @@ namespace NAV.Gameplay.Player
         /// <summary>Crouched: while Ctrl is held (sprinting or swimming stands up).</summary>
         public bool IsCrouching { get; private set; }
 
-        /// <summary>Creatures notice the player at this share of their usual distances (IStealthTarget).</summary>
-        public float Visibility => IsCrouching ? _crouchVisibility : 1f;
+        /// <summary>Creatures notice the player at this share of their usual distances (IStealthTarget).
+        /// Stealth modifiers (Sneak skill and perks) act on the crouched share only.</summary>
+        public float Visibility => IsCrouching ? PlayerStats.Read(_playerStats, StatId.Stealth, _crouchVisibility) : 1f;
+
+        /// <summary>Fires when a jump on land actually happens (grounded, stamina paid) - for the Jump skill.</summary>
+        public event System.Action Jumped;
+
+        private PlayerStats _playerStats;
+
+        // Values before modifiers - the dev console's `stat` bases.
+        public float BaseSprintSpeed => _stats.SprintSpeedMultiplier;
+        public float BaseCrouchSpeed => _crouchSpeedMultiplier;
+        public float BaseSwimSpeed => _swimSpeedMultiplier;
+        public float BaseJumpHeight => _stats.JumpHeight;
+        public float BaseCrouchVisibility => _crouchVisibility;
 
         /// <summary>Floating in deep water (see Swim Depth).</summary>
         public bool IsSwimming { get; private set; }
@@ -73,6 +94,7 @@ namespace NAV.Gameplay.Player
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _playerStats = GetComponent<PlayerStats>();
 
             if (_inputHandler == null || _stats == null || _stamina == null || _cameraTransform == null || _inventory == null)
             {
@@ -163,7 +185,7 @@ namespace NAV.Gameplay.Player
                 IsSprinting = _stamina.TickSprint(_inputHandler.SprintHeld && !IsCrouching, hasMoveInput, IsOverloaded, Time.deltaTime);
             }
 
-            float speedMultiplier = IsSprinting ? _stats.SprintSpeedMultiplier : 1f;
+            float speedMultiplier = IsSprinting ? PlayerStats.Read(_playerStats, StatId.SprintSpeed, _stats.SprintSpeedMultiplier) : 1f;
             if (IsOverloaded)
             {
                 speedMultiplier *= _stats.OverloadSpeedMultiplier;
@@ -171,12 +193,12 @@ namespace NAV.Gameplay.Player
 
             if (IsCrouching)
             {
-                speedMultiplier *= _crouchSpeedMultiplier;
+                speedMultiplier *= PlayerStats.Read(_playerStats, StatId.CrouchSpeed, _crouchSpeedMultiplier);
             }
 
             if (IsSwimming)
             {
-                speedMultiplier *= _swimSpeedMultiplier;
+                speedMultiplier *= PlayerStats.Read(_playerStats, StatId.SwimSpeed, _swimSpeedMultiplier);
             }
             else if (WaterDepth > 0f)
             {
@@ -241,9 +263,12 @@ namespace NAV.Gameplay.Player
 
                 if (_jumpQueued)
                 {
-                    if (IsGrounded)
+                    // Jumping costs stamina; too tired = no jump.
+                    if (IsGrounded && _stamina.TrySpendJump())
                     {
-                        _verticalVelocity = Mathf.Sqrt(-2f * _stats.Gravity * _stats.JumpHeight);
+                        float height = PlayerStats.Read(_playerStats, StatId.JumpHeight, _stats.JumpHeight);
+                        _verticalVelocity = Mathf.Sqrt(-2f * _stats.Gravity * height);
+                        Jumped?.Invoke();
                     }
                     _jumpQueued = false;
                 }

@@ -132,6 +132,19 @@ namespace NAV.World.Generation
         /// <summary>GPU grass density (0..1) at a point; -1 while its terrain tile isn't computed yet.</summary>
         public float GpuGrassAt(float x, float z) => _tiles != null ? _tiles.GpuGrassAt(x, z) : -1f;
 
+        /// <summary>The ground layers at a point and their weights, appended to the lists; false where unknown.</summary>
+        public bool GroundLayersAt(float x, float z, List<TerrainLayer> layers, List<float> weights)
+        {
+            return _tiles != null && _tiles.LayerWeightsAt(x, z, layers, weights);
+        }
+
+        /// <summary>Colour of the ground texture at a point (layer weights x colourOf); false where unknown.</summary>
+        public bool GroundColorAt(float x, float z, System.Func<TerrainLayer, Color> colourOf, out Color colour)
+        {
+            colour = default;
+            return _tiles != null && _tiles.GroundColorAt(x, z, colourOf, out colour);
+        }
+
         /// <summary>Starts (or restarts) the GPU grass for this world when the settings have a valid
         /// profile and the GPU runs compute shaders; returns its biomes (null = detail grass everywhere).</summary>
         private HashSet<BiomeDefinition> SetUpGpuGrass(int seed)
@@ -710,6 +723,13 @@ namespace NAV.World.Generation
         {
             point = default;
             if (_tiles == null || !ReferenceEquals(_tiles.BiomeAt(candidate.x, candidate.z), biome))
+            {
+                return false;
+            }
+
+            // Never inside the player's village fence (SpawnExclusionZones; a group spreads a little
+            // around its point, hence the margin).
+            if (NAV.Core.SpawnExclusionZones.IsExcluded(candidate, CreatureGroupSpread))
             {
                 return false;
             }

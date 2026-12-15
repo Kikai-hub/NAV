@@ -25,6 +25,12 @@ namespace NAV.Gameplay.Player
         [Tooltip("Stamina per second while just keeping afloat.")]
         [SerializeField] private float _swimIdleDrainPerSecond = 1f;
 
+        [Header("Jumping (2026-12-11, GDD §7.4a)")]
+        [Tooltip("Stamina one jump costs; with less the player can't jump (Valheim-like). 0 = free jumps.")]
+        [SerializeField] private float _jumpStaminaCost = 6f;
+
+        public float JumpStaminaCost => _jumpStaminaCost;
+
         public float SwimDrainPerSecond => _swimDrainPerSecond;
         public float SwimIdleDrainPerSecond => _swimIdleDrainPerSecond;
 
@@ -47,6 +53,7 @@ namespace NAV.Gameplay.Player
             _regenDelay = Mathf.Max(0f, _regenDelay);
             _minStaminaToResumeSprint = Mathf.Clamp(_minStaminaToResumeSprint, 0f, _maxStamina);
             _overloadDrainPerSecond = Mathf.Max(0f, _overloadDrainPerSecond);
+            _jumpStaminaCost = Mathf.Max(0f, _jumpStaminaCost);
         }
     }
 }

@@ -19,7 +19,8 @@ namespace NAV.Core.Characters
         private const string SelectedFileName = "selected.txt";
 
         /// <summary>Version of the CharacterProfile layout (same rules as SaveSystem.FormatVersion).</summary>
-        public const int FormatVersion = 1;
+        // 2 (2026-12-11): State.Skills added - additive, format-1 files load with no skills.
+        public const int FormatVersion = 2;
 
         /// <summary>Longest name the creation screen accepts.</summary>
         public const int MaxNameLength = 20;

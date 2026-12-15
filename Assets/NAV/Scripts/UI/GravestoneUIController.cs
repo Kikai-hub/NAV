@@ -51,6 +51,9 @@ namespace NAV.UI
         private readonly List<VisualElement> _slotElements = new();
         private bool _visible;
 
+        /// <summary>A chest / gravestone is open beside the inventory (the Skills tab steps aside).</summary>
+        public bool IsOpen => _visible;
+
         private IItemContainer _current;
         private Label _title;
         private ItemTooltip _tooltip;

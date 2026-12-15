@@ -65,6 +65,9 @@ namespace NAV.UI
                 _seasons.SeasonChanged -= HandleSeasonChanged;
                 _seasons = null;
             }
+
+            UnwatchSkills();
+            UnwatchSettlement();
         }
 
         private void ShowMessage(string text)
@@ -95,6 +98,34 @@ namespace NAV.UI
             }
         }
 
+        // The village's lines (founded, refused - no roof/walls/door, dormant), VILLAGE_PLAN V3.
+        private NAV.Gameplay.Settlements.Settlement _settlement;
+
+        private void WatchSettlement()
+        {
+            NAV.Gameplay.Settlements.Settlement settlement = NAV.Gameplay.Settlements.Settlement.Instance;
+            if (settlement == _settlement)
+            {
+                return;
+            }
+
+            UnwatchSettlement();
+            _settlement = settlement;
+            if (_settlement != null)
+            {
+                _settlement.Message += ShowMessage;
+            }
+        }
+
+        private void UnwatchSettlement()
+        {
+            if (_settlement != null)
+            {
+                _settlement.Message -= ShowMessage;
+                _settlement = null;
+            }
+        }
+
         private void HandleSeasonChanged(Season season)
         {
             switch (season)
@@ -104,6 +135,38 @@ namespace NAV.UI
                 case Season.Autumn: ShowMessage(NAV.Core.Localization.Loc.T("Autumn has come.")); break;
                 case Season.Winter: ShowMessage(NAV.Core.Localization.Loc.T("Winter has come.")); break;
             }
+        }
+
+        // Skills: only the death loss is told here, in the middle; level-ups and perk choices are
+        // cards under the minimap (SkillToastUI, developer 2026-12-11).
+        private NAV.Gameplay.Skills.PlayerSkills _skills;
+
+        private void WatchSkills()
+        {
+            if (_skills != null || _player == null)
+            {
+                return;
+            }
+
+            _skills = _player.GetComponent<NAV.Gameplay.Skills.PlayerSkills>();
+            if (_skills != null)
+            {
+                _skills.SkillsLost += HandleSkillsLost;
+            }
+        }
+
+        private void UnwatchSkills()
+        {
+            if (_skills != null)
+            {
+                _skills.SkillsLost -= HandleSkillsLost;
+                _skills = null;
+            }
+        }
+
+        private void HandleSkillsLost(System.Collections.Generic.IReadOnlyList<NAV.Gameplay.Skills.SkillDefinition> skills)
+        {
+            ShowMessage(NAV.Core.Localization.Loc.T("Your skills dropped a little."));
         }
 
         // Demo plan C8 (2026-12-06): the far biomes are empty in the demo - on entering one the player is told
@@ -138,6 +201,7 @@ namespace NAV.UI
         private void Update()
         {
             WatchSeasons();
+            WatchSettlement();
             if (_message.ClassListContains("omen-message--shown") && Time.time >= _messageUntil)
             {
                 _message.RemoveFromClassList("omen-message--shown");
@@ -154,6 +218,7 @@ namespace NAV.UI
                 _player = motor.transform;
             }
 
+            WatchSkills();
             CheckDemoBorder();
 
             BossActor boss = BossActor.NearestFighting(_player.position, _showDistance);

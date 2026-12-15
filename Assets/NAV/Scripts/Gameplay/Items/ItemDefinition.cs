@@ -55,6 +55,10 @@ namespace NAV.Gameplay.Items
         [Tooltip("Optional. Makes this item an arrow a bow can loose (PlayerArchery takes it from the inventory).")]
         [SerializeField] private AmmoDefinition _ammo;
 
+        [Header("Planting")]
+        [Tooltip("A sapling: held in the hand it is planted in the ground with LMB (PlayerTreePlanting; its tree species names it as its Sapling Item).")]
+        [SerializeField] private bool _plantable;
+
         public string Id => _id;
         public string DisplayName => NAV.Core.Localization.Loc.T(_displayName);
         public string Description => NAV.Core.Localization.Loc.T(_description);
@@ -83,8 +87,11 @@ namespace NAV.Gameplay.Items
         public GameObject HeldPrefab => _heldPrefab;
         public bool HeldInLeftHand => _heldInLeftHand;
 
-        /// <summary>Can be held in the main hand (PlayerEquipment) - any tool or weapon.</summary>
-        public bool IsEquippable => _toolType != ToolType.None || _weapon != null;
+        /// <summary>Can be held in the main hand (PlayerEquipment) - any tool or weapon, or a sapling.</summary>
+        public bool IsEquippable => _toolType != ToolType.None || _weapon != null || _plantable;
+
+        /// <summary>A sapling, planted from the hand (PlayerTreePlanting).</summary>
+        public bool IsPlantable => _plantable;
 
         /// <summary>Armour stats, or null if this item isn't worn.</summary>
         public ArmorDefinition Armor => _armor;

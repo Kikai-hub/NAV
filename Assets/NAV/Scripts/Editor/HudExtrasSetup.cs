@@ -15,7 +15,8 @@ namespace NAV.Editor
     /// NAV > UI > Set Up Chat, Console and Map - wires the three HUD additions of 2026-11-10 into
     /// WorldGenTest: a "HudExtras" object with ChatUI (solo and online), DevConsoleUI (the `
     /// key, Settings > Controls > Developer) and MapUI (minimap + M), a MapExploration (the
-    /// explored map, saved by SaveManager). All on the HUD's panel settings. Removes the old
+    /// explored map, saved by SaveManager), and SkillToastUI (skill level-ups under the minimap,
+    /// 2026-12-11). All on the HUD's panel settings. Removes the old
     /// online-only chat from the Network object. Re-runnable.
     /// </summary>
     internal static class HudExtrasSetup
@@ -78,6 +79,12 @@ namespace NAV.Editor
             Set(map, "_exploration", exploration);
             Set(map, "_input", input);
 
+            // Skill notifications under the minimap (2026-12-11).
+            var toasts = Child<SkillToastUI>(extras, "SkillToasts");
+            Set(toasts, "_panelSettings", panel);
+            Set(toasts, "_style", AssetDatabase.LoadAssetAtPath<StyleSheet>(UiFolder + "SkillToast.uss"));
+            Set(toasts, "_input", input);
+
             if (save != null)
             {
                 Set(save, "_map", exploration);
@@ -103,7 +110,9 @@ namespace NAV.Editor
                 child.SetParent(parent.transform, false);
             }
 
-            return child.GetComponent<T>() ?? child.gameObject.AddComponent<T>();
+            // Not "??": a missing component is Unity's fake null, which ?? doesn't see.
+            T component = child.GetComponent<T>();
+            return component != null ? component : child.gameObject.AddComponent<T>();
         }
 
         private static void Set(Object target, string field, Object value)

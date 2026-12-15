@@ -1,0 +1,275 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 969aae6e644f88d47bb78802afa18457, type: 3}
+  m_Name: Skill_Axes
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillDefinition
+  _id: Axes
+  _displayName: Axes
+  _description: Grows with every axe blow on a living foe (trees count for Woodcutting).
+    More damage and less stamina with axes.
+  _icon: {fileID: 21300000, guid: bf32fd41e9218934189a212896d9b0fe, type: 3}
+  _group: 0
+  _activities: 1
+  _weaponClasses: 0500000006000000
+  _gatherTool: 0
+  _growthFactor: 1
+  _baseBonusAt100:
+  - _stat: 0
+    _operation: 1
+    _value: 0.5
+    _scope:
+      _weaponClasses: 0500000006000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  - _stat: 2
+    _operation: 1
+    _value: -0.15
+    _scope:
+      _weaponClasses: 0500000006000000
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0
+  _stages:
+  - _level: 15
+    _optionA:
+      _id: axes15a
+      _name: Heavy Axe
+      _description: +8% damage with axes.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes15b
+      _name: Forest Blow
+      _description: +12% axe damage to trees.
+      _icon: {fileID: 21300000, guid: d86c4d09b28ea674fb45112de714a617, type: 3}
+      _modifiers:
+      - _stat: 19
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 01000000
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 30
+    _optionA:
+      _id: axes30a
+      _name: Cleaver
+      _description: +8% slashing damage.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 1
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes30b
+      _name: True Swing
+      _description: -10% stamina per axe swing.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 2
+        _operation: 1
+        _value: -0.1
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 45
+    _optionA:
+      _id: axes45a
+      _name: Splitter
+      _description: +8% two-handed damage.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 
+          _tags: 2
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes45b
+      _name: Bane of the Unclean
+      _description: +10% damage against the unclean.
+      _icon: {fileID: 21300000, guid: 10d8013a19cffa244ba1a56076eb3953, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.1
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 1
+      _needsMechanic: 0
+  - _level: 60
+    _optionA:
+      _id: axes60a
+      _name: Quick Swing
+      _description: +8% attack speed with axes.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.08
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes60b
+      _name: Strong Shoulders
+      _description: +10 max health.
+      _icon: {fileID: 21300000, guid: d99d541cefa23b645a31f4fe29c26eeb, type: 3}
+      _modifiers:
+      - _stat: 8
+        _operation: 0
+        _value: 10
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 75
+    _optionA:
+      _id: axes75a
+      _name: Sweeping Cut
+      _description: +0.2 m axe reach.
+      _icon: {fileID: 21300000, guid: 1a13254653fd2b54fa25f9039d26159f, type: 3}
+      _modifiers:
+      - _stat: 3
+        _operation: 0
+        _value: 0.2
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes75b
+      _name: Axe and Shield
+      _description: +6% block strength with an axe.
+      _icon: {fileID: 21300000, guid: 1e037bbfca5c4484689682a38b07214e, type: 3}
+      _modifiers:
+      - _stat: 4
+        _operation: 1
+        _value: 0.06
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 90
+    _optionA:
+      _id: axes90a
+      _name: Woodsman Warrior
+      _description: +12% attack speed with axes.
+      _icon: {fileID: 21300000, guid: eea02b43453a79f4b97ce9fe8307799c, type: 3}
+      _modifiers:
+      - _stat: 1
+        _operation: 1
+        _value: 0.12
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes90b
+      _name: Hewer's Stamina
+      _description: +15 max stamina.
+      _icon: {fileID: 21300000, guid: 5bd4bb150f79de4499ebfa69e181c39d, type: 3}
+      _modifiers:
+      - _stat: 9
+        _operation: 0
+        _value: 15
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+  - _level: 100
+    _optionA:
+      _id: axes100a
+      _name: Master of the Axe
+      _description: +15% damage with axes.
+      _icon: {fileID: 21300000, guid: 5db56fff945a0bc43b32488a6eb926a3, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.15
+        _scope:
+          _weaponClasses: 0500000006000000
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 0
+      _needsMechanic: 0
+    _optionB:
+      _id: axes100b
+      _name: Terror of the Unclean
+      _description: +20% damage against the unclean.
+      _icon: {fileID: 21300000, guid: 10d8013a19cffa244ba1a56076eb3953, type: 3}
+      _modifiers:
+      - _stat: 0
+        _operation: 1
+        _value: 0.2
+        _scope:
+          _weaponClasses: 
+          _tags: 0
+          _damageType: 0
+          _tools: 
+          _uncleanTargetOnly: 1
+      _needsMechanic: 0

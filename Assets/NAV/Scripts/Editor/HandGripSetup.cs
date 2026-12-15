@@ -43,8 +43,8 @@ namespace NAV.Editor
             try
             {
                 var animator = model.GetComponent<Animator>();
-                Quaternion[] rightRest = Rest(animator, HumanBodyBones.RightIndexProximal, HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightIndexDistal);
-                Quaternion[] leftRest = Rest(animator, HumanBodyBones.LeftIndexProximal, HumanBodyBones.LeftIndexIntermediate, HumanBodyBones.LeftIndexDistal);
+                Quaternion[] rightRest = Rest(animator, HandGrip.FingerBones(true));
+                Quaternion[] leftRest = Rest(animator, HandGrip.FingerBones(false));
                 if (rightRest == null || leftRest == null)
                 {
                     Debug.LogError("HandGripSetup: the model has no index finger chains (Proximal/Intermediate/Distal) in its avatar.");
@@ -53,10 +53,17 @@ namespace NAV.Editor
 
                 Undo.RecordObject(grip, "Setup Hand Grip");
                 grip.EditorSetRest(rightRest, leftRest);
+                // The thumbs close over the index finger (HandGrip fits their swing per body at runtime).
+                Quaternion[] rightThumb = Rest(animator, HandGrip.ThumbBones(true));
+                Quaternion[] leftThumb = Rest(animator, HandGrip.ThumbBones(false));
+                grip.EditorSetThumbRest(rightThumb ?? new Quaternion[0], leftThumb ?? new Quaternion[0]);
                 EditorUtility.SetDirty(grip);
 
-                PlaceSocket(character, animator, true, curl);
-                PlaceSocket(character, animator, false, curl);
+                Vector3 rightAxis = GripAxis(animator, true);
+                Vector3 leftAxis = GripAxis(animator, false);
+                grip.EditorSetAxes(rightAxis, leftAxis);
+                PlaceSocket(character, animator, true, curl, rightAxis);
+                PlaceSocket(character, animator, false, curl, leftAxis);
                 grip.EditorSetSockets(
                     character.GetBoneTransform(HumanBodyBones.RightHand).Find("B-handProp.R"),
                     character.GetBoneTransform(HumanBodyBones.LeftHand).Find("B-handProp.L"));
@@ -71,23 +78,103 @@ namespace NAV.Editor
             Debug.Log($"HandGripSetup: HandGrip on '{character.name}' (curl {curl}), hand sockets moved into the grip. Scene saved.");
         }
 
-        private static Quaternion[] Rest(Animator animator, HumanBodyBones a, HumanBodyBones b, HumanBodyBones c)
+        private static Quaternion[] Rest(Animator animator, HumanBodyBones[] bones)
         {
-            Transform first = animator.GetBoneTransform(a);
-            Transform second = animator.GetBoneTransform(b);
-            Transform third = animator.GetBoneTransform(c);
-            return first != null && second != null && third != null
-                ? new[] { first.localRotation, second.localRotation, third.localRotation }
-                : null;
+            var rest = new Quaternion[bones.Length];
+            for (int i = 0; i < bones.Length; i++)
+            {
+                Transform bone = animator.GetBoneTransform(bones[i]);
+                if (bone == null)
+                {
+                    return null;
+                }
+
+                rest[i] = bone.localRotation;
+            }
+
+            return rest;
         }
 
-        /// <summary>Curls the model's chain as HandGrip does, fits the ring and moves the scene
-        /// character's socket (B-handProp.R/.L under that hand) to its centre - its position
-        /// across the hand (x) and its rotation stay.</summary>
-        private static void PlaceSocket(Animator character, Animator model, bool right, Vector3 curl)
+        /// <summary>The grip axis of a hand in its own space: from the little finger's knuckle to the index's (the line a
+        /// handle lies along across the palm), signed so that turning the fingers about it by a positive angle closes
+        /// them toward the thumb (2026-12-06: the developer's heroes - the old Mixamo hand curled about its right axis).</summary>
+        internal static Vector3 GripAxis(Animator model, bool right)
         {
             Transform hand = model.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
-            Transform b1 = model.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+            Transform index = model.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+            Transform little = model.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+            Transform tip = model.GetBoneTransform(right ? HumanBodyBones.RightIndexDistal : HumanBodyBones.LeftIndexDistal);
+            Vector3 axis = (index.position - little.position).normalized;
+            // Which way closes (2026-12-07, developer: "the hand takes the handle from the outside"): the old test - the
+            // fingertip turned +30 deg should come nearer the thumb's base - picked the wrong sign on these hands, so the
+            // fingers bent back over the knuckles and the handle lay on the back of the hand. Now the avatar's own
+            // finger muscle says it: the index tip's move from stretched (+1) to curled (-1), across the finger, is the
+            // palm's side; a positive turn about the axis must move the tip that way.
+            Vector3 palm = PalmSide(model, right);
+            Vector3 finger = (tip.position - index.position).normalized;
+            if (palm != Vector3.zero && Vector3.Dot(Vector3.Cross(axis, finger), palm) < 0f)
+            {
+                axis = -axis;
+            }
+
+            return hand.InverseTransformDirection(axis);
+        }
+
+        /// <summary>The palm's side of the hand in world space (the model as it stands): where the index fingertip goes
+        /// when the avatar's "Index Stretched" muscles go from open to curled, across the finger. Posed on a copy.</summary>
+        private static Vector3 PalmSide(Animator model, bool right)
+        {
+            GameObject copy = Object.Instantiate(model.gameObject);
+            copy.hideFlags = HideFlags.HideAndDontSave;
+            try
+            {
+                copy.transform.SetPositionAndRotation(model.transform.position, model.transform.rotation);
+                var animator = copy.GetComponent<Animator>();
+                Transform hand = animator.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                Transform index = animator.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+                Transform tip = animator.GetBoneTransform(right ? HumanBodyBones.RightIndexDistal : HumanBodyBones.LeftIndexDistal);
+                string side = right ? "Right" : "Left";
+                int first = System.Array.IndexOf(HumanTrait.MuscleName, $"{side} Index 1 Stretched");
+                int second = System.Array.IndexOf(HumanTrait.MuscleName, $"{side} Index 2 Stretched");
+                if (first < 0 || second < 0)
+                {
+                    return Vector3.zero;
+                }
+
+                var handler = new HumanPoseHandler(animator.avatar, copy.transform);
+                var pose = new HumanPose();
+                handler.GetHumanPose(ref pose);
+                pose.muscles[first] = 1f;
+                pose.muscles[second] = 1f;
+                handler.SetHumanPose(ref pose);
+                Vector3 open = hand.InverseTransformPoint(tip.position);
+                Vector3 finger = hand.InverseTransformDirection(tip.position - index.position).normalized;
+                pose.muscles[first] = -1f;
+                pose.muscles[second] = -1f;
+                handler.SetHumanPose(ref pose);
+                Vector3 move = hand.InverseTransformPoint(tip.position) - open;
+                handler.Dispose();
+                Vector3 across = move - finger * Vector3.Dot(move, finger);
+                // Back into the model's hand space, then world.
+                Transform modelHand = model.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+                return modelHand.TransformDirection(across).normalized;
+            }
+            finally
+            {
+                Object.DestroyImmediate(copy);
+            }
+        }
+
+        /// <summary>Curls the model's four fingers as HandGrip does, fits the ring of the index chain (across the grip
+        /// axis) and moves the scene character's socket (B-handProp.R/.L) to its centre, midway across the knuckles, turned
+        /// so its up (the weapon's axis) runs along the grip axis toward the index (the blade leaves the fist on the
+        /// thumb's side).</summary>
+        private static void PlaceSocket(Animator character, Animator model, bool right, Vector3 curl, Vector3 localAxis)
+        {
+            Transform hand = model.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
+            Transform index = model.GetBoneTransform(right ? HumanBodyBones.RightIndexProximal : HumanBodyBones.LeftIndexProximal);
+            Transform little = model.GetBoneTransform(right ? HumanBodyBones.RightLittleProximal : HumanBodyBones.LeftLittleProximal);
+            Transform b1 = index;
             Transform b2 = model.GetBoneTransform(right ? HumanBodyBones.RightIndexIntermediate : HumanBodyBones.LeftIndexIntermediate);
             Transform b3 = model.GetBoneTransform(right ? HumanBodyBones.RightIndexDistal : HumanBodyBones.LeftIndexDistal);
             if (b3.childCount == 0)
@@ -96,14 +183,19 @@ namespace NAV.Editor
                 return;
             }
 
-            Vector3 axis = hand.right;
+            Vector3 across = (index.position - little.position).normalized;
+            Vector3 middle = (index.position + little.position) * 0.5f;
+            Vector3 axis = hand.TransformDirection(localAxis).normalized;
             b1.rotation = Quaternion.AngleAxis(curl.x, axis) * b1.rotation;
             b2.rotation = Quaternion.AngleAxis(curl.y, axis) * b2.rotation;
             b3.rotation = Quaternion.AngleAxis(curl.z, axis) * b3.rotation;
-            Vector3 p1 = hand.InverseTransformPoint(b2.position);
-            Vector3 p2 = hand.InverseTransformPoint(b3.position);
-            Vector3 p3 = hand.InverseTransformPoint(b3.GetChild(0).position);
-            Vector2 centre = Circumcentre(new Vector2(p1.y, p1.z), new Vector2(p2.y, p2.z), new Vector2(p3.y, p3.z));
+
+            // A plane across the grip axis: u, v; the ring through the 2nd and 3rd joints and the tip.
+            Vector3 u = Vector3.Cross(across, hand.up).sqrMagnitude > 1e-6f ? Vector3.Cross(across, hand.up).normalized : Vector3.Cross(across, hand.forward).normalized;
+            Vector3 v = Vector3.Cross(across, u);
+            Vector2 P(Vector3 p) => new Vector2(Vector3.Dot(p - middle, u), Vector3.Dot(p - middle, v));
+            Vector2 centre = Circumcentre(P(b2.position), P(b3.position), P(b3.GetChild(0).position));
+            Vector3 ringCentre = middle + u * centre.x + v * centre.y;
 
             Transform sceneHand = character.GetBoneTransform(right ? HumanBodyBones.RightHand : HumanBodyBones.LeftHand);
             Transform socket = sceneHand.Find(right ? "B-handProp.R" : "B-handProp.L");
@@ -114,7 +206,11 @@ namespace NAV.Editor
             }
 
             Undo.RecordObject(socket, "Setup Hand Grip");
-            socket.localPosition = new Vector3(socket.localPosition.x, centre.x, centre.y);
+            // Model hand space -> the scene hand (same skeleton).
+            socket.localPosition = hand.InverseTransformPoint(ringCentre);
+            Vector3 upLocal = hand.InverseTransformDirection(across);
+            Quaternion localRotation = socket.localRotation;
+            socket.localRotation = Quaternion.FromToRotation(localRotation * Vector3.up, upLocal) * localRotation;
         }
 
         private static Vector2 Circumcentre(Vector2 a, Vector2 b, Vector2 c)

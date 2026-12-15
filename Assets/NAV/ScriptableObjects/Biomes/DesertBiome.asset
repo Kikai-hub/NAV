@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Desert
   _terrainLayer: {fileID: 8574412962073106934, guid: afaec8e0a2aa8a44386228e8433a9c0d, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: d0261466b6b45174e89259455aa7c06a, type: 2}
   _isWater: 0
   _mapColor: {r: 0.9, g: 0.78, b: 0.5, a: 1}
   _heightVariation: 0.4
@@ -24,6 +26,8 @@ MonoBehaviour:
   _creatureSpawns: []
   _fogDensity: 0
   _fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 0}
+  _twilight: 0
+  _cold: 0
   _dayAmbience: {fileID: 0}
   _nightAmbience: {fileID: 0}
   _ambienceVolume: 0.5

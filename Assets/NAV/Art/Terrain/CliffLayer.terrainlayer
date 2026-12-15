@@ -7,17 +7,17 @@ TerrainLayer:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: CliffLayer
-  m_DiffuseTexture: {fileID: 2800000, guid: 3b1f12de7d3b008428c914662825d94c, type: 3}
-  m_NormalMapTexture: {fileID: 2800000, guid: 187c89a901d77eb4fa9065b850763d18, type: 3}
-  m_MaskMapTexture: {fileID: 0}
-  m_TileSize: {x: 10, y: 10}
+  m_DiffuseTexture: {fileID: 2800000, guid: b2813033ab4c449438f6e83abc5cb591, type: 3}
+  m_NormalMapTexture: {fileID: 2800000, guid: cf245f997431e4148a3e1e23e0c75904, type: 3}
+  m_MaskMapTexture: {fileID: 2800000, guid: 4b66c48064bba0f4da15198c978e2039, type: 3}
+  m_TileSize: {x: 7, y: 7}
   m_TileOffset: {x: 0, y: 0}
   m_Specular: {r: 0, g: 0, b: 0, a: 0}
   m_Metallic: 0
-  m_Smoothness: 0.05
+  m_Smoothness: 0
   m_NormalScale: 1
   m_DiffuseRemapMin: {x: 0, y: 0, z: 0, w: 0}
-  m_DiffuseRemapMax: {x: 0.42, y: 0.41, z: 0.39, w: 1}
+  m_DiffuseRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_MaskMapRemapMin: {x: 0, y: 0, z: 0, w: 0}
   m_MaskMapRemapMax: {x: 1, y: 1, z: 1, w: 1}
   m_SmoothnessSource: 1

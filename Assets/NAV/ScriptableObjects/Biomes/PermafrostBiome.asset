@@ -14,6 +14,8 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Permafrost
   _terrainLayer: {fileID: 8574412962073106934, guid: 52267326158935449a021e6c2c79dd3c, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: 266b36d8a5c6ed4439448a3b60eb3676, type: 2}
   _isWater: 0
   _mapColor: {r: 0.88, g: 0.92, b: 0.95, a: 1}
   _heightVariation: 0.4
@@ -24,6 +26,7 @@ MonoBehaviour:
   _creatureSpawns: []
   _fogDensity: 0
   _fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 0}
+  _twilight: 0
   _cold: 1.5
   _dayAmbience: {fileID: 0}
   _nightAmbience: {fileID: 0}

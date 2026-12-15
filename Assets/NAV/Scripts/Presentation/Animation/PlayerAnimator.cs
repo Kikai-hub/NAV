@@ -407,7 +407,8 @@ namespace NAV.Presentation.Animation
             _lastAttackTime = Time.time;
             _animator.SetInteger(AttackStyleHash, style);
             _animator.SetInteger(AttackVariantHash, variant);
-            _animator.SetFloat(AttackSpeedHash, weapon.AttackAnimationSpeed);
+            // Attack-speed perks play the swing faster together with the shorter cooldown.
+            _animator.SetFloat(AttackSpeedHash, weapon.AttackAnimationSpeed * (_combat != null ? _combat.SwingSpeed : 1f));
             _animator.SetTrigger(AttackHash);
         }
 
@@ -463,7 +464,7 @@ namespace NAV.Presentation.Animation
                 WeaponDefinition bow = _equipment != null ? _equipment.MainHandWeapon : null;
                 if (bow != null && bow.IsRanged)
                 {
-                    _animator.SetFloat(BowDrawSpeedHash, _bowLoadClipSeconds / bow.DrawSeconds);
+                    _animator.SetFloat(BowDrawSpeedHash, _bowLoadClipSeconds / _archery.DrawSeconds);
                 }
             }
 

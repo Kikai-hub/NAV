@@ -130,6 +130,10 @@ namespace NAV.Gameplay.Building
         /// <summary>The placed piece LMB would demolish right now, or null.</summary>
         public BuildingPiece DemolishTarget => _demolishTarget;
 
+        /// <summary>The green/red see-through ghost materials (planting a sapling uses the same).</summary>
+        public Material ValidGhostMaterial => _validGhostMaterial;
+        public Material InvalidGhostMaterial => _invalidGhostMaterial;
+
         /// <summary>A Hammer tool is in the main hand - build mode can be used.</summary>
         public bool HoldsHammer => _equipment != null && _equipment.HasTool(ToolType.Hammer);
 

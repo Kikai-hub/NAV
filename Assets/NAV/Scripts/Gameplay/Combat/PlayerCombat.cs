@@ -3,6 +3,8 @@ using UnityEngine;
 using NAV.Gameplay.Player;
 using NAV.Gameplay.Building;
 using NAV.Gameplay.Equipment;
+using NAV.Gameplay.Items;
+using NAV.Gameplay.Stats;
 
 namespace NAV.Gameplay.Combat
 {
@@ -26,6 +28,13 @@ namespace NAV.Gameplay.Combat
     /// each combo variant has its own timing); if the source has no strike timing, the
     /// weapon's HitWindowStart..End is used instead. Without a Hitbox Source it falls back to
     /// one camera-ray hit at HitWindowStart.
+    ///
+    /// Every combat number goes through PlayerStats (modifier pipeline, MODIFIER_PIPELINE_PLAN
+    /// step P3) when the player has one: damage (at the hit, with the target's нечисть flag),
+    /// attack stamina (computed once per attack), attack speed (cooldown, fallback hit window
+    /// and - via SwingSpeed - the animation), reach (extra length added to the striking
+    /// capsules and the aim checks), block reduction, block stamina, parry window, armour.
+    /// With no modifiers each of them is the weapon's own value.
     /// </summary>
     public class PlayerCombat : MonoBehaviour, IDamageable
     {
@@ -42,6 +51,8 @@ namespace NAV.Gameplay.Combat
         [SerializeField] private PlayerEquipment _equipment;
         [Tooltip("Fists: used whenever the main hand holds nothing with combat stats.")]
         [SerializeField] private WeaponDefinition _unarmedWeapon;
+        [Tooltip("Optional - the modifier pipeline (skills, perks, food). Empty = found on this GameObject; none = weapon values as they are.")]
+        [SerializeField] private PlayerStats _stats;
 
         [Header("Hit Detection")]
         [SerializeField] private LayerMask _hitLayers = ~0;
@@ -53,6 +64,9 @@ namespace NAV.Gameplay.Combat
         [Header("Build Mode")]
         [Tooltip("Optional. When assigned, Attack does nothing here while build mode is active - PlayerBuilding owns Attack (placing a piece) in that state instead, matching the existing 'Attack does whatever the current tool/mode says' convention.")]
         [SerializeField] private PlayerBuilding _building;
+
+        // Found on the player; while it is active LMB plants instead of swinging.
+        private NAV.Gameplay.Player.PlayerTreePlanting _planting;
 
         private float _nextAttackTime;
         private float _blockStartTime = -1f;
@@ -67,6 +81,9 @@ namespace NAV.Gameplay.Combat
         // The swing in flight. Its weapon is captured at the start, so switching weapons
         // mid-swing can't change the hit. Null = no swing.
         private WeaponDefinition _swingWeapon;
+        private StatQuery _swingQuery;
+        private float _swingSpeed = 1f;
+        private float _swingExtraReach;
         private float _swingStartTime;
         private bool _swingHasStruck;
         private bool _swingAimChecked;
@@ -99,6 +116,19 @@ namespace NAV.Gameplay.Combat
             : _unarmedWeapon;
         public bool IsBlocking { get; private set; }
 
+        /// <summary>Attack-speed multiplier of the swing just started (1 = the weapon's own pace) -
+        /// PlayerAnimator and the swing sounds scale the animation by it.</summary>
+        public float SwingSpeed => _swingSpeed;
+
+        /// <summary>The held item's tool type (an axe item is both a weapon and the felling tool).</summary>
+        private ToolType HeldTool => _equipment != null && _equipment.MainHand != null ? _equipment.MainHand.ToolType : ToolType.None;
+
+        /// <summary>The pipeline's context for the weapon in hand.</summary>
+        private StatQuery QueryFor(WeaponDefinition weapon) => WeaponStats.QueryFor(weapon, HeldTool);
+
+        /// <summary>Melee reach of this weapon after modifiers.</summary>
+        private float RangeOf(WeaponDefinition weapon) => PlayerStats.Read(_stats, StatId.Range, weapon.Range, QueryFor(weapon));
+
         /// <summary>True while the camera-forward aim ray is currently on a live IDamageable
         /// within the equipped weapon's Range - a read-only query (no cooldown/stamina/damage
         /// side effects) for the crosshair to reflect "you're looking at something attackable",
@@ -117,6 +147,13 @@ namespace NAV.Gameplay.Combat
                 enabled = false;
                 return;
             }
+
+            if (_stats == null)
+            {
+                _stats = GetComponent<PlayerStats>();
+            }
+
+            _planting = GetComponent<NAV.Gameplay.Player.PlayerTreePlanting>();
 
             _hitbox = _hitboxSource as IMeleeHitboxSource;
             // Same GameObject - the body turns to the aim for attacks/blocks (optional).
@@ -199,13 +236,15 @@ namespace NAV.Gameplay.Combat
             }
             else
             {
-                if (elapsed > _swingWeapon.HitWindowEnd)
+                // A faster swing reaches its window sooner (the window is in the weapon's own pace).
+                float paced = elapsed * _swingSpeed;
+                if (paced > _swingWeapon.HitWindowEnd)
                 {
                     _swingWeapon = null;
                     return;
                 }
 
-                striking = elapsed >= _swingWeapon.HitWindowStart;
+                striking = paced >= _swingWeapon.HitWindowStart;
             }
 
             // First striking frame of this swing (_swingHasStruck is only set further down).
@@ -229,6 +268,11 @@ namespace NAV.Gameplay.Combat
             // Track the capsules every frame of the swing, so the first striking frame sweeps the
             // whole arc travelled since the frame before (a strike can be only a frame or two).
             int count = _hitbox.GetHitCapsules(_capsules);
+            if (_swingExtraReach > 0f)
+            {
+                ExtendCapsules(count, _swingExtraReach);
+            }
+
             if (count != _previousCount)
             {
                 _hasPreviousCapsules = false;
@@ -256,6 +300,23 @@ namespace NAV.Gameplay.Combat
             _swingHasStruck |= striking;
         }
 
+        /// <summary>
+        /// Reach perks (Range above the weapon's own): the weapon's capsule gets longer past its
+        /// tip; a fist (a sphere) is stretched forward from the body. The model doesn't change -
+        /// the strike just reaches a little further, as the perk says.
+        /// </summary>
+        private void ExtendCapsules(int count, float extra)
+        {
+            for (int i = 0; i < count; i++)
+            {
+                MeleeCapsule capsule = _capsules[i];
+                Vector3 axis = capsule.End - capsule.Start;
+                Vector3 direction = axis.sqrMagnitude > 0.0001f ? axis.normalized : transform.forward;
+                capsule.End += direction * extra;
+                _capsules[i] = capsule;
+            }
+        }
+
         /// <summary>Same aim/range split as the raycast fallback (camera-forward ray, range
         /// measured from the player's position) but non-mutating - the crosshair query.</summary>
         private IDamageable FindTargetInSight()
@@ -267,7 +328,7 @@ namespace NAV.Gameplay.Combat
             }
 
             if (!Physics.Raycast(_cameraTransform.position, _cameraTransform.forward, out RaycastHit hit, _maxAimDistance, _hitLayers, QueryTriggerInteraction.Ignore)
-                || Vector3.Distance(transform.position, hit.point) > weapon.Range)
+                || Vector3.Distance(transform.position, hit.point) > RangeOf(weapon))
             {
                 return null;
             }
@@ -283,6 +344,12 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
+            // A sapling in the hand: LMB plants it (PlayerTreePlanting), no swing.
+            if (_planting != null && _planting.IsActive)
+            {
+                return;
+            }
+
             WeaponDefinition weapon = EquippedWeapon;
             // A bow isn't swung - PlayerArchery draws and looses it.
             if (weapon == null || weapon.IsRanged || Time.time < _nextAttackTime)
@@ -290,23 +357,31 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            if (_stamina.CurrentStamina < weapon.AttackStaminaCost)
+            // Cost computed once, checked and spent from the same number (plan §3 rule 4).
+            StatQuery query = QueryFor(weapon);
+            float staminaCost = PlayerStats.Read(_stats, StatId.AttackStamina, weapon.AttackStaminaCost, query);
+            if (_stamina.CurrentStamina < staminaCost)
             {
                 return;
             }
 
-            _nextAttackTime = Time.time + weapon.AttackCooldown;
-            _stamina.Spend(weapon.AttackStaminaCost);
+            float speed = Mathf.Max(0.01f, PlayerStats.Read(_stats, StatId.AttackSpeed, 1f, query));
+            float cooldown = weapon.AttackCooldown / speed;
+            _nextAttackTime = Time.time + cooldown;
+            _stamina.Spend(staminaCost);
             if (_motor != null)
             {
                 // The swing goes where the player looks (turn to the camera's direction) - and
                 // only ever in front of the body; PlayerAnimator tilts it to the aim's height.
-                _motor.FaceAim(Mathf.Max(AttackFaceAimSeconds, weapon.AttackCooldown));
+                _motor.FaceAim(Mathf.Max(AttackFaceAimSeconds, cooldown));
             }
 
             // A new swing replaces one still in flight; anything the old one already struck
             // stays struck, the new one can hit it again.
             _swingWeapon = weapon;
+            _swingQuery = query;
+            _swingSpeed = speed;
+            _swingExtraReach = Mathf.Max(0f, PlayerStats.Read(_stats, StatId.Range, weapon.Range, query) - weapon.Range);
             _swingStartTime = Time.time;
             _swingHasStruck = false;
             _swingAimChecked = false;
@@ -359,7 +434,7 @@ namespace NAV.Gameplay.Combat
         private void StrikeAlongAimRay(WeaponDefinition weapon)
         {
             if (Physics.Raycast(_cameraTransform.position, _cameraTransform.forward, out RaycastHit hit, _maxAimDistance, _hitLayers, QueryTriggerInteraction.Ignore)
-                && Vector3.Distance(transform.position, hit.point) <= weapon.Range
+                && Vector3.Distance(transform.position, hit.point) <= RangeOf(weapon)
                 && !hit.collider.transform.IsChildOf(transform))
             {
                 Strike(weapon, hit.collider, hit.point, _cameraTransform.forward);
@@ -394,7 +469,7 @@ namespace NAV.Gameplay.Combat
                 nearest = candidate;
             }
 
-            if (best == float.MaxValue || Vector3.Distance(transform.position, nearest.point) > weapon.Range)
+            if (best == float.MaxValue || Vector3.Distance(transform.position, nearest.point) > RangeOf(weapon))
             {
                 return;
             }
@@ -442,7 +517,12 @@ namespace NAV.Gameplay.Combat
             {
                 if (damageable.IsAlive && _struckThisSwing.Add(damageable))
                 {
-                    float damage = weapon.DamageAgainst(damageable, weapon.Damage);
+                    // From the raw base at the moment of the hit; the нечисть perk and the
+                    // silver weapon's own multiplier are separate and each applied once.
+                    bool unclean = damageable is IUncleanTarget target && target.IsUnclean;
+                    StatQuery query = ReferenceEquals(weapon, _swingWeapon) ? _swingQuery : QueryFor(weapon);
+                    float baseDamage = PlayerStats.Read(_stats, StatId.Damage, weapon.Damage, query.AgainstUnclean(unclean));
+                    float damage = weapon.DamageAgainst(damageable, baseDamage);
                     damageable.TakeDamage(damage);
                     (damageable as IHitReactive)?.ReactToHit(away);
                     Debug.Log($"{name} hit {collider.name} for {damage} with {weapon.DisplayName}.", this);
@@ -487,7 +567,9 @@ namespace NAV.Gameplay.Combat
             WeaponDefinition weapon = EquippedWeapon;
             if (IsBlocking && weapon != null)
             {
-                bool isParry = Time.time - _blockStartTime <= weapon.ParryWindowSeconds;
+                StatQuery query = QueryFor(weapon);
+                float parryWindow = PlayerStats.Read(_stats, StatId.ParryWindow, weapon.ParryWindowSeconds, query);
+                bool isParry = Time.time - _blockStartTime <= parryWindow;
                 if (isParry)
                 {
                     Debug.Log($"{name} parried an attack.", this);
@@ -495,8 +577,9 @@ namespace NAV.Gameplay.Combat
                     return;
                 }
 
-                amount = ApplyArmor(amount * (1f - weapon.BlockDamageReduction));
-                _stamina.Spend(weapon.BlockStaminaCostPerHit);
+                float reduction = PlayerStats.Read(_stats, StatId.BlockReduction, weapon.BlockDamageReduction, query);
+                amount = ApplyArmor(amount * (1f - reduction));
+                _stamina.Spend(PlayerStats.Read(_stats, StatId.BlockStamina, weapon.BlockStaminaCostPerHit, query));
                 Debug.Log($"{name} blocked, taking {amount:F1} reduced damage.", this);
                 _health.TakeDamage(amount);
                 DamageReceived?.Invoke(IncomingHitResult.Blocked, amount);
@@ -508,10 +591,12 @@ namespace NAV.Gameplay.Combat
             DamageReceived?.Invoke(IncomingHitResult.Hit, amount);
         }
 
-        // Worn armour (PlayerEquipment) reduces whatever got past the block.
+        // Worn armour (PlayerEquipment) plus armour perks reduces whatever got past the block.
         private float ApplyArmor(float amount)
         {
-            return _equipment != null ? ArmorMath.Reduce(amount, _equipment.TotalArmor) : amount;
+            float worn = _equipment != null ? _equipment.TotalArmor : 0f;
+            float armor = PlayerStats.Read(_stats, StatId.Armor, worn, QueryFor(EquippedWeapon));
+            return armor > 0f ? ArmorMath.Reduce(amount, armor) : amount;
         }
     }
 }

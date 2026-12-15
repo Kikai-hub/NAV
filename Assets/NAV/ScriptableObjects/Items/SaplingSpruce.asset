@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64578e61d1b974eb8b29e6a87e5400, type: 3}
+  m_Name: SaplingSpruce
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
+  _id: SaplingSpruce
+  _displayName: Spruce Sapling
+  _description: 'A young spruce dug up with its roots. Plant it in the ground: in
+    a few days a spruce grows there. Winter halts it.'
+  _icon: {fileID: 21300000, guid: c570c7d5c2ac6a842a9b2c83b29d4197, type: 3}
+  _category: 0
+  _maxStackSize: 20
+  _weight: 0.3
+  _density: 2
+  _worldPrefab: {fileID: 6156626000644876710, guid: e320761526b5a8f4b9e71f2963dc8aab, type: 3}
+  _food: {fileID: 0}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 3514223080087704922, guid: dc84e60249373bf4e813a8f77937670d, type: 3}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _ammo: {fileID: 0}
+  _plantable: 1

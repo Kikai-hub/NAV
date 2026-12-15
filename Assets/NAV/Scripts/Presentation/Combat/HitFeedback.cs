@@ -245,7 +245,8 @@ namespace NAV.Presentation.Combat
                 return;
             }
 
-            float strikeTime = _swingSounds.GetStrikeTime(weapon);
+            // A faster swing (attack-speed perks) strikes sooner.
+            float strikeTime = _swingSounds.GetStrikeTime(weapon) / Mathf.Max(0.01f, _playerCombat.SwingSpeed);
             if (strikeTime > 0f)
             {
                 PlayWhoosh(entry, strikeTime + _swingSounds.StrikeLead);

@@ -14,6 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Biomes.BiomeDefinition
   _displayName: Dense Forest
   _terrainLayer: {fileID: 8574412962073106934, guid: e5e9197ebb26d804c97080d9af5144ad, type: 2}
+  _groundVariants:
+  - {fileID: 8574412962073106934, guid: 8642e25eca143244daf94a526b494915, type: 2}
+  - {fileID: 8574412962073106934, guid: 1889304a1b7b79b4193d57c8e68590ec, type: 2}
   _isWater: 0
   _mapColor: {r: 0.1, g: 0.33, b: 0.17, a: 1}
   _heightVariation: 0.8

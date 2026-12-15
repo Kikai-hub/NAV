@@ -28,6 +28,52 @@ namespace NAV.World.Weather
         [Tooltip("Game hours to melt full cover once the season allows none.")]
         [SerializeField, Min(0.1f)] private float _hoursToMelt = 24f;
 
+        [Header("Snow surface (2026-12-15, Megascans snows - SnowDetail.hlsl)")]
+        [Tooltip("Fresh snow: albedo, normal map, mask (G = AO). Empty = the plain white snow.")]
+        [SerializeField] private Texture2D _albedoA;
+        [SerializeField] private Texture2D _normalA;
+        [SerializeField] private Texture2D _maskA;
+        [Tooltip("Wind-swept snow, mixed with the fresh one in soft patches ~25 m across.")]
+        [SerializeField] private Texture2D _albedoB;
+        [SerializeField] private Texture2D _normalB;
+        [SerializeField] private Texture2D _maskB;
+        [Tooltip("Mean linear colour of the two albedos - the snow only varies around its own white.")]
+        [SerializeField] private Color _albedoMean = new(0.68f, 0.69f, 0.71f, 1f);
+        [SerializeField, Min(0.1f)] private float _tileSize = 2.5f;
+        [SerializeField, Range(0f, 2f)] private float _normalStrength = 2f;
+        [SerializeField, Range(0f, 1f)] private float _albedoStrength = 1f;
+        [Tooltip("Distance (m) over which the detail fades out - no shimmer far off.")]
+        [SerializeField] private Vector2 _detailFade = new(40f, 90f);
+
+        private static readonly int DetailId = Shader.PropertyToID("_NAV_SnowDetail");
+
+        private void PublishDetail()
+        {
+            bool on = _albedoA != null && _normalA != null && _maskA != null;
+            Shader.SetGlobalVector(DetailId, new Vector4(1f / _tileSize, _normalStrength, _albedoStrength, on ? 1f : 0f));
+            if (!on)
+            {
+                return;
+            }
+
+            Shader.SetGlobalTexture("_NAV_SnowAlbedoA", _albedoA);
+            Shader.SetGlobalTexture("_NAV_SnowNormalA", _normalA);
+            Shader.SetGlobalTexture("_NAV_SnowMaskA", _maskA);
+            Shader.SetGlobalTexture("_NAV_SnowAlbedoB", _albedoB != null ? _albedoB : _albedoA);
+            Shader.SetGlobalTexture("_NAV_SnowNormalB", _normalB != null ? _normalB : _normalA);
+            Shader.SetGlobalTexture("_NAV_SnowMaskB", _maskB != null ? _maskB : _maskA);
+            Shader.SetGlobalVector("_NAV_SnowDetailMean", _albedoMean);
+            Shader.SetGlobalVector("_NAV_SnowDetailFade", new Vector4(_detailFade.x, Mathf.Max(_detailFade.y, _detailFade.x + 1f), 0f, 0f));
+        }
+
+        private void OnValidate()
+        {
+            if (Application.isPlaying)
+            {
+                PublishDetail();
+            }
+        }
+
         private bool _started;
         private float _lastHours;
         private float _nextFirstSnowCheck;
@@ -57,6 +103,7 @@ namespace NAV.World.Weather
         private void OnEnable()
         {
             Instance = this;
+            PublishDetail();
         }
 
         private void OnDisable()
@@ -67,6 +114,7 @@ namespace NAV.World.Weather
             }
 
             Shader.SetGlobalFloat(SnowCoverId, 0f);
+            Shader.SetGlobalVector(DetailId, Vector4.zero);
         }
 
         private void LateUpdate()

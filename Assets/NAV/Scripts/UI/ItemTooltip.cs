@@ -61,12 +61,7 @@ namespace NAV.UI
                 return;
             }
 
-            _icon.style.backgroundImage = new StyleBackground(item.Icon);
-            _name.text = item.DisplayName;
-            _description.text = item.Description;
-            _description.style.display = string.IsNullOrEmpty(item.Description) ? DisplayStyle.None : DisplayStyle.Flex;
-
-            string stats = NAV.Core.Localization.Loc.F("Weight: {0:0.##} kg", item.Weight);
+            string stats =NAV.Core.Localization.Loc.F("Weight: {0:0.##} kg", item.Weight);
             if (item.IsArmor)
             {
                 stats += "\n" + NAV.Core.Localization.Loc.F("Armour: {0:0.#} ({1})", item.Armor.Armor, NAV.Core.Localization.Loc.T(item.Armor.Slot.ToString()));
@@ -76,7 +71,20 @@ namespace NAV.UI
                 stats += "\n" + NAV.Core.Localization.Loc.F("Damage: {0:0.#}", item.Weapon.Damage);
             }
 
-            _stats.text = stats;
+            ShowText(item.Icon, item.DisplayName, item.Description, stats, hint, slot);
+        }
+
+        /// <summary>The same card for anything that isn't an item (a skill, a perk): icon (may be
+        /// null), name, description, a stats block and a hint, beside anchor.</summary>
+        public void ShowText(Sprite icon, string name, string description, string stats, string hint, VisualElement slot)
+        {
+            _icon.style.backgroundImage = icon != null ? new StyleBackground(icon) : new StyleBackground();
+            _icon.parent.style.display = icon != null ? DisplayStyle.Flex : DisplayStyle.None;
+            _name.text = name;
+            _description.text = description;
+            _description.style.display = string.IsNullOrEmpty(description) ? DisplayStyle.None : DisplayStyle.Flex;
+            _stats.text = stats ?? string.Empty;
+            _stats.style.display = string.IsNullOrEmpty(stats) ? DisplayStyle.None : DisplayStyle.Flex;
             _hint.text = hint ?? string.Empty;
             _hint.style.display = string.IsNullOrEmpty(hint) ? DisplayStyle.None : DisplayStyle.Flex;
 
