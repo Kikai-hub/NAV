@@ -1,0 +1,47 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfcddb939018c9a4c8842b16c2812b29, type: 3}
+  m_Name: Trade_Herbalist
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.Jobs.NpcTradeDefinition
+  _kind: 3
+  _toolPrefab: {fileID: 0}
+  _toolInLeftHand: 0
+  _toolScale: 1
+  _workStyle: 2
+  _homeStation: {fileID: 11400000, guid: 76a863945cf54184dbdd12d48179831a, type: 2}
+  _rangeOutsideVillage: 40
+  _keepAwayFromBuildings: 6
+  _secondsPerHit: 2.5
+  _restSeconds: 25
+  _targetsPerTripMin: 4
+  _targetsPerTripMax: 6
+  _stumpHits: 3
+  _ammo: {fileID: 0}
+  _shotDamage: 40
+  _shootRange: 18
+  _lootChanceMultiplier: 0.6
+  _gatherItems:
+  - {fileID: 11400000, guid: 56fa4bb24dd7f794eacef0379b0e235f, type: 2}
+  - {fileID: 11400000, guid: deb977fd900877d4ca8518165364863b, type: 2}
+  - {fileID: 11400000, guid: 0410124ecb5d1ec4ba63beb289ca8e26, type: 2}
+  - {fileID: 11400000, guid: bab6f1c0bb16ce14b9405052261d1d74, type: 2}
+  _recipes:
+  - {fileID: 11400000, guid: 204578b0780fc684bb5c8a0053cd60c3, type: 2}
+  - {fileID: 11400000, guid: c6f82d4936c81d443a94a933c33b17ab, type: 2}
+  - {fileID: 11400000, guid: 298c4b0676a87fb40807572953d9b4f7, type: 2}
+  _craftsPerTrip: 2
+  _treatHealth: 40
+  _stock: []
+  _makeSeconds: 10
+  _yieldItem: {fileID: 0}
+  _yieldMin: 1
+  _yieldMax: 2

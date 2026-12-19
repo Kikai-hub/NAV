@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf6c4a62657db54b9d7961072effd80, type: 3}
+  m_Name: Enc_Woodcutter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Encounters.NpcEncounterDefinition
+  _id: Enc_Woodcutter
+  _npc: {fileID: 11400000, guid: 4bc8ae3913421ca46a00f6df59c5899d, type: 2}
+  _trouble: 1
+  _provokeThreats: 0
+  _logPrefab: {fileID: 3566390094787507115, guid: 35718fe9079d8d14c977b6d1b32478b7, type: 3}
+  _questId: 
+  _helpLine: Help! I'm stuck under the trunk!
+  _thanksLine: Phew... my legs are free!
+  _threatPrefab: {fileID: 0}
+  _threatCount: 0
+  _threatRadius: 6
+  _startHealth: 0.5
+  _healthFloor: 0.3
+  _wakeDistance: 90
+  _sleepDistance: 140

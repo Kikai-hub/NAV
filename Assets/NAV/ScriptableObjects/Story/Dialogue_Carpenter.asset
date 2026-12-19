@@ -1,0 +1,462 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14be988ccf76904ebd0eb16345d47a1, type: 3}
+  m_Name: Dialogue_Carpenter
+  m_EditorClassIdentifier: NAV.Story::NAV.Story.DialogueGraph
+  _startNode: start
+  _nodes:
+  - _id: start
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 11
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_joined
+    _actions: []
+  - _id: check_joined
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Carpenter
+      _number: 3
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_invited
+    _actions: []
+  - _id: check_invited
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: on_way
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Carpenter
+      _number: 2
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_rescued
+    _actions: []
+  - _id: check_rescued
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Carpenter
+      _number: 1
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_quest
+    _actions: []
+  - _id: check_quest
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: turnin
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_CarpenterCart
+      _number: 0
+      _questState: 2
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_active
+    _actions: []
+  - _id: check_active
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: remind
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_CarpenterCart
+      _number: 0
+      _questState: 1
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_done
+    _actions: []
+  - _id: check_done
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_CarpenterCart
+      _number: 0
+      _questState: 3
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: offer
+    _actions: []
+  - _id: offer
+    _type: 1
+    _speaker: 0
+    _text: The wheel broke right in the middle of the road... I need wood for a new
+      one. Will you bring me twelve logs?
+    _next: 
+    _choices:
+    - _text: I'll bring them.
+      _next: offer_yes
+      _conditions: []
+      _actions:
+      - _type: 4
+        _key: Q_CarpenterCart
+        _number: 1
+    - _text: Not now.
+      _next: offer_no
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: offer_yes
+    _type: 0
+    _speaker: 0
+    _text: Thank you! I'll wait here by my cart.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: offer_no
+    _type: 0
+    _speaker: 0
+    _text: As you can see, I'm not going anywhere.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: remind
+    _type: 0
+    _speaker: 0
+    _text: Twelve logs for a wheel - I'll have it done in no time.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: turnin
+    _type: 1
+    _speaker: 0
+    _text: That's the wood! Give it here.
+    _next: 
+    _choices:
+    - _text: Here, take it.
+      _next: fixed
+      _conditions: []
+      _actions:
+      - _type: 5
+        _key: Q_CarpenterCart
+        _number: 1
+    - _text: Later.
+      _next: 
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: fixed
+    _type: 0
+    _speaker: 0
+    _text: There - the wheel turns again! I'm {npc}, a carpenter.
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: ask
+    _type: 1
+    _speaker: 0
+    _text: The cart is whole - and where to now? Where do you live, {player}?
+    _next: 
+    _choices:
+    - _text: I have a village. Come and live with us.
+      _next: accept
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      _actions:
+      - _type: 6
+        _key: Carpenter
+        _number: 1
+    - _text: I have a village. Come and live with us.
+      _next: full
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Will you come with me?
+      _next: no_village
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Rest. I'll be back.
+      _next: wait
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: accept
+    _type: 0
+    _speaker: 0
+    _text: A village that needs building? A carpenter's dream. I'll come.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: full
+    _type: 0
+    _speaker: 0
+    _text: Your village is full. Make room for one more and I'll come.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: no_village
+    _type: 0
+    _speaker: 0
+    _text: Nothing to build there yet? Raise a chief's seat and a fence - then I'll
+      come with my tools.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: wait
+    _type: 0
+    _speaker: 0
+    _text: I'll mend the harness meanwhile.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: on_way
+    _type: 0
+    _speaker: 0
+    _text: I'll load my tools onto the cart and drive over.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home_answer
+    _type: 0
+    _speaker: 0
+    _text: Houses, fences, a bridge - just say the word.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home
+    _type: 1
+    _speaker: 0
+    _text: Good day, {player}! Any work for my hands?
+    _next: 
+    _choices:
+    - _text: Build us a house.
+      _next: home_build
+      _conditions: []
+      _actions:
+      - _type: 7
+        _key: Carpenter
+        _number: 1
+    - _text: What can you build?
+      _next: home_answer
+      _conditions: []
+      _actions: []
+    - _text: Take care.
+      _next: 
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home_build
+    _type: 0
+    _speaker: 0
+    _text: Choose where it should stand - and make sure the community chests hold
+      enough wood.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []

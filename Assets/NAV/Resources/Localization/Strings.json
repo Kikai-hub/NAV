@@ -13,12 +13,528 @@
             "ru": "«{0}» сохранён более новой версией игры и не может быть загружен."
         },
         {
+            "en": "+0.08 s parry window.",
+            "ru": "+0,08 с окна парирования."
+        },
+        {
+            "en": "+0.1 s parry window.",
+            "ru": "+0,1 с окна парирования."
+        },
+        {
+            "en": "+0.12 s parry window.",
+            "ru": "+0,12 с окна парирования."
+        },
+        {
+            "en": "+0.15 m knife reach.",
+            "ru": "+0,15 м дальности удара ножом."
+        },
+        {
+            "en": "+0.2 m axe reach.",
+            "ru": "+0,2 м дальности удара топором."
+        },
+        {
+            "en": "+0.2 m mace and hammer reach.",
+            "ru": "+0,2 м дальности удара булавой и молотом."
+        },
+        {
+            "en": "+0.2 m sword reach.",
+            "ru": "+0,2 м дальности удара мечом."
+        },
+        {
+            "en": "+0.3 m spear reach.",
+            "ru": "+0,3 м дальности удара копьём."
+        },
+        {
+            "en": "+10 max health.",
+            "ru": "+10 к максимуму здоровья."
+        },
+        {
+            "en": "+10 max stamina.",
+            "ru": "+10 к максимуму стамины."
+        },
+        {
+            "en": "+10% attack speed with maces and hammers.",
+            "ru": "+10% скорости атаки булавами и молотами."
+        },
+        {
+            "en": "+10% axe damage to trees.",
+            "ru": "+10% урона топором по деревьям."
+        },
+        {
+            "en": "+10% block strength.",
+            "ru": "+10% к силе блока."
+        },
+        {
+            "en": "+10% crouched speed.",
+            "ru": "+10% скорости в приседе."
+        },
+        {
+            "en": "+10% damage against the unclean.",
+            "ru": "+10% урона по нечисти."
+        },
+        {
+            "en": "+10% damage with fists.",
+            "ru": "+10% урона кулаками."
+        },
+        {
+            "en": "+10% piercing damage.",
+            "ru": "+10% колющего урона."
+        },
+        {
+            "en": "+10% slashing damage.",
+            "ru": "+10% рубящего урона."
+        },
+        {
+            "en": "+10% sprint speed, -15% sprint stamina.",
+            "ru": "+10% скорости бега, -15% стамины на бег."
+        },
+        {
+            "en": "+12% arrow speed.",
+            "ru": "+12% скорости стрелы."
+        },
+        {
+            "en": "+12% attack speed with axes.",
+            "ru": "+12% скорости атаки топорами."
+        },
+        {
+            "en": "+12% attack speed with fists.",
+            "ru": "+12% скорости атаки кулаками."
+        },
+        {
+            "en": "+12% attack speed with knives.",
+            "ru": "+12% скорости атаки ножами."
+        },
+        {
+            "en": "+12% attack speed with spears.",
+            "ru": "+12% скорости атаки копьями."
+        },
+        {
+            "en": "+12% attack speed with swords.",
+            "ru": "+12% скорости атаки мечами."
+        },
+        {
+            "en": "+12% axe damage to trees.",
+            "ru": "+12% урона топором по деревьям."
+        },
+        {
+            "en": "+12% block strength, -20% stamina per blocked blow.",
+            "ru": "+12% к силе блока, -20% стамины на отбитый удар."
+        },
+        {
+            "en": "+12% crushing damage.",
+            "ru": "+12% дробящего урона."
+        },
+        {
+            "en": "+12% damage with fists.",
+            "ru": "+12% урона кулаками."
+        },
+        {
+            "en": "+12% jump height.",
+            "ru": "+12% высоты прыжка."
+        },
+        {
+            "en": "+12% pickaxe damage to rock.",
+            "ru": "+12% урона киркой по камню."
+        },
+        {
+            "en": "+12% stamina regeneration.",
+            "ru": "+12% восстановления стамины."
+        },
+        {
+            "en": "+12% swim speed.",
+            "ru": "+12% скорости плавания."
+        },
+        {
+            "en": "+15 max health.",
+            "ru": "+15 к максимуму здоровья."
+        },
+        {
+            "en": "+15 max stamina.",
+            "ru": "+15 к максимуму стамины."
+        },
+        {
+            "en": "+15% axe damage to trees.",
+            "ru": "+15% урона топором по деревьям."
+        },
+        {
+            "en": "+15% chance to stun. (Not in the game yet.)",
+            "ru": "+15% шанс оглушить. (Пока нет в игре.)"
+        },
+        {
+            "en": "+15% crouched speed.",
+            "ru": "+15% скорости в приседе."
+        },
+        {
+            "en": "+15% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+15% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "+15% damage with axes.",
+            "ru": "+15% урона топорами."
+        },
+        {
+            "en": "+15% damage with bows.",
+            "ru": "+15% урона луками."
+        },
+        {
+            "en": "+15% damage with knives.",
+            "ru": "+15% урона ножами."
+        },
+        {
+            "en": "+15% damage with maces and hammers.",
+            "ru": "+15% урона булавами и молотами."
+        },
+        {
+            "en": "+15% damage with spears.",
+            "ru": "+15% урона копьями."
+        },
+        {
+            "en": "+15% damage with swords.",
+            "ru": "+15% урона мечами."
+        },
+        {
+            "en": "+15% pickaxe damage to rock.",
+            "ru": "+15% урона киркой по камню."
+        },
+        {
+            "en": "+15% time without air. (Not in the game yet.)",
+            "ru": "+15% времени без воздуха. (Пока нет в игре.)"
+        },
+        {
+            "en": "+2 armour while fighting bare-handed.",
+            "ru": "+2 брони, пока вы деретесь без оружия."
+        },
+        {
+            "en": "+2 armour.",
+            "ru": "+2 брони."
+        },
+        {
+            "en": "+20 max health, +15 max stamina.",
+            "ru": "+20 к максимуму здоровья, +15 к максимуму стамины."
+        },
+        {
+            "en": "+20 max health, +3 armour.",
+            "ru": "+20 к максимуму здоровья, +3 брони."
+        },
+        {
+            "en": "+20 max stamina, +10% slashing damage.",
+            "ru": "+20 к максимуму стамины, +10% рубящего урона."
+        },
+        {
+            "en": "+20% axe damage to trees, +10% two-handed damage.",
+            "ru": "+20% урона топором по деревьям, +10% урона двуручным оружием."
+        },
+        {
+            "en": "+20% damage against the unclean.",
+            "ru": "+20% урона по нечисти."
+        },
+        {
+            "en": "+20% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+20% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "+20% damage with fists.",
+            "ru": "+20% урона кулаками."
+        },
+        {
+            "en": "+20% jump height, -20% jump stamina.",
+            "ru": "+20% высоты прыжка, -20% стамины на прыжок."
+        },
+        {
+            "en": "+20% pickaxe damage to rock.",
+            "ru": "+20% урона киркой по камню."
+        },
+        {
+            "en": "+20% swim speed, -20% swim stamina.",
+            "ru": "+20% скорости плавания, -20% стамины на плавание."
+        },
+        {
+            "en": "+25 max stamina, +15% stamina regeneration.",
+            "ru": "+25 к максимуму стамины, +15% восстановления стамины."
+        },
+        {
+            "en": "+3 armour, +0.1 s parry window.",
+            "ru": "+3 брони, +0,1 с окна парирования."
+        },
+        {
+            "en": "+3 armour, +0.2 m spear reach.",
+            "ru": "+3 брони, +0,2 м дальности удара копьём."
+        },
+        {
+            "en": "+3 armour.",
+            "ru": "+3 брони."
+        },
+        {
+            "en": "+30% damage to a target that hasn't noticed you. (Not in the game yet.)",
+            "ru": "+30% урона по цели, не заметившей вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "+30% time without air. (Not in the game yet.)",
+            "ru": "+30% времени без воздуха. (Пока нет в игре.)"
+        },
+        {
+            "en": "+4 armour.",
+            "ru": "+4 брони."
+        },
+        {
+            "en": "+4% attack speed with every weapon.",
+            "ru": "+4% скорости атаки любым оружием."
+        },
+        {
+            "en": "+4% sprint speed.",
+            "ru": "+4% скорости бега."
+        },
+        {
+            "en": "+40% damage to targets that haven't noticed you. (Not in the game yet.)",
+            "ru": "+40% урона по целям, не заметившим вас. (Пока нет в игре.)"
+        },
+        {
+            "en": "+5 armour, +15 max health.",
+            "ru": "+5 брони, +15 к максимуму здоровья."
+        },
+        {
+            "en": "+5% sprint speed.",
+            "ru": "+5% скорости бега."
+        },
+        {
+            "en": "+50% time without air, +15 max health. (Not in the game yet.)",
+            "ru": "+50% времени без воздуха, +15 к максимуму здоровья. (Пока нет в игре.)"
+        },
+        {
+            "en": "+6% attack speed, +15 max stamina.",
+            "ru": "+6% скорости атаки, +15 к максимуму стамины."
+        },
+        {
+            "en": "+6% block strength with a spear.",
+            "ru": "+6% к силе блока с копьём."
+        },
+        {
+            "en": "+6% block strength with an axe.",
+            "ru": "+6% к силе блока с топором."
+        },
+        {
+            "en": "+6% block strength without a weapon.",
+            "ru": "+6% к силе блока без оружия."
+        },
+        {
+            "en": "+6% block strength.",
+            "ru": "+6% к силе блока."
+        },
+        {
+            "en": "+6% crushing damage.",
+            "ru": "+6% дробящего урона."
+        },
+        {
+            "en": "+6% piercing damage.",
+            "ru": "+6% колющего урона."
+        },
+        {
+            "en": "+6% sprint speed.",
+            "ru": "+6% скорости бега."
+        },
+        {
+            "en": "+6% stamina regeneration.",
+            "ru": "+6% восстановления стамины."
+        },
+        {
+            "en": "+8% arrow speed.",
+            "ru": "+8% скорости стрелы."
+        },
+        {
+            "en": "+8% attack speed with axes.",
+            "ru": "+8% скорости атаки топорами."
+        },
+        {
+            "en": "+8% attack speed with fists.",
+            "ru": "+8% скорости атаки кулаками."
+        },
+        {
+            "en": "+8% attack speed with knives.",
+            "ru": "+8% скорости атаки ножами."
+        },
+        {
+            "en": "+8% attack speed with spears.",
+            "ru": "+8% скорости атаки копьями."
+        },
+        {
+            "en": "+8% attack speed with swords.",
+            "ru": "+8% скорости атаки мечами."
+        },
+        {
+            "en": "+8% block strength.",
+            "ru": "+8% к силе блока."
+        },
+        {
+            "en": "+8% crushing damage.",
+            "ru": "+8% дробящего урона."
+        },
+        {
+            "en": "+8% damage with axes.",
+            "ru": "+8% урона топорами."
+        },
+        {
+            "en": "+8% damage with bows.",
+            "ru": "+8% урона луками."
+        },
+        {
+            "en": "+8% damage with heavy weapons (two-handers and axes).",
+            "ru": "+8% урона тяжёлым оружием (двуручным и топорами)."
+        },
+        {
+            "en": "+8% damage with knives and bows.",
+            "ru": "+8% урона ножами и луками."
+        },
+        {
+            "en": "+8% damage with knives.",
+            "ru": "+8% урона ножами."
+        },
+        {
+            "en": "+8% damage with maces and hammers.",
+            "ru": "+8% урона булавами и молотами."
+        },
+        {
+            "en": "+8% damage with spears.",
+            "ru": "+8% урона копьями."
+        },
+        {
+            "en": "+8% damage with swords.",
+            "ru": "+8% урона мечами."
+        },
+        {
+            "en": "+8% piercing damage.",
+            "ru": "+8% колющего урона."
+        },
+        {
+            "en": "+8% slashing damage.",
+            "ru": "+8% рубящего урона."
+        },
+        {
+            "en": "+8% sprint speed.",
+            "ru": "+8% скорости бега."
+        },
+        {
+            "en": "+8% stamina regeneration.",
+            "ru": "+8% восстановления стамины."
+        },
+        {
+            "en": "+8% two-handed damage.",
+            "ru": "+8% урона двуручным оружием."
+        },
+        {
+            "en": "-10% stamina for chopping.",
+            "ru": "-10% стамины на рубку."
+        },
+        {
+            "en": "-10% stamina for mining.",
+            "ru": "-10% стамины на добычу."
+        },
+        {
+            "en": "-10% stamina per axe swing.",
+            "ru": "-10% стамины на удар топором."
+        },
+        {
+            "en": "-10% stamina per knife strike.",
+            "ru": "-10% стамины на удар ножом."
+        },
+        {
+            "en": "-10% stamina per mace or hammer swing.",
+            "ru": "-10% стамины на удар булавой или молотом."
+        },
+        {
+            "en": "-10% stamina per shot.",
+            "ru": "-10% стамины на выстрел."
+        },
+        {
+            "en": "-10% stamina per spear thrust.",
+            "ru": "-10% стамины на укол копьём."
+        },
+        {
+            "en": "-12% bow draw time.",
+            "ru": "-12% времени натяжения лука."
+        },
+        {
+            "en": "-12% jump stamina.",
+            "ru": "-12% стамины на прыжок."
+        },
+        {
+            "en": "-12% sprint stamina.",
+            "ru": "-12% стамины на бег."
+        },
+        {
+            "en": "-15% bow draw time.",
+            "ru": "-15% времени натяжения лука."
+        },
+        {
+            "en": "-15% fall damage. (Not in the game yet.)",
+            "ru": "-15% урона от падения. (Пока нет в игре.)"
+        },
+        {
+            "en": "-15% jump stamina.",
+            "ru": "-15% стамины на прыжок."
+        },
+        {
+            "en": "-15% stamina per blocked blow.",
+            "ru": "-15% стамины на отбитый удар."
+        },
+        {
+            "en": "-15% stamina per punch.",
+            "ru": "-15% стамины на удар кулаком."
+        },
+        {
+            "en": "-15% stamina per sword swing.",
+            "ru": "-15% стамины на удар мечом."
+        },
+        {
+            "en": "-15% swim stamina.",
+            "ru": "-15% стамины на плавание."
+        },
+        {
+            "en": "-30% fall damage. (Not in the game yet.)",
+            "ru": "-30% урона от падения. (Пока нет в игре.)"
+        },
+        {
+            "en": "-6% sprint stamina.",
+            "ru": "-6% стамины на бег."
+        },
+        {
+            "en": "-8% sprint stamina.",
+            "ru": "-8% стамины на бег."
+        },
+        {
+            "en": "-8% stamina for every attack.",
+            "ru": "-8% стамины на любую атаку."
+        },
+        {
             "en": "0 / 0 kg",
             "ru": "0 / 0 кг"
         },
         {
+            "en": "10% chance not to use up an arrow. (Not in the game yet.)",
+            "ru": "10% шанс не потратить стрелу. (Пока нет в игре.)"
+        },
+        {
+            "en": "10% chance of a double yield. (Not in the game yet.)",
+            "ru": "10% шанс двойной добычи. (Пока нет в игре.)"
+        },
+        {
+            "en": "15% chance of extra wood from a trunk. (Not in the game yet.)",
+            "ru": "15% шанс лишнего дерева со ствола. (Пока нет в игре.)"
+        },
+        {
+            "en": "20% chance not to use up an arrow. (Not in the game yet.)",
+            "ru": "20% шанс не потратить стрелу. (Пока нет в игре.)"
+        },
+        {
+            "en": "20% chance of a double yield. (Not in the game yet.)",
+            "ru": "20% шанс двойной добычи. (Пока нет в игре.)"
+        },
+        {
             "en": "A bar of black steel - harder than silver, if not as hated by the unclean.",
             "ru": "Слиток чёрной стали - твёрже серебра, хоть нечисть и не так его боится."
+        },
+        {
+            "en": "A beast! Run!",
+            "ru": "Зверь! Бежим!"
         },
         {
             "en": "A black steel axe - the only edge a bog oak gives way to.",
@@ -55,6 +571,10 @@
         {
             "en": "A bronze pickaxe - hard enough for bog iron.",
             "ru": "Бронзовая кирка - достаточно тверда для болотного железа."
+        },
+        {
+            "en": "A carpenter's cart broke a wheel on the road. Bring twelve logs for a new one.",
+            "ru": "У плотника на дороге сломалось колесо телеги. Принеси двенадцать поленьев на новое."
         },
         {
             "en": "A cast bronze blade - harder than copper.",
@@ -157,6 +677,14 @@
             "ru": "Тяжёлая двуручная дубина."
         },
         {
+            "en": "A house is already being built here.",
+            "ru": "Здесь уже строится дом."
+        },
+        {
+            "en": "A hunter needs a hearth to come back to. Build a village first.",
+            "ru": "Охотнику нужен очаг, куда возвращаться. Сперва деревню поставь."
+        },
+        {
             "en": "A hunting spear tipped with wolf fangs.",
             "ru": "Охотничье копьё с наконечником из волчьих клыков."
         },
@@ -211,6 +739,14 @@
         {
             "en": "A rolled animal hide. Tanned into leather for armour and grips.",
             "ru": "Свёрнутая звериная шкура. Из неё выделывают кожу для брони и рукоятей."
+        },
+        {
+            "en": "A roof of my own would be good... and a bed.",
+            "ru": "Своя бы крыша... да кровать."
+        },
+        {
+            "en": "A roof, people, a garden for my herbs... Yes! Go on, I'll limp after you to your gates.",
+            "ru": "Крыша, люди, огород для трав... Да! Ступай, я доковыляю следом до твоих ворот."
         },
         {
             "en": "A round shield faced with copper.",
@@ -309,6 +845,10 @@
             "ru": "Толстая шкура снежного барса. На ткацком станке из неё делают капюшоны и плащи от горного холода."
         },
         {
+            "en": "A thrust ignores 10% of the target's armour. (Not in the game yet.)",
+            "ru": "Укол пробивает 10% брони цели. (Пока нет в игре.)"
+        },
+        {
             "en": "A two-handed black steel hammer.",
             "ru": "Двуручный молот из чёрной стали."
         },
@@ -325,8 +865,24 @@
             "ru": "Двуручный серебряный меч."
         },
         {
+            "en": "A village means meat on the table every day. Lead on - I'll follow.",
+            "ru": "Деревня - значит, мясо на столе каждый день. Веди, я следом."
+        },
+        {
+            "en": "A village needs an axe. I'll come - and there will be firewood for every hearth.",
+            "ru": "Деревне топор нужен. Приду - и дров хватит на каждый очаг."
+        },
+        {
+            "en": "A village that needs building? A carpenter's dream. I'll come.",
+            "ru": "Деревня, которую строить надо? Мечта плотника. Приду."
+        },
+        {
             "en": "A well-balanced iron sword.",
             "ru": "Хорошо сбалансированный железный меч."
+        },
+        {
+            "en": "A wheel for the cart",
+            "ru": "Колесо для телеги"
         },
         {
             "en": "A wide two-handed blade of black steel.",
@@ -341,12 +897,28 @@
             "ru": "Прокованная железная крица - прочнее бронзы."
         },
         {
+            "en": "A young birch dug up with its roots. Plant it in the ground: in a few days a birch grows there. Winter halts it.",
+            "ru": "Молодая берёзка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет берёза. Зимой рост замирает."
+        },
+        {
+            "en": "A young oak dug up with its roots. Plant it in the ground: in a few days an oak grows there. Winter halts it.",
+            "ru": "Молодой дубок, выкопанный с корнями. Посадите его в землю: через несколько дней там вырастет дуб. Зимой рост замирает."
+        },
+        {
+            "en": "A young spruce dug up with its roots. Plant it in the ground: in a few days a spruce grows there. Winter halts it.",
+            "ru": "Молодая ёлочка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет ель. Зимой рост замирает."
+        },
+        {
             "en": "Add to Wishlist",
             "ru": "Добавить в желаемое"
         },
         {
             "en": "Aim at the ground",
             "ru": "Наведите на землю"
+        },
+        {
+            "en": "Aim at the ground.",
+            "ru": "Наведись на землю."
         },
         {
             "en": "Already built here",
@@ -389,12 +961,20 @@
             "ru": "Броня"
         },
         {
+            "en": "Armour Piercer",
+            "ru": "Пробивающий"
+        },
+        {
             "en": "Armour {0:0.#}",
             "ru": "Броня {0:0.#}"
         },
         {
             "en": "Armour: {0:0.#} ({1})",
             "ru": "Броня: {0:0.#} ({1})"
+        },
+        {
+            "en": "As you can see, I'm not going anywhere.",
+            "ru": "Я, как видишь, никуда не денусь."
         },
         {
             "en": "Attack",
@@ -413,6 +993,14 @@
             "ru": "Пришла осень."
         },
         {
+            "en": "Axe and Shield",
+            "ru": "Топор-щит"
+        },
+        {
+            "en": "Axes",
+            "ru": "Топоры"
+        },
+        {
             "en": "Back",
             "ru": "Назад"
         },
@@ -423,6 +1011,18 @@
         {
             "en": "Banded Shield",
             "ru": "Окованный щит"
+        },
+        {
+            "en": "Bane of the Unclean",
+            "ru": "Против нечисти"
+        },
+        {
+            "en": "Bare-handed Guard",
+            "ru": "Неуклюжий враг"
+        },
+        {
+            "en": "Bastion",
+            "ru": "Бастион"
         },
         {
             "en": "Battle Axe 10",
@@ -469,6 +1069,10 @@
             "ru": "Кровать"
         },
         {
+            "en": "Being built",
+            "ru": "Строится"
+        },
+        {
             "en": "Bellows",
             "ru": "Мехи"
         },
@@ -479,6 +1083,10 @@
         {
             "en": "Birch Grove",
             "ru": "Березняк"
+        },
+        {
+            "en": "Birch Sapling",
+            "ru": "Росток берёзы"
         },
         {
             "en": "Bitter-smelling marsh shrub (багульник). Brewed with resin it draws the swamp's poison out.",
@@ -585,8 +1193,16 @@
             "ru": "Чёрная просмолённая древесина из брёвен, утонувших в болоте - твёрдая и не гниёт. Для построек и рукоятей железного века."
         },
         {
+            "en": "Bless you! Here is the resin, as promised.",
+            "ru": "Спасибо тебе, добрый человек! Вот смола, как обещал."
+        },
+        {
             "en": "Block / Build Mode",
             "ru": "Блок / режим стройки"
+        },
+        {
+            "en": "Blocking",
+            "ru": "Блок"
         },
         {
             "en": "Bloomery",
@@ -649,6 +1265,10 @@
             "ru": "Доски морёного дуба под рядами заклёпок из чёрной стали."
         },
         {
+            "en": "Bogatyr",
+            "ru": "Богатырь"
+        },
+        {
             "en": "Bone",
             "ru": "Кость"
         },
@@ -663,6 +1283,10 @@
         {
             "en": "Bones boiled down to a strong glue. Binds bows and layered armour.",
             "ru": "Кости, вываренные в крепкий клей. Скрепляет луки и слоёную броню."
+        },
+        {
+            "en": "Bonus now:",
+            "ru": "Бонус сейчас:"
         },
         {
             "en": "Boss arena (slot)",
@@ -681,8 +1305,28 @@
             "ru": "Место арены босса - тир 6 (Чернолесье)"
         },
         {
+            "en": "Bows",
+            "ru": "Луки"
+        },
+        {
+            "en": "Braced",
+            "ru": "Упор"
+        },
+        {
             "en": "Branches creak behind your back. The forest is angry.",
             "ru": "За спиной скрипят ветви. Лес гневается."
+        },
+        {
+            "en": "Breaker",
+            "ru": "Разрушитель"
+        },
+        {
+            "en": "Bring wood",
+            "ru": "Принести дрова"
+        },
+        {
+            "en": "Brisk",
+            "ru": "Резвость"
         },
         {
             "en": "Bronze Axe",
@@ -757,6 +1401,18 @@
             "ru": "Поставьте у верстака дубильную раму: она поднимает верстак до 2-го уровня и выделывает шкуры в кожу для брони."
         },
         {
+            "en": "Build a community chest inside the fence and put the materials in it - the carpenter takes them from there.",
+            "ru": "Поставь общинный сундук внутри тына и сложи туда материалы - плотник берёт их оттуда."
+        },
+        {
+            "en": "Build us a house.",
+            "ru": "Построй нам дом."
+        },
+        {
+            "en": "Building started: {0}.",
+            "ru": "Стройка началась: {0}."
+        },
+        {
             "en": "Bush",
             "ru": "Куст"
         },
@@ -767,6 +1423,18 @@
         {
             "en": "Cancel",
             "ru": "Отмена"
+        },
+        {
+            "en": "Careful",
+            "ru": "Осторожный"
+        },
+        {
+            "en": "Carpenter",
+            "ru": "Плотник"
+        },
+        {
+            "en": "Carpenter's Cart",
+            "ru": "Телега плотника"
         },
         {
             "en": "Carved Arch",
@@ -809,12 +1477,48 @@
             "ru": "Сундук"
         },
         {
+            "en": "Chief's Seat",
+            "ru": "Кресло вождя"
+        },
+        {
+            "en": "Choose",
+            "ru": "Выбрать"
+        },
+        {
+            "en": "Choose \"{0}\"?\nThe choice can't be changed.",
+            "ru": "Выбрать «{0}»?\nВыбор нельзя изменить."
+        },
+        {
             "en": "Choose a World",
             "ru": "Выбор мира"
         },
         {
+            "en": "Choose a place",
+            "ru": "Выбрать место"
+        },
+        {
+            "en": "Choose a place for the house: LMB - build here, R / wheel - turn, RMB / Esc - cancel.",
+            "ru": "Выбери место для дома: ЛКМ - строить здесь, R / колесо - повернуть, ПКМ / Esc - отмена."
+        },
+        {
+            "en": "Choose where it should stand - and make sure the community chests hold enough wood.",
+            "ru": "Выбери, где ему стоять, - да проследи, чтобы в общинных сундуках хватало дерева."
+        },
+        {
             "en": "Clear",
             "ru": "Ясно"
+        },
+        {
+            "en": "Cleaver",
+            "ru": "Рассекающий"
+        },
+        {
+            "en": "Cleaving Blow",
+            "ru": "Рубящий удар"
+        },
+        {
+            "en": "Cleaving Might",
+            "ru": "Рассекающая мощь"
         },
         {
             "en": "Click a key, then press the new key or mouse button. Esc cancels. A key already used by another action is swapped onto it. Esc itself (pause) can't be rebound.",
@@ -833,8 +1537,20 @@
             "ru": "Закрыть: {0}"
         },
         {
+            "en": "Clubs",
+            "ru": "Дубины"
+        },
+        {
             "en": "Cold - find a fire or a warm cloak",
             "ru": "Холодно - найдите огонь или тёплый плащ"
+        },
+        {
+            "en": "Cold water chills you 15% slower. (Not in the game yet.)",
+            "ru": "Холодная вода студит на 15% медленнее. (Пока нет в игре.)"
+        },
+        {
+            "en": "Community Chest",
+            "ru": "Общинный сундук"
         },
         {
             "en": "Confirm",
@@ -957,6 +1673,34 @@
             "ru": "Создать мир"
         },
         {
+            "en": "Creatures notice you 10% closer.",
+            "ru": "Существа замечают вас на 10% ближе."
+        },
+        {
+            "en": "Creatures notice you 12% closer.",
+            "ru": "Существа замечают вас на 12% ближе."
+        },
+        {
+            "en": "Creatures notice you 15% closer, +10% damage with knives and bows.",
+            "ru": "Существа замечают вас на 15% ближе, +10% урона ножами и луками."
+        },
+        {
+            "en": "Creatures notice you 15% closer, -10% sprint stamina.",
+            "ru": "Существа замечают вас на 15% ближе, -10% стамины на бег."
+        },
+        {
+            "en": "Creatures notice you 15% closer.",
+            "ru": "Существа замечают вас на 15% ближе."
+        },
+        {
+            "en": "Creatures notice you 20% closer, +20% crouched speed.",
+            "ru": "Существа замечают вас на 20% ближе, +20% скорости в приседе."
+        },
+        {
+            "en": "Crusher",
+            "ru": "Дробящий"
+        },
+        {
             "en": "Custom",
             "ru": "Свои"
         },
@@ -1033,6 +1777,10 @@
             "ru": "Тёмный оловянный камень в светлой породе. Выплавьте из него олово - напарника меди в бронзе."
         },
         {
+            "en": "Dash",
+            "ru": "Рывок"
+        },
+        {
             "en": "Day {0} · {1:00}:{2:00}",
             "ru": "День {0} · {1:00}:{2:00}"
         },
@@ -1041,16 +1789,20 @@
             "ru": "Сухое дерево"
         },
         {
+            "en": "Deadly Thrust",
+            "ru": "Смертельный укол"
+        },
+        {
+            "en": "Deep Breath",
+            "ru": "Глубокий вдох"
+        },
+        {
             "en": "Deer",
             "ru": "Олень"
         },
         {
-            "en": "Wild Boar",
-            "ru": "Кабан"
-        },
-        {
-            "en": "These lands will open in the full game.",
-            "ru": "Эти земли откроются в полной версии игры."
+            "en": "Defence and gathering",
+            "ru": "Защита и добыча"
         },
         {
             "en": "Delete",
@@ -1089,6 +1841,14 @@
             "ru": "Консоль разработчика"
         },
         {
+            "en": "Did you bring the wood?",
+            "ru": "Ну что, принёс дрова?"
+        },
+        {
+            "en": "Dig up the sapling",
+            "ru": "Выкопать росток"
+        },
+        {
             "en": "Display",
             "ru": "Экран"
         },
@@ -1099,6 +1859,14 @@
         {
             "en": "Display mode and resolution only take effect in a built game, not in the editor.",
             "ru": "Режим экрана и разрешение работают только в собранной игре, не в редакторе."
+        },
+        {
+            "en": "Done - return to the one who asked.",
+            "ru": "Готово - вернись к тому, кто просил."
+        },
+        {
+            "en": "Done - return to {0}.",
+            "ru": "Готово - вернись к: {0}."
         },
         {
             "en": "Done!",
@@ -1121,8 +1889,28 @@
             "ru": "Вы тонете! Выбирайтесь из воды"
         },
         {
+            "en": "Easy Hand",
+            "ru": "Лёгкая рука"
+        },
+        {
+            "en": "Easy Stride",
+            "ru": "Лёгкий бег"
+        },
+        {
+            "en": "Easy Stroke",
+            "ru": "Лёгкий гребок"
+        },
+        {
             "en": "Effects",
             "ru": "Эффекты"
+        },
+        {
+            "en": "Enduring Miner",
+            "ru": "Выносливый рудокоп"
+        },
+        {
+            "en": "Enduring Runner",
+            "ru": "Выносливый бегун"
         },
         {
             "en": "Escape",
@@ -1131,6 +1919,10 @@
         {
             "en": "Exclusive Fullscreen",
             "ru": "Полный экран (эксклюзивный)"
+        },
+        {
+            "en": "Experience {0:0} / {1:0}",
+            "ru": "Опыт {0:0} / {1:0}"
         },
         {
             "en": "Fallen Bog Oak",
@@ -1153,6 +1945,14 @@
             "ru": "Копьё с клыком"
         },
         {
+            "en": "Fast Swimmer",
+            "ru": "Быстрый пловец"
+        },
+        {
+            "en": "Faster in Water",
+            "ru": "Быстрее в воде"
+        },
+        {
             "en": "Felling trees angers the forest, and its master, the Leshy, will come. Defeat him before mid-autumn, when he falls asleep until spring: a stone pickaxe needs his heartwood.",
             "ru": "Рубка деревьев гневит лес, и придёт его хозяин - Леший. Победите его до середины осени - потом он уснёт до весны. Для каменной кирки нужна его сердцевина."
         },
@@ -1165,8 +1965,36 @@
             "ru": "Поле зрения"
         },
         {
+            "en": "Fighter's Breath",
+            "ru": "Дыхание бойца"
+        },
+        {
+            "en": "Fighter's Stamina",
+            "ru": "Выносливость бойца"
+        },
+        {
+            "en": "Finished",
+            "ru": "Завершённые"
+        },
+        {
+            "en": "Finishing Blow",
+            "ru": "Добивание"
+        },
+        {
+            "en": "Firm Block",
+            "ru": "Крепкий блок"
+        },
+        {
+            "en": "Fish",
+            "ru": "Рыба"
+        },
+        {
             "en": "Fists",
             "ru": "Кулаки"
+        },
+        {
+            "en": "Five logs of wood. The forest has plenty.",
+            "ru": "Пять поленьев. В лесу их вдоволь."
         },
         {
             "en": "Flint",
@@ -1181,8 +2009,28 @@
             "ru": "Кремнёвая стрела x10"
         },
         {
+            "en": "Flurry",
+            "ru": "Серия"
+        },
+        {
+            "en": "Flurry of Thrusts",
+            "ru": "Серия уколов"
+        },
+        {
             "en": "Forest",
             "ru": "Лес"
+        },
+        {
+            "en": "Forest Blow",
+            "ru": "Лесной удар"
+        },
+        {
+            "en": "Forest Giant",
+            "ru": "Лесной великан"
+        },
+        {
+            "en": "Forest Stamina",
+            "ru": "Лесная выносливость"
         },
         {
             "en": "Forest Wolf",
@@ -1193,12 +2041,20 @@
             "ru": "Кузня"
         },
         {
+            "en": "Found the village",
+            "ru": "Основать деревню"
+        },
+        {
             "en": "Frame Rate Limit (VSync off)",
             "ru": "Ограничение кадров (без VSync)"
         },
         {
             "en": "Freezing! Find a fire or a warm cloak",
             "ru": "Вы замерзаете! Найдите огонь или тёплый плащ"
+        },
+        {
+            "en": "From the Shadow",
+            "ru": "Из тени"
         },
         {
             "en": "Full",
@@ -1221,8 +2077,40 @@
             "ru": "Меховой капюшон"
         },
         {
+            "en": "Generous Felling",
+            "ru": "Щедрая рубка"
+        },
+        {
+            "en": "Ghost",
+            "ru": "Призрак"
+        },
+        {
             "en": "Give your character a name.",
             "ru": "Дайте персонажу имя."
+        },
+        {
+            "en": "Good day to you.",
+            "ru": "Доброго дня."
+        },
+        {
+            "en": "Good day, {player}! Any work for my hands?",
+            "ru": "Здравствуй, {player}! Есть работа для моих рук?"
+        },
+        {
+            "en": "Good day, {player}. I don't think we've met - I am {npc}.",
+            "ru": "Здравствуй, {player}. Кажись, не встречались мы ещё. Я - {npc}."
+        },
+        {
+            "en": "Good day, {player}. The axe is sharp, the woodpile grows.",
+            "ru": "Здравствуй, {player}. Топор наточен, поленница растёт."
+        },
+        {
+            "en": "Good hunting, {player}?",
+            "ru": "Удачной ли была охота, {player}?"
+        },
+        {
+            "en": "Good to see you, {player}. The village air does my leg good.",
+            "ru": "Рада тебя видеть, {player}. От деревенского воздуха и нога заживает."
         },
         {
             "en": "Graphics",
@@ -1353,6 +2241,66 @@
             "ru": "Серая порода с серебряными прожилками. Выплавляйте в печи на угле."
         },
         {
+            "en": "Grows while sprinting. Sprinting costs less stamina and gets faster.",
+            "ru": "Растёт, пока вы бежите. Бег тратит меньше стамины и становится быстрее."
+        },
+        {
+            "en": "Grows while you move crouched. Creatures notice you closer, and you creep faster.",
+            "ru": "Растёт, пока вы двигаетесь в приседе. Существа замечают вас ближе, а крадётесь вы быстрее."
+        },
+        {
+            "en": "Grows while you swim in deep water. Swimming costs less stamina and gets faster.",
+            "ru": "Растёт, пока вы плывёте на глубине. Плавание тратит меньше стамины и становится быстрее."
+        },
+        {
+            "en": "Grows with every arrow that hits a living foe. Arrows hit harder and the bow draws faster.",
+            "ru": "Растёт с каждой стрелой, попавшей в живого врага. Стрелы бьют сильнее, лук натягивается быстрее."
+        },
+        {
+            "en": "Grows with every axe blow on a living foe (trees count for Woodcutting). More damage and less stamina with axes.",
+            "ru": "Растёт с каждым ударом топора по живому врагу (деревья идут в Рубку дерева). Больше урона и меньше стамины с топорами."
+        },
+        {
+            "en": "Grows with every axe blow on a tree, and more for a felled one. Trees fall faster.",
+            "ru": "Растёт с каждым ударом топора по дереву, а за поваленное дерево больше. Деревья падают быстрее."
+        },
+        {
+            "en": "Grows with every blow you block or parry. A stronger block for less stamina.",
+            "ru": "Растёт с каждым отбитым или парированным ударом. Блок крепче и тратит меньше стамины."
+        },
+        {
+            "en": "Grows with every hit of a mace or a hammer on a living foe. More damage and less stamina with them.",
+            "ru": "Растёт с каждым ударом булавой или молотом по живому врагу. Больше урона и меньше стамины с ними."
+        },
+        {
+            "en": "Grows with every knife hit on a living foe. More damage and less stamina with knives.",
+            "ru": "Растёт с каждым ударом ножом по живому врагу. Больше урона и меньше стамины с ножами."
+        },
+        {
+            "en": "Grows with every pickaxe blow on rock and ore, and more for a node mined out. Rock breaks faster.",
+            "ru": "Растёт с каждым ударом кирки по камню и руде, а за добытую жилу больше. Камень поддаётся быстрее."
+        },
+        {
+            "en": "Grows with every punch that lands on a living foe. Harder fists for less stamina.",
+            "ru": "Растёт с каждым ударом кулаком по живому врагу. Кулаки бьют сильнее и тратят меньше стамины."
+        },
+        {
+            "en": "Grows with every spear thrust into a living foe. More damage and less stamina with spears.",
+            "ru": "Растёт с каждым уколом копья в живого врага. Больше урона и меньше стамины с копьями."
+        },
+        {
+            "en": "Grows with every sword hit on a living foe. More damage and less stamina with swords.",
+            "ru": "Растёт с каждым ударом мечом по живому врагу. Больше урона и меньше стамины с мечами."
+        },
+        {
+            "en": "Grows with jumps (not on the spot). Higher jumps for less stamina.",
+            "ru": "Растёт от прыжков (не на месте). Прыжок выше и тратит меньше стамины."
+        },
+        {
+            "en": "Gut Punch",
+            "ru": "Поддых"
+        },
+        {
             "en": "Hair",
             "ru": "Причёска"
         },
@@ -1385,16 +2333,56 @@
             "ru": "Ручной топор из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
         {
+            "en": "Hard Fist",
+            "ru": "Крепкий кулак"
+        },
+        {
+            "en": "Hard Head",
+            "ru": "Крепкая голова"
+        },
+        {
             "en": "Hard-wearing leather trousers.",
             "ru": "Прочные кожаные штаны."
+        },
+        {
+            "en": "Hardened",
+            "ru": "Закалка"
+        },
+        {
+            "en": "Hardy",
+            "ru": "Живучий"
         },
         {
             "en": "Head",
             "ru": "Голова"
         },
         {
+            "en": "Heavy Armour",
+            "ru": "Тяжёлая броня"
+        },
+        {
+            "en": "Heavy Axe",
+            "ru": "Тяжёлый топор"
+        },
+        {
+            "en": "Heavy Fist",
+            "ru": "Тяжёлый кулак"
+        },
+        {
+            "en": "Heavy Hammer",
+            "ru": "Тяжёлый молот"
+        },
+        {
+            "en": "Heavy Hand",
+            "ru": "Тяжёлая рука"
+        },
+        {
             "en": "Heavy Rain",
             "ru": "Ливень"
+        },
+        {
+            "en": "Heavy Tread",
+            "ru": "Тяжёлая поступь"
         },
         {
             "en": "Heavy black rock with a dull red glint, dug in the black forest. The smelting furnace makes a bloom of it.",
@@ -1405,12 +2393,52 @@
             "ru": "Тяжёлый тёмный дуб со старого дерева. Для балок, верхних этажей, ворот и резьбы."
         },
         {
+            "en": "Help! I'm stuck under the trunk!",
+            "ru": "Помогите! Меня стволом придавило!"
+        },
+        {
+            "en": "Help! Somebody, help!",
+            "ru": "Помогите! Кто-нибудь, помогите!"
+        },
+        {
+            "en": "Help! The boar!",
+            "ru": "Помогите! Кабан!"
+        },
+        {
+            "en": "Herbalist",
+            "ru": "Травница"
+        },
+        {
+            "en": "Herbalist's Camp",
+            "ru": "Стоянка травницы"
+        },
+        {
+            "en": "Here, take it.",
+            "ru": "Вот, держи."
+        },
+        {
+            "en": "Here, take them.",
+            "ru": "Вот, держи."
+        },
+        {
+            "en": "Hewer's Stamina",
+            "ru": "Выносливость рубаки"
+        },
+        {
             "en": "Hide",
             "ru": "Шкура"
         },
         {
             "en": "High",
             "ru": "Высокое"
+        },
+        {
+            "en": "High Jump",
+            "ru": "Высокий прыжок"
+        },
+        {
+            "en": "Higher Jump",
+            "ru": "Выше прыжок"
         },
         {
             "en": "Hint",
@@ -1421,20 +2449,140 @@
             "ru": "Зажмите кнопку мыши и тяните - сдвиг  ·  Колесо мыши - масштаб  ·  M - закрыть"
         },
         {
+            "en": "Home, then.",
+            "ru": "Ну, домой."
+        },
+        {
             "en": "Hotbar Slot {0}",
             "ru": "Ячейка панели {0}"
+        },
+        {
+            "en": "House Plot",
+            "ru": "Столб участка"
+        },
+        {
+            "en": "House plot: {0} (change)",
+            "ru": "Участок: {0} (сменить)"
+        },
+        {
+            "en": "Houses",
+            "ru": "Дома"
+        },
+        {
+            "en": "Houses, fences, a bridge - just say the word.",
+            "ru": "Дома, заборы, мост - только скажи."
+        },
+        {
+            "en": "How are you settling in?",
+            "ru": "Как обживаешься?"
+        },
+        {
+            "en": "How is the hunt?",
+            "ru": "Как охота?"
+        },
+        {
+            "en": "How is the work?",
+            "ru": "Как работа?"
         },
         {
             "en": "Hunt a deer, cook its meat on a Campfire and eat it: right-click the meat in the inventory. Food raises your health.",
             "ru": "Добудьте оленя, приготовьте мясо на костре и съешьте его: ПКМ по мясу в инвентаре. Еда повышает здоровье."
         },
         {
+            "en": "Hunted",
+            "ru": "Гонимый"
+        },
+        {
+            "en": "Hunter",
+            "ru": "Охотник"
+        },
+        {
+            "en": "Hunter's Breath",
+            "ru": "Дыхание охотника"
+        },
+        {
+            "en": "Hunter's Camp",
+            "ru": "Стоянка охотника"
+        },
+        {
+            "en": "Hunter's Cunning",
+            "ru": "Охотничья хитрость"
+        },
+        {
+            "en": "Hunter's Stamina",
+            "ru": "Выносливость охотника"
+        },
+        {
+            "en": "Hunter's Step",
+            "ru": "Охотничий шаг"
+        },
+        {
+            "en": "Hunter's Stride",
+            "ru": "Охотничий шаг"
+        },
+        {
             "en": "Hunting Bow",
             "ru": "Охотничий лук"
         },
         {
+            "en": "Huntress",
+            "ru": "Охотница"
+        },
+        {
+            "en": "I can walk, if slowly. What do you say, {player}?",
+            "ru": "Идти могу, хоть и медленно. Что скажешь, {player}?"
+        },
+        {
+            "en": "I have a village. Come and live with us.",
+            "ru": "У меня есть деревня. Иди к нам жить."
+        },
+        {
+            "en": "I'll bind my wound and wait.",
+            "ru": "Перевяжу рану и подожду."
+        },
+        {
+            "en": "I'll bring them.",
+            "ru": "Принесу."
+        },
+        {
+            "en": "I'll load my tools onto the cart and drive over.",
+            "ru": "Погружу инструмент на телегу - и приеду."
+        },
+        {
+            "en": "I'll mend the harness meanwhile.",
+            "ru": "Я пока упряжь подлатаю."
+        },
+        {
+            "en": "I'll pack my bow and furs - see you at the gates.",
+            "ru": "Соберу лук да шкуры - и к воротам."
+        },
+        {
+            "en": "I'll share some resin - good for torches and glue. And my thanks, of course.",
+            "ru": "Поделюсь смолой - для факелов да клея сгодится. И спасибо скажу, само собой."
+        },
+        {
+            "en": "I'll sit here a while. The leg needs rest.",
+            "ru": "Посижу пока тут. Ноге отдых нужен."
+        },
+        {
+            "en": "I'll wait here. My leg won't carry me far anyway.",
+            "ru": "Я здесь подожду. Всё одно далеко на этой ноге не уйду."
+        },
+        {
+            "en": "I'm gathering my things - I'll be at your gates soon.",
+            "ru": "Собираю пожитки - скоро буду у твоих ворот."
+        },
+        {
+            "en": "I'm sharpening my axe - see you at the gates.",
+            "ru": "Топор наточу - и к воротам."
+        },
+        {
             "en": "In build mode open the build menu ({0}), choose the Workbench and place it with {1}.",
             "ru": "В режиме стройки откройте меню построек ({0}), выберите верстак и поставьте его на {1}."
+        },
+        {
+            "en": "In progress",
+            "ru": "В работе"
         },
         {
             "en": "In the full game the road goes on - to the sea islands, the swamp, the mountains and the Black Forest, with new bosses on the way.",
@@ -1447,6 +2595,10 @@
         {
             "en": "Invert Vertical Look",
             "ru": "Инвертировать по вертикали"
+        },
+        {
+            "en": "Invisible",
+            "ru": "Невидимка"
         },
         {
             "en": "Iron Arrow",
@@ -1509,6 +2661,10 @@
             "ru": "Железный шелом"
         },
         {
+            "en": "Iron Shield",
+            "ru": "Железный щит"
+        },
+        {
             "en": "Iron Spear",
             "ru": "Железное копьё"
         },
@@ -1521,12 +2677,28 @@
             "ru": "Железный боевой молот"
         },
         {
+            "en": "Iron Will",
+            "ru": "Железная воля"
+        },
+        {
             "en": "Iron shin guards over mail leggings.",
             "ru": "Железные поножи поверх кольчужных чулок."
         },
         {
             "en": "Iron-Bound Gate",
             "ru": "Окованные ворота"
+        },
+        {
+            "en": "Is that wood I see? Five logs, just as I asked!",
+            "ru": "Никак дрова несёшь? Пять поленьев, как я и просил!"
+        },
+        {
+            "en": "It runs again!",
+            "ru": "Снова на ходу!"
+        },
+        {
+            "en": "It's good in our village.",
+            "ru": "Хорошо у нас в деревне."
         },
         {
             "en": "Joiner's Bench",
@@ -1537,8 +2709,24 @@
             "ru": "Прыжок"
         },
         {
+            "en": "Keen Blade",
+            "ru": "Чуткий клинок"
+        },
+        {
+            "en": "Keen Eye",
+            "ru": "Меткий глаз"
+        },
+        {
+            "en": "Keen Shield",
+            "ru": "Чуткий щит"
+        },
+        {
             "en": "Keep Playing",
             "ru": "Играть дальше"
+        },
+        {
+            "en": "Keep using the skill - it will open perks to choose from.",
+            "ru": "Развивайте навык - он откроет баффы на выбор."
         },
         {
             "en": "Key rebinding is unavailable here (no Input Actions asset assigned).",
@@ -1549,12 +2737,24 @@
             "ru": "Клавиши"
         },
         {
+            "en": "Knives",
+            "ru": "Ножи"
+        },
+        {
             "en": "LMB",
             "ru": "ЛКМ"
         },
         {
+            "en": "LMB - build here, R / wheel - turn, RMB / Esc - cancel",
+            "ru": "ЛКМ - строить здесь, R / колесо - повернуть, ПКМ / Esc - отмена"
+        },
+        {
             "en": "Ladya",
             "ru": "Ладья"
+        },
+        {
+            "en": "Landing",
+            "ru": "Приземление"
         },
         {
             "en": "Language",
@@ -1563,6 +2763,10 @@
         {
             "en": "Language / Язык",
             "ru": "Language / Язык"
+        },
+        {
+            "en": "Later.",
+            "ru": "Потом."
         },
         {
             "en": "Leather",
@@ -1605,6 +2809,38 @@
             "ru": "Сердцевина Лешего"
         },
         {
+            "en": "Less Weary",
+            "ru": "Меньше усталости"
+        },
+        {
+            "en": "Level {0}",
+            "ru": "Уровень {0}"
+        },
+        {
+            "en": "Light Feet",
+            "ru": "Лёгкие ноги"
+        },
+        {
+            "en": "Light Hand",
+            "ru": "Лёгкая рука"
+        },
+        {
+            "en": "Light Jump",
+            "ru": "Лёгкий прыжок"
+        },
+        {
+            "en": "Light Load",
+            "ru": "Лёгкая ноша"
+        },
+        {
+            "en": "Light Strike",
+            "ru": "Лёгкая атака"
+        },
+        {
+            "en": "Light Thrust",
+            "ru": "Лёгкий укол"
+        },
+        {
             "en": "Living wood from the Leshy's heart - it still beats with green sap. Ordinary wood splits on stone; only a haft of heartwood holds a stone pickaxe head.",
             "ru": "Живое дерево из сердца Лешего - в нём ещё бьётся зелёный сок. Обычное дерево о камень раскалывается; только рукоять из сердцевины держит каменную кирку."
         },
@@ -1629,12 +2865,36 @@
             "ru": "Загрузка"
         },
         {
+            "en": "Long Breath",
+            "ru": "Долгий вдох"
+        },
+        {
+            "en": "Long Lunge",
+            "ru": "Длинный выпад"
+        },
+        {
+            "en": "Long Road",
+            "ru": "Дальний путь"
+        },
+        {
+            "en": "Long Shaft",
+            "ru": "Длинное древко"
+        },
+        {
             "en": "Loom",
             "ru": "Ткацкий станок"
         },
         {
             "en": "Low",
             "ru": "Низкое"
+        },
+        {
+            "en": "Lv {0}",
+            "ru": "Ур. {0}"
+        },
+        {
+            "en": "Lv {0} (demo max)",
+            "ru": "Ур. {0} (максимум в демо)"
         },
         {
             "en": "MMB",
@@ -1681,8 +2941,88 @@
             "ru": "Карта"
         },
         {
+            "en": "Master Miner",
+            "ru": "Мастер-рудокоп"
+        },
+        {
+            "en": "Master Runner",
+            "ru": "Мастер бега"
+        },
+        {
             "en": "Master Volume",
             "ru": "Общая громкость"
+        },
+        {
+            "en": "Master Woodcutter",
+            "ru": "Мастер лесоруба"
+        },
+        {
+            "en": "Master of Defence",
+            "ru": "Мастер обороны"
+        },
+        {
+            "en": "Master of Nimbleness",
+            "ru": "Ловкач-мастер"
+        },
+        {
+            "en": "Master of Stealth",
+            "ru": "Мастер скрытности"
+        },
+        {
+            "en": "Master of Swimming",
+            "ru": "Мастер плавания"
+        },
+        {
+            "en": "Master of the Axe",
+            "ru": "Мастер топора"
+        },
+        {
+            "en": "Master of the Blade",
+            "ru": "Мастер клинка"
+        },
+        {
+            "en": "Master of the Block",
+            "ru": "Мастер блока"
+        },
+        {
+            "en": "Master of the Bow",
+            "ru": "Мастер лука"
+        },
+        {
+            "en": "Master of the Club",
+            "ru": "Мастер дубины"
+        },
+        {
+            "en": "Master of the Fist",
+            "ru": "Мастер кулака"
+        },
+        {
+            "en": "Master of the Forest",
+            "ru": "Хозяин леса"
+        },
+        {
+            "en": "Master of the Jump",
+            "ru": "Мастер прыжка"
+        },
+        {
+            "en": "Master of the Knife",
+            "ru": "Мастер ножа"
+        },
+        {
+            "en": "Master of the Parry",
+            "ru": "Мастер парирования"
+        },
+        {
+            "en": "Master of the Spear",
+            "ru": "Мастер копья"
+        },
+        {
+            "en": "Master of the Water",
+            "ru": "Хозяин воды"
+        },
+        {
+            "en": "Mastered.",
+            "ru": "Навык освоен полностью."
         },
         {
             "en": "Max",
@@ -1695,6 +3035,34 @@
         {
             "en": "Medium",
             "ru": "Среднее"
+        },
+        {
+            "en": "Mighty Swing",
+            "ru": "Могучий замах"
+        },
+        {
+            "en": "Mind the wolves past the fence.",
+            "ru": "За забором берегись волков."
+        },
+        {
+            "en": "Miner's Grip",
+            "ru": "Шахтёрская хватка"
+        },
+        {
+            "en": "Miner's Stamina",
+            "ru": "Шахтёрская выносливость"
+        },
+        {
+            "en": "Mining",
+            "ru": "Добыча"
+        },
+        {
+            "en": "Mm... let me sleep.",
+            "ru": "М-м... дай поспать."
+        },
+        {
+            "en": "More perks lie ahead - keep using the skill.",
+            "ru": "Впереди ещё баффы - развивайте навык."
         },
         {
             "en": "Mountains",
@@ -1725,6 +3093,14 @@
             "ru": "Вправо"
         },
         {
+            "en": "Movement",
+            "ru": "Движение"
+        },
+        {
+            "en": "Much work, few hands.",
+            "ru": "Работы много, а рук мало."
+        },
+        {
             "en": "Multiplayer",
             "ru": "Мультиплеер"
         },
@@ -1741,12 +3117,28 @@
             "ru": "Мидии с островного берега. Приготовьте их на костре."
         },
         {
+            "en": "My leg hurts, but it will mend. Where are you headed, {player}?",
+            "ru": "Нога болит, но заживёт. Куда путь держишь, {player}?"
+        },
+        {
+            "en": "My leg is bitten, I won't get far alone. What now, {player}?",
+            "ru": "Ногу мне погрызли, одна далеко не уйду. Что теперь, {player}?"
+        },
+        {
+            "en": "My wheel... what do I do now?",
+            "ru": "Колесо... что ж теперь делать?"
+        },
+        {
             "en": "N",
             "ru": "С"
         },
         {
             "en": "Name",
             "ru": "Имя"
+        },
+        {
+            "en": "Need: {0}",
+            "ru": "Нужно: {0}"
         },
         {
             "en": "Needs a workbench nearby",
@@ -1765,12 +3157,36 @@
             "ru": "Новый мир"
         },
         {
+            "en": "New perk choice",
+            "ru": "Новый выбор баффа"
+        },
+        {
+            "en": "New perk choice: {0}",
+            "ru": "Новый выбор баффа: {0}"
+        },
+        {
+            "en": "New quest: {0}",
+            "ru": "Новое задание: {0}"
+        },
+        {
+            "en": "Nimble",
+            "ru": "Ловкач"
+        },
+        {
             "en": "No arrows",
             "ru": "Нет стрел"
         },
         {
             "en": "No beard",
             "ru": "Без бороды"
+        },
+        {
+            "en": "No bonus yet - use the skill to grow it.",
+            "ru": "Бонуса пока нет - используйте навык, чтобы он рос."
+        },
+        {
+            "en": "No house blueprints.",
+            "ru": "Нет чертежей домов."
         },
         {
             "en": "No known recipes yet.",
@@ -1781,12 +3197,44 @@
             "ru": "Открытых серверов пока нет"
         },
         {
+            "en": "No plot or no house to build.",
+            "ru": "Нет участка или дома для стройки."
+        },
+        {
+            "en": "No room for one more yet? Build it up - I'll wait.",
+            "ru": "Места пока нет? Отстрой - я подожду."
+        },
+        {
             "en": "No saves yet",
             "ru": "Сохранений пока нет"
         },
         {
+            "en": "No story in this world.",
+            "ru": "В этом мире нет заданий."
+        },
+        {
+            "en": "Nobody to build it - the village has no carpenter.",
+            "ru": "Строить некому - в деревне нет плотника."
+        },
+        {
             "en": "Not enough materials",
             "ru": "Не хватает материалов"
+        },
+        {
+            "en": "Not in the water.",
+            "ru": "В воду сажать нельзя."
+        },
+        {
+            "en": "Not now.",
+            "ru": "Не сейчас."
+        },
+        {
+            "en": "Not yet, I'm on it.",
+            "ru": "Пока нет, уже ищу."
+        },
+        {
+            "en": "Nothing to build there yet? Raise a chief's seat and a fence - then I'll come with my tools.",
+            "ru": "Строить-то пока нечего? Поставь кресло старосты да тын - тогда приду с инструментом."
         },
         {
             "en": "Nothing to craft by hand. Use a workbench (E) for more.",
@@ -1795,6 +3243,14 @@
         {
             "en": "Nothing to make here yet - find new materials.",
             "ru": "Здесь пока нечего сделать - найдите новые материалы."
+        },
+        {
+            "en": "Nothing yet. Talk to people - someone always needs a hand.",
+            "ru": "Пока ничего. Поговори с людьми - кому-нибудь всегда нужна помощь."
+        },
+        {
+            "en": "Oak",
+            "ru": "Дуб"
         },
         {
             "en": "Oak Beam",
@@ -1819,6 +3275,10 @@
         {
             "en": "Oak Post",
             "ru": "Дубовый столб"
+        },
+        {
+            "en": "Oak Sapling",
+            "ru": "Росток дуба"
         },
         {
             "en": "Oak Stairs",
@@ -1885,6 +3345,14 @@
             "ru": "Открывается клавишей ` (под Esc). Введите help, чтобы увидеть команды."
         },
         {
+            "en": "Our winters are long and the woodpile is thin. Could you bring me five logs of wood?",
+            "ru": "Зимы у нас долгие, а поленница тощая. Не принесёшь ли мне пять поленьев?"
+        },
+        {
+            "en": "Ow! What was that for?",
+            "ru": "Ай! За что?"
+        },
+        {
             "en": "Password",
             "ru": "Пароль"
         },
@@ -1893,8 +3361,16 @@
             "ru": "Пауза"
         },
         {
+            "en": "Perk {0}",
+            "ru": "Бафф {0}"
+        },
+        {
             "en": "Permafrost",
             "ru": "Мерзлота"
+        },
+        {
+            "en": "Phew... my legs are free!",
+            "ru": "Уф... ноги свободны!"
         },
         {
             "en": "Pick up",
@@ -1909,6 +3385,10 @@
             "ru": "Подобрать: {0}"
         },
         {
+            "en": "Piercer",
+            "ru": "Колющий"
+        },
+        {
             "en": "Place it on deeper water",
             "ru": "Ставьте на более глубокую воду"
         },
@@ -1921,8 +3401,16 @@
             "ru": "Доски и рукоять - остановит волчий укус."
         },
         {
+            "en": "Plant it in the ground.",
+            "ru": "Сажайте в землю."
+        },
+        {
             "en": "Play",
             "ru": "Играть"
+        },
+        {
+            "en": "Precise Blow",
+            "ru": "Меткий удар"
         },
         {
             "en": "Preset",
@@ -1931,6 +3419,10 @@
         {
             "en": "Press a key...",
             "ru": "Нажмите клавишу..."
+        },
+        {
+            "en": "Put the chief's seat inside your village's fence.",
+            "ru": "Поставьте кресло вождя внутри забора своей деревни."
         },
         {
             "en": "Quality",
@@ -1943,6 +3435,50 @@
         {
             "en": "Quench Tub",
             "ru": "Закалочная бадья"
+        },
+        {
+            "en": "Quest Journal",
+            "ru": "Журнал заданий"
+        },
+        {
+            "en": "Quest completed: {0}",
+            "ru": "Задание выполнено: {0}"
+        },
+        {
+            "en": "Quest failed: {0}",
+            "ru": "Задание провалено: {0}"
+        },
+        {
+            "en": "Quick Blade",
+            "ru": "Быстрый клинок"
+        },
+        {
+            "en": "Quick Crouch",
+            "ru": "Быстрый присед"
+        },
+        {
+            "en": "Quick Hands",
+            "ru": "Быстрые руки"
+        },
+        {
+            "en": "Quick Lunge",
+            "ru": "Быстрый выпад"
+        },
+        {
+            "en": "Quick Step",
+            "ru": "Быстрый шаг"
+        },
+        {
+            "en": "Quick String",
+            "ru": "Быстрая тетива"
+        },
+        {
+            "en": "Quick Swing",
+            "ru": "Быстрый замах"
+        },
+        {
+            "en": "Quiet Step",
+            "ru": "Тихий шаг"
         },
         {
             "en": "Quit",
@@ -1961,6 +3497,10 @@
             "ru": "Случайный"
         },
         {
+            "en": "Rapid Archer",
+            "ru": "Скорострел"
+        },
+        {
             "en": "Raw Meat",
             "ru": "Сырое мясо"
         },
@@ -1971,6 +3511,10 @@
         {
             "en": "Refresh",
             "ru": "Обновить"
+        },
+        {
+            "en": "Remind me, what was it?",
+            "ru": "Напомни, что нужно-то?"
         },
         {
             "en": "Render Scale",
@@ -2005,8 +3549,16 @@
             "ru": "Возродиться"
         },
         {
+            "en": "Rest. I'll be back.",
+            "ru": "Отдохни. Я вернусь."
+        },
+        {
             "en": "Resume",
             "ru": "Продолжить"
+        },
+        {
+            "en": "Rich Vein",
+            "ru": "Богатая жила"
         },
         {
             "en": "Right Shift",
@@ -2023,6 +3575,10 @@
         {
             "en": "Right-click to equip",
             "ru": "ПКМ - надеть"
+        },
+        {
+            "en": "Riposte",
+            "ru": "Ответный удар"
         },
         {
             "en": "Rock",
@@ -2049,12 +3605,24 @@
             "ru": "Руины"
         },
         {
+            "en": "Run",
+            "ru": "Бег"
+        },
+        {
+            "en": "Running Woodsman",
+            "ru": "Дровосек-бегун"
+        },
+        {
             "en": "Rusty lumps dug from wet shores - iron for the bloomery.",
             "ru": "Ржавые комья с сырых берегов - железо для горна."
         },
         {
             "en": "Sea Islands",
             "ru": "Морские острова"
+        },
+        {
+            "en": "Second Wind",
+            "ru": "Бодрость"
         },
         {
             "en": "Seed",
@@ -2073,12 +3641,32 @@
             "ru": "Настройки"
         },
         {
+            "en": "Shadow",
+            "ru": "Тень"
+        },
+        {
+            "en": "Shadow of the Forest",
+            "ru": "Тень леса"
+        },
+        {
             "en": "Shadows",
             "ru": "Тени"
         },
         {
             "en": "Share Feedback",
             "ru": "Оставить отзыв"
+        },
+        {
+            "en": "Sharp Point",
+            "ru": "Острый наконечник"
+        },
+        {
+            "en": "Sharp Steel",
+            "ru": "Острая сталь"
+        },
+        {
+            "en": "Sharp Sting",
+            "ru": "Острое жало"
         },
         {
             "en": "Shellfish",
@@ -2213,6 +3801,10 @@
             "ru": "Щит 9b"
         },
         {
+            "en": "Shield Riposte",
+            "ru": "Ответ щитом"
+        },
+        {
             "en": "Shield from the LowPoly Weapons Pack. Placeholder stats - no materials, tier or recipe yet.",
             "ru": "Щит из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
@@ -2223,6 +3815,10 @@
         {
             "en": "Shipwreck",
             "ru": "Кораблекрушение"
+        },
+        {
+            "en": "Shore Runner",
+            "ru": "Береговой бег"
         },
         {
             "en": "Show Hints",
@@ -2305,6 +3901,14 @@
             "ru": "Пластины с серебряной облицовкой поверх кольчуги."
         },
         {
+            "en": "Skills",
+            "ru": "Навыки"
+        },
+        {
+            "en": "Skills are not available.",
+            "ru": "Навыки недоступны."
+        },
+        {
             "en": "Skin",
             "ru": "Кожа"
         },
@@ -2313,8 +3917,20 @@
             "ru": "Спать"
         },
         {
+            "en": "Slip Away",
+            "ru": "Ускользнуть"
+        },
+        {
             "en": "Slot",
             "ru": "Слот"
+        },
+        {
+            "en": "Slowly. Once I have a hut and a garden, I'll make salves for everyone.",
+            "ru": "Помаленьку. Будет изба да огород - наварю мазей на всех."
+        },
+        {
+            "en": "Small hut",
+            "ru": "Малая изба"
         },
         {
             "en": "Smelted copper, ready for the smith.",
@@ -2325,6 +3941,14 @@
             "ru": "Плавильная печь"
         },
         {
+            "en": "Sneak",
+            "ru": "Скрытность"
+        },
+        {
+            "en": "Snow",
+            "ru": "Снег"
+        },
+        {
             "en": "Snow Leopard",
             "ru": "Снежный барс"
         },
@@ -2333,12 +3957,32 @@
             "ru": "Снежные вершины"
         },
         {
+            "en": "Soft Landing",
+            "ru": "Мягкое приземление"
+        },
+        {
+            "en": "Soft Tread",
+            "ru": "Лёгкая поступь"
+        },
+        {
             "en": "Soft white tin. Two parts copper to one of tin make bronze.",
             "ru": "Мягкое белое олово. Две части меди на одну часть олова дают бронзу."
         },
         {
+            "en": "Solid",
+            "ru": "Прочный"
+        },
+        {
+            "en": "Something is in the way.",
+            "ru": "Здесь что-то мешает."
+        },
+        {
             "en": "Space",
             "ru": "Пробел"
+        },
+        {
+            "en": "Spare Your Strength",
+            "ru": "Не тратить силы"
         },
         {
             "en": "Spear 5",
@@ -2353,8 +3997,20 @@
             "ru": "Копьё 9"
         },
         {
+            "en": "Spear Guard",
+            "ru": "Оборона копьём"
+        },
+        {
             "en": "Spear from the LowPoly Weapons Pack. Placeholder stats - no materials, tier or recipe yet.",
             "ru": "Копьё из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
+        },
+        {
+            "en": "Spears",
+            "ru": "Копья"
+        },
+        {
+            "en": "Splitter",
+            "ru": "Раскол"
         },
         {
             "en": "Spring",
@@ -2369,20 +4025,48 @@
             "ru": "Пришла весна."
         },
         {
+            "en": "Springy Legs",
+            "ru": "Пружина"
+        },
+        {
             "en": "Sprint",
             "ru": "Бег"
+        },
+        {
+            "en": "Spruce",
+            "ru": "Ель"
         },
         {
             "en": "Spruce Log",
             "ru": "Еловое бревно"
         },
         {
+            "en": "Spruce Sapling",
+            "ru": "Росток ели"
+        },
+        {
             "en": "Stake Trap",
             "ru": "Ловушка с кольями"
         },
         {
+            "en": "Stalking Archer",
+            "ru": "Стрелок-скрытник"
+        },
+        {
             "en": "Start",
             "ru": "Начать"
+        },
+        {
+            "en": "Steadfast",
+            "ru": "Стойкий"
+        },
+        {
+            "en": "Steady Hand",
+            "ru": "Рука не дрогнет"
+        },
+        {
+            "en": "Steel Stance",
+            "ru": "Стальная стойка"
         },
         {
             "en": "Sticky tree sap - for glue, brews and caulking.",
@@ -2393,8 +4077,20 @@
             "ru": "Липкая древесная смола. Временный ресурс тира 1 - не финальный."
         },
         {
+            "en": "Stiff Bow",
+            "ru": "Тугой лук"
+        },
+        {
             "en": "Stone Axe",
             "ru": "Каменный топор"
+        },
+        {
+            "en": "Stone Brow",
+            "ru": "Каменный лоб"
+        },
+        {
+            "en": "Stone Fists",
+            "ru": "Каменные кулаки"
         },
         {
             "en": "Stone Pickaxe",
@@ -2403,6 +4099,38 @@
         {
             "en": "Stone Sword",
             "ru": "Каменный меч"
+        },
+        {
+            "en": "Strike from the Shadow",
+            "ru": "Удар из тени"
+        },
+        {
+            "en": "Strong Arms",
+            "ru": "Сильные руки"
+        },
+        {
+            "en": "Strong Back",
+            "ru": "Крепкая спина"
+        },
+        {
+            "en": "Strong Legs",
+            "ru": "Крепкие ноги"
+        },
+        {
+            "en": "Strong Pickaxe",
+            "ru": "Крепкая кирка"
+        },
+        {
+            "en": "Strong Shoulders",
+            "ru": "Крепкие плечи"
+        },
+        {
+            "en": "Stunning Blow",
+            "ru": "Оглушающий удар"
+        },
+        {
+            "en": "Sturdy",
+            "ru": "Крепкий"
         },
         {
             "en": "Summer",
@@ -2417,8 +4145,32 @@
             "ru": "Затонувшее бревно"
         },
         {
+            "en": "Supple",
+            "ru": "Гибкость"
+        },
+        {
             "en": "Swamp",
             "ru": "Топь"
+        },
+        {
+            "en": "Sweeping Cut",
+            "ru": "Рассекающий удар"
+        },
+        {
+            "en": "Swift Arrow",
+            "ru": "Быстрая стрела"
+        },
+        {
+            "en": "Swifter than Wind",
+            "ru": "Быстрее ветра"
+        },
+        {
+            "en": "Swim",
+            "ru": "Плавание"
+        },
+        {
+            "en": "Swimmer Warrior",
+            "ru": "Пловец-воин"
         },
         {
             "en": "Sword 10b",
@@ -2481,24 +4233,48 @@
             "ru": "Меч из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
         {
+            "en": "Swords",
+            "ru": "Мечи"
+        },
+        {
             "en": "Take All",
             "ru": "Забрать всё"
+        },
+        {
+            "en": "Take care.",
+            "ru": "Береги себя."
         },
         {
             "en": "Take the hammer in hand: right-click it in the inventory ({0}) or press its hotbar number. Then {1} turns build mode on.",
             "ru": "Возьмите молот в руку: ПКМ по нему в инвентаре ({0}) или цифра его ячейки на панели. Затем {1} включает режим стройки."
         },
         {
+            "en": "Take your time - but winter won't wait.",
+            "ru": "Не торопись, да только зима ждать не станет."
+        },
+        {
             "en": "Take {0}",
             "ru": "Забрать: {0}"
+        },
+        {
+            "en": "Talk: {0}",
+            "ru": "Говорить: {0}"
         },
         {
             "en": "Tanning Rack",
             "ru": "Дубильная рама"
         },
         {
+            "en": "Tempered",
+            "ru": "Закалка"
+        },
+        {
             "en": "Tent Roof",
             "ru": "Шатровая крыша"
+        },
+        {
+            "en": "Terror of the Unclean",
+            "ru": "Гроза нечисти"
         },
         {
             "en": "Texture Quality",
@@ -2507,6 +4283,34 @@
         {
             "en": "Thank you for playing!",
             "ru": "Спасибо за игру!"
+        },
+        {
+            "en": "Thank you! I'll wait here by my cart.",
+            "ru": "Спасибо! Подожду тут, при телеге."
+        },
+        {
+            "en": "Thank you! The forest is full of wood - just mind the wolves.",
+            "ru": "Спасибо! В лесу дров полно - только волков берегись."
+        },
+        {
+            "en": "Thank you, {player}! I thought I'd die under that trunk. I'm {npc} - felling trees is my trade.",
+            "ru": "Спасибо, {player}! Думал, так и помру под этим стволом. Я {npc} - лес валю, тем и живу."
+        },
+        {
+            "en": "Thank you, {player}! I was sure I'd never get out from under it. I'm {npc} - felling trees is my trade.",
+            "ru": "Спасибо, {player}! Думала, так и помру под этим стволом. Я {npc} - лес валю, тем и живу."
+        },
+        {
+            "en": "Thank you... I live.",
+            "ru": "Спасибо... живой."
+        },
+        {
+            "en": "That beast won't bother anyone again.",
+            "ru": "Больше этот зверь никого не тронет."
+        },
+        {
+            "en": "That's the wood! Give it here.",
+            "ru": "Вот и дрова! Давай сюда."
         },
         {
             "en": "The Leshy has come for you!",
@@ -2537,8 +4341,44 @@
             "ru": "Над кроватью нужна крыша."
         },
         {
+            "en": "The blow after a parry deals +30% damage. (Not in the game yet.)",
+            "ru": "Удар после парирования наносит +30% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "The blow after a parry deals +40% damage. (Not in the game yet.)",
+            "ru": "Удар после парирования наносит +40% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "The boar! Watch out for the boar - it has already got me!",
+            "ru": "Кабан! Берегись кабана - он меня уже достал!"
+        },
+        {
             "en": "The builder's tool: with it in hand you build and take things down.",
             "ru": "Инструмент строителя: с ним в руке можно строить и разбирать."
+        },
+        {
+            "en": "The cart is whole - and where to now? Where do you live, {player}?",
+            "ru": "Телега цела - а дальше куда? Ты-то, {player}, где живёшь?"
+        },
+        {
+            "en": "The chief's house needs a door.",
+            "ru": "В доме вождя нужна дверь."
+        },
+        {
+            "en": "The chief's seat is gone. The village sleeps until a new one stands in your house inside the fence.",
+            "ru": "Кресла вождя больше нет. Деревня дремлет, пока в вашем доме внутри забора не встанет новое."
+        },
+        {
+            "en": "The chief's seat must be built first.",
+            "ru": "Сначала поставьте кресло вождя."
+        },
+        {
+            "en": "The chief's seat needs a house: there are not enough walls around it.",
+            "ru": "Креслу вождя нужен дом: вокруг мало стен."
+        },
+        {
+            "en": "The chief's seat needs a house: there is no roof over it.",
+            "ru": "Креслу вождя нужен дом: над ним нет крыши."
         },
         {
             "en": "The coarse black pelt of a volkolak, still smelling of the forest. For cloaks and armour linings.",
@@ -2557,16 +4397,128 @@
             "ru": "Лес следит за тобой."
         },
         {
+            "en": "The ground is frozen. Plant it in spring.",
+            "ru": "Земля промёрзла. Сажайте весной."
+        },
+        {
+            "en": "The ground is too uneven here - a house needs flat ground.",
+            "ru": "Здесь слишком неровно - дому нужна ровная земля."
+        },
+        {
+            "en": "The house is built: {0}.",
+            "ru": "Дом построен: {0}."
+        },
+        {
+            "en": "The house must stand inside the village fence.",
+            "ru": "Дом должен стоять внутри тына деревни."
+        },
+        {
             "en": "The master of the forest is walking nearby. Leave him be.",
             "ru": "Рядом бродит хозяин леса. Не тревожь его."
+        },
+        {
+            "en": "The most the demo allows.",
+            "ru": "Это максимум в демо."
+        },
+        {
+            "en": "The third blow of a combo deals +30% damage. (Not in the game yet.)",
+            "ru": "Третий удар серии наносит +30% урона. (Пока нет в игре.)"
+        },
+        {
+            "en": "The trunk is right on my legs! Take an axe and chop it off me, quickly!",
+            "ru": "Ствол прямо на ногах! Возьми топор, отруби его, скорее!"
+        },
+        {
+            "en": "The village has grown.",
+            "ru": "Деревня выросла."
+        },
+        {
+            "en": "The village is already founded.",
+            "ru": "Деревня уже основана."
+        },
+        {
+            "en": "The village is founded!",
+            "ru": "Деревня основана!"
+        },
+        {
+            "en": "The village wakes again.",
+            "ru": "Деревня снова ожила."
+        },
+        {
+            "en": "The wheel broke right in the middle of the road... I need wood for a new one. Will you bring me twelve logs?",
+            "ru": "Колесо сломалось посреди дороги... Нужно дерево на новое. Принесёшь двенадцать поленьев?"
+        },
+        {
+            "en": "The woodpile is full thanks to you. Stay warm, {player}.",
+            "ru": "Поленница полна - твоими стараниями. Тепла тебе, {player}."
+        },
+        {
+            "en": "There - the wheel turns again! I'm {npc}, a carpenter.",
+            "ru": "Вот - колесо снова крутится! Я {npc}, плотничаю."
+        },
+        {
+            "en": "There is game enough in these woods. Nobody in the village will go hungry.",
+            "ru": "Дичи в этих лесах хватает. Никто в деревне голодным не останется."
         },
         {
             "en": "There is no music in the game yet - the Music volume is kept for when there is.",
             "ru": "Музыки в игре пока нет - громкость музыки сохранится на будущее."
         },
         {
+            "en": "There is no village to build in.",
+            "ru": "Нет деревни, где строить."
+        },
+        {
+            "en": "These lands will open in the full game.",
+            "ru": "Эти земли откроются в полной версии игры."
+        },
+        {
+            "en": "They're gone... Thank you, stranger!",
+            "ru": "Ушли... Спасибо тебе, путник!"
+        },
+        {
+            "en": "Thick Hide",
+            "ru": "Толстая шкура"
+        },
+        {
+            "en": "This can't be planted.",
+            "ru": "Это нельзя посадить."
+        },
+        {
+            "en": "This perk needs something not in the game yet.",
+            "ru": "Для этого баффа нужно то, чего пока нет в игре."
+        },
+        {
+            "en": "Thrifty Block",
+            "ru": "Экономный блок"
+        },
+        {
+            "en": "Thrifty Hunter",
+            "ru": "Бережливый охотник"
+        },
+        {
+            "en": "Thrifty Shot",
+            "ru": "Экономный выстрел"
+        },
+        {
+            "en": "Thrifty Stab",
+            "ru": "Экономный удар"
+        },
+        {
+            "en": "Thrifty Swing",
+            "ru": "Экономный замах"
+        },
+        {
             "en": "Thunderstorm",
             "ru": "Гроза"
+        },
+        {
+            "en": "Time to sleep.",
+            "ru": "Пора спать."
+        },
+        {
+            "en": "Time to work.",
+            "ru": "Пора за работу."
         },
         {
             "en": "Tin Bar",
@@ -2581,8 +4533,56 @@
             "ru": "Оловянная жила"
         },
         {
+            "en": "Tireless",
+            "ru": "Неутомимый"
+        },
+        {
+            "en": "Too close to another tree.",
+            "ru": "Слишком близко к другому дереву."
+        },
+        {
+            "en": "Too steep here.",
+            "ru": "Здесь слишком круто."
+        },
+        {
+            "en": "Tough Skin",
+            "ru": "Крепкая кожа"
+        },
+        {
+            "en": "Traveller",
+            "ru": "Путник"
+        },
+        {
+            "en": "Trees fall, logs pile up. Soon I'll plant saplings where they stood.",
+            "ru": "Деревья падают, брёвна копятся. Скоро на их месте саженцы посажу."
+        },
+        {
+            "en": "True Axe",
+            "ru": "Меткий топор"
+        },
+        {
+            "en": "True Swing",
+            "ru": "Меткий замах"
+        },
+        {
+            "en": "Twelve logs for a wheel - I'll have it done in no time.",
+            "ru": "Двенадцать поленьев на колесо - вмиг сделаю."
+        },
+        {
             "en": "Ultra",
             "ru": "Ультра"
+        },
+        {
+            "en": "Unarmed",
+            "ru": "Кулаки"
+        },
+        {
+            "en": "Unbreakable",
+            "ru": "Несокрушимый"
+        },
+        {
+            "en": "Unbreakable Shield",
+            "ru": "Несокрушимый щит"
         },
         {
             "en": "Unlimited",
@@ -2591,6 +4591,14 @@
         {
             "en": "Unnamed World",
             "ru": "Безымянный мир"
+        },
+        {
+            "en": "Unseen",
+            "ru": "Незаметный"
+        },
+        {
+            "en": "Untiring",
+            "ru": "Бегун без устали"
         },
         {
             "en": "Use",
@@ -2613,8 +4621,20 @@
             "ru": "VSync"
         },
         {
+            "en": "Veins of the Earth",
+            "ru": "Жилы земли"
+        },
+        {
             "en": "View Distance",
             "ru": "Дальность обзора"
+        },
+        {
+            "en": "Village",
+            "ru": "Деревня"
+        },
+        {
+            "en": "Villager",
+            "ru": "Житель"
         },
         {
             "en": "Volkolak",
@@ -2639,6 +4659,10 @@
         {
             "en": "Wanderer",
             "ru": "Странник"
+        },
+        {
+            "en": "Warden",
+            "ru": "Страж"
         },
         {
             "en": "Warhammer 10",
@@ -2669,6 +4693,10 @@
             "ru": "Боевой молот из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
         },
         {
+            "en": "Weapons",
+            "ru": "Оружие"
+        },
+        {
             "en": "Weight",
             "ru": "Вес"
         },
@@ -2677,8 +4705,56 @@
             "ru": "Вес: {0:0.##} кг"
         },
         {
+            "en": "Well, come back if you change your mind.",
+            "ru": "Что ж, передумаешь - приходи."
+        },
+        {
+            "en": "What a beast... Thank you, {player}. I'm {npc}. The boar caught me unawares - and I call myself a hunter!",
+            "ru": "Ну и зверюга... Спасибо, {player}. Я {npc}. Кабан подкараулил, а я и не заметил - охотник называется!"
+        },
+        {
+            "en": "What a beast... Thank you, {player}. I'm {npc}. The boar caught me unawares - and I call myself a huntress!",
+            "ru": "Ну и зверюга... Спасибо, {player}. Я {npc}. Кабан подкараулил, а я и не заметила - охотница называется!"
+        },
+        {
+            "en": "What can you build?",
+            "ru": "Что умеешь строить?"
+        },
+        {
+            "en": "What's in it for me?",
+            "ru": "А мне с того что?"
+        },
+        {
+            "en": "Where to - the open field? Raise a seat for your chief and a fence round it, then I'll come.",
+            "ru": "Куда - в чисто поле? Поставь кресло старосты да тын вокруг, тогда приду."
+        },
+        {
+            "en": "Where to - the open field? Set up a chief's seat and a fence, then call me.",
+            "ru": "Куда - в чистое поле? Поставь кресло старосты да тын, тогда зови."
+        },
+        {
+            "en": "Whirl of Blades",
+            "ru": "Вихрь ножей"
+        },
+        {
+            "en": "Whirlwind",
+            "ru": "Вихрь"
+        },
+        {
+            "en": "Wide Swing",
+            "ru": "Размах"
+        },
+        {
+            "en": "Wild Boar",
+            "ru": "Кабан"
+        },
+        {
             "en": "Wild Rosemary",
             "ru": "Багульник"
+        },
+        {
+            "en": "Will you come with me?",
+            "ru": "Пойдёшь со мной?"
         },
         {
             "en": "Windowed",
@@ -2691,6 +4767,14 @@
         {
             "en": "Winter has come.",
             "ru": "Пришла зима."
+        },
+        {
+            "en": "Winters here are long, and the villager's woodpile is thin. Bring five logs of wood.",
+            "ru": "Зимы здесь долгие, а у жителя поленница тощая. Принеси ему пять поленьев."
+        },
+        {
+            "en": "Wolves! Don't talk - drive them off, I beg you!",
+            "ru": "Волки! Не до разговоров - отгони их, молю!"
         },
         {
             "en": "Wood",
@@ -2733,8 +4817,32 @@
             "ru": "Дерево, медленно пережжённое без воздуха. Жаркое топливо для плавки."
         },
         {
+            "en": "Wood for the winter",
+            "ru": "Дрова на зиму"
+        },
+        {
             "en": "WoodPalisade",
             "ru": "Частокол"
+        },
+        {
+            "en": "Woodcutter",
+            "ru": "Лесоруб"
+        },
+        {
+            "en": "Woodcutter (woman)",
+            "ru": "Лесорубка"
+        },
+        {
+            "en": "Woodcutter's Camp",
+            "ru": "Стоянка лесоруба"
+        },
+        {
+            "en": "Woodcutter's Might",
+            "ru": "Мощь дровосека"
+        },
+        {
+            "en": "Woodcutting",
+            "ru": "Рубка дерева"
         },
         {
             "en": "Wooden Club",
@@ -2743,6 +4851,10 @@
         {
             "en": "Wooden Shield",
             "ru": "Деревянный щит"
+        },
+        {
+            "en": "Woodsman Warrior",
+            "ru": "Дровосек-воин"
         },
         {
             "en": "Workbench",
@@ -2757,8 +4869,16 @@
             "ru": "Вы погибли"
         },
         {
+            "en": "You came just in time... They would have torn me apart. I am {npc}, I gather herbs in these woods.",
+            "ru": "Ты подоспел вовремя... Разорвали бы меня. Я - {npc}, травы в этих лесах собираю."
+        },
+        {
             "en": "You can only sleep at night.",
             "ru": "Спать можно только ночью."
+        },
+        {
+            "en": "You can't build on water.",
+            "ru": "На воде строить нельзя."
         },
         {
             "en": "You can't sleep here.",
@@ -2813,464 +4933,40 @@
             "ru": "Ваше имя"
         },
         {
-            "en": "boat",
-            "ru": "лодка"
-        },
-        {
-            "en": "door",
-            "ru": "дверь"
-        },
-        {
-            "en": "{0:0.#} / {1:0} kg",
-            "ru": "{0:0.#} / {1:0} кг"
-        },
-        {
-            "en": "{0:0.#} kg",
-            "ru": "{0:0.#} кг"
-        },
-        {
-            "en": "{0} kg",
-            "ru": "{0} кг"
-        },
-        {
-            "en": "{0} m",
-            "ru": "{0} м"
-        },
-        {
-            "en": "New perk choice: {0}",
-            "ru": "Новый выбор баффа: {0}"
-        },
-        {
             "en": "Your skills dropped a little.",
             "ru": "Навыки немного снизились."
         },
         {
-            "en": "Swords",
-            "ru": "Мечи"
+            "en": "Your village has no room for one more yet. Build it up a little, then come back for me.",
+            "ru": "В твоей деревне пока нет места ещё для одной. Отстрой её немного - и возвращайся за мной."
         },
         {
-            "en": "Woodcutting",
-            "ru": "Рубка дерева"
+            "en": "Your village is full for now. Make room and I'll come.",
+            "ru": "Деревня твоя пока полна. Освободи место - приду."
         },
         {
-            "en": "Run",
-            "ru": "Бег"
+            "en": "Your village is full. Make room for one more and I'll come.",
+            "ru": "Деревня полна. Освободи место ещё для одного - приду."
         },
         {
-            "en": "Grows with every sword hit on a living foe. More damage and less stamina with swords.",
-            "ru": "Растёт с каждым ударом мечом по живому врагу. Больше урона и меньше стамины с мечами."
+            "en": "[LMB] Plant: {0}",
+            "ru": "[ЛКМ] Посадить: {0}"
         },
         {
-            "en": "Grows with every axe blow on a tree, and more for a felled one. Trees fall faster.",
-            "ru": "Растёт с каждым ударом топора по дереву, а за поваленное дерево больше. Деревья падают быстрее."
+            "en": "against the unclean",
+            "ru": "против нечисти"
         },
         {
-            "en": "Grows while sprinting. Sprinting costs less stamina and gets faster.",
-            "ru": "Растёт, пока вы бежите. Бег тратит меньше стамины и становится быстрее."
+            "en": "anyone",
+            "ru": "любой"
         },
         {
-            "en": "Sharp Steel",
-            "ru": "Острая сталь"
+            "en": "armour",
+            "ru": "брони"
         },
         {
-            "en": "+8% damage with swords.",
-            "ru": "+8% урона мечами."
-        },
-        {
-            "en": "Light Hand",
-            "ru": "Лёгкая рука"
-        },
-        {
-            "en": "-15% stamina per sword swing.",
-            "ru": "-15% стамины на удар мечом."
-        },
-        {
-            "en": "Long Lunge",
-            "ru": "Длинный выпад"
-        },
-        {
-            "en": "+0.2 m sword reach.",
-            "ru": "+0,2 м дальности удара мечом."
-        },
-        {
-            "en": "Keen Blade",
-            "ru": "Чуткий клинок"
-        },
-        {
-            "en": "+0.08 s parry window.",
-            "ru": "+0,08 с окна парирования."
-        },
-        {
-            "en": "Quick Blade",
-            "ru": "Быстрый клинок"
-        },
-        {
-            "en": "+8% attack speed with swords.",
-            "ru": "+8% скорости атаки мечами."
-        },
-        {
-            "en": "Bane of the Unclean",
-            "ru": "Против нечисти"
-        },
-        {
-            "en": "+10% damage against the unclean.",
-            "ru": "+10% урона по нечисти."
-        },
-        {
-            "en": "Cleaving Blow",
-            "ru": "Рубящий удар"
-        },
-        {
-            "en": "+10% slashing damage.",
-            "ru": "+10% рубящего урона."
-        },
-        {
-            "en": "Fighter's Stamina",
-            "ru": "Выносливость бойца"
-        },
-        {
-            "en": "+10 max stamina.",
-            "ru": "+10 к максимуму стамины."
-        },
-        {
-            "en": "Flurry",
-            "ru": "Серия"
-        },
-        {
-            "en": "The third blow of a combo deals +30% damage. (Not in the game yet.)",
-            "ru": "Третий удар серии наносит +30% урона. (Пока нет в игре.)"
-        },
-        {
-            "en": "Steel Stance",
-            "ru": "Стальная стойка"
-        },
-        {
-            "en": "+8% block strength.",
-            "ru": "+8% к силе блока."
-        },
-        {
-            "en": "Whirlwind",
-            "ru": "Вихрь"
-        },
-        {
-            "en": "+12% attack speed with swords.",
-            "ru": "+12% скорости атаки мечами."
-        },
-        {
-            "en": "Riposte",
-            "ru": "Ответный удар"
-        },
-        {
-            "en": "The blow after a parry deals +40% damage. (Not in the game yet.)",
-            "ru": "Удар после парирования наносит +40% урона. (Пока нет в игре.)"
-        },
-        {
-            "en": "Master of the Blade",
-            "ru": "Мастер клинка"
-        },
-        {
-            "en": "+15% damage with swords.",
-            "ru": "+15% урона мечами."
-        },
-        {
-            "en": "Master of Defence",
-            "ru": "Мастер обороны"
-        },
-        {
-            "en": "+3 armour, +0.1 s parry window.",
-            "ru": "+3 брони, +0,1 с окна парирования."
-        },
-        {
-            "en": "Woodcutter's Might",
-            "ru": "Мощь дровосека"
-        },
-        {
-            "en": "+8% damage with heavy weapons (two-handers and axes).",
-            "ru": "+8% урона тяжёлым оружием (двуручным и топорами)."
-        },
-        {
-            "en": "Cleaver",
-            "ru": "Рассекающий"
-        },
-        {
-            "en": "+8% slashing damage.",
-            "ru": "+8% рубящего урона."
-        },
-        {
-            "en": "True Axe",
-            "ru": "Меткий топор"
-        },
-        {
-            "en": "+10% axe damage to trees.",
-            "ru": "+10% урона топором по деревьям."
-        },
-        {
-            "en": "Forest Stamina",
-            "ru": "Лесная выносливость"
-        },
-        {
-            "en": "Easy Hand",
-            "ru": "Лёгкая рука"
-        },
-        {
-            "en": "-10% stamina for chopping.",
-            "ru": "-10% стамины на рубку."
-        },
-        {
-            "en": "Strong Back",
-            "ru": "Крепкая спина"
-        },
-        {
-            "en": "+10 max health.",
-            "ru": "+10 к максимуму здоровья."
-        },
-        {
-            "en": "Splitter",
-            "ru": "Раскол"
-        },
-        {
-            "en": "+8% two-handed damage.",
-            "ru": "+8% урона двуручным оружием."
-        },
-        {
-            "en": "Running Woodsman",
-            "ru": "Дровосек-бегун"
-        },
-        {
-            "en": "-8% sprint stamina.",
-            "ru": "-8% стамины на бег."
-        },
-        {
-            "en": "Mighty Swing",
-            "ru": "Могучий замах"
-        },
-        {
-            "en": "+15% axe damage to trees.",
-            "ru": "+15% урона топором по деревьям."
-        },
-        {
-            "en": "Cleaving Might",
-            "ru": "Рассекающая мощь"
-        },
-        {
-            "en": "Forest Giant",
-            "ru": "Лесной великан"
-        },
-        {
-            "en": "+15 max health.",
-            "ru": "+15 к максимуму здоровья."
-        },
-        {
-            "en": "Generous Felling",
-            "ru": "Щедрая рубка"
-        },
-        {
-            "en": "15% chance of extra wood from a trunk. (Not in the game yet.)",
-            "ru": "15% шанс лишнего дерева со ствола. (Пока нет в игре.)"
-        },
-        {
-            "en": "Master Woodcutter",
-            "ru": "Мастер лесоруба"
-        },
-        {
-            "en": "+20% axe damage to trees, +10% two-handed damage.",
-            "ru": "+20% урона топором по деревьям, +10% урона двуручным оружием."
-        },
-        {
-            "en": "Master of the Forest",
-            "ru": "Хозяин леса"
-        },
-        {
-            "en": "+20 max stamina, +10% slashing damage.",
-            "ru": "+20 к максимуму стамины, +10% рубящего урона."
-        },
-        {
-            "en": "Easy Stride",
-            "ru": "Лёгкий бег"
-        },
-        {
-            "en": "-12% sprint stamina.",
-            "ru": "-12% стамины на бег."
-        },
-        {
-            "en": "Light Feet",
-            "ru": "Лёгкие ноги"
-        },
-        {
-            "en": "-12% jump stamina.",
-            "ru": "-12% стамины на прыжок."
-        },
-        {
-            "en": "Quick Step",
-            "ru": "Быстрый шаг"
-        },
-        {
-            "en": "+4% sprint speed.",
-            "ru": "+4% скорости бега."
-        },
-        {
-            "en": "Second Wind",
-            "ru": "Бодрость"
-        },
-        {
-            "en": "+8% stamina regeneration.",
-            "ru": "+8% восстановления стамины."
-        },
-        {
-            "en": "Long Road",
-            "ru": "Дальний путь"
-        },
-        {
-            "en": "+15 max stamina.",
-            "ru": "+15 к максимуму стамины."
-        },
-        {
-            "en": "Hunter's Step",
-            "ru": "Охотничий шаг"
-        },
-        {
-            "en": "+10% crouched speed.",
-            "ru": "+10% скорости в приседе."
-        },
-        {
-            "en": "Swifter than Wind",
-            "ru": "Быстрее ветра"
-        },
-        {
-            "en": "+6% sprint speed.",
-            "ru": "+6% скорости бега."
-        },
-        {
-            "en": "Enduring Runner",
-            "ru": "Выносливый бегун"
-        },
-        {
-            "en": "Hunted",
-            "ru": "Гонимый"
-        },
-        {
-            "en": "Tireless",
-            "ru": "Неутомимый"
-        },
-        {
-            "en": "+12% stamina regeneration.",
-            "ru": "+12% восстановления стамины."
-        },
-        {
-            "en": "Dash",
-            "ru": "Рывок"
-        },
-        {
-            "en": "+8% sprint speed.",
-            "ru": "+8% скорости бега."
-        },
-        {
-            "en": "Light Strike",
-            "ru": "Лёгкая атака"
-        },
-        {
-            "en": "-8% stamina for every attack.",
-            "ru": "-8% стамины на любую атаку."
-        },
-        {
-            "en": "Master Runner",
-            "ru": "Мастер бега"
-        },
-        {
-            "en": "+10% sprint speed, -15% sprint stamina.",
-            "ru": "+10% скорости бега, -15% стамины на бег."
-        },
-        {
-            "en": "Untiring",
-            "ru": "Бегун без устали"
-        },
-        {
-            "en": "+25 max stamina, +15% stamina regeneration.",
-            "ru": "+25 к максимуму стамины, +15% восстановления стамины."
-        },
-        {
-            "en": "Skills",
-            "ru": "Навыки"
-        },
-        {
-            "en": "Lv {0}",
-            "ru": "Ур. {0}"
-        },
-        {
-            "en": "Lv {0} (demo max)",
-            "ru": "Ур. {0} (максимум в демо)"
-        },
-        {
-            "en": "Bonus now:",
-            "ru": "Бонус сейчас:"
-        },
-        {
-            "en": "chosen",
-            "ru": "выбрано"
-        },
-        {
-            "en": "choose one",
-            "ru": "выберите один"
-        },
-        {
-            "en": "opens in the full game",
-            "ru": "откроется в полной версии игры"
-        },
-        {
-            "en": "opens at level {0}",
-            "ru": "откроется на {0} уровне"
-        },
-        {
-            "en": "Level {0}",
-            "ru": "Уровень {0}"
-        },
-        {
-            "en": "Choose \"{0}\"?\nThe choice can't be changed.",
-            "ru": "Выбрать «{0}»?\nВыбор нельзя изменить."
-        },
-        {
-            "en": "Choose",
-            "ru": "Выбрать"
-        },
-        {
-            "en": "This perk needs something not in the game yet.",
-            "ru": "Для этого баффа нужно то, чего пока нет в игре."
-        },
-        {
-            "en": "No bonus yet - use the skill to grow it.",
-            "ru": "Бонуса пока нет - используйте навык, чтобы он рос."
-        },
-        {
-            "en": "Mastered.",
-            "ru": "Навык освоен полностью."
-        },
-        {
-            "en": "The most the demo allows.",
-            "ru": "Это максимум в демо."
-        },
-        {
-            "en": "Experience {0:0} / {1:0}",
-            "ru": "Опыт {0:0} / {1:0}"
-        },
-        {
-            "en": "Weapons",
-            "ru": "Оружие"
-        },
-        {
-            "en": "Defence and gathering",
-            "ru": "Защита и добыча"
-        },
-        {
-            "en": "Movement",
-            "ru": "Движение"
-        },
-        {
-            "en": "Skills are not available.",
-            "ru": "Навыки недоступны."
-        },
-        {
-            "en": "damage",
-            "ru": "урона"
+            "en": "arrow speed",
+            "ru": "скорости стрелы"
         },
         {
             "en": "attack speed",
@@ -3281,88 +4977,8 @@
             "ru": "стамины на удар"
         },
         {
-            "en": "reach",
-            "ru": "дальности удара"
-        },
-        {
-            "en": "block strength",
-            "ru": "к силе блока"
-        },
-        {
-            "en": "block stamina",
-            "ru": "стамины на блок"
-        },
-        {
-            "en": "parry window",
-            "ru": "окна парирования"
-        },
-        {
-            "en": "max health",
-            "ru": "к максимуму здоровья"
-        },
-        {
-            "en": "max stamina",
-            "ru": "к максимуму стамины"
-        },
-        {
-            "en": "stamina regeneration",
-            "ru": "восстановления стамины"
-        },
-        {
-            "en": "sprint speed",
-            "ru": "скорости бега"
-        },
-        {
-            "en": "sprint stamina",
-            "ru": "стамины на бег"
-        },
-        {
-            "en": "jump height",
-            "ru": "высоты прыжка"
-        },
-        {
-            "en": "jump stamina",
-            "ru": "стамины на прыжок"
-        },
-        {
-            "en": "crouched speed",
-            "ru": "скорости в приседе"
-        },
-        {
-            "en": "how far creatures notice you",
-            "ru": "дальности, с которой вас замечают"
-        },
-        {
-            "en": "swim speed",
-            "ru": "скорости плавания"
-        },
-        {
-            "en": "swim stamina",
-            "ru": "стамины на плавание"
-        },
-        {
-            "en": "gathering power",
-            "ru": "силы удара по дереву и камню"
-        },
-        {
-            "en": "bow draw time",
-            "ru": "времени натяжения лука"
-        },
-        {
-            "en": "arrow speed",
-            "ru": "скорости стрелы"
-        },
-        {
-            "en": "tools",
-            "ru": "инструменты"
-        },
-        {
-            "en": "knives",
-            "ru": "ножи"
-        },
-        {
-            "en": "greatswords",
-            "ru": "двуручные мечи"
+            "en": "axe on trees",
+            "ru": "топор по деревьям"
         },
         {
             "en": "axes",
@@ -3373,32 +4989,116 @@
             "ru": "боевые топоры"
         },
         {
-            "en": "maces",
-            "ru": "булавы"
+            "en": "block stamina",
+            "ru": "стамины на блок"
         },
         {
-            "en": "warhammers",
-            "ru": "боевые молоты"
+            "en": "block strength",
+            "ru": "к силе блока"
         },
         {
-            "en": "spears",
-            "ru": "копья"
+            "en": "boat",
+            "ru": "лодка"
         },
         {
-            "en": "shields",
-            "ru": "щиты"
+            "en": "bow draw time",
+            "ru": "времени натяжения лука"
         },
         {
             "en": "bows",
             "ru": "луки"
         },
         {
-            "en": "two-handed",
-            "ru": "двуручное"
+            "en": "choose one",
+            "ru": "выберите один"
+        },
+        {
+            "en": "chosen",
+            "ru": "выбрано"
+        },
+        {
+            "en": "crouched speed",
+            "ru": "скорости в приседе"
+        },
+        {
+            "en": "crushing",
+            "ru": "дробящий"
+        },
+        {
+            "en": "damage",
+            "ru": "урона"
+        },
+        {
+            "en": "door",
+            "ru": "дверь"
+        },
+        {
+            "en": "fists",
+            "ru": "кулаки"
+        },
+        {
+            "en": "gate",
+            "ru": "ворота"
+        },
+        {
+            "en": "gathering power",
+            "ru": "силы удара по дереву и камню"
+        },
+        {
+            "en": "greatswords",
+            "ru": "двуручные мечи"
+        },
+        {
+            "en": "how far creatures notice you",
+            "ru": "дальности, с которой вас замечают"
+        },
+        {
+            "en": "jump height",
+            "ru": "высоты прыжка"
+        },
+        {
+            "en": "jump stamina",
+            "ru": "стамины на прыжок"
+        },
+        {
+            "en": "knives",
+            "ru": "ножи"
+        },
+        {
+            "en": "maces",
+            "ru": "булавы"
+        },
+        {
+            "en": "max health",
+            "ru": "к максимуму здоровья"
+        },
+        {
+            "en": "max stamina",
+            "ru": "к максимуму стамины"
         },
         {
             "en": "one-handed",
             "ru": "одноручное"
+        },
+        {
+            "en": "opens at level {0}",
+            "ru": "откроется на {0} уровне"
+        },
+        {
+            "en": "opens in the full game",
+            "ru": "откроется в полной версии игры"
+        },
+        {
+            "en": "parry window",
+            "ru": "окна парирования"
+        },
+        {
+            "en": "pickaxe on rock",
+            "ru": "кирка по камню"
+        },
+        {
+            "en": "piercing",
+            "ru": "колющий"
         },
         {
             "en": "polearms",
@@ -3409,1244 +5109,544 @@
             "ru": "дальнобойное"
         },
         {
-            "en": "axe on trees",
-            "ru": "топор по деревьям"
+            "en": "reach",
+            "ru": "дальности удара"
         },
         {
-            "en": "pickaxe on rock",
-            "ru": "кирка по камню"
+            "en": "shields",
+            "ru": "щиты"
         },
         {
             "en": "slashing",
             "ru": "рубящий"
         },
         {
-            "en": "piercing",
-            "ru": "колющий"
+            "en": "spears",
+            "ru": "копья"
         },
         {
-            "en": "crushing",
-            "ru": "дробящий"
+            "en": "sprint speed",
+            "ru": "скорости бега"
         },
         {
-            "en": "against the unclean",
-            "ru": "против нечисти"
+            "en": "sprint stamina",
+            "ru": "стамины на бег"
         },
         {
-            "en": "Clubs",
-            "ru": "Дубины"
+            "en": "stamina regeneration",
+            "ru": "восстановления стамины"
         },
         {
-            "en": "Unarmed",
-            "ru": "Кулаки"
+            "en": "swim speed",
+            "ru": "скорости плавания"
         },
         {
-            "en": "Blocking",
-            "ru": "Блок"
-        },
-        {
-            "en": "Mining",
-            "ru": "Добыча"
-        },
-        {
-            "en": "Sneak",
-            "ru": "Скрытность"
-        },
-        {
-            "en": "Swim",
-            "ru": "Плавание"
-        },
-        {
-            "en": "Grows with every knife hit on a living foe. More damage and less stamina with knives.",
-            "ru": "Растёт с каждым ударом ножом по живому врагу. Больше урона и меньше стамины с ножами."
-        },
-        {
-            "en": "Grows with every hit of a mace or a hammer on a living foe. More damage and less stamina with them.",
-            "ru": "Растёт с каждым ударом булавой или молотом по живому врагу. Больше урона и меньше стамины с ними."
-        },
-        {
-            "en": "Grows with every spear thrust into a living foe. More damage and less stamina with spears.",
-            "ru": "Растёт с каждым уколом копья в живого врага. Больше урона и меньше стамины с копьями."
-        },
-        {
-            "en": "Grows with every axe blow on a living foe (trees count for Woodcutting). More damage and less stamina with axes.",
-            "ru": "Растёт с каждым ударом топора по живому врагу (деревья идут в Рубку дерева). Больше урона и меньше стамины с топорами."
-        },
-        {
-            "en": "Grows with every arrow that hits a living foe. Arrows hit harder and the bow draws faster.",
-            "ru": "Растёт с каждой стрелой, попавшей в живого врага. Стрелы бьют сильнее, лук натягивается быстрее."
-        },
-        {
-            "en": "Grows with every punch that lands on a living foe. Harder fists for less stamina.",
-            "ru": "Растёт с каждым ударом кулаком по живому врагу. Кулаки бьют сильнее и тратят меньше стамины."
-        },
-        {
-            "en": "Grows with every blow you block or parry. A stronger block for less stamina.",
-            "ru": "Растёт с каждым отбитым или парированным ударом. Блок крепче и тратит меньше стамины."
-        },
-        {
-            "en": "Grows with every pickaxe blow on rock and ore, and more for a node mined out. Rock breaks faster.",
-            "ru": "Растёт с каждым ударом кирки по камню и руде, а за добытую жилу больше. Камень поддаётся быстрее."
-        },
-        {
-            "en": "Grows with jumps (not on the spot). Higher jumps for less stamina.",
-            "ru": "Растёт от прыжков (не на месте). Прыжок выше и тратит меньше стамины."
-        },
-        {
-            "en": "Grows while you move crouched. Creatures notice you closer, and you creep faster.",
-            "ru": "Растёт, пока вы двигаетесь в приседе. Существа замечают вас ближе, а крадётесь вы быстрее."
-        },
-        {
-            "en": "Grows while you swim in deep water. Swimming costs less stamina and gets faster.",
-            "ru": "Растёт, пока вы плывёте на глубине. Плавание тратит меньше стамины и становится быстрее."
-        },
-        {
-            "en": "Sharp Sting",
-            "ru": "Острое жало"
-        },
-        {
-            "en": "+8% damage with knives.",
-            "ru": "+8% урона ножами."
-        },
-        {
-            "en": "Soft Tread",
-            "ru": "Лёгкая поступь"
-        },
-        {
-            "en": "Strike from the Shadow",
-            "ru": "Удар из тени"
-        },
-        {
-            "en": "+30% damage to a target that hasn't noticed you. (Not in the game yet.)",
-            "ru": "+30% урона по цели, не заметившей вас. (Пока нет в игре.)"
-        },
-        {
-            "en": "Thrifty Stab",
-            "ru": "Экономный удар"
-        },
-        {
-            "en": "-10% stamina per knife strike.",
-            "ru": "-10% стамины на удар ножом."
-        },
-        {
-            "en": "Piercer",
-            "ru": "Колющий"
-        },
-        {
-            "en": "+10% piercing damage.",
-            "ru": "+10% колющего урона."
-        },
-        {
-            "en": "Quick Hands",
-            "ru": "Быстрые руки"
-        },
-        {
-            "en": "+8% attack speed with knives.",
-            "ru": "+8% скорости атаки ножами."
-        },
-        {
-            "en": "Steady Hand",
-            "ru": "Рука не дрогнет"
-        },
-        {
-            "en": "+0.15 m knife reach.",
-            "ru": "+0,15 м дальности удара ножом."
-        },
-        {
-            "en": "Finishing Blow",
-            "ru": "Добивание"
-        },
-        {
-            "en": "+15% damage to targets that haven't noticed you. (Not in the game yet.)",
-            "ru": "+15% урона по целям, не заметившим вас. (Пока нет в игре.)"
-        },
-        {
-            "en": "Shadow",
-            "ru": "Тень"
-        },
-        {
-            "en": "Creatures notice you 10% closer.",
-            "ru": "Существа замечают вас на 10% ближе."
-        },
-        {
-            "en": "Whirl of Blades",
-            "ru": "Вихрь ножей"
-        },
-        {
-            "en": "+12% attack speed with knives.",
-            "ru": "+12% скорости атаки ножами."
-        },
-        {
-            "en": "Hardy",
-            "ru": "Живучий"
-        },
-        {
-            "en": "Master of the Knife",
-            "ru": "Мастер ножа"
-        },
-        {
-            "en": "+15% damage with knives.",
-            "ru": "+15% урона ножами."
-        },
-        {
-            "en": "Ghost",
-            "ru": "Призрак"
-        },
-        {
-            "en": "Creatures notice you 15% closer, -10% sprint stamina.",
-            "ru": "Существа замечают вас на 15% ближе, -10% стамины на бег."
-        },
-        {
-            "en": "Heavy Hand",
-            "ru": "Тяжёлая рука"
-        },
-        {
-            "en": "+8% damage with maces and hammers.",
-            "ru": "+8% урона булавами и молотами."
-        },
-        {
-            "en": "Hard Head",
-            "ru": "Крепкая голова"
-        },
-        {
-            "en": "Crusher",
-            "ru": "Дробящий"
-        },
-        {
-            "en": "+8% crushing damage.",
-            "ru": "+8% дробящего урона."
-        },
-        {
-            "en": "Less Weary",
-            "ru": "Меньше усталости"
-        },
-        {
-            "en": "-10% stamina per mace or hammer swing.",
-            "ru": "-10% стамины на удар булавой или молотом."
-        },
-        {
-            "en": "Stunning Blow",
-            "ru": "Оглушающий удар"
-        },
-        {
-            "en": "+15% chance to stun. (Not in the game yet.)",
-            "ru": "+15% шанс оглушить. (Пока нет в игре.)"
-        },
-        {
-            "en": "Wide Swing",
-            "ru": "Размах"
-        },
-        {
-            "en": "+0.2 m mace and hammer reach.",
-            "ru": "+0,2 м дальности удара булавой и молотом."
-        },
-        {
-            "en": "Thick Hide",
-            "ru": "Толстая шкура"
-        },
-        {
-            "en": "+2 armour.",
-            "ru": "+2 брони."
-        },
-        {
-            "en": "Heavy Tread",
-            "ru": "Тяжёлая поступь"
-        },
-        {
-            "en": "Stone Brow",
-            "ru": "Каменный лоб"
-        },
-        {
-            "en": "Quick Swing",
-            "ru": "Быстрый замах"
-        },
-        {
-            "en": "+10% attack speed with maces and hammers.",
-            "ru": "+10% скорости атаки булавами и молотами."
-        },
-        {
-            "en": "Breaker",
-            "ru": "Разрушитель"
-        },
-        {
-            "en": "+12% crushing damage.",
-            "ru": "+12% дробящего урона."
-        },
-        {
-            "en": "Master of the Club",
-            "ru": "Мастер дубины"
-        },
-        {
-            "en": "+15% damage with maces and hammers.",
-            "ru": "+15% урона булавами и молотами."
-        },
-        {
-            "en": "Unbreakable",
-            "ru": "Несокрушимый"
-        },
-        {
-            "en": "+20 max health, +3 armour.",
-            "ru": "+20 к максимуму здоровья, +3 брони."
-        },
-        {
-            "en": "Sharp Point",
-            "ru": "Острый наконечник"
-        },
-        {
-            "en": "+8% damage with spears.",
-            "ru": "+8% урона копьями."
-        },
-        {
-            "en": "Long Shaft",
-            "ru": "Длинное древко"
-        },
-        {
-            "en": "+0.3 m spear reach.",
-            "ru": "+0,3 м дальности удара копьём."
-        },
-        {
-            "en": "+8% piercing damage.",
-            "ru": "+8% колющего урона."
-        },
-        {
-            "en": "Light Thrust",
-            "ru": "Лёгкий укол"
-        },
-        {
-            "en": "-10% stamina per spear thrust.",
-            "ru": "-10% стамины на укол копьём."
-        },
-        {
-            "en": "Quick Lunge",
-            "ru": "Быстрый выпад"
-        },
-        {
-            "en": "+8% attack speed with spears.",
-            "ru": "+8% скорости атаки копьями."
-        },
-        {
-            "en": "Braced",
-            "ru": "Упор"
-        },
-        {
-            "en": "+6% block strength with a spear.",
-            "ru": "+6% к силе блока с копьём."
-        },
-        {
-            "en": "Hunter's Stride",
-            "ru": "Охотничий шаг"
-        },
-        {
-            "en": "+5% sprint speed.",
-            "ru": "+5% скорости бега."
-        },
-        {
-            "en": "Armour Piercer",
-            "ru": "Пробивающий"
-        },
-        {
-            "en": "A thrust ignores 10% of the target's armour. (Not in the game yet.)",
-            "ru": "Укол пробивает 10% брони цели. (Пока нет в игре.)"
-        },
-        {
-            "en": "Spear Guard",
-            "ru": "Оборона копьём"
-        },
-        {
-            "en": "+0.1 s parry window.",
-            "ru": "+0,1 с окна парирования."
-        },
-        {
-            "en": "Flurry of Thrusts",
-            "ru": "Серия уколов"
-        },
-        {
-            "en": "+12% attack speed with spears.",
-            "ru": "+12% скорости атаки копьями."
-        },
-        {
-            "en": "Hunter's Stamina",
-            "ru": "Выносливость охотника"
-        },
-        {
-            "en": "Master of the Spear",
-            "ru": "Мастер копья"
-        },
-        {
-            "en": "+15% damage with spears.",
-            "ru": "+15% урона копьями."
-        },
-        {
-            "en": "Warden",
-            "ru": "Страж"
-        },
-        {
-            "en": "+3 armour, +0.2 m spear reach.",
-            "ru": "+3 брони, +0,2 м дальности удара копьём."
-        },
-        {
-            "en": "Heavy Axe",
-            "ru": "Тяжёлый топор"
-        },
-        {
-            "en": "+8% damage with axes.",
-            "ru": "+8% урона топорами."
-        },
-        {
-            "en": "Forest Blow",
-            "ru": "Лесной удар"
-        },
-        {
-            "en": "+12% axe damage to trees.",
-            "ru": "+12% урона топором по деревьям."
-        },
-        {
-            "en": "True Swing",
-            "ru": "Меткий замах"
-        },
-        {
-            "en": "-10% stamina per axe swing.",
-            "ru": "-10% стамины на удар топором."
-        },
-        {
-            "en": "+8% attack speed with axes.",
-            "ru": "+8% скорости атаки топорами."
-        },
-        {
-            "en": "Strong Shoulders",
-            "ru": "Крепкие плечи"
-        },
-        {
-            "en": "Sweeping Cut",
-            "ru": "Рассекающий удар"
-        },
-        {
-            "en": "+0.2 m axe reach.",
-            "ru": "+0,2 м дальности удара топором."
-        },
-        {
-            "en": "Axe and Shield",
-            "ru": "Топор-щит"
-        },
-        {
-            "en": "+6% block strength with an axe.",
-            "ru": "+6% к силе блока с топором."
-        },
-        {
-            "en": "Woodsman Warrior",
-            "ru": "Дровосек-воин"
-        },
-        {
-            "en": "+12% attack speed with axes.",
-            "ru": "+12% скорости атаки топорами."
-        },
-        {
-            "en": "Hewer's Stamina",
-            "ru": "Выносливость рубаки"
-        },
-        {
-            "en": "Master of the Axe",
-            "ru": "Мастер топора"
-        },
-        {
-            "en": "+15% damage with axes.",
-            "ru": "+15% урона топорами."
-        },
-        {
-            "en": "Terror of the Unclean",
-            "ru": "Гроза нечисти"
-        },
-        {
-            "en": "+20% damage against the unclean.",
-            "ru": "+20% урона по нечисти."
-        },
-        {
-            "en": "Stiff Bow",
-            "ru": "Тугой лук"
-        },
-        {
-            "en": "+8% damage with bows.",
-            "ru": "+8% урона луками."
-        },
-        {
-            "en": "Quick String",
-            "ru": "Быстрая тетива"
-        },
-        {
-            "en": "-12% bow draw time.",
-            "ru": "-12% времени натяжения лука."
-        },
-        {
-            "en": "Swift Arrow",
-            "ru": "Быстрая стрела"
-        },
-        {
-            "en": "+8% arrow speed.",
-            "ru": "+8% скорости стрелы."
-        },
-        {
-            "en": "Thrifty Shot",
-            "ru": "Экономный выстрел"
-        },
-        {
-            "en": "-10% stamina per shot.",
-            "ru": "-10% стамины на выстрел."
-        },
-        {
-            "en": "Thrifty Hunter",
-            "ru": "Бережливый охотник"
-        },
-        {
-            "en": "10% chance not to use up an arrow. (Not in the game yet.)",
-            "ru": "10% шанс не потратить стрелу. (Пока нет в игре.)"
-        },
-        {
-            "en": "Keen Eye",
-            "ru": "Меткий глаз"
-        },
-        {
-            "en": "+12% arrow speed.",
-            "ru": "+12% скорости стрелы."
-        },
-        {
-            "en": "Rapid Archer",
-            "ru": "Скорострел"
-        },
-        {
-            "en": "-15% bow draw time.",
-            "ru": "-15% времени натяжения лука."
-        },
-        {
-            "en": "Stalking Archer",
-            "ru": "Стрелок-скрытник"
-        },
-        {
-            "en": "Master of the Bow",
-            "ru": "Мастер лука"
-        },
-        {
-            "en": "+15% damage with bows.",
-            "ru": "+15% урона луками."
-        },
-        {
-            "en": "Hunter",
-            "ru": "Охотник"
-        },
-        {
-            "en": "20% chance not to use up an arrow. (Not in the game yet.)",
-            "ru": "20% шанс не потратить стрелу. (Пока нет в игре.)"
-        },
-        {
-            "en": "Hard Fist",
-            "ru": "Крепкий кулак"
-        },
-        {
-            "en": "+10% damage with fists.",
-            "ru": "+10% урона кулаками."
-        },
-        {
-            "en": "Fighter's Breath",
-            "ru": "Дыхание бойца"
-        },
-        {
-            "en": "-15% stamina per punch.",
-            "ru": "-15% стамины на удар кулаком."
-        },
-        {
-            "en": "+8% attack speed with fists.",
-            "ru": "+8% скорости атаки кулаками."
-        },
-        {
-            "en": "Stone Fists",
-            "ru": "Каменные кулаки"
-        },
-        {
-            "en": "+2 armour while fighting bare-handed.",
-            "ru": "+2 брони, пока вы деретесь без оружия."
-        },
-        {
-            "en": "Sturdy",
-            "ru": "Крепкий"
-        },
-        {
-            "en": "Gut Punch",
-            "ru": "Поддых"
-        },
-        {
-            "en": "+12% attack speed with fists.",
-            "ru": "+12% скорости атаки кулаками."
-        },
-        {
-            "en": "Bare-handed Guard",
-            "ru": "Неуклюжий враг"
-        },
-        {
-            "en": "+6% block strength without a weapon.",
-            "ru": "+6% к силе блока без оружия."
-        },
-        {
-            "en": "Iron Will",
-            "ru": "Железная воля"
-        },
-        {
-            "en": "Heavy Fist",
-            "ru": "Тяжёлый кулак"
-        },
-        {
-            "en": "+12% damage with fists.",
-            "ru": "+12% урона кулаками."
-        },
-        {
-            "en": "Master of the Fist",
-            "ru": "Мастер кулака"
-        },
-        {
-            "en": "+20% damage with fists.",
-            "ru": "+20% урона кулаками."
-        },
-        {
-            "en": "Bogatyr",
-            "ru": "Богатырь"
-        },
-        {
-            "en": "+20 max health, +15 max stamina.",
-            "ru": "+20 к максимуму здоровья, +15 к максимуму стамины."
-        },
-        {
-            "en": "Firm Block",
-            "ru": "Крепкий блок"
-        },
-        {
-            "en": "Thrifty Block",
-            "ru": "Экономный блок"
-        },
-        {
-            "en": "-15% stamina per blocked blow.",
-            "ru": "-15% стамины на отбитый удар."
-        },
-        {
-            "en": "Keen Shield",
-            "ru": "Чуткий щит"
-        },
-        {
-            "en": "Steadfast",
-            "ru": "Стойкий"
-        },
-        {
-            "en": "Iron Shield",
-            "ru": "Железный щит"
-        },
-        {
-            "en": "Spare Your Strength",
-            "ru": "Не тратить силы"
-        },
-        {
-            "en": "Tempered",
-            "ru": "Закалка"
-        },
-        {
-            "en": "Master of the Parry",
-            "ru": "Мастер парирования"
-        },
-        {
-            "en": "+0.12 s parry window.",
-            "ru": "+0,12 с окна парирования."
-        },
-        {
-            "en": "Shield Riposte",
-            "ru": "Ответ щитом"
-        },
-        {
-            "en": "The blow after a parry deals +30% damage. (Not in the game yet.)",
-            "ru": "Удар после парирования наносит +30% урона. (Пока нет в игре.)"
-        },
-        {
-            "en": "Unbreakable Shield",
-            "ru": "Несокрушимый щит"
-        },
-        {
-            "en": "+10% block strength.",
-            "ru": "+10% к силе блока."
-        },
-        {
-            "en": "Heavy Armour",
-            "ru": "Тяжёлая броня"
-        },
-        {
-            "en": "+4 armour.",
-            "ru": "+4 брони."
-        },
-        {
-            "en": "Master of the Block",
-            "ru": "Мастер блока"
-        },
-        {
-            "en": "+12% block strength, -20% stamina per blocked blow.",
-            "ru": "+12% к силе блока, -20% стамины на отбитый удар."
-        },
-        {
-            "en": "Bastion",
-            "ru": "Бастион"
-        },
-        {
-            "en": "+5 armour, +15 max health.",
-            "ru": "+5 брони, +15 к максимуму здоровья."
-        },
-        {
-            "en": "Strong Pickaxe",
-            "ru": "Крепкая кирка"
-        },
-        {
-            "en": "+12% pickaxe damage to rock.",
-            "ru": "+12% урона киркой по камню."
-        },
-        {
-            "en": "+6% piercing damage.",
-            "ru": "+6% колющего урона."
-        },
-        {
-            "en": "Thrifty Swing",
-            "ru": "Экономный замах"
-        },
-        {
-            "en": "-10% stamina for mining.",
-            "ru": "-10% стамины на добычу."
-        },
-        {
-            "en": "Miner's Stamina",
-            "ru": "Шахтёрская выносливость"
-        },
-        {
-            "en": "Heavy Hammer",
-            "ru": "Тяжёлый молот"
-        },
-        {
-            "en": "+6% crushing damage.",
-            "ru": "+6% дробящего урона."
-        },
-        {
-            "en": "Tough Skin",
-            "ru": "Крепкая кожа"
-        },
-        {
-            "en": "Rich Vein",
-            "ru": "Богатая жила"
-        },
-        {
-            "en": "10% chance of a double yield. (Not in the game yet.)",
-            "ru": "10% шанс двойной добычи. (Пока нет в игре.)"
-        },
-        {
-            "en": "Strong Arms",
-            "ru": "Сильные руки"
-        },
-        {
-            "en": "Precise Blow",
-            "ru": "Меткий удар"
-        },
-        {
-            "en": "+15% pickaxe damage to rock.",
-            "ru": "+15% урона киркой по камню."
-        },
-        {
-            "en": "Miner's Grip",
-            "ru": "Шахтёрская хватка"
-        },
-        {
-            "en": "+6% block strength.",
-            "ru": "+6% к силе блока."
-        },
-        {
-            "en": "Enduring Miner",
-            "ru": "Выносливый рудокоп"
-        },
-        {
-            "en": "Solid",
-            "ru": "Прочный"
-        },
-        {
-            "en": "+3 armour.",
-            "ru": "+3 брони."
-        },
-        {
-            "en": "Master Miner",
-            "ru": "Мастер-рудокоп"
-        },
-        {
-            "en": "+20% pickaxe damage to rock.",
-            "ru": "+20% урона киркой по камню."
-        },
-        {
-            "en": "Veins of the Earth",
-            "ru": "Жилы земли"
-        },
-        {
-            "en": "20% chance of a double yield. (Not in the game yet.)",
-            "ru": "20% шанс двойной добычи. (Пока нет в игре.)"
-        },
-        {
-            "en": "Light Jump",
-            "ru": "Лёгкий прыжок"
-        },
-        {
-            "en": "-15% jump stamina.",
-            "ru": "-15% стамины на прыжок."
-        },
-        {
-            "en": "High Jump",
-            "ru": "Высокий прыжок"
-        },
-        {
-            "en": "+12% jump height.",
-            "ru": "+12% высоты прыжка."
-        },
-        {
-            "en": "Soft Landing",
-            "ru": "Мягкое приземление"
-        },
-        {
-            "en": "-15% fall damage. (Not in the game yet.)",
-            "ru": "-15% урона от падения. (Пока нет в игре.)"
-        },
-        {
-            "en": "+6% stamina regeneration.",
-            "ru": "+6% восстановления стамины."
-        },
-        {
-            "en": "Nimble",
-            "ru": "Ловкач"
-        },
-        {
-            "en": "+4% attack speed with every weapon.",
-            "ru": "+4% скорости атаки любым оружием."
-        },
-        {
-            "en": "Higher Jump",
-            "ru": "Выше прыжок"
-        },
-        {
-            "en": "Strong Legs",
-            "ru": "Крепкие ноги"
-        },
-        {
-            "en": "Landing",
-            "ru": "Приземление"
-        },
-        {
-            "en": "-30% fall damage. (Not in the game yet.)",
-            "ru": "-30% урона от падения. (Пока нет в игре.)"
-        },
-        {
-            "en": "Supple",
-            "ru": "Гибкость"
-        },
-        {
-            "en": "Brisk",
-            "ru": "Резвость"
-        },
-        {
-            "en": "Master of the Jump",
-            "ru": "Мастер прыжка"
-        },
-        {
-            "en": "+20% jump height, -20% jump stamina.",
-            "ru": "+20% высоты прыжка, -20% стамины на прыжок."
-        },
-        {
-            "en": "Master of Nimbleness",
-            "ru": "Ловкач-мастер"
-        },
-        {
-            "en": "+6% attack speed, +15 max stamina.",
-            "ru": "+6% скорости атаки, +15 к максимуму стамины."
-        },
-        {
-            "en": "Quiet Step",
-            "ru": "Тихий шаг"
-        },
-        {
-            "en": "Quick Crouch",
-            "ru": "Быстрый присед"
-        },
-        {
-            "en": "+15% crouched speed.",
-            "ru": "+15% скорости в приседе."
-        },
-        {
-            "en": "From the Shadow",
-            "ru": "Из тени"
-        },
-        {
-            "en": "+20% damage to targets that haven't noticed you. (Not in the game yet.)",
-            "ru": "+20% урона по целям, не заметившим вас. (Пока нет в игре.)"
-        },
-        {
-            "en": "-6% sprint stamina.",
-            "ru": "-6% стамины на бег."
-        },
-        {
-            "en": "Unseen",
-            "ru": "Незаметный"
-        },
-        {
-            "en": "Creatures notice you 12% closer.",
-            "ru": "Существа замечают вас на 12% ближе."
-        },
-        {
-            "en": "Hunter's Breath",
-            "ru": "Дыхание охотника"
-        },
-        {
-            "en": "Hunter's Cunning",
-            "ru": "Охотничья хитрость"
-        },
-        {
-            "en": "+8% damage with knives and bows.",
-            "ru": "+8% урона ножами и луками."
-        },
-        {
-            "en": "Careful",
-            "ru": "Осторожный"
-        },
-        {
-            "en": "Invisible",
-            "ru": "Невидимка"
-        },
-        {
-            "en": "Creatures notice you 15% closer.",
-            "ru": "Существа замечают вас на 15% ближе."
-        },
-        {
-            "en": "Deep Breath",
-            "ru": "Глубокий вдох"
-        },
-        {
-            "en": "Deadly Thrust",
-            "ru": "Смертельный укол"
-        },
-        {
-            "en": "+40% damage to targets that haven't noticed you. (Not in the game yet.)",
-            "ru": "+40% урона по целям, не заметившим вас. (Пока нет в игре.)"
-        },
-        {
-            "en": "Slip Away",
-            "ru": "Ускользнуть"
-        },
-        {
-            "en": "Master of Stealth",
-            "ru": "Мастер скрытности"
-        },
-        {
-            "en": "Creatures notice you 20% closer, +20% crouched speed.",
-            "ru": "Существа замечают вас на 20% ближе, +20% скорости в приседе."
-        },
-        {
-            "en": "Shadow of the Forest",
-            "ru": "Тень леса"
-        },
-        {
-            "en": "Creatures notice you 15% closer, +10% damage with knives and bows.",
-            "ru": "Существа замечают вас на 15% ближе, +10% урона ножами и луками."
-        },
-        {
-            "en": "Easy Stroke",
-            "ru": "Лёгкий гребок"
-        },
-        {
-            "en": "-15% swim stamina.",
-            "ru": "-15% стамины на плавание."
-        },
-        {
-            "en": "Faster in Water",
-            "ru": "Быстрее в воде"
-        },
-        {
-            "en": "+12% swim speed.",
-            "ru": "+12% скорости плавания."
-        },
-        {
-            "en": "Long Breath",
-            "ru": "Долгий вдох"
-        },
-        {
-            "en": "+15% time without air. (Not in the game yet.)",
-            "ru": "+15% времени без воздуха. (Пока нет в игре.)"
-        },
-        {
-            "en": "Hardened",
-            "ru": "Закалка"
-        },
-        {
-            "en": "Cold water chills you 15% slower. (Not in the game yet.)",
-            "ru": "Холодная вода студит на 15% медленнее. (Пока нет в игре.)"
-        },
-        {
-            "en": "Fast Swimmer",
-            "ru": "Быстрый пловец"
-        },
-        {
-            "en": "Light Load",
-            "ru": "Лёгкая ноша"
-        },
-        {
-            "en": "+30% time without air. (Not in the game yet.)",
-            "ru": "+30% времени без воздуха. (Пока нет в игре.)"
-        },
-        {
-            "en": "Fish",
-            "ru": "Рыба"
-        },
-        {
-            "en": "Swimmer Warrior",
-            "ru": "Пловец-воин"
-        },
-        {
-            "en": "Shore Runner",
-            "ru": "Береговой бег"
-        },
-        {
-            "en": "Master of Swimming",
-            "ru": "Мастер плавания"
-        },
-        {
-            "en": "+20% swim speed, -20% swim stamina.",
-            "ru": "+20% скорости плавания, -20% стамины на плавание."
-        },
-        {
-            "en": "Master of the Water",
-            "ru": "Хозяин воды"
-        },
-        {
-            "en": "+50% time without air, +15 max health. (Not in the game yet.)",
-            "ru": "+50% времени без воздуха, +15 к максимуму здоровья. (Пока нет в игре.)"
-        },
-        {
-            "en": "Springy Legs",
-            "ru": "Пружина"
-        },
-        {
-            "en": "armour",
-            "ru": "брони"
-        },
-        {
-            "en": "fists",
-            "ru": "кулаки"
+            "en": "swim stamina",
+            "ru": "стамины на плавание"
         },
         {
             "en": "swords",
             "ru": "мечи"
         },
         {
-            "en": "Knives",
-            "ru": "Ножи"
+            "en": "tools",
+            "ru": "инструменты"
         },
         {
-            "en": "Spears",
-            "ru": "Копья"
+            "en": "two-handed",
+            "ru": "двуручное"
         },
         {
-            "en": "Axes",
-            "ru": "Топоры"
+            "en": "warhammers",
+            "ru": "боевые молоты"
         },
         {
-            "en": "Bows",
-            "ru": "Луки"
+            "en": "{0:0.#} / {1:0} kg",
+            "ru": "{0:0.#} / {1:0} кг"
         },
         {
-            "en": "New perk choice",
-            "ru": "Новый выбор баффа"
+            "en": "{0:0.#} kg",
+            "ru": "{0:0.#} кг"
+        },
+        {
+            "en": "{0} - done. Return to the one who asked.",
+            "ru": "{0} - готово. Вернись к тому, кто просил."
+        },
+        {
+            "en": "{0} - end the talk",
+            "ru": "{0} - закончить разговор"
+        },
+        {
+            "en": "{0} - next    {1} - end the talk",
+            "ru": "{0} - дальше    {1} - закончить разговор"
         },
         {
             "en": "{0} - open Skills ({1})",
             "ru": "{0} - откройте навыки ({1})"
         },
         {
-            "en": "Perk {0}",
-            "ru": "Бафф {0}"
+            "en": "{0} has arrived in the village.",
+            "ru": "{0} пришла в деревню."
         },
         {
-            "en": "More perks lie ahead - keep using the skill.",
-            "ru": "Впереди ещё баффы - развивайте навык."
+            "en": "{0} has come to the village.",
+            "ru": "{0} пришёл в деревню."
         },
         {
-            "en": "Keep using the skill - it will open perks to choose from.",
-            "ru": "Развивайте навык - он откроет баффы на выбор."
+            "en": "{0} has lost their home.",
+            "ru": "{0}: дом потерян, ночует у костра."
         },
         {
-            "en": "gate",
-            "ru": "ворота"
+            "en": "{0} has moved into a new house.",
+            "ru": "{0} теперь живёт в новом доме."
         },
         {
-            "en": "Found the village",
-            "ru": "Основать деревню"
+            "en": "{0} is on the way to your village.",
+            "ru": "{0} в пути к твоей деревне."
         },
         {
-            "en": "Chief's Seat",
-            "ru": "Кресло вождя"
+            "en": "{0} kg",
+            "ru": "{0} кг"
         },
         {
-            "en": "The chief's seat must be built first.",
-            "ru": "Сначала поставьте кресло вождя."
+            "en": "{0} m",
+            "ru": "{0} м"
         },
         {
-            "en": "The village is already founded.",
-            "ru": "Деревня уже основана."
+            "en": "{0} pieces. Materials from the community chests ({1}):",
+            "ru": "Частей: {0}. Материалы из общинных сундуков ({1}):"
         },
         {
-            "en": "Put the chief's seat inside your village's fence.",
-            "ru": "Поставьте кресло вождя внутри забора своей деревни."
+            "en": "{0}'s house",
+            "ru": "Дом: {0}"
         },
         {
-            "en": "The chief's seat needs a house: there is no roof over it.",
-            "ru": "Креслу вождя нужен дом: над ним нет крыши."
+            "en": "I have no trade to follow.",
+            "ru": "Мне нечем заняться по ремеслу."
         },
         {
-            "en": "The chief's seat needs a house: there are not enough walls around it.",
-            "ru": "Креслу вождя нужен дом: вокруг мало стен."
+            "en": "There is no village to work for.",
+            "ru": "Нет деревни, на которую работать."
         },
         {
-            "en": "The chief's house needs a door.",
-            "ru": "В доме вождя нужна дверь."
+            "en": "Where do I put the wood? We need a community chest.",
+            "ru": "Куда мне складывать дрова? Нужен общинный сундук."
         },
         {
-            "en": "The village wakes again.",
-            "ru": "Деревня снова ожила."
+            "en": "No grown trees near the village.",
+            "ru": "Возле деревни нет взрослых деревьев."
         },
         {
-            "en": "The village is founded!",
-            "ru": "Деревня основана!"
+            "en": "Timber!",
+            "ru": "Берегись, падает!"
         },
         {
-            "en": "The village has grown.",
-            "ru": "Деревня выросла."
+            "en": "The chests are full!",
+            "ru": "Сундуки полны!"
         },
         {
-            "en": "The chief's seat is gone. The village sleeps until a new one stands in your house inside the fence.",
-            "ru": "Кресла вождя больше нет. Деревня дремлет, пока в вашем доме внутри забора не встанет новое."
+            "en": "The ground is frozen - the saplings wait for spring.",
+            "ru": "Земля промёрзла - ростки подождут весны."
         },
         {
-            "en": "Spruce",
-            "ru": "Ель"
+            "en": "No saplings left in the chests.",
+            "ru": "В сундуках не осталось ростков."
         },
         {
-            "en": "Oak",
-            "ru": "Дуб"
+            "en": "No room to plant a sapling there.",
+            "ru": "Там негде посадить росток."
         },
         {
-            "en": "Birch Sapling",
-            "ru": "Росток берёзы"
+            "en": "I can't get to the chest.",
+            "ru": "Не могу добраться до сундука."
         },
         {
-            "en": "Spruce Sapling",
-            "ru": "Росток ели"
+            "en": "I couldn't get there to plant.",
+            "ru": "Не смог дойти, чтобы посадить."
         },
         {
-            "en": "Oak Sapling",
-            "ru": "Росток дуба"
+            "en": "A new tree will grow here.",
+            "ru": "Здесь вырастет новое дерево."
         },
         {
-            "en": "A young birch dug up with its roots. Plant it in the ground: in a few days a birch grows there. Winter halts it.",
-            "ru": "Молодая берёзка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет берёза. Зимой рост замирает."
+            "en": "No grown trees in the forest near the village.",
+            "ru": "В лесу возле деревни нет взрослых деревьев."
         },
         {
-            "en": "A young spruce dug up with its roots. Plant it in the ground: in a few days a spruce grows there. Winter halts it.",
-            "ru": "Молодая ёлочка, выкопанная с корнями. Посадите её в землю: через несколько дней там вырастет ель. Зимой рост замирает."
+            "en": "I have no arrows to hunt with.",
+            "ru": "Мне нечем охотиться - нет стрел."
         },
         {
-            "en": "A young oak dug up with its roots. Plant it in the ground: in a few days an oak grows there. Winter halts it.",
-            "ru": "Молодой дубок, выкопанный с корнями. Посадите его в землю: через несколько дней там вырастет дуб. Зимой рост замирает."
+            "en": "Where do I put the meat? We need a community chest.",
+            "ru": "Куда мне класть мясо? Нужен общинный сундук."
         },
         {
-            "en": "[LMB] Plant: {0}",
-            "ru": "[ЛКМ] Посадить: {0}"
+            "en": "No game near the village.",
+            "ru": "Возле деревни нет дичи."
         },
         {
-            "en": "Dig up the sapling",
-            "ru": "Выкопать росток"
+            "en": "Got it!",
+            "ru": "Попал!"
         },
         {
-            "en": "This can't be planted.",
-            "ru": "Это нельзя посадить."
+            "en": "Plantain",
+            "ru": "Подорожник"
         },
         {
-            "en": "The ground is frozen. Plant it in spring.",
-            "ru": "Земля промёрзла. Сажайте весной."
+            "en": "A broad-leaved wayside herb (подорожник). Laid on a wound it stops the blood.",
+            "ru": "Широколистная придорожная трава. Приложишь к ране - остановит кровь."
         },
         {
-            "en": "Plant it in the ground.",
-            "ru": "Сажайте в землю."
+            "en": "St John's Wort",
+            "ru": "Зверобой"
         },
         {
-            "en": "Not in the water.",
-            "ru": "В воду сажать нельзя."
+            "en": "A tall herb with small yellow flowers (зверобой). Brewed, it heals from within.",
+            "ru": "Высокая трава с мелкими жёлтыми цветками. В отваре лечит изнутри."
         },
         {
-            "en": "Too steep here.",
-            "ru": "Здесь слишком круто."
+            "en": "Chamomile",
+            "ru": "Ромашка"
         },
         {
-            "en": "Too close to another tree.",
-            "ru": "Слишком близко к другому дереву."
+            "en": "A meadow daisy with a sweet smell (ромашка). Makes a calming tea.",
+            "ru": "Луговой цветок со сладким запахом. Из неё выходит успокаивающий чай."
         },
         {
-            "en": "Something is in the way.",
-            "ru": "Здесь что-то мешает."
+            "en": "Yarrow",
+            "ru": "Тысячелистник"
         },
         {
-            "en": "Villager",
-            "ru": "Житель"
+            "en": "A feathery herb with flat white flower heads (тысячелистник). Bitter, but it lifts the strength.",
+            "ru": "Перистая трава с плоскими белыми соцветиями. Горька, но придаёт сил."
         },
         {
-            "en": "Talk: {0}",
-            "ru": "Говорить: {0}"
+            "en": "Plantain Bandage",
+            "ru": "Подорожниковая повязка"
         },
         {
-            "en": "Mm... let me sleep.",
-            "ru": "М-м... дай поспать."
+            "en": "Linen wrapped round crushed plantain leaves. Use it from the inventory: heals 35 at once.",
+            "ru": "Льняная повязка с толчёными листьями подорожника. Используй из инвентаря: сразу лечит на 35."
         },
         {
-            "en": "A beast! Run!",
-            "ru": "Зверь! Бежим!"
+            "en": "St John's Wort Decoction",
+            "ru": "Отвар зверобоя"
         },
         {
-            "en": "Time to work.",
-            "ru": "Пора за работу."
+            "en": "A bitter amber brew. Health comes back steadily for a minute.",
+            "ru": "Горький янтарный отвар. Здоровье понемногу возвращается целую минуту."
         },
         {
-            "en": "Time to sleep.",
-            "ru": "Пора спать."
+            "en": "Herbal Tea",
+            "ru": "Травяной чай"
         },
         {
-            "en": "Home, then.",
-            "ru": "Ну, домой."
+            "en": "Herbal Tea x2",
+            "ru": "Травяной чай x2"
         },
         {
-            "en": "Ow! What was that for?",
-            "ru": "Ай! За что?"
+            "en": "Chamomile and yarrow, steeped. Breath and strength last longer.",
+            "ru": "Настой ромашки и тысячелистника. Дыхания и сил хватает дольше."
         },
         {
-            "en": "Thank you... I live.",
-            "ru": "Спасибо... живой."
+            "en": "Right-click to use - heals {0}",
+            "ru": "ПКМ - использовать, лечит {0}"
         },
         {
-            "en": "A roof of my own would be good... and a bed.",
-            "ru": "Своя бы крыша... да кровать."
+            "en": "Hold on, I'm coming!",
+            "ru": "Держись, я иду!"
         },
         {
-            "en": "Good day to you.",
-            "ru": "Доброго дня."
+            "en": "There, there - you'll live.",
+            "ru": "Ну-ну, будешь жить."
         },
         {
-            "en": "It's good in our village.",
-            "ru": "Хорошо у нас в деревне."
+            "en": "Mind that wound now.",
+            "ru": "Береги эту рану."
         },
         {
-            "en": "Much work, few hands.",
-            "ru": "Работы много, а рук мало."
+            "en": "Where do I keep the herbs? We need a community chest.",
+            "ru": "Куда мне складывать травы? Нужен общинный сундук."
         },
         {
-            "en": "Mind the wolves past the fence.",
-            "ru": "За забором берегись волков."
+            "en": "Let me see that wound.",
+            "ru": "Дай-ка посмотрю рану."
+        },
+        {
+            "en": "The herbs sleep under the snow.",
+            "ru": "Травы спят под снегом."
+        },
+        {
+            "en": "No herbs left near the village.",
+            "ru": "Возле деревни не осталось трав."
+        },
+        {
+            "en": "Fresh remedies in the chest.",
+            "ru": "В сундуке свежие снадобья."
+        },
+        {
+            "en": "I can't get to them.",
+            "ru": "Не могу до них добраться."
+        },
+        {
+            "en": "Herbalist's Table",
+            "ru": "Стол травницы"
+        },
+        {
+            "en": "I need a herbalist's table to brew remedies - build me one.",
+            "ru": "Мне нужен стол травницы, чтобы варить снадобья - построй мне его."
+        },
+        {
+            "en": "I can't get to my table.",
+            "ru": "Не могу добраться до своего стола."
+        },
+        {
+            "en": "The carpenter has set up {0} in {1}'s house.",
+            "ru": "Плотник поставил «{0}» в доме: {1}."
+        },
+        {
+            "en": "Carpenter's Workbench",
+            "ru": "Верстак плотника"
+        },
+        {
+            "en": "Without a community chest I have nothing to work from.",
+            "ru": "Без общинного сундука мне не из чего работать."
+        },
+        {
+            "en": "I need my workbench - build me one.",
+            "ru": "Мне нужен верстак - построй мне его."
+        },
+        {
+            "en": "Not enough to spare for {0} - I keep a house's worth.",
+            "ru": "На «{0}» лишнего нет - запас на дом не трогаю."
+        },
+        {
+            "en": "All stocked up.",
+            "ru": "Всё в запасе."
+        },
+        {
+            "en": "I can't get to my workbench.",
+            "ru": "Не могу добраться до верстака."
+        },
+        {
+            "en": "Not enough in the chests for {0}.",
+            "ru": "В сундуках не хватает на: {0}."
+        },
+        {
+            "en": "Dried Meat",
+            "ru": "Вяленое мясо"
+        },
+        {
+            "en": "Dried Meat x2",
+            "ru": "Вяленое мясо x2"
+        },
+        {
+            "en": "Strips of meat dried over smoke. Lighter fare than a roast, but it lasts much longer.",
+            "ru": "Полоски мяса, вяленные на дыму. Не так сытно, как жаркое, зато надолго."
+        },
+        {
+            "en": "Drying Rack",
+            "ru": "Вешала для мяса"
+        },
+        {
+            "en": "I need a drying rack for the meat - build me one.",
+            "ru": "Мне нужны вешала для мяса - построй мне их."
+        },
+        {
+            "en": "I can't get to my rack.",
+            "ru": "Не могу добраться до вешал."
+        },
+        {
+            "en": "Food's ready, in the chest.",
+            "ru": "Еда готова, в сундуке."
+        },
+        {
+            "en": "There is no village yet. Build the chief's seat under a roof to found one.",
+            "ru": "Деревни ещё нет. Построй кресло вождя под крышей, чтобы основать её."
+        },
+        {
+            "en": "Level {0} - radius {1} m - residents {2}/{3}",
+            "ru": "Уровень {0} - радиус {1} м - жителей {2}/{3}"
+        },
+        {
+            "en": "The chief's seat is gone - the village sleeps.",
+            "ru": "Кресла вождя нет - деревня спит."
+        },
+        {
+            "en": "Residents",
+            "ru": "Жители"
+        },
+        {
+            "en": "Nobody lives here yet - meet people in the world and invite them.",
+            "ru": "Здесь пока никто не живёт - встречай людей в мире и приглашай."
+        },
+        {
+            "en": "Community chests ({0})",
+            "ru": "Общинные сундуки ({0})"
+        },
+        {
+            "en": "No community chest inside the fence.",
+            "ru": "Внутри забора нет общинного сундука."
+        },
+        {
+            "en": "The chests are empty.",
+            "ru": "Сундуки пусты."
+        },
+        {
+            "en": "Down - needs help!",
+            "ru": "Лежит - нужна помощь!"
+        },
+        {
+            "en": "Sleeping.",
+            "ru": "Спит."
+        },
+        {
+            "en": "Running from a beast.",
+            "ru": "Убегает от зверя."
+        },
+        {
+            "en": "Resting.",
+            "ru": "Отдыхает."
+        },
+        {
+            "en": "Building a house.",
+            "ru": "Строит дом."
+        },
+        {
+            "en": "Working.",
+            "ru": "Работает."
+        },
+        {
+            "en": "has a home",
+            "ru": "есть дом"
+        },
+        {
+            "en": "no home",
+            "ru": "без дома"
+        },
+        {
+            "en": "health {0}/{1}",
+            "ru": "здоровье {0}/{1}"
+        },
+        {
+            "en": "Going to treat {0}.",
+            "ru": "Идёт лечить: {0}."
+        },
+        {
+            "en": "Treating {0}.",
+            "ru": "Лечит: {0}."
+        },
+        {
+            "en": "Making {0}.",
+            "ru": "Делает: {0}."
+        },
+        {
+            "en": "Back from the forest.",
+            "ru": "Вернулся из леса."
+        },
+        {
+            "en": "Back from the hunt.",
+            "ru": "Вернулся с охоты."
+        },
+        {
+            "en": "Back from the meadows.",
+            "ru": "Вернулась с лугов."
+        },
+        {
+            "en": "Brewing remedies.",
+            "ru": "Варит снадобья."
+        },
+        {
+            "en": "Butchering the kill.",
+            "ru": "Разделывает добычу."
+        },
+        {
+            "en": "Carrying herbs home.",
+            "ru": "Несёт травы домой."
+        },
+        {
+            "en": "Carrying the game home.",
+            "ru": "Несёт добычу домой."
+        },
+        {
+            "en": "Carrying wood home.",
+            "ru": "Несёт дрова домой."
+        },
+        {
+            "en": "Cooking the meat.",
+            "ru": "Готовит мясо."
+        },
+        {
+            "en": "Felling a tree.",
+            "ru": "Рубит дерево."
+        },
+        {
+            "en": "Gathering herbs.",
+            "ru": "Собирает травы."
+        },
+        {
+            "en": "Going to the drying rack.",
+            "ru": "Идёт к вешалам."
+        },
+        {
+            "en": "Going to the forest.",
+            "ru": "Идёт в лес."
+        },
+        {
+            "en": "Going to the herb table.",
+            "ru": "Идёт к столу трав."
+        },
+        {
+            "en": "Going to the kill.",
+            "ru": "Идёт за добычей."
+        },
+        {
+            "en": "Going to the next tree.",
+            "ru": "Идёт к следующему дереву."
+        },
+        {
+            "en": "Picking herbs.",
+            "ru": "Срывает траву."
+        },
+        {
+            "en": "Planting a sapling.",
+            "ru": "Сажает росток."
+        },
+        {
+            "en": "Stalking game.",
+            "ru": "Выслеживает дичь."
+        },
+        {
+            "en": "Taking aim.",
+            "ru": "Целится."
+        },
+        {
+            "en": "Uprooting the stump.",
+            "ru": "Корчует пень."
+        },
+        {
+            "en": "Waiting for work.",
+            "ru": "Ждёт работы."
+        },
+        {
+            "en": "Found a village: build the Chief's Seat under a roof. A ring on the ground shows its border while you place it.",
+            "ru": "Основай деревню: построй кресло вождя под крышей. Пока ставишь его, круг на земле показывает границу."
+        },
+        {
+            "en": "People wait out in the world - help them and invite them to live in your village.",
+            "ru": "Люди ждут в мире - помоги им и позови жить в свою деревню."
+        },
+        {
+            "en": "Build a Community Chest inside the fence: residents bring their goods there and build from it.",
+            "ru": "Поставь общинный сундук внутри забора: жители носят туда добро и строят из него."
+        },
+        {
+            "en": "Residents need a house each: talk to the carpenter, or build one yourself by a house plot post.",
+            "ru": "Каждому жителю нужен дом: поговори с плотником или построй сам у столба участка."
+        },
+        {
+            "en": "Press {0} to see your village: who lives there, what they do and what is in the chests.",
+            "ru": "Нажми {0}, чтобы посмотреть деревню: кто живёт, чем занят и что в сундуках."
         }
     ]
 }

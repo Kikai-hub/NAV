@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad40584356958c049984cad76544c6e8, type: 3}
+  m_Name: HerbalistCamp
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.Hybrid.PoiDefinition
+  _id: HerbalistCamp
+  _displayName: Herbalist's Camp
+  _prefab: {fileID: 1509341243564080785, guid: 68cfdb98cecb92f4aa9efbb0b44cfafa, type: 3}
+  _mapColor: {r: 0.45, g: 0.85, b: 0.4, a: 1}
+  _count: 3
+  _priority: -10
+  _allowedBiomes:
+  - {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+  - {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+  - {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+  _requiresLand: 1
+  _heightRange: {x: 0.5, y: 150}
+  _radialRange: {x: 0, y: 0.08}
+  _exclusionRadius: 250
+  _sameKindRadius: 600
+  _clearRadius: 10

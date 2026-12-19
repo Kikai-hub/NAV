@@ -15,6 +15,25 @@ MonoBehaviour:
   _id: Villager
   _displayName: Villager
   _prefab: {fileID: 108494193330781244, guid: 0f8e377695f005e42aaf83a05092d7fe, type: 3}
+  _bodies:
+  - Prefab: {fileID: 3813807145818292840, guid: dc51d185f183a5f43a8501d5bdb6e668, type: 3}
+    Female: 1
+    DisplayName: 
+  - Prefab: {fileID: 1368504600438896645, guid: c4a0c0f4d6f77674baf32738da8e0446, type: 3}
+    Female: 0
+    DisplayName: 
+  - Prefab: {fileID: 3664564701850256402, guid: 348c8514c76c027498317e21cb53b524, type: 3}
+    Female: 1
+    DisplayName: 
+  - Prefab: {fileID: 4647836078866601949, guid: 19df081701a635d4bafb760c7ca44006, type: 3}
+    Female: 0
+    DisplayName: 
+  - Prefab: {fileID: 3409296996295495029, guid: a36f084b4cfbeea41b900e1472aec567, type: 3}
+    Female: 1
+    DisplayName: 
+  - Prefab: {fileID: 8586120877924129840, guid: 1ed6669b77d20234ca16f40372403092, type: 3}
+    Female: 0
+    DisplayName: 
   _maxHealth: 80
   _walkSpeed: 1.6
   _runSpeed: 4.2
@@ -26,4 +45,5 @@ MonoBehaviour:
   _winterWorkEndHour: 16
   _sleepHour: 21.5
   _staysHomeInRain: 1
+  _dialogue: {fileID: 11400000, guid: 61d954ef1983a544eafa478663b7a356, type: 2}
   _fleeRadius: 14

@@ -1,0 +1,341 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14be988ccf76904ebd0eb16345d47a1, type: 3}
+  m_Name: Dialogue_Herbalist
+  m_EditorClassIdentifier: NAV.Story::NAV.Story.DialogueGraph
+  _startNode: start
+  _nodes:
+  - _id: start
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 11
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_joined
+    _actions: []
+  - _id: check_joined
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Herbalist
+      _number: 3
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_invited
+    _actions: []
+  - _id: check_invited
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: on_way
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Herbalist
+      _number: 2
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_rescued
+    _actions: []
+  - _id: check_rescued
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: check_thanked
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Herbalist
+      _number: 1
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: help
+    _actions: []
+  - _id: help
+    _type: 0
+    _speaker: 0
+    _text: Wolves! Don't talk - drive them off, I beg you!
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: check_thanked
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 0
+      _key: thanked_herbalist
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: thanks
+    _actions: []
+  - _id: thanks
+    _type: 0
+    _speaker: 0
+    _text: You came just in time... They would have torn me apart. I am {npc}, I
+      gather herbs in these woods.
+    _next: set_thanked
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: set_thanked
+    _type: 3
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions:
+    - _type: 0
+      _key: thanked_herbalist
+      _number: 1
+  - _id: ask
+    _type: 1
+    _speaker: 0
+    _text: My leg is bitten, I won't get far alone. What now, {player}?
+    _next: 
+    _choices:
+    - _text: I have a village. Come and live with us.
+      _next: accept
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      _actions:
+      - _type: 6
+        _key: Herbalist
+        _number: 1
+    - _text: I have a village. Come and live with us.
+      _next: full
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Will you come with me?
+      _next: no_village
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Rest. I'll be back.
+      _next: wait
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: accept
+    _type: 0
+    _speaker: 0
+    _text: A roof, people, a garden for my herbs... Yes! Go on, I'll limp after you
+      to your gates.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: full
+    _type: 0
+    _speaker: 0
+    _text: Your village has no room for one more yet. Build it up a little, then
+      come back for me.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: no_village
+    _type: 0
+    _speaker: 0
+    _text: Where to - the open field? Raise a seat for your chief and a fence round
+      it, then I'll come.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: wait
+    _type: 0
+    _speaker: 0
+    _text: I'll wait here. My leg won't carry me far anyway.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: on_way
+    _type: 0
+    _speaker: 0
+    _text: I'm gathering my things - I'll be at your gates soon.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home
+    _type: 1
+    _speaker: 0
+    _text: Good to see you, {player}. The village air does my leg good.
+    _next: 
+    _choices:
+    - _text: How are you settling in?
+      _next: home_settle
+      _conditions: []
+      _actions: []
+    - _text: Take care.
+      _next: 
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home_settle
+    _type: 0
+    _speaker: 0
+    _text: Slowly. Once I have a hut and a garden, I'll make salves for everyone.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []

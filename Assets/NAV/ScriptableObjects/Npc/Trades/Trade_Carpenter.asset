@@ -1,0 +1,48 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfcddb939018c9a4c8842b16c2812b29, type: 3}
+  m_Name: Trade_Carpenter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.Jobs.NpcTradeDefinition
+  _kind: 4
+  _toolPrefab: {fileID: 7786472614721260300, guid: b0c8892f13d0037489076552841f87e1, type: 3}
+  _toolInLeftHand: 0
+  _toolScale: 1
+  _workStyle: 0
+  _homeStation: {fileID: 11400000, guid: e804cea97529a9649ab8f438abf7ea18, type: 2}
+  _rangeOutsideVillage: 45
+  _keepAwayFromBuildings: 6
+  _secondsPerHit: 3
+  _restSeconds: 25
+  _targetsPerTripMin: 2
+  _targetsPerTripMax: 3
+  _stumpHits: 3
+  _ammo: {fileID: 0}
+  _shotDamage: 40
+  _shootRange: 18
+  _lootChanceMultiplier: 0.6
+  _gatherItems: []
+  _recipes: []
+  _craftsPerTrip: 2
+  _treatHealth: 40
+  _stock:
+  - Recipe: {fileID: 11400000, guid: 265a95982d5a558468ac5a6b84388db5, type: 2}
+    Keep: 30
+  - Recipe: {fileID: 11400000, guid: b78f590d503a0764aab0bbb8223b324f, type: 2}
+    Keep: 20
+  - Recipe: {fileID: 11400000, guid: 657c908c18bcef281e9154ad3d8ccb8c, type: 2}
+    Keep: 2
+  - Recipe: {fileID: 11400000, guid: dabec712b1d925652c4a438c880e1bd1, type: 2}
+    Keep: 1
+  _makeSeconds: 10
+  _yieldItem: {fileID: 0}
+  _yieldMin: 1
+  _yieldMax: 2

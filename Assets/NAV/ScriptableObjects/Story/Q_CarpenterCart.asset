@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3323c1f6c3d77b941b51862b421d854c, type: 3}
+  m_Name: Q_CarpenterCart
+  m_EditorClassIdentifier: NAV.Story::NAV.Story.QuestDefinition
+  _id: Q_CarpenterCart
+  _title: A wheel for the cart
+  _description: A carpenter's cart broke a wheel on the road. Bring twelve logs for
+    a new one.
+  _giverNpcId: Carpenter
+  _offerConditions: []
+  _objectives:
+  - _type: 2
+    _target: wood
+    _count: 12
+    _text: Bring wood
+  _turnInAtGiver: 1
+  _itemRewards: []
+  _rewardActions: []

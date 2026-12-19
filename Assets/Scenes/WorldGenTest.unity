@@ -187,6 +187,104 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7829577706673091268, guid: 05412db916351e14db8d677e47a2866b, type: 3}
   m_PrefabInstance: {fileID: 344207611}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &91613357
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 91613360}
+  - component: {fileID: 91613359}
+  - component: {fileID: 91613358}
+  - component: {fileID: 91613361}
+  - component: {fileID: 91613362}
+  m_Layer: 0
+  m_Name: Story UI
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &91613358
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2d2744febb8cc134d9e93a26a46d8462, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.QuestJournalUI
+  _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
+  _style: {fileID: 7433441132597879392, guid: a134f1020e832cb48bc4b98d55b3ebf2, type: 3}
+  _input: {fileID: 1082341846}
+--- !u!114 &91613359
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2979491d331a8ef4fb47480e04daf93d, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.DialogueUIController
+  _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
+  _style: {fileID: 7433441132597879392, guid: 045269fdf76655645910736890e4d3c8, type: 3}
+  _input: {fileID: 1082341846}
+  _camera: {fileID: 0}
+  _lettersPerSecond: 55
+  _maxDistance: 6
+--- !u!4 &91613360
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &91613361
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 900232f258cb1e74798298cf29283319, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.CarpenterPanel
+  _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
+  _style: {fileID: 7433441132597879392, guid: a134f1020e832cb48bc4b98d55b3ebf2, type: 3}
+  _input: {fileID: 1082341846}
+--- !u!114 &91613362
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d451514c337fa14a804cf3f82c208bf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.VillagePanel
+  _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
+  _style: {fileID: 7433441132597879392, guid: a134f1020e832cb48bc4b98d55b3ebf2, type: 3}
+  _input: {fileID: 1082341846}
 --- !u!1 &112644790
 GameObject:
   m_ObjectHideFlags: 0
@@ -359,6 +457,51 @@ MonoBehaviour:
   _debugDayOfYear: 0
   _debugDayOfSeason: 0
   _debugBlend: 
+--- !u!1 &144116933
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 144116935}
+  - component: {fileID: 144116934}
+  m_Layer: 0
+  m_Name: Encounters
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &144116934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 144116933}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a1ea1307fe23fd040a843809f3cf828c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Encounters.EncounterRegistry
+  _clock: {fileID: 0}
+--- !u!4 &144116935
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 144116933}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &151127395
 GameObject:
   m_ObjectHideFlags: 0
@@ -994,6 +1137,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Animation.FootGrounding
   _motor: {fileID: 1082341845}
+  _owner: {fileID: 0}
   _groundLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -1594,6 +1738,7 @@ GameObject:
   m_Component:
   - component: {fileID: 459673958}
   - component: {fileID: 459673957}
+  - component: {fileID: 459673959}
   m_Layer: 0
   m_Name: TreeGrowth
   m_TagString: Untagged
@@ -1635,6 +1780,24 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &459673959
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 459673956}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e00790e94a394d344ac4a28f057fdf75, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Plants.PlantRegrowth
+  _regrowingItems:
+  - {fileID: 11400000, guid: 56fa4bb24dd7f794eacef0379b0e235f, type: 2}
+  - {fileID: 11400000, guid: deb977fd900877d4ca8518165364863b, type: 2}
+  - {fileID: 11400000, guid: 0410124ecb5d1ec4ba63beb289ca8e26, type: 2}
+  - {fileID: 11400000, guid: bab6f1c0bb16ce14b9405052261d1d74, type: 2}
+  _regrowDays: 3
 --- !u!4 &461368008 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 7208261743932278219, guid: 05412db916351e14db8d677e47a2866b, type: 3}
@@ -1824,6 +1987,55 @@ MonoBehaviour:
   _input: {fileID: 1082341846}
   _visibleLines: 8
   _lineSeconds: 12
+--- !u!1 &525402429
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 525402431}
+  - component: {fileID: 525402430}
+  m_Layer: 0
+  m_Name: Story
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &525402430
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525402429}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 231f137f7b3aa574994f5c68017fd380, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Story.StoryState
+  _quests: {fileID: 11400000, guid: e495ead074ac2e448af31745aed7b9d6, type: 2}
+  _items: {fileID: 11400000, guid: ea880a290d3f48e4da7642c920ffe08f, type: 2}
+  _playerInventory: {fileID: 1082341852}
+  _building: {fileID: 0}
+  _clock: {fileID: 0}
+--- !u!4 &525402431
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 525402429}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &553845111
 GameObject:
   m_ObjectHideFlags: 0
@@ -2692,6 +2904,11 @@ GameObject:
   m_Component:
   - component: {fileID: 852429794}
   - component: {fileID: 852429793}
+  - component: {fileID: 852429796}
+  - component: {fileID: 852429795}
+  - component: {fileID: 852429797}
+  - component: {fileID: 852429798}
+  - component: {fileID: 852429799}
   m_Layer: 0
   m_Name: Settlement
   m_TagString: Untagged
@@ -2735,6 +2952,73 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &852429795
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852429792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c21c26b4ccd620a4ab40742fd001a77f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Settlements.Housing.ConstructionSystem
+  _pieces: {fileID: 11400000, guid: a416f69fc99d97d49bf10d126eb0de77, type: 2}
+  _blueprints:
+  - {fileID: 11400000, guid: a537c87753f175040916790ed3169319, type: 2}
+  _pieceSeconds: 8
+  _ghostMaterial: {fileID: 0}
+--- !u!114 &852429796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852429792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 13f0bf23a58133242b2ee373ba72697b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Settlements.Housing.HousingSystem
+--- !u!114 &852429797
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852429792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a11f7021142c0be44ab90e874f3c29aa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Settlements.Housing.BlueprintPlacer
+  _input: {fileID: 1082341846}
+  _construction: {fileID: 852429795}
+--- !u!114 &852429798
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852429792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 310011ceb9d722940b6329baa532f4c8, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Settlements.VillageRadiusRing
+--- !u!114 &852429799
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 852429792}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ec625bac96f167749a325b3c69cdf1af, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Audio.VillageAudio
 --- !u!1 &871380777
 GameObject:
   m_ObjectHideFlags: 0
@@ -3549,6 +3833,10 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 751d5d88a43364541bf7e85bb27d0677, type: 2}
   - {fileID: 11400000, guid: fc1179df42cbc3f4692ba50ce9b4c4ba, type: 2}
   - {fileID: 11400000, guid: a1f876f5b44930c4c93310000262c009, type: 2}
+  - {fileID: 11400000, guid: 204578b0780fc684bb5c8a0053cd60c3, type: 2}
+  - {fileID: 11400000, guid: c6f82d4936c81d443a94a933c33b17ab, type: 2}
+  - {fileID: 11400000, guid: 298c4b0676a87fb40807572953d9b4f7, type: 2}
+  - {fileID: 11400000, guid: f18618c65fa01894497eb3218738b61b, type: 2}
 --- !u!114 &1082341854
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3605,6 +3893,11 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 8e07a4aa7aaade749a435a49474d07cf, type: 2}
   - {fileID: 11400000, guid: b5ea417c0f9707742976a0d8cb3dcd23, type: 2}
   - {fileID: 11400000, guid: f55458ae1218384469f96d50a6c266e6, type: 2}
+  - {fileID: 11400000, guid: e8967e9d0ac599043b99af83fd358525, type: 2}
+  - {fileID: 11400000, guid: cbf5b17b9c1591b49876dc48ea2da22e, type: 2}
+  - {fileID: 11400000, guid: 76a863945cf54184dbdd12d48179831a, type: 2}
+  - {fileID: 11400000, guid: e804cea97529a9649ab8f438abf7ea18, type: 2}
+  - {fileID: 11400000, guid: 068a0af7c48f5ea4eb10589ddf318d03, type: 2}
   _crafting: {fileID: 1082341853}
   _placeCooldown: 0.6
   _maxPlacementDistance: 15
@@ -4351,6 +4644,10 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.NpcManager
   _definitions:
   - {fileID: 11400000, guid: c013bf58169e1b34790a11c706022686, type: 2}
+  - {fileID: 11400000, guid: 042adad59d706294d998d2568fc03171, type: 2}
+  - {fileID: 11400000, guid: 4bc8ae3913421ca46a00f6df59c5899d, type: 2}
+  - {fileID: 11400000, guid: a9aab358aaa8c854694b39c2535f7374, type: 2}
+  - {fileID: 11400000, guid: 99183328e06c0b64e89583564d21c624, type: 2}
   _player: {fileID: 0}
   _activeRadius: 100
   _hysteresis: 15
@@ -5580,6 +5877,9 @@ MonoBehaviour:
   _settlement: {fileID: 852429793}
   _treeGrowth: {fileID: 459673957}
   _npcs: {fileID: 1292758938}
+  _story: {fileID: 525402430}
+  _encounters: {fileID: 144116934}
+  _construction: {fileID: 852429795}
   _autosaveIntervalSeconds: 900
 --- !u!4 &1659569356
 Transform:
@@ -6288,3 +6588,6 @@ SceneRoots:
   - {fileID: 459673958}
   - {fileID: 1292758939}
   - {fileID: 1091647345}
+  - {fileID: 525402431}
+  - {fileID: 91613360}
+  - {fileID: 144116935}

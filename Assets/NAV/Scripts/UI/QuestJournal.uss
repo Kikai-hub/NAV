@@ -1,0 +1,95 @@
+@import url("NAVTheme.uss");
+
+/* The quest journal (QuestJournalUI): a parchment window in the middle of the screen. */
+
+.journal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    align-items: center;
+    justify-content: center;
+}
+
+.journal__window {
+    width: 560px;
+    height: 460px;
+}
+
+.journal__list {
+    flex-grow: 1;
+}
+
+.journal__section {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(130, 70, 20);
+    margin: 8px 0 4px 0;
+}
+
+.journal__empty {
+    font-size: 13px;
+    -unity-font-style: italic;
+    color: rgba(60, 40, 22, 0.75);
+    white-space: normal;
+}
+
+.journal__quest {
+    margin-bottom: 10px;
+    padding: 6px 8px;
+    background-color: rgba(120, 80, 30, 0.08);
+    border-radius: 4px;
+}
+
+.journal__quest-title {
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(60, 40, 22);
+}
+
+.journal__quest-text {
+    font-size: 12px;
+    color: rgb(80, 58, 36);
+    white-space: normal;
+    margin: 2px 0 4px 0;
+}
+
+.journal__objective {
+    font-size: 13px;
+    color: rgb(60, 40, 22);
+}
+
+.journal__objective--done {
+    color: rgba(60, 40, 22, 0.55);
+}
+
+.journal__ready {
+    white-space: normal;
+    font-size: 13px;
+    -unity-font-style: bold;
+    color: rgb(40, 100, 40);
+    margin-top: 3px;
+}
+
+.journal__done {
+    font-size: 13px;
+    color: rgba(60, 40, 22, 0.7);
+}
+
+/* Buttons in parchment windows (the carpenter's panel, V7). */
+.journal__button {
+    background-color: rgba(120, 80, 30, 0.15);
+    border-width: 1px;
+    border-color: rgba(90, 55, 20, 0.6);
+    border-radius: 4px;
+    margin: 4px 0 2px 0;
+    padding: 3px 10px;
+    align-self: flex-start;
+    font-size: 13px;
+    color: rgb(70, 40, 15);
+}
+
+.journal__button:hover {
+    background-color: rgba(150, 92, 20, 0.3);
+}

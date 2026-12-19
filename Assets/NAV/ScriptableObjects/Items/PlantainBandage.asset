@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64578e61d1b974eb8b29e6a87e5400, type: 3}
+  m_Name: PlantainBandage
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
+  _id: PlantainBandage
+  _displayName: Plantain Bandage
+  _description: 'Linen wrapped round crushed plantain leaves. Use it from the inventory:
+    heals 35 at once.'
+  _icon: {fileID: 21300000, guid: ccb160f6309690642ad8882cb7298bc4, type: 3}
+  _category: 6
+  _maxStackSize: 10
+  _weight: 0.1
+  _density: 2
+  _worldPrefab: {fileID: 5796136169998407610, guid: 8bc4c64f9e0979c44ab990ac709a51ed, type: 3}
+  _food: {fileID: 0}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 0}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _healAmount: 35
+  _ammo: {fileID: 0}
+  _plantable: 0

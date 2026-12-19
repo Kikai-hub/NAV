@@ -1,0 +1,38 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c7ba829323d4ed247916cc1f07d90fd3, type: 3}
+  m_Name: Hunter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.NpcDefinition
+  _id: Hunter
+  _displayName: Hunter
+  _prefab: {fileID: 108494193330781244, guid: 0f8e377695f005e42aaf83a05092d7fe, type: 3}
+  _bodies:
+  - Prefab: {fileID: 4647836078866601949, guid: 19df081701a635d4bafb760c7ca44006, type: 3}
+    Female: 0
+    DisplayName: Hunter
+  - Prefab: {fileID: 3409296996295495029, guid: a36f084b4cfbeea41b900e1472aec567, type: 3}
+    Female: 1
+    DisplayName: Huntress
+  _maxHealth: 80
+  _walkSpeed: 1.6
+  _runSpeed: 4.2
+  _bleedOutGameHours: 3
+  _wakeHour: 6
+  _workStartHour: 7
+  _workEndHour: 18
+  _winterWorkStartHour: 8.5
+  _winterWorkEndHour: 16
+  _sleepHour: 21.5
+  _staysHomeInRain: 1
+  _trade: {fileID: 11400000, guid: 4c45535b6ed0c624498860ebe5b2c524, type: 2}
+  _dialogue: {fileID: 11400000, guid: 28c7546fb53df7944aa00abf75cf3e2a, type: 2}
+  _fleeRadius: 14

@@ -463,6 +463,7 @@ Only after the underlying progression is stable.
 -   [ ] Boss arenas
 -   [~] Boss AI extensions (ICreatureAttack, BossActor, Creature.SpeedMultiplier/TurnSpeed - 2026-11-06, Leshy)
 -   [~] Boss phases (Leshy: rage at 50% HP)
+-   [x] **Leshy feet on the ground (2026-12-18):** soles tracked from the mesh, 3 mm into the ground; the slam leaps at the player.
 -   [ ] Boss rewards
 -   [ ] Progression unlocks
 -   [ ] **Boss seasonal window (design approved 2026-11-30, GDD §21):** each boss definition gets an active/dormant

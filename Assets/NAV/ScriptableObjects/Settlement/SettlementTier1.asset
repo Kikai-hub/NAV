@@ -15,8 +15,10 @@ MonoBehaviour:
   _levels:
   - Radius: 25
     MaxResidents: 4
+    WorkBonus: 0
   - Radius: 35
     MaxResidents: 6
+    WorkBonus: 0.25
   _wallRays: 8
   _wallRaysNeeded: 6
   _wallDistance: 6

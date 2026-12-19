@@ -1,0 +1,40 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfcddb939018c9a4c8842b16c2812b29, type: 3}
+  m_Name: Trade_Woodcutter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.Jobs.NpcTradeDefinition
+  _kind: 1
+  _toolPrefab: {fileID: 8088293729096923871, guid: 667bb48fec8fbad43b298044a7578f7f, type: 3}
+  _toolInLeftHand: 0
+  _toolScale: 1
+  _workStyle: 1
+  _homeStation: {fileID: 0}
+  _rangeOutsideVillage: 45
+  _keepAwayFromBuildings: 6
+  _secondsPerHit: 3
+  _restSeconds: 25
+  _targetsPerTripMin: 2
+  _targetsPerTripMax: 3
+  _stumpHits: 3
+  _ammo: {fileID: 0}
+  _shotDamage: 40
+  _shootRange: 18
+  _lootChanceMultiplier: 0.6
+  _gatherItems: []
+  _recipes: []
+  _craftsPerTrip: 2
+  _treatHealth: 40
+  _stock: []
+  _makeSeconds: 10
+  _yieldItem: {fileID: 11400000, guid: ce1dc4f3b8a3bb7d6b450ff4280ae2b4, type: 2}
+  _yieldMin: 1
+  _yieldMax: 2

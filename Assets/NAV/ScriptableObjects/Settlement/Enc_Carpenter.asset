@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf6c4a62657db54b9d7961072effd80, type: 3}
+  m_Name: Enc_Carpenter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Encounters.NpcEncounterDefinition
+  _id: Enc_Carpenter
+  _npc: {fileID: 11400000, guid: 99183328e06c0b64e89583564d21c624, type: 2}
+  _trouble: 2
+  _provokeThreats: 0
+  _logPrefab: {fileID: 0}
+  _questId: Q_CarpenterCart
+  _helpLine: My wheel... what do I do now?
+  _thanksLine: It runs again!
+  _threatPrefab: {fileID: 0}
+  _threatCount: 0
+  _threatRadius: 6
+  _startHealth: 0.9
+  _healthFloor: 0.3
+  _wakeDistance: 90
+  _sleepDistance: 140

@@ -1,0 +1,373 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14be988ccf76904ebd0eb16345d47a1, type: 3}
+  m_Name: Dialogue_Woodcutter
+  m_EditorClassIdentifier: NAV.Story::NAV.Story.DialogueGraph
+  _startNode: start
+  _nodes:
+  - _id: start
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 11
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_joined
+    _actions: []
+  - _id: check_joined
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: home
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Woodcutter
+      _number: 3
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_invited
+    _actions: []
+  - _id: check_invited
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: on_way
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Woodcutter
+      _number: 2
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_rescued
+    _actions: []
+  - _id: check_rescued
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: check_thanked
+    _choices: []
+    _condition:
+      _type: 10
+      _key: Woodcutter
+      _number: 1
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: stuck
+    _actions: []
+  - _id: stuck
+    _type: 0
+    _speaker: 0
+    _text: The trunk is right on my legs! Take an axe and chop it off me, quickly!
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: check_thanked
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 0
+      _key: thanked_woodcutter
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: thanks_who
+    _actions: []
+  - _id: thanks_who
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: thanks_f
+    _choices: []
+    _condition:
+      _type: 9
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: thanks_m
+    _actions: []
+  - _id: thanks_m
+    _type: 0
+    _speaker: 0
+    _text: Thank you, {player}! I thought I'd die under that trunk. I'm {npc} - felling
+      trees is my trade.
+    _next: set_thanked
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: thanks_f
+    _type: 0
+    _speaker: 0
+    _text: Thank you, {player}! I was sure I'd never get out from under it. I'm {npc}
+      - felling trees is my trade.
+    _next: set_thanked
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: set_thanked
+    _type: 3
+    _speaker: 0
+    _text: 
+    _next: ask
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions:
+    - _type: 0
+      _key: thanked_woodcutter
+      _number: 1
+  - _id: ask
+    _type: 1
+    _speaker: 0
+    _text: My leg hurts, but it will mend. Where are you headed, {player}?
+    _next: 
+    _choices:
+    - _text: I have a village. Come and live with us.
+      _next: accept
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      _actions:
+      - _type: 6
+        _key: Woodcutter
+        _number: 1
+    - _text: I have a village. Come and live with us.
+      _next: full
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 0
+      - _type: 8
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Will you come with me?
+      _next: no_village
+      _conditions:
+      - _type: 4
+        _key: 
+        _number: 0
+        _questState: 0
+        _fromHour: 0
+        _toHour: 24
+        _negate: 1
+      _actions: []
+    - _text: Rest. I'll be back.
+      _next: wait
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: accept
+    _type: 0
+    _speaker: 0
+    _text: A village needs an axe. I'll come - and there will be firewood for every
+      hearth.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: full
+    _type: 0
+    _speaker: 0
+    _text: No room for one more yet? Build it up - I'll wait.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: no_village
+    _type: 0
+    _speaker: 0
+    _text: Where to - the open field? Set up a chief's seat and a fence, then call
+      me.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: wait
+    _type: 0
+    _speaker: 0
+    _text: I'll sit here a while. The leg needs rest.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: on_way
+    _type: 0
+    _speaker: 0
+    _text: I'm sharpening my axe - see you at the gates.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home
+    _type: 1
+    _speaker: 0
+    _text: Good day, {player}. The axe is sharp, the woodpile grows.
+    _next: 
+    _choices:
+    - _text: How is the work?
+      _next: home_answer
+      _conditions: []
+      _actions: []
+    - _text: Take care.
+      _next: 
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: home_answer
+    _type: 0
+    _speaker: 0
+    _text: Trees fall, logs pile up. Soon I'll plant saplings where they stood.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []

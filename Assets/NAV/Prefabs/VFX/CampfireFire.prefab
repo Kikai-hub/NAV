@@ -10330,8 +10330,8 @@ ParticleSystem:
     rotation3D: 1
     gravityModifier:
       serializedVersion: 2
-      minMaxState: 3
-      scalar: -0.5
+      minMaxState: 0
+      scalar: -0.12
       minScalar: -0.3
       maxCurve:
         serializedVersion: 2

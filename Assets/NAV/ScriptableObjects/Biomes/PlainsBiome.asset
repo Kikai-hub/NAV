@@ -105,6 +105,24 @@ MonoBehaviour:
     _scale: {x: 0.8, y: 1.3}
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
+  - _prefab: {fileID: 4964364548141286740, guid: ddbc7ef1677f0154e82ce6f34c847ac7, type: 3}
+    _density: 0.05
+    _minSpacing: 8
+    _scale: {x: 1, y: 1}
+    _heightAboveWater: {x: 0.5, y: 400}
+    _clearance: 0
+  - _prefab: {fileID: 7170463374562603251, guid: a45aa573966f96348b4d257f5fde3fb5, type: 3}
+    _density: 0.05
+    _minSpacing: 8
+    _scale: {x: 1, y: 1}
+    _heightAboveWater: {x: 0.5, y: 400}
+    _clearance: 0
+  - _prefab: {fileID: 1177294563685216654, guid: 6dedb23f10cc17a429169ba347e61547, type: 3}
+    _density: 0.035
+    _minSpacing: 8
+    _scale: {x: 1, y: 1}
+    _heightAboveWater: {x: 0.5, y: 400}
+    _clearance: 0
   _decorSpawns:
   - _prefab: {fileID: 747127095119613554, guid: 49f55265909fcf049bce72ef9a631632, type: 3}
     _density: 0.14

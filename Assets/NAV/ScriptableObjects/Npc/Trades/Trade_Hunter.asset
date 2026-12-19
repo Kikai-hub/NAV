@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: dfcddb939018c9a4c8842b16c2812b29, type: 3}
+  m_Name: Trade_Hunter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Npc.Jobs.NpcTradeDefinition
+  _kind: 2
+  _toolPrefab: {fileID: 5978443910306518022, guid: ec2565d98ec651f4aaa41799b9dab5d6, type: 3}
+  _toolInLeftHand: 1
+  _toolScale: 0.75
+  _workStyle: 3
+  _homeStation: {fileID: 11400000, guid: 068a0af7c48f5ea4eb10589ddf318d03, type: 2}
+  _rangeOutsideVillage: 60
+  _keepAwayFromBuildings: 0
+  _secondsPerHit: 1.6
+  _restSeconds: 25
+  _targetsPerTripMin: 1
+  _targetsPerTripMax: 2
+  _stumpHits: 3
+  _ammo: {fileID: 11400000, guid: e0c3e41cfe1603f4c851e2ab21f8d03c, type: 2}
+  _shotDamage: 40
+  _shootRange: 18
+  _lootChanceMultiplier: 0.6
+  _gatherItems: []
+  _recipes:
+  - {fileID: 11400000, guid: f18618c65fa01894497eb3218738b61b, type: 2}
+  - {fileID: 11400000, guid: e0fca84ade09f1d4f98a4c5618964c26, type: 2}
+  _craftsPerTrip: 4
+  _treatHealth: 40
+  _stock: []
+  _makeSeconds: 10
+  _yieldItem: {fileID: 0}
+  _yieldMin: 1
+  _yieldMax: 2

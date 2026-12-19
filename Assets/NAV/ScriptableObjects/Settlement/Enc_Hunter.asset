@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: baf6c4a62657db54b9d7961072effd80, type: 3}
+  m_Name: Enc_Hunter
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Encounters.NpcEncounterDefinition
+  _id: Enc_Hunter
+  _npc: {fileID: 11400000, guid: a9aab358aaa8c854694b39c2535f7374, type: 2}
+  _trouble: 0
+  _provokeThreats: 1
+  _logPrefab: {fileID: 0}
+  _questId: 
+  _helpLine: Help! The boar!
+  _thanksLine: That beast won't bother anyone again.
+  _threatPrefab: {fileID: 7615035062538442650, guid: 4d2663a47d8223545853d5be87f32c01, type: 3}
+  _threatCount: 1
+  _threatRadius: 7
+  _startHealth: 0.55
+  _healthFloor: 0.3
+  _wakeDistance: 90
+  _sleepDistance: 140

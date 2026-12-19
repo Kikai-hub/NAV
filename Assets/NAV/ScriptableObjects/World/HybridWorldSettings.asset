@@ -153,4 +153,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 9856aff45b5b41143a5e1d912682a959, type: 2}
   - {fileID: 11400000, guid: 7f92bc177c702d540b5aa47ddb5a5ca0, type: 2}
   - {fileID: 11400000, guid: 6572bc07a8ced174e8ac49c29ee0cd6e, type: 2}
+  - {fileID: 11400000, guid: 3ba8a2613a1dc8e41a0786d0652b9c4a, type: 2}
+  - {fileID: 11400000, guid: da47e82521e721543ae17dc5a189788a, type: 2}
+  - {fileID: 11400000, guid: 9efb02704514c4d4bbcc68a2b6bdb7f7, type: 2}
+  - {fileID: 11400000, guid: e01b48353262d9b449da1e2639f91b3f, type: 2}
   _poiAttemptsPerPoint: 80

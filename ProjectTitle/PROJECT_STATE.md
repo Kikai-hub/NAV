@@ -350,6 +350,8 @@ altar + ritual items; - bosses tied to progression.
 
 ## Current Next Step
 
+**Update 2026-12-18 (village V5):** dialogues + quests foundation done (NAV.Story assembly, StoryState, dialogue window, journal L, ! / ? marks, test quest Q_BringWood; Change Log 2026-12-18). Next: V6 meetings in the world + invitation.
+
 **Update 2026-12-11 (village):** VILLAGE_PLAN_v0.2 started - foundation done (chief's seat, fence + gates, save, console; Change Log
 2026-12-11 "Village: foundation"). Open: village in the demo or not (plan 10.1). Quest-journal key = L (developer 2026-12-11; J is Skills). Next by the plan:
 V2 saplings + tree growth DONE 2026-12-12; V4 residents IN PROGRESS (see Change Log 2026-12-12 "Village residents V4" - OPEN list), then V5 dialogues.
@@ -8220,3 +8222,496 @@ Developer: a glow on a skill level-up like Valheim's, but as light coming down f
     placeholder music): S101 земля из сканов, S102 трава цвета земли, S103 три засвета в тумане, S104 зима (снег с фактурой,
     трава под снегом), S105 житель идёт домой (притолока), S106 свет с неба (новый уровень). Reference frames (before/after)
     copied to `D:\Новые_SHORTS_NAV\_refs_2026-12-15`. Not rendered yet.
+
+### v0.1 --- 2026-12-18 (Village V5 - dialogues and quests, foundation)
+
+Developer: "Берём V5". **Uncommitted.** Edit Mode tests 21/21 pass; checked in editor Play Mode up to taking the quest (see below).
+-   **NAV.Story** - its own assembly (`Scripts/Story/NAV.Story.asmdef`, plain C#, no game classes) so it can be tested:
+    `WorldFlags` (int flags, 0 = unset), `StoryCondition` (FlagSet, FlagAtLeast, HasItem, QuestState, VillageLevelAtLeast,
+    HasProfession, HourBetween - wraps midnight, Season; Negate), `StoryAction` (SetFlag, AddToFlag, GiveItem, TakeItem,
+    StartQuest, TurnInQuest, InviteNpc, OpenProfessionPanel), `DialogueGraph` SO (nodes Line/Choice/Condition/Action/End by
+    string id, answers with conditions + actions), `DialogueRunner` (stops on Line/Choice, passes Condition/Action, 64-step loop
+    guard, missing node -> error + end), `QuestDefinition` SO (giver NPC id, offer conditions, objectives all at once, turn in at
+    giver or complete by itself, item rewards + reward actions), `QuestDatabase`, `QuestObjectives` (IQuestObjective per type:
+    Talk/Kill/Build/Plant count events, Gather/Deliver = carried count, Deliver takes the items at the hand-in; Visit/Escort stubs
+    never complete), `QuestLog` (Active -> ReadyToTurnIn -> Completed, back to Active if items are lost; Save/Restore),
+    `StoryValidator`, `IStoryWorld` + `StoryContext`. Tests: `Assets/NAV/Tests/EditMode` (NAV.Story.Tests).
+-   **Game side:** `Gameplay/Story/StoryState` ("Story" object in WorldGenTest) - owns flags + quest log, is the IStoryWorld
+    (player inventory, ItemDatabase, Settlement level, WorldClock, SeasonSystem; overflowing rewards drop at the feet), turns
+    events into quest events (new static `Creature.AnyDied`, `PlayerBuilding.PieceBuilt`, `TreeGrowthSystem.Planted`, inventory
+    Changed, talks), HUD lines via BossHud ("Новое задание: ...", "... - готово. Вернись к тому, кто просил.", "Задание
+    выполнено: ..."). Saved: `SaveGameData.Flags` / `Quests` (old saves load with none; a new world clears them).
+-   **NPC:** `NpcDefinition._dialogue`; `NpcInteractable` opens the conversation through `ConversationHandler` (falls back to
+    the old short line without a dialogue); `NpcBrain.BeginConversation/EndConversation` (holds Talking, faces the player);
+    `Presentation/Npc/NpcQuestMarker` on NpcBase - world 3D "!" (offers) / green "?" (hand-in waits), like the speech line, no
+    screen markers.
+-   **UI:** `UI/DialogueUIController` + `DialoguePanel.uss` (parchment box bottom centre, name, typed text, 1-4 numbered answers,
+    key hint; player held still - new `PlayerInputHandler.SetMovementLocked`, hotbar keys off; camera turns to the resident -
+    new `ThirdPersonCameraController.SetFocus`; ends on Esc, hurt/fleeing resident, > 6 m). `UI/QuestJournalUI` +
+    `QuestJournal.uss` (key **L**, in progress with objective counts / finished). Each builds its own child UIDocument (two
+    UIDocuments on one GameObject broke the second). Pause ignores Esc while either is open.
+-   **Input:** InputSystem_Actions Player map + ToggleJournal (L, rebindable in Settings > Keys "Quest Journal"), DialogueNext
+    (Space/Enter/E/LMB), DialogueSkip (Esc), DialogueChoice (1-4).
+-   **Content (test):** NAV > Story > Set Up Story builds `ScriptableObjects/Story`: QuestDatabase, **Q_BringWood** "Дрова на
+    зиму" (deliver 5 wood to the Villager, reward 3 resin + flag helped_villager), **Dialogue_Villager** (greeting on the first
+    meeting -> offer with 3 answers -> reminder / hand-in / thanks). The plan's "5 planks to the carpenter" became 5 wood to the
+    Villager - there are no planks and no carpenter yet. All texts translated (Strings.json; Collect Strings now also gathers
+    `_text` fields, and re-sorted the file).
+-   **Tools:** NAV > Story > Validate Dialogues (graph structure, quest/item/NPC ids, missing Russian lines) - OK. Console:
+    `quests`, `quest start|turnin|fail <id>`, `quest reset`, `quest.start <id>`, `flag [key [value]]`, `dialogue.play [npc id]`.
+-   **Checked in Play Mode:** "!" over a spawned Villager, E-conversation opens (camera, typed RU text, {player}/{npc}),
+    answer -> quest taken, "Новое задание" line, "!" gone, resident back to his day; autosave holds the quest + flag. **Not seen in
+    play yet:** the "?" mark, the hand-in through the window, the journal window, load of a save with quests (the developer
+    stopped Play Mode midway - covered by Edit Mode tests only).
+-   Not done (later stages): portrait in the window (no art), professions/invite are stubs until V6/V8, Visit/Escort objectives,
+    "!" for the V6 meetings. Test saves from this session: 72984580, eef5118a.
+-   Next by VILLAGE_PLAN: V6 meetings in the world and the invitation (needs V3+V4+V5 - all in).
+-   **Fix 2026-12-18 (developer: "при смене персонажа нпс общается как с прошлым персонажем"):** the story is now each
+    character's own in a world - `SaveGameData.CharacterStories` (CharacterId + Flags + Quests), like CharacterPlaces; a character
+    new to the world starts with no flags/quests (the residents don't know them). `Flags`/`Quests` at the world level remain only
+    for a scene started without a character. Compiles; not yet checked in play with two characters (developer tests).
+
+### v0.1 --- 2026-12-18 (Village V6 - meetings in the world, first cut: the herbalist)
+
+Developer: "давай дальше" (after V5). **Uncommitted.** Edit Mode tests 22/22; checked in editor Play Mode (below).
+-   **WorldGenerationVersion 16 -> 17** (decision 13: raised with the demo): a new POI kind HerbalistCamp - lowest priority
+    (-10), so the other POIs keep their spots, but its clear radius (10 m) changes trees around it.
+-   **NAV.Story:** `EncounterStage` (Waiting / Rescued / Invited / Joined), conditions `EncounterStageAtLeast` (key = NPC id)
+    and `VillageHasRoom`; `IStoryWorld.EncounterStageOf / VillageHasRoom`; `InviteNpc` is real now.
+-   **World:** `World/Generation/PoiInstance` - a spawned POI knows its key "Kind:Index" (same for the same seed; set by
+    WorldGenerator.SpawnPointsOfInterest).
+-   **Gameplay/Encounters:** `NpcEncounterDefinition` (NPC, threat prefab x count, start health 60 %, health floor 30 %, wake 90 m
+    / sleep 140 m); `NpcEncounterSite` on the POI prefab - stateless, asks the registry: Waiting -> within 90 m (on the NavMesh)
+    the NPC appears hurt + the beasts around (children of the spot), she cries "Помогите!", can't die (HealthFloor); all beasts
+    dead -> Rescued; Invited -> she walks off; Joined -> the walked-off copy vanishes > 40 m from the player; a meeting still
+    waiting is put away beyond 140 m. `EncounterRegistry` ("Encounters" object in WorldGenTest, world-level, saved in
+    `SaveGameData.Encounters`): stages per key, one NPC of a kind per world (other camps of the same NPC stay empty once she is
+    saved somewhere), invite -> trip = distance / walk speed (game h, 0.2-4) -> arrives at the village gate as a resident
+    (NpcManager.Spawn), "Травница пришла в деревню."; the village limit counts residents + those on the way.
+-   **NPC:** `NpcManager.CreateVisitor` (an NPC body not counted/saved as a resident), `NpcBrain` wild mode (BeginWild,
+    LeaveTowards, Shout; no schedule, no fleeing, faces the player), `NpcActor.HealthFloor / SetHealth`.
+-   **Content:** NAV > Settlement > Set Up Encounters: Herbalist NPC (Травница, NpcBase body), Dialogue_Herbalist (cry for help
+    while wolves are there; thanks; invite: "у меня есть деревня" -> she comes / no room -> "отстрой" / no village -> "поставь
+    кресло старосты да тын"; on the way; at home), Enc_Herbalist (3 ForestWolf), Prefabs/World/Poi/Poi_HerbalistCamp
+    (placeholder camp from primitives: bedroll, basket, drying pole with herbs), PoiDefinition HerbalistCamp (3 per world,
+    plains/forest/birch grove, within 8 % of the radius) in HybridWorldSettings. All texts translated; Validate Dialogues OK.
+-   **Console:** `encounters` (stages + this world's camps with distances), `encounter.trigger [id]` (a camp 15 m in front),
+    `encounter goto|rescue|arrive|reset`.
+-   **Checked in Play Mode (new world):** 3 camps placed; console camp -> herbalist + 3 wolves, wolves bite her down to the floor
+    (24/80) and no lower; `encounter rescue` -> Rescued, floor off; talk without a village -> "Пойдёшь со мной?" / "Отдохни";
+    village founded 150 m away -> "У меня есть деревня" -> Invited (trip 1.6 game h), she walks off; `encounter arrive` ->
+    Herbalist #1 at the gate, HUD "Травница пришла в деревню."; her graph then starts at "home"; the save holds the meeting
+    (Joined), the resident and the flag. **Not seen:** a real camp found by walking, the "no room" branch in play, killing the
+    wolves by hand, the speech bubble lines (not caught on screen), load of a save mid-meeting.
+-   Not done (next V6 steps): woodcutter (pinned by a tree), carpenter (broken cart, Deliver), hunter (boar); map icons for found
+    meetings + the village; replacement meeting ~7 days after an NPC's death (VILLAGE_PLAN 13); "{0} пришла" is feminine -
+    needs per-NPC wording when the men come; the camp needs real art. Test save of this run: 60746618.
+
+### v0.1 --- 2026-12-18 (Resident bodies - the developer's models, man / woman per trade)
+
+Developer: "я сделал модели нпс ... замени и подставь анимации ... несколько вариантов полов нпс ... если он уже приютил
+лесоруба мужика, то женщину он не сможет найти (слот занят)". **Uncommitted. Checked in editor Play Mode** (six bodies standing
+and idling in the world, one talking through the dialogue window).
+-   Models: `Модели_демо_навь` zips (Tripo, Mixamo skeleton, 65 bones, ~6k tris, 4K base map, 1 m tall, T-pose) -> `Art/Models/
+    Npc/<Body>/Npc_<Body>.fbx` + `_BaseMap.png` + `_Body.mat` (URP Lit, matte); bodies HerbalistF, WoodcutterM/F, HunterM/F,
+    CarpenterM. **The Tripo files carry armature scale 0.01 - Unity's Humanoid then put the hips ~90 m up**; re-exported through
+    Blender with the scale applied and the height set (men 1.78 m, women 1.68 m): `ProjectTitle/BlenderScripts/npc_prepare.py`
+    (`blender -b --factory-startup --python npc_prepare.py -- <unzipped folder> Assets/NAV/Art/Models/Npc`).
+-   **NAV > Npc > Build Npc Bodies** (`Editor/NpcBodySetup.cs`): Humanoid from the model (resets the bone map each run - an old
+    map from another hierarchy made the avatar invalid), height check, base map at 2048, prefabs `Prefabs/Npc/Npc_<Body>` built by
+    the same `NpcSetup.BuildPrefab` as NpcBase (residents' controller = the Kevin Iglesias clips for now, ragdoll, speech line,
+    quest mark - the builder now adds NpcQuestMarker itself). Individual animations: the developer will find them later.
+-   `NpcDefinition._bodies` (NpcBody: prefab, female, display name): Herbalist (woman "Травница"), Woodcutter (man "Лесоруб",
+    woman "Лесорубка"), Hunter ("Охотник" / "Охотница"), Carpenter (man), Villager (all six, always "Житель"). New definitions
+    Woodcutter / Hunter / Carpenter (no dialogue yet - their meetings come next), all in the scene's NpcManager.
+-   Body index kept everywhere: `NpcActor.BodyIndex` + `DisplayName` (prompt, dialogue name), `NpcManager.Spawn(..., bodyIndex)`
+    (random when -1), `CreateVisitor(..., bodyIndex)`, `ResidentSaveData.BodyIndex`, `EncounterSaveData.BodyIndex`.
+-   **Man or woman at a meeting:** `NpcEncounterSite.BodyIndex` - random per spot but stable for the world (hash of the spot key
+    x world seed), saved when rescued, the same person arrives at the village. **One slot per trade**: a woodcutter rescued /
+    invited / living in the village empties every other woodcutter spot whatever their body (EncounterRegistry.TakenElsewhere is
+    by NPC id = trade).
+-   Note: the "!" mark sits ~0.75 m above the new heads (height 2.55 for the old 1.8 m dummy) - fine, lower if it looks high.
+-   **Fixes 2026-12-18 later** (developer: "200+ ошибок, исправь"; "почему нпс летали, сделай чтоб они ходили ровно по земле
+    (животные соответственно)"). **Uncommitted. Checked in Play Mode.**
+    -   The errors were one NullReferenceException a frame (NpcBrain.NearestThreat) from a stray `Npc_HerbalistF(Clone)` without a
+        definition that my body check left in WorldGenTest (an exception skipped its cleanup) and the scene was saved with it.
+        Removed, scene saved; console clean in play.
+    -   Residents: the NavMesh lies ~0.2 m over the terrain and only creatures were lowered to the real ground. `NpcAnimator` now
+        lowers the model to the ground under the root (like CreatureAnimator), and the bodies got the player's `FootGrounding`
+        foot IK (new optional `_owner`, `Paused` while lying; IK Pass on the residents' controller - `NpcSetup.EnableIkPass`).
+        Measured: soles 0.00 m off the ground, six bodies.
+    -   Creatures: lowering by the ground under the middle left deer 0.06-0.24 m in the air (rotation-only walk clips lift the
+        hooves) and wolves up to 0.1 m in the ground. `CreatureAnimator` now finds the toe bones ("toe"/"hoof"/"paw", not "end"),
+        measures each one's height over the sole from the baked rest mesh at Awake, and sets the lowest sole on the ground under
+        it each frame (falls back to the middle when a model has no toes). Measured after: deer/wolves -0.05..+0.06 m.
+    -   Quest mark lowered to 2.25 m (bodies rebuilt).
+
+### v0.1 --- 2026-12-18 (Spawn camera at the horizon; no jump pose after pause / spawn)
+
+Developer: "игрок когда спавнится, камера смотрит в небо" and "каждый раз когда игра ставится на паузу ... и при спавне
+анимация показывает прыжок". **Uncommitted. Checked in Play Mode.**
+-   Camera: the start pitch came from the scene camera's offset to the player, and the player is lifted onto the terrain after
+    that - the camera ended below them, looking up. Now `ThirdPersonCameraController` starts at 10 deg down and `ResetView()`
+    (behind the player, 10 deg down) runs on the new `PlayerMotor.Placed` event. `PlayerMotor.PlaceAt` = Teleport + Placed, used
+    for spawn and load (SaveManager), respawn (PlayerDeath) and waking up (PlayerSleep); boat exit and console/video teleports
+    keep the view. Checked: after spawn the view looks slightly down at the horizon.
+-   Jump pose: `CharacterController.isGrounded` is true only after a Move that touched the ground - a paused frame (deltaTime 0)
+    or the first frames after a teleport read "in the air". `PlayerMotor` skips its Update while paused, and the new
+    `LooksGrounded` (grounded, or off the ground < 0.25 s without having jumped) drives the animator's Grounded, the hold-stance
+    check and FootGrounding. Checked: paused 2 s and resumed - Grounded stays true, Idle plays, no jump.
+
+### v0.1 --- 2026-12-18 (Village V6, part 2 - woodcutter, hunter, carpenter; map pins; man/woman lines)
+
+Developer: "Продолжи по плану реализовывать систему деревень". **Uncommitted.** Edit Mode tests 22/22; Validate Dialogues OK;
+checked in editor Play Mode (below).
+-   **WorldGenerationVersion 17 -> 18**: three new meeting POIs (lowest priorities -11/-12/-13 - the older kinds keep their spots;
+    their clear radius changes trees around them). A new world placed 3 of each kind (12 meeting spots with the herbalist's).
+-   **Trouble kinds** (`NpcEncounterDefinition.Trouble`): Beasts (kill them all; Provoke Threats makes the boar angry from the
+    start - new `Creature.Provoke()`), PinnedUnderLog (the NPC lies pinned - `NpcBrain.SetPinned`, IsLying - under a choppable
+    OakLog laid across the body; chopped away -> Rescued), NeedsItems (their quest completed -> Rescued). Per-meeting help and
+    thanks lines (`_helpLine`, `_thanksLine`; Collect Strings now gathers those and the bodies' `DisplayName`).
+-   **NAV > Settlement > Set Up More Encounters** (`Editor/MoreEncountersSetup.cs`): Woodcutter (OakLog; camp: chopping stump, log
+    pile; forest / birch grove / dense forest), Hunter (1 provoked WildBoar; camp: hide on a drying frame, fire ring; forest /
+    plains / birch grove), Carpenter (quest **Q_CarpenterCart** "Колесо для телеги" - deliver 12 wood; camp: a cart with a wheel
+    off; plains / forest). Dialogues Dialogue_Woodcutter/Hunter/Carpenter: trouble, thanks once (man's / woman's words), the
+    invitation (room / full / no village / later), on the way, at home. Camps are placeholder primitives.
+-   **Man / woman wording**: new condition `SpeakerFemale` (StoryState.SpeakerFemale, set by the dialogue window from the NPC's
+    body); arrival line by body - "{0} пришёл в деревню." / "{0} пришла в деревню." (new key "{0} has arrived in the village.").
+-   **Map pins**: `Core/MapPins` + `MapUI` world map diamonds with names - the village (green, "Деревня") and every meeting found
+    (`EncounterRegistry.MarkFound` when the spot wakes) until its NPC is invited.
+-   **Checked in Play Mode** (console camps next to a founded village): woodcutter (woman body) lying, trunk across her;
+    chopped -> Rescued, stands up; a man's body -> "Думал, так и помру..." -> invite -> `encounter arrive` -> "Лесоруб пришёл в
+    деревню.", resident with the same body. Hunter: the boar went straight for him, health held at the floor (24/80), cries for
+    help; boar killed -> Rescued -> man's thanks. Carpenter: "!" offer -> quest taken -> 12 wood -> "?" -> hand-in takes the wood,
+    quest Completed, at once Rescued ("Снова на ходу!" over the head) -> invite. World map: "Деревня" + "Охотник" pins (the
+    joined woodcutter and the invited carpenter dropped off).
+-   Known: the trunk lands over the body's middle rather than the shins (the lying pose blends in over a few frames after it is
+    placed) - reads as "pinned", fine for the placeholder. While a meeting NPC is hurt in the wild they also cry the generic
+    "Помогите! Кто-нибудь, помогите!" (NpcBrain), not only their own line.
+-   Gotcha: the Unity editor is shared with other sessions - a recompile during Play Mode (another session's script change)
+    resets statics (StoryState.Instance null, UI NullReferenceExceptions); restart Play Mode then.
+-   Not done: replacement meeting ~7 days after an NPC's death (VILLAGE_PLAN 13), real camp art, individual animations, map pins
+    on the minimap. Next by VILLAGE_PLAN: V7 housing / carpenter / blueprints / storage.
+
+### v0.1 --- 2026-12-18 (Wolf on the developer's own rig - clips retargeted)
+
+Developer: "в папке с моделями лежит файл скелета волка, обнови нынешний скелет, чтоб исправить старую анимацию".
+**Uncommitted. Checked in editor (pose renders) and Play Mode.**
+-   Source: `Модели_демо_навь/gray wolf (1)-rigged.fbx` - the same Tripo wolf on its own rig (49 bones: root, Hips, Spine_1..4 +
+    Spine_2001 for the front legs, Head/Chin/Ears, Tail_Base..Tip, Back_Leg_Pelvis/Upper/Lower/Ankle/Foot/Foot_1/Tip,
+    Front_Leg_Shoulder/Upper/Lower/Ankle/Foot/Tip) with proper skin weights, no clips; units cm. Copied to
+    `Art/Models/Creatures/Wolf/Wolf_Rigged.fbx`. Before: the mesh sat on the ithappy Dog_001 skeleton fitted by fit_animal.py
+    with automatic weights - the neck and legs tore and bent wrong.
+-   **NAV > Creatures > Rebuild Wolf On New Rig** (`Editor/WolfRigSetup.cs`): Generic import scaled to the old wolf's length
+    (1.67 m), embedded texture extracted (`RiggedTextures/Image_0`, 2048) -> `Wolf_Rigged.mat`; the three clips (Dog_001
+    idle / walk / run, the rotation-only copies) **retargeted** frame by frame (30 fps): each mapped bone gets the old bone's
+    world rotation away from its rest pose, applied over the new bone's rest (bone rolls/stances may differ) ->
+    `ClipsRigged/Wolf_idle|walk|run.anim`; `Wolf_Rigged.overrideController` (same creature controller); ForestWolf.prefab's
+    Model replaced, its ragdoll rebuilt (`RagdollSetup` now reads this rig: Hips, Spine_2001, Head, Tail_Base, Back_/Front_Leg
+    Upper/Lower - `PickNamedQuadrupedParts`; `BuildCreature(path, mass)` internal). `CreatureAnimator` finds this rig's feet
+    ("Back_Leg_Tip_L" etc.). The old Wolf_NAV files are kept.
+-   Checked: side renders of walk/run/idle - joints bend cleanly, idle matches the original (head down sniffing); in play 8 wolves
+    idle/walk on the right clips, lowest point 0.00-0.05 m off the ground, they attack (they killed the hero), a killed wolf
+    falls as a 14-part ragdoll.
+-   Not done: no new clips (attack is still the CreatureAnimator lunge); the deer and the boar still use the fitted pack rigs.
+
+### v0.1 --- 2026-12-18 (Village V7 - houses: community chest, house plots, blueprints, the carpenter builds, placing a house as a ghost)
+
+Developer: "Начинай V7"; then "игрок подходит к строителю ... постройка появляется как призрак (как в обычной системе
+строительства), игрок выбирает место, если сильный склон - нельзя" and "дома надо строить на более ровных поверхностях (как
+правило)". **Uncommitted. Edit Mode tests 22/22; Validate Dialogues OK; checked in editor Play Mode.**
+-   **Community Chest** piece (`CommunityChest` on a copy of the chest + a carved band; 12 wood + 2 resin, workbench) - the village's
+    store; `VillageStorage` = every placed community chest inside the fence (Count / Has / TryTake all-or-nothing). Residents
+    never touch the player's chests (decision 4).
+-   **House Plot** post (`HousePlot`: E cycles the trade - "anyone" or a trade no other plot has; radius 6 m; the trade saved with
+    the piece through the new `IPieceState` / `BuildingSaveData.State`).
+-   **HousingSystem** (Settlement object, every 2 s): a plot's house = a placed bed within its radius that is a home (roof over it,
+    walls round it, a door near - the chief's house rules, `ChiefHouseProbe`); a resident without a home moves into a free house
+    on a plot accepting their trade ("{0} теперь живёт в новом доме."); a home that stops being one (bed/roof/wall/door gone) ->
+    homeless again. The trade's own station joins the rule with V8 (no stations yet).
+-   **HouseBlueprint** (data: pieces in build order relative to the plot post) + `Blueprint_SmallHut` "Малая изба" (4x4 m: 4 wood
+    foundations, 7 walls + a door facing the post, 4 gable halves, 4 roof slopes, a bed; 89 wood, 8 stone, 2 hides). NAV >
+    Settlement > Capture Blueprint From Selection makes one from a built house (select the plot post, then the pieces).
+-   **ConstructionSystem** (Settlement object): a site = plot + blueprint; the pieces still to build stand as ghosts
+    (`PiecePlacer.Ghost`, the player's valid-ghost material); the village's carpenter gets the plot as his work place and, while
+    "Working" there (his day; hammering clip), every 8 s takes the next piece's cost from the community chests and puts it up
+    (`PiecePlacer.Place` = Instantiate + Configure, its own VillagePiecePlaced event - PlayerBuilding untouched, 12.2); missing
+    materials -> he stops and calls "Нужно: Камень x2" (every 15 s), the panel lists it. Finished -> NavMesh rebuild, housing
+    refresh, "Дом построен: Малая изба.". Saved (`SaveGameData.Constructions`: blueprint, origin, yaw, next piece) - the rest
+    stands as ghosts again after a load.
+-   **Placing a house (developer's flow):** carpenter at home -> "Построй нам дом." -> his panel (`CarpenterPanel`: the houses,
+    their materials needed / in the chests, "Выбрать место"; sites under way and what they lack) -> `BlueprintPlacer`: the whole
+    house follows the aim as a ghost (its middle under the crosshair, the door toward the player); R turns 90 deg, the wheel 15;
+    LMB places it (the swing is held back), RMB / Esc cancels; red with the reason on screen when: outside the fence, **not flat**
+    (the rule: the ground under the foundations - each one's corners and middle - may differ by at most 0.5 m,
+    `ConstructionSystem.MaxGroundSpread`, also checked when a site starts), something in the way (placed pieces, trees, rocks
+    taller than 1 m; bushes and pickups don't count), water. Placing puts down the plot post and starts the site.
+-   **Prefab fix (pre-existing):** WoodRoof's slope collider + ridge snaps and WoodGable's collider + Top snap faced the other way
+    from their look (a roof looked like it rose outward where its collider rose inward). The colliders/snaps were turned to match
+    the look (the look of houses the player already built stays the same; only their colliders move to where they are seen).
+-   **Console:** `houses`, `house build [blueprint] | finish | cancel | panel`, `storage [fill]`.
+-   **Checked in Play Mode:** carpenter dialogue -> panel -> "Выбрать место" -> green/red ghost (a 0.53 m spread showed "Здесь
+    слишком неровно"); placed on flat ground -> post + site -> with 20 wood and no stone he stopped on "Камень x2"; chests filled
+    -> the hut went up piece by piece, roof and gables right, the house check passed (roof, walls 8/6, door) and the carpenter
+    moved in; save mid-build -> restore -> same next piece, 16 ghosts back.
+-   Not done: pegs/rope round a site, hammer sounds/dust, the house plot sign showing its trade in the world, more blueprints,
+    trade stations as a housing condition (V8), `SettlementSanityChecks` for blueprints.
+-   Next by VILLAGE_PLAN: V8 trades (woodcutter, hunter, herbalist, carpenter's crafting) filling the community chests.
+
+### v0.1 --- 2026-12-18 (Leshy: the developer's Mixamo "Mutant" animations)
+
+Developer: "Проверь эти анимации ... Добавлены ли они к боевой версии лешего?" (they were not) -> "Да, подключай". **Uncommitted.
+Checked in editor Play Mode** (walk/run blend while chasing, every action's pose at its hit moment, feet on the ground).
+-   Source: `Desktop\анимации` (11 Mixamo Mutant FBX) -> `Art/Models/Characters/Leshy/Animations/Mutant/Mutant_*.fbx`, imported
+    Humanoid, in place (root travel/turn dropped; walk/run/idle/turns loop).
+-   The Leshy's rig is Tripo's with bones renamed mixamorig:* - rest poses differ from Mixamo's, so the clips can't be used as
+    they are. **NAV > Characters > Bake Leshy Mutant Animations** (`Editor/LeshyMutantSetup.cs`) builds a Humanoid avatar from the
+    Leshy model's T-pose (by the mixamorig names), plays each clip on it through Unity's humanoid retargeting (AnimationMode
+    sampling - a PlayableGraph doesn't move bones in edit mode) and records 30 fps Transform clips of his own Generic rig
+    (`Leshy_M_*.anim`). In the game he stays Generic (LegGrounding, the small form, the ragdoll unchanged).
+-   Measured while baking (`LeshyMutantSpeeds.asset`): walk 3.1 m/s and run 4.35 m/s of ground at his 4.6 m; hits - jump attack
+    1.70 s (hands lowest), swipe 1.30 s, punch 0.30 s (hand fastest); lengths 3.7 / 2.67 / 1.1 s; roar 5.4 s.
+-   `Leshy.controller`: Idle / Walk / Run blend on Speed (thresholds at his own speeds: all walk at the patrol 1.1 m/s, all run at
+    an enraged chase 2.15 m/s); Slam = Jump Attack, Sweep = Swiping, **Punch (new)**, Roar = Roaring; his own HitReact kept;
+    TurnLeft / TurnRight (stepping on the spot while the agent turns him); Die (Dying - 0.6 s lead-in, then the ragdoll, Death Rule).
+-   Code: `LeshyAction.Punch` (last - network numbers kept; a close blow is the punch 35 % of the time: 30 damage, 2 m in front,
+    r 1.3, 90 deg); LeshyAudio/LeshyDust handle it; `LeshyAnimator` - run clip speed and walk/run blend speeds (the clips play
+    slower, ~0.35-0.45, so his feet don't slide at his slow speeds; playback floor 0.25), turn bools from the yaw rate, the death
+    lead-in. The boss prefab got the measured hit delays / durations / roar length. Build Leshy Animations / Build Leshy Boss keep
+    the Mutant controller and timings when the baked clips exist.
+-   Fix (developer: "почему анимации так сильно отличаются", "очень сильно раздвигает ноги"): humanoid retargeting carries
+    each bone's offset from its avatar's reference pose; the Leshy's reference was his model stance (arms lowered, legs
+    ~20 deg apart, back straight) and the Mutant's a hunched T-pose - so every frame got wide legs and lost the hunch. Now the
+    baker first turns each Leshy segment (spine, neck, head, shoulders, arms, hands, legs, feet) to the Mutant reference's
+    direction, then builds the avatar: stick-figure comparison of 7 key poses matches the Mutant's.
+-   The jump attack's leap is cut to 30 % (`JumpHeightScale`): hips rise 1.3 m (was ~4); the feet still kick back high - that is
+    the pose. Its hit is now 1.70 s (hands strike the ground; landing 1.5 s).
+-   **Feet on the ground** (developer: "до сих пор ходит в воздухе ... подошва на пару миллиметров утоплена в землю"): LegGrounding
+    read the sole from the foot bone alone with its bind-pose height (0.385 m) - the Mutant clips tip the foot, so a heel-up foot
+    counted as lifted and a heel-down one was pushed up: soles up to 25 cm in the air. Now `EditorFindSoles` picks each foot's
+    lowest mesh vertices (24 a foot, bind pose) and tracks them skinned like the mesh (up to 4 bones, weights); the lowest is the
+    contact, the sole goes `_soleSink` (3 mm) into the ground; a clip's small lift of a standing foot (< `_plantedTolerance`
+    0.08 m) is taken out; only standing feet set the body's height (a foot mid-step pulled him down). Fallback without sole
+    points: foot + toe + toe-tip bone heights. Checked: standing sole -2 cm..-0.4 cm while walking.
+-   **The slam is a leap at the player** (developer: "прыгал на игрока, как в анимации"): the Jump Attack clip carried the body
+    4.25 m forward and snapped back when it ended (the hit landed far from him). The baker now takes that travel (humanoid RootT.z,
+    his size) out of the clip and stores it as `_leapCurve` (clip time -> share of the way); `LeshyBoss.Leap` carries him along it
+    to where his hands (`_slam.Reach` 1.27 m in front, measured) come down on the target - re-aiming until take-off, up to
+    `_leapMaxDistance` 7 m, along the NavMesh (stops at an edge/obstacle). While chasing, a target within `_leapFromDistance` 9 m
+    in front may be leapt at (`_leapCooldown` 7 s). Checked: from 6.5 m he lands 1.27 m from the player facing him; from 30 m - a
+    7 m leap toward him. Remote copies follow the owner's transform.
+-   To look at: the punch's hit is measured at 0.30 s (the fastest hand) - check it feels right.
+
+### v0.1 --- 2026-12-19 (Village V8 part 1: the trades' job frame + the woodcutter)
+
+Developer: "Давай дальше по плану деревень" -> VILLAGE_PLAN V8 (trades), split like V6: part 1 = the shared job frame and the
+woodcutter; next parts: hunter, herbalist (herb nodes, medicine), carpenter's idle crafting. **Uncommitted. Checked in editor
+Play Mode** (village + community chest + woodcutter via console, timescale 3).
+-   `Gameplay/Npc/Jobs/`: `NpcTradeDefinition` (kind, range past the fence 20 m, keep-away from buildings 6 m, s per blow, rest s,
+    yield item + min/max), `INpcJob` (Anchor, Status, Think, Stop), `WoodcutterJob`. `NpcDefinition._trade`; NpcManager gives a
+    resident with a trade its job component; NpcBrain runs the job in working hours when there is no WorkPosition (the carpenter's
+    building site still comes first), stops it on fear / talk / going down / end of work; `SetJobState` (Working/Walking/Idle) drives
+    the body (Working = the hammering loop for now).
+-   Woodcutter: nearest grown tree within village radius + 20 m, off the fence line (+-4 m) and 6 m from building pieces, reachable on
+    the NavMesh; a blow every 3 s (`ApplyGatherHits`), the trunk falls as for the player; `ResourceNode.FelledByNpc` = no drops and no
+    sapling pickup; after 5 s the trunk is removed and he carries 1-2 wood + the tree's sapling (always) to the nearest community
+    chest (`VillageStorage.Add/Take` new), then takes a sapling from the chests (the same kind first) and plants it 2-6 m from the
+    stump by the player's planting rules. No sapling -> he rests (no thinning of the forest); trees of a kind without saplings
+    (some generated "NSK_tree01" trees) are felled only while some sapling is in stock; winter -> no planting, rest. Lines shouted
+    over the head (12 new strings, RU added). Job state isn't saved (starts afresh after a load).
+-   `TreeGrowthSystem.SpeciesOfTree` (public), NAV > Settlement > Set Up Trades (`Editor/TradesSetup.cs`: Trade_Woodcutter, Wood
+    1-2, linked to Woodcutter.asset), console `jobs`.
+-   Checked: tree felled, 2 wood + sapling in the chest, sapling planted; with 3 birch saplings stocked: 5 trees -> 9 wood, 5
+    planted, saplings in stock 2 (no net loss). Edit Mode tests 22/22.
+-   Fix (developer: "почему лесоруб ломает дерево, а скилл прокачивается у игрока?"): SkillXpSources gave Woodcutting XP on every
+    `FallingTree.AnyFelled` whoever felled it. `FelledByNpc` now passes from the tree to its trunk/logs (set before Start) and
+    `FallingTree.FelledByNpc` skips the XP; ForestWrath no longer provokes a peaceful Leshy at the player for a woodcutter's tree
+    (the forest's wrath still grows). Checked: 3 trees by the woodcutter - player's Woodcutting XP stays 0.
+-   Developer's decision (2026-12-19, answer to my question): **a woodcutter's felling still adds to the forest's wrath** (ForestWrath
+    unchanged there) - only the peaceful Leshy's provocation at the player is skipped.
+-   Reworked (developer: "лесоруб убирал пни", "сам ходил вне участка в лес и возвращался после добычи 2-3 деревьев"): he never fells
+    inside the village now - only past the fence line (+4 m) up to 45 m beyond it; a trip = 2-3 trees (`_targetsPerTripMin/Max`),
+    the next tree the nearest to where he stands; after each tree he uproots the stump (`ResourceNode.Leftover`, 3 blows, then
+    removed) and plants a sapling on its spot (or round it) - the tree's own, or for kinds without saplings a spare he took from the
+    chests at the trip's start (unused spares go back); then he walks home with all the wood (+ saplings he couldn't plant: winter,
+    no room) to the nearest community chest, rests 12 s and goes again. Checked: trip 1 = 3 trees outside the fence, 6 wood in the
+    chest, 3 saplings planted on the stumps' spots, no stumps left; trip 2 under way.
+-   Not yet: far-away residents ("Catch-up" - no work done while the player is away), a held axe and a proper chop clip, the
+    10-day "forest doesn't thin" run, a work-cycle number check at timescale 1.
+
+### v0.1 --- 2026-12-19 (Village V8 part 2: the hunter; each trade its tool and work clip; community chest 30 slots)
+
+Developer: "Да, охотник"; "Общий сундук мал ... 30 слотов"; "почему ... охотник что-то рубит ... у каждой профессии свои
+инструменты (лесоруб - топор, охотник - лук, строитель - молот, травница - руки, анимация сбора)". **Uncommitted. Checked in
+editor Play Mode.**
+-   `HunterJob`: game = neutral animals or peaceful ones (deer, an unprovoked boar), never predators or bosses, outside the fence up
+    to 60 m past it; stalks to 18 m with a clear line, draws 1.6 s and looses a real `ArrowProjectile`
+    (`LaunchFromResident`: no player behind it, his own body ignored, 40 damage - a deer in one, a boar in two); the kill is his
+    (`Creature.KilledBy` = the job): no loot on the ground, no quest kill for the player (StoryState skips INpcJob kills); walks to
+    the carcass, butchers 4 s (each loot drop at chance x 0.6), 1-2 animals a trip, then to the community chest. A beast coming at
+    him - NpcBrain runs him home. Checked: a deer shot, meat + hide + bone in the chest, nothing left on the ground.
+-   Planting by the woodcutter no longer counts for the player's "plant" quests (`TreeGrowthSystem.Plant(..., byResident)`).
+-   Community chest: 30 slots (CommunityChest.prefab `_capacity`, HousingSetup `CommunityChestSlots`); the chest window builds its
+    slots from the capacity; saves restore by slot index (old 10-slot chests just grow).
+-   Tools and clips: `NpcTradeDefinition` got `_toolPrefab`, `_toolInLeftHand`, `_workStyle` (Hammer 0 / Chop 1 / Gather 2 / Bow 3).
+    Trade_Woodcutter = StoneAxe_held + Chop (Kevin Iglesias MiningOneHand01_R - Wall: a side swing at an upright trunk);
+    Trade_Hunter = HuntingBow_Held in the left hand + Bow (BowShot01 Load -> Hold, `Shoot` -> Release -> Load; HunterJob.Loosed
+    fires it); Trade_Carpenter = WoodHammer_held + Hammer (HammeringGround - the building site); Trade_Herbalist = bare hands +
+    Gather (Gathering01). NAV > Npc > Set Up Work Tools (`Editor/NpcToolsSetup.cs`): the work states + WorkStyle / Shoot /
+    HoldingItem / HoldingLeftItem / HoldStyle on NpcAnimatorController (NpcSetup's rebuild keeps them), and on every resident body
+    B-handProp.R/.L sockets in the fist + HandGrip fitted from the model (`HandGripSetup.FitGrip`, now shared with the hero's
+    setup) + `NpcToolView` (shows the tool through the working hours, hides it at home / in bed, sets WorkStyle and the grip
+    bools). Npc_WoodcutterF has no finger chains in its avatar - her tool sits in the palm without a finger grip.
+-   Checked in play: woodcutter swinging the axe, hunter loosing with the bow in the left hand, carpenter hammering, herbalist
+    picking (the carpenter/herbalist via a console work spot - their own jobs come later).
+-   Next V8 parts: herbalist's job (herb nodes, medicine), carpenter's idle crafting, cooking at the hunter's rack (stations).
+-   Fixes after the developer watched the hunter ("лук очень криво стоит ... слишком большой", "нет анимации сбора лута",
+    "стрелы летят из головы"): the bow is scaled 0.75 on him (`NpcTradeDefinition._toolScale`; the pack's bow is 1.8 m on the
+    hero); the sockets' turn is now matched in the trade clip's key pose (NpcToolsSetup.MatchHeroTurn: hero and resident sampled
+    in BowShot Hold / the axe swing, the hero's socket carried over relative to the root - the copied bone turn was ~35 deg off);
+    arrows leave from the bow (`HunterJob.ArrowOrigin` = the held bow, NpcToolView sets it); butchering plays Gather with the bow put
+    away (`INpcJob.StyleNow`). Clip of a hunt: ProjectTitle/Video/hunter_v8_2026-12-19.mp4 (recorded with a temporary follow
+    camera, removed).
+
+### v0.1 --- 2026-12-19 (Village V8 part 3: herbs, remedies and the herbalist)
+
+Developer: "покажи мне как работает охотник и после приступи к травнице". **Uncommitted. Checked in editor Play Mode.**
+-   NAV > Settlement > Set Up Herbs (`Editor/HerbsSetup.cs`): four wild herbs as world pickups (like the swamp's wild rosemary,
+    picked with E) - Plantain, St John's Wort, Chamomile, Yarrow (primitive models + icons) on the plains, in the forests and birch
+    groves (density 0.15, spacing 8); **WorldGenerationVersion 19**. Remedies at the workbench (known from the start): Plantain
+    Bandage (3 plantain; `ItemDefinition._healAmount` 35 - used from the inventory, `PlayerHealth.TryUseHealing`, tooltip "heals N",
+    not a food), St John's Wort Decoction (2 wort + 1 chamomile; food: +5 HP, 3 HP/s for 60 s), Herbal Tea x2 (2 chamomile + 1
+    yarrow; food: +25 stamina, 7 min). RU strings added.
+-   `HerbalistJob`: a downed resident first (runs to them, raises them with 40 HP), once a game day the hurt ones (< 70 %); else
+    gathers the trade's herbs (world pickups only, never the player's drops) within 40 m past the fence, 4-6 a trip, puts them in
+    the community chest and brews from the chests what the remedy recipes allow (2 a trip at most); winter: "the herbs sleep under
+    the snow". Gathering clip throughout (bare hands). Trade_Herbalist got the herbs and recipes (Set Up Trades).
+-   Checked: 83 herbs within reach of a fresh village; one trip = 6 herbs -> chest -> 2 Herbal Tea brewed; a downed carpenter
+    raised (40 HP); a bandage used by the player: 30 -> 65 HP. Edit Mode tests 22/22.
+-   Fixed (developer: "травы не отрастают заново", "нет своего стола травницы", "травница ставит свой стол в доме, в котором
+    поселится (или плотник ставит там стол автоматически)"):
+    -   `World/Plants/PlantRegrowth` (on the TreeGrowthSystem object): a world herb picked by the player (ItemPickup.PickedUp) or the
+        herbalist (NotePicked) waits 3 game days (not in winter), then `WorldGenerator.RegrowNode` puts it back on its spot (off
+        the gathered list; in an unloaded chunk it just spawns with it). Saved: `SaveGameData.RegrowingPlants` (dropped on a
+        regenerated world). Console `herbs [regrow]`. Checked: 5 picked herbs back on their spots.
+    -   Herbalist's Table (`HerbTablePiece`, 10 wood + 2 plantain at the workbench, `HerbTable` component; also in the player's build
+        menu). `NpcTradeDefinition._homeStation`: HousingSystem sets it up in the house a resident moves into (or already lives in
+        without one) - "the carpenter has set up ..." - under the roof by the bed, on the bed's floor, clear of the door and the
+        furniture, with room in front. The herbalist brews at her table (the one by her home first); without one she asks for it.
+        Checked: herbalist moved into a fresh hut, the table appeared by her bed; she brewed a bandage there.
+-   Not yet: herbs aren't seasonal in the world (they stay visible in winter - only the herbalist stops).
+-   **FPS fix** (developer: "фпс упал ниже 10 после введения профессий"): the cause was the herbs, not the jobs - 3506 herb pickups
+    in the loaded chunks, each ~10 primitive parts (37 458 renderers) and a ContinuousDynamic Rigidbody. Now (HerbsSetup.LightenHerb)
+    each herb prefab is one merged mesh (a sub-mesh per material, saved in Art/Models/Items/Herbs, no shadows) with a LODGroup culling
+    it below 1.2 % of the screen, and a kinematic discrete body (it grows in place; `ItemPickup.SpawnInWorld` makes a dropped one
+    dynamic again); herb density 0.15 -> 0.05. Measured in the editor: 1164 herbs, 1164 renderers, 0 dynamic bodies, ~54 fps
+    (55 with the herbs hidden - they cost ~0.1 ms); three working residents cost ~1.5-3 ms in the editor (HandGrip ~1 ms of it).
+-   Note: the herbalist's herb search walks all ItemPickups (FindObjectsByType) once per herb sought - fine now, a registry if it
+    ever shows in a profile.
+
+### v0.1 --- 2026-12-19 (Village V8 part 4: the carpenter between houses)
+
+Developer: "давай, дальше плотника". **Uncommitted. Checked in editor Play Mode.**
+-   `CarpenterJob`: with no building site (ConstructionSystem's WorkPosition still comes first and stops the job) he keeps the
+    community chests stocked from the chests' own materials, one making (10 s) at a time at his workbench: wooden arrows to 30,
+    flint arrows to 20, stone axes to 2, wooden hammer to 1 (`NpcTradeDefinition._stock`, Set Up Trades). No planks or beams
+    exist in the game, so stock is the tier-1 wooden things. Short of materials he says which; all stocked: rests.
+-   Carpenter's Workbench (`CarpenterBenchPiece`, 10 wood at the workbench, player can build it too): set up in his house like the
+    herb table (`_homeStation`). `HerbTable` became `TradeStation` (trade kind per station), shared by the herbalist and carpenter.
+-   Checked: moved into a hut, bench appeared, stock filled from the chests (30 + 20 arrows, 2 axes, hammer); a second house
+    ordered - he left the bench and built.
+-   House reserve (developer: "Да, держи запас"): the carpenter never takes the materials of one house (the dearest blueprint per
+    material, `CarpenterJob.HouseReserve`: 89 wood, 8 stone for the small hut) - only what lies over it goes into stock; he says
+    whether a material is missing or only reserved. Checked: exactly the house's worth in the chests -> nothing made; +10 wood ->
+    30 arrows, the reserve untouched.
+-   Fix (developer: "дом ставится в земле, глубоко, кровать и стол проваливаются"): the house stood at its post's height while the
+    plot may rise 0.5 m elsewhere (ground through the floor), and the bed's pivot is 0.25 m above its feet but the SmallHut put it
+    at floor height. Now `ConstructionSystem.OnGround` stands the house (site and placer ghost) on the highest ground under its
+    foundations (they reach 0.57 m down - no gap on the low side), the post stays where aimed, `SiteAt` compares flat; Blueprint_
+    SmallHut bed y 0.35 (HousingSetup too). Checked on the most uneven allowed spot: floor 75.31, ground <= 75.21, bed and bench on
+    the floor. Houses built before this stay as they are - demolish and rebuild.
+-   Fixed (developer: "Да, убери траву"): `TerrainTiles` empties the terrain detail cells (2 m) under every placed building piece
+    (NAV.Core.GrassBlockers, solid collider bounds + 0.3 m), one tile a frame when they change; a demolished piece's cells get the
+    generated plants back. Checked: none under a finished hut, they return after it is demolished.
+
+### v0.1 --- 2026-12-19 (Village V8 part 5: the hunter's cooking)
+
+Developer: "Да, делай готовку". **Uncommitted. Checked in editor Play Mode** (Edit Mode tests not re-run after this part).
+-   Drying Rack (`DryingRackPiece`, 8 wood at the workbench, `TradeStation` for the hunter; also the hunter's home station - set up in
+    his house like the table and bench; in-house placement itself not re-checked for the rack).
+-   Dried Meat (new item + `DriedMeatFood`: +18 HP, +20 stamina, 1 HP/s, 25 min; recipe 2 raw meat -> 2, the player knows it);
+    `NpcRoastMeatRecipe` (1 raw -> 1 Cooked Meat, residents only - the player roasts on a campfire).
+-   `HunterJob`: after the meat is in the chests he cooks at his rack (8 s a dish, 4 a trip, the dish there is the least of),
+    gathering clip, bow away; without a rack he asks for one.
+-   Checked: 6 raw meat -> 4 dried + 2 roast.
+
+### v0.1 --- 2026-12-19 (Village V9: village window, name tags, hints, border ring)
+
+Developer: "Да, начинай V9". **Uncommitted. Checked in editor Play Mode.**
+-   `UI/VillagePanel` (key **V**, action `Player/ToggleVillage`; NAV > Settlement > Set Up Village UI, `Editor/VillageUiSetup.cs`):
+    level / radius / residents, each resident (what they do, home, health), community chests' stock, building sites with what
+    they miss. Job status strings are localized (RU added).
+-   Name over a resident within 10 m (in `NpcQuestMarker`; hidden while talking or lying).
+-   `Presentation/Settlements/VillageRadiusRing` (on the Settlement object): the level-0 border while the chief's seat is in the
+    build ghost (`PlayerBuilding.GhostPosition`).
+-   HintsUI: five village steps (seat, invite, community chest, houses, village window) with `When`; they take over from the
+    demo's step when their moment comes.
+-   Map: the village and meeting pins were already there (EncounterRegistry).
+-   Left from the plan's V9: a separate "Talk / Work / Orders" window on a resident (dialogue already covers talking and the
+    carpenter's orders).
+
+### v0.1 --- 2026-12-19 (Village V10: the village grows after the Leshy)
+
+Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mode.**
+-   `Settlement` counts bosses defeated (`Creature.AnyDied` of a `BossActor`), saved (`SettlementSaveData.BossesDefeated`), and sets
+    that level (clamped to the table) - also for a village founded after the kill. The fence moves at once ("The village has grown.").
+-   SettlementTier1: level 1 = radius 35, 6 residents, `WorkBonus` 0.25 - woodcutter and herbalist bring more (chance of one more),
+    hunter's loot chances +25 %, carpenter 25 % faster (`Settlement.Boosted / WorkBonus`).
+-   Checked: the Leshy killed -> level 1, radius 25 -> 35 m, fence rebuilt; Save/Restore keeps level and count.
+-   Left: the demo has one boss, so level 1 is the top.
+-   Fix (developer: "после сна он заново дал это задание", "плотник не хочет ничего делать"): a resident with no meeting record
+    fell through to the cart quest, and a completed quest was offered again. New condition `SpeakerIsResident` (appended to
+    StoryConditionType): residents of all four trades open their home lines; the carpenter's completed quest goes to the move
+    offer. Dialogues rebuilt (Set Up Encounters / More Encounters).
+
+### v0.1 --- 2026-12-19 (Village V11, started)
+
+-   `Presentation/Audio/VillageAudio` (on the Settlement; synthesised placeholders like the combat audio): knocks and dust for the
+    builder and each piece he puts up, the woodcutter's blows (`WoodcutterJob.Struck`) with chips, rustle for gathering, bowstring,
+    a horn when the village is founded or grows, dialogue mumble. Not yet listened to by anyone; gate creak not done.
+-   Long editor run (4 residents, timescale 8, ~10 min) was taken over by the developer's play - exceptions not reported yet.
+-   Left: the long run with its report, a build + smoke test with a village, FPS in the build.
+-   Build smoke test with a village (`-navSmokeVillage`): builds, core checks pass, 4 residents work and fill the chests; frames by
+    the village 38-46 fps (capped-looking 27.8 ms), no cost over the empty world. Game days did not advance in that run (someone
+    played in the window; the test now holds the speed) - the multi-day criterion is still unchecked.
+-   Fixed from it: magenta particles (VillageAudio added an ImpactEffects without materials), "!" over a trade resident, ghost
+    stripping order of the house plot post (PiecePlacer.Ghost). Rebuilt to Builds/SmokeTest_V11 - not re-run.
+-   Deferred (developer: "Пока не надо"): the village border circle and a minimap mark. Seen once: the world map showing only the
+    village pin on a dark field when opened from code - check by hand with M.
+-   Sounds (developer: "реализуй файл с описанием звуков"): `ProjectTitle/SOUNDS_v0.1.md` (every placeholder: folder, when, length,
+    variants, priority, generator prompt; Leshy files; real packs; missing sounds). Drop-in replacement: files in
+    `Assets/NAV/Resources/Audio/<name>/` replace the synthesised clips (`Presentation/Audio/SoundFiles`; village, combat,
+    thunder). Door/gate creak (`BuildingDoor.AnyMoved`). Compiles; not yet run (recompiled during the developer's Play Mode).
+-   Left of V11: re-run the build smoke test (fixed build, several game days).
+-   Fix (developer: wolves and the Leshy inside the village, "они проходят сквозь двери"): the NavMesh leaves every doorway open
+    for the residents, so beasts walked through shut doors and gates. `Creature.LateUpdate` now turns back a non-boss step through
+    a shut door (`BuildingDoor.ShutDoorBetween`) or inward over the fence line except at an open gate
+    (`Settlement.KeepsBeastOut`). The Leshy (BossActor) still breaks in - developer's choice. Checked in Play Mode: 4 wolves held
+    at the fence with shut gates, one got in through an opened gate; a house door blocks shut, lets through open.
+-   Five-day build run: not completed - the game window was closed early; re-run with the fence fix.
+-   Fix (developer: the player moved with the console open; commands worked one time in ten): the Player action map stayed on
+    while typing, so letters walked the player and opened the inventory/crafting panels, which took the keyboard.
+    `PlayerInputHandler.SetTextEntry` turns the map off (console and chat); the console restarts field editing after Enter.
+    Checked in Play Mode with synthetic key events (not with a real keyboard).
+-   Carpenter (developer: "должен работать и в дождь... без материалов стоит и просит"): rain no longer sends him home (site or
+    bench); with materials missing - at a site or for the stock - he stops hammering and asks (`NpcBrain.Ask`, the talk clip in
+    bursts, a line every 15 s). Checked in Play Mode in heavy rain: asks without materials, hammers once the chest is filled.
+-   Campfire (developer: "источник света остался где раньше старая модель"): `FireLight` lowered 0.5 -> 0.28 m, the flame glow
+    particles rise less (gravity -0.5 -> -0.12, `VFX/CampfireFire.prefab`) so the glow stays on the logs. `FireVfxSetup` would
+    set them back if run again.
+-   V11 build run passed (plains village, game days 1 -> 6, 4 residents, chests stocked, 66/60 fps, 0 errors, 0 fails). The build
+    predates the console, carpenter and campfire fixes. Not committed: waiting for the developer's playtest.
+-   **Demo build 1.2.8:** bundleVersion 1.2.7 -> 1.2.8; Build Demo Config + Validate (OK, year OK); DemoConfig on for the build
+    only (restored off, checked). `Builds/NAV_v1.2.8_Demo/NAV.exe` + zip (706 MB, without the Burst debug folder): Succeeded,
+    0 errors, 59 warnings. Launch check: 45 s windowed, no exceptions. Smoke test of this build NOT run, not played by hand.
+    All world saves moved to the Recycle Bin first (developer's request). Committed and pushed at the developer's request.

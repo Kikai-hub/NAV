@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ad40584356958c049984cad76544c6e8, type: 3}
+  m_Name: WoodcutterCamp
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.Hybrid.PoiDefinition
+  _id: WoodcutterCamp
+  _displayName: Woodcutter's Camp
+  _prefab: {fileID: 4144169004095014603, guid: 2dcfb817e5a22dd4eb3bbe79ef740fd1, type: 3}
+  _mapColor: {r: 0.7, g: 0.5, b: 0.3, a: 1}
+  _count: 3
+  _priority: -11
+  _allowedBiomes:
+  - {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+  - {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+  - {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+  _requiresLand: 1
+  _heightRange: {x: 0.5, y: 150}
+  _radialRange: {x: 0, y: 0.08}
+  _exclusionRadius: 250
+  _sameKindRadius: 600
+  _clearRadius: 10

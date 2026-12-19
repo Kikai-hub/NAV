@@ -1,0 +1,310 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f14be988ccf76904ebd0eb16345d47a1, type: 3}
+  m_Name: Dialogue_Villager
+  m_EditorClassIdentifier: NAV.Story::NAV.Story.DialogueGraph
+  _startNode: start
+  _nodes:
+  - _id: start
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: turnin
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_BringWood
+      _number: 0
+      _questState: 2
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_active
+    _actions: []
+  - _id: check_active
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: remind
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_BringWood
+      _number: 0
+      _questState: 1
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_done
+    _actions: []
+  - _id: check_done
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: thanks_again
+    _choices: []
+    _condition:
+      _type: 3
+      _key: Q_BringWood
+      _number: 0
+      _questState: 3
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: check_met
+    _actions: []
+  - _id: check_met
+    _type: 2
+    _speaker: 0
+    _text: 
+    _next: offer
+    _choices: []
+    _condition:
+      _type: 0
+      _key: met_villager
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: greet
+    _actions: []
+  - _id: greet
+    _type: 0
+    _speaker: 0
+    _text: Good day, {player}. I don't think we've met - I am {npc}.
+    _next: set_met
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: set_met
+    _type: 3
+    _speaker: 0
+    _text: 
+    _next: offer
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions:
+    - _type: 0
+      _key: met_villager
+      _number: 1
+  - _id: offer
+    _type: 1
+    _speaker: 0
+    _text: Our winters are long and the woodpile is thin. Could you bring me five
+      logs of wood?
+    _next: 
+    _choices:
+    - _text: I'll bring them.
+      _next: accept
+      _conditions: []
+      _actions:
+      - _type: 4
+        _key: Q_BringWood
+        _number: 1
+    - _text: What's in it for me?
+      _next: reward_info
+      _conditions: []
+      _actions: []
+    - _text: Not now.
+      _next: later
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: reward_info
+    _type: 0
+    _speaker: 0
+    _text: I'll share some resin - good for torches and glue. And my thanks, of course.
+    _next: offer
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: accept
+    _type: 0
+    _speaker: 0
+    _text: Thank you! The forest is full of wood - just mind the wolves.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: later
+    _type: 0
+    _speaker: 0
+    _text: Well, come back if you change your mind.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: remind
+    _type: 1
+    _speaker: 0
+    _text: Did you bring the wood?
+    _next: 
+    _choices:
+    - _text: Not yet, I'm on it.
+      _next: remind_ok
+      _conditions: []
+      _actions: []
+    - _text: Remind me, what was it?
+      _next: remind_info
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: remind_ok
+    _type: 0
+    _speaker: 0
+    _text: Take your time - but winter won't wait.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: remind_info
+    _type: 0
+    _speaker: 0
+    _text: Five logs of wood. The forest has plenty.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: turnin
+    _type: 1
+    _speaker: 0
+    _text: Is that wood I see? Five logs, just as I asked!
+    _next: 
+    _choices:
+    - _text: Here, take them.
+      _next: turnin_thanks
+      _conditions: []
+      _actions:
+      - _type: 5
+        _key: Q_BringWood
+        _number: 1
+    - _text: Later.
+      _next: 
+      _conditions: []
+      _actions: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: turnin_thanks
+    _type: 0
+    _speaker: 0
+    _text: Bless you! Here is the resin, as promised.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
+  - _id: thanks_again
+    _type: 0
+    _speaker: 0
+    _text: The woodpile is full thanks to you. Stay warm, {player}.
+    _next: 
+    _choices: []
+    _condition:
+      _type: 0
+      _key: 
+      _number: 0
+      _questState: 0
+      _fromHour: 0
+      _toHour: 24
+      _negate: 0
+    _nextIfFalse: 
+    _actions: []
