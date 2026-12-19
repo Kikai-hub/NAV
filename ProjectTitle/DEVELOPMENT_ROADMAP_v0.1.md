@@ -480,6 +480,9 @@ Only after the underlying progression is stable.
 
 ## Phase 14b --- Settlements and NPC workers (design approved 2026-11-30, FULL GAME - NOT in the Steam demo)
 
+**2026-12-19:** tier 1 of the village is in the demo (developer, VILLAGE_PLAN_v0.2) and implemented - V2-V11, demo build 1.2.8.
+Status per phase: `VILLAGE_PLAN_v0.2.md` section 3. Higher tiers stay here for the full game.
+
 Idea taken from the MineColonies mod. Design: GDD §19. Start only after the boss framework
 (Phase 14) and at least the first boss reward flow are working.
 

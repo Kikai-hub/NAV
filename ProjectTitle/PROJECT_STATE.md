@@ -350,6 +350,13 @@ altar + ritual items; - bosses tied to progression.
 
 ## Current Next Step
 
+**Update 2026-12-19 (end of day):** village tier 1 (VILLAGE_PLAN V2-V11) is committed and pushed (f0ed9a79 + 66b9e823),
+demo build 1.2.8 (`Builds/NAV_v1.2.8_Demo` + zip). **Next (2026-12-20):** the developer plays 1.2.8 by hand (village from the
+chief's seat to a built house, four trades, shut gates against wolves, console/carpenter/campfire fixes in the editor or
+build); then fixes from that playtest. Waiting on the developer: real sounds (`SOUNDS_v0.1.md`). Left: catch-up work for
+far residents; a "the village has grown" moment in the demo finale; village circle on the map (deferred by the developer);
+village level / trade balance. Smoke test of the 1.2.8 build not run.
+
 **Update 2026-12-18 (village V5):** dialogues + quests foundation done (NAV.Story assembly, StoryState, dialogue window, journal L, ! / ? marks, test quest Q_BringWood; Change Log 2026-12-18). Next: V6 meetings in the world + invitation.
 
 **Update 2026-12-11 (village):** VILLAGE_PLAN_v0.2 started - foundation done (chief's seat, fence + gates, save, console; Change Log
