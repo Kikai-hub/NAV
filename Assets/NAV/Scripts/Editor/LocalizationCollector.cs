@@ -51,7 +51,7 @@ namespace NAV.Editor
             }
 
             // Data assets: their display-facing strings.
-            string[] fieldNames = { "_displayName", "_description", "_title" };
+            string[] fieldNames = { "_displayName", "_description", "_title", "_text", "_helpLine", "_thanksLine", "DisplayName" }; // V6: meeting lines, NPC body names // _text: dialogue lines/answers, quest objectives (V5)
             foreach (string guid in AssetDatabase.FindAssets("t:ScriptableObject", new[] { "Assets/NAV/ScriptableObjects" }))
             {
                 var asset = AssetDatabase.LoadAssetAtPath<ScriptableObject>(AssetDatabase.GUIDToAssetPath(guid));

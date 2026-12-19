@@ -50,6 +50,8 @@ namespace NAV.Gameplay.Items
         [SerializeField] private bool _curesPoison;
         [Tooltip("Seconds after drinking during which no poison takes hold.")]
         [SerializeField, Min(0f)] private float _poisonImmunitySeconds;
+        [Tooltip("Health it gives back at once when used from the inventory (a plantain bandage - VILLAGE_PLAN V8). 0 = none. Not food: takes no food slot.")]
+        [SerializeField, Min(0f)] private float _healAmount;
 
         [Header("Ammunition")]
         [Tooltip("Optional. Makes this item an arrow a bow can loose (PlayerArchery takes it from the inventory).")]
@@ -100,6 +102,10 @@ namespace NAV.Gameplay.Items
         /// <summary>An antidote: drunk from the inventory, cures poison (PlayerPoison).</summary>
         public bool IsAntidote => _curesPoison;
         public float PoisonImmunitySeconds => _poisonImmunitySeconds;
+
+        /// <summary>A healing remedy: used from the inventory, gives HealAmount health back at once (PlayerHealth).</summary>
+        public bool IsHealing => _healAmount > 0f;
+        public float HealAmount => _healAmount;
 
         /// <summary>Arrow stats, or null if this isn't ammunition.</summary>
         public AmmoDefinition Ammo => _ammo;

@@ -9,6 +9,9 @@ using NAV.Core.Localization;
 using NAV.Core.Settings;
 using NAV.Gameplay.Building;
 using NAV.Gameplay.Crafting;
+using NAV.Gameplay.Npc;
+using NAV.Gameplay.Settlements;
+using NAV.Gameplay.Settlements.Housing;
 using NAV.Gameplay.Player;
 using NAV.Gameplay.Survival;
 using NAV.Gameplay.Tutorial;
@@ -36,6 +39,8 @@ namespace NAV.UI
             public string Id;
             public Func<string> Text;
             public Func<bool> Done;
+            // Village steps (VILLAGE_PLAN V9): shown when their moment comes, ahead of the demo's chain.
+            public Func<bool> When;
         }
 
         private readonly List<Step> _steps = new();
@@ -149,6 +154,7 @@ namespace NAV.UI
             _card.Add(_text);
 
             BuildSteps();
+            BuildVillageSteps();
             _nextCheck = Time.time + FirstDelaySeconds;
             Loc.Changed += Refresh;
         }
@@ -200,9 +206,40 @@ namespace NAV.UI
                 () => Has("CopperHelm") && Has("CopperScaleShirt") && Has("CopperGreaves"));
         }
 
-        private void Add(string id, Func<string> text, Func<bool> done)
+        private void Add(string id, Func<string> text, Func<bool> done, Func<bool> when = null)
         {
-            _steps.Add(new Step { Id = id, Text = text, Done = done });
+            _steps.Add(new Step { Id = id, Text = text, Done = done, When = when });
+        }
+
+        private static bool Founded() => Settlement.Instance != null && Settlement.Instance.IsFounded;
+
+        private static int Residents() => NpcManager.Instance != null ? NpcManager.Instance.Residents.Count : 0;
+
+        private void BuildVillageSteps()
+        {
+            Add("village.seat", () => Loc.T("Found a village: build the Chief's Seat under a roof. A ring on the ground shows its border while you place it."),
+                Founded, () => Has("Hide") && !Founded());
+            Add("village.invite", () => Loc.T("People wait out in the world - help them and invite them to live in your village."),
+                () => Residents() > 0, Founded);
+            Add("village.chest", () => Loc.T("Build a Community Chest inside the fence: residents bring their goods there and build from it."),
+                () => VillageStorage.ChestCount > 0, () => Founded() && Residents() > 0);
+            Add("village.house", () => Loc.T("Residents need a house each: talk to the carpenter, or build one yourself by a house plot post."),
+                AnyHouse, () => Founded() && Residents() > 0 && VillageStorage.ChestCount > 0);
+            Add("village.window", () => Loc.F("Press {0} to see your village: who lives there, what they do and what is in the chests.", Key("ToggleVillage")),
+                () => VillagePanel.WasOpened, () => Founded() && Residents() > 0);
+        }
+
+        private static bool AnyHouse()
+        {
+            foreach (HousePlot plot in HousePlot.All)
+            {
+                if (plot.HouseBed != null)
+                {
+                    return true;
+                }
+            }
+
+            return ConstructionSystem.Instance != null && ConstructionSystem.Instance.Sites.Count > 0;
         }
 
         private static bool AnyWorkbench(bool sheltered)
@@ -309,6 +346,12 @@ namespace NAV.UI
 
             _start = here;
 
+            // A village moment has come: it takes over from the demo's step (which comes back afterwards).
+            if (_current >= 0 && _steps[_current].When == null && VillageStepWaiting())
+            {
+                _current = -1;
+            }
+
             if (_current >= 0)
             {
                 Step step = _steps[_current];
@@ -325,10 +368,12 @@ namespace NAV.UI
 
             // The next step not done yet - ones already done (a loaded world, or done out of order)
             // are skipped without being shown.
+            // Village steps whose moment has come go first.
+            for (int pass = 0; pass < 2; pass++)
             for (int i = 0; i < _steps.Count; i++)
             {
                 Step step = _steps[i];
-                if (TutorialProgress.IsDone(step.Id))
+                if (TutorialProgress.IsDone(step.Id) || (step.When != null) != (pass == 0) || (step.When != null && !step.When()))
                 {
                     continue;
                 }
@@ -346,6 +391,19 @@ namespace NAV.UI
             }
 
             _card.RemoveFromClassList("hint-card--shown"); // all done
+        }
+
+        private bool VillageStepWaiting()
+        {
+            foreach (Step step in _steps)
+            {
+                if (step.When != null && !TutorialProgress.IsDone(step.Id) && step.When() && !SafeDone(step))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void Refresh()

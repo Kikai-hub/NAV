@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.AI;
 using NAV.Gameplay.AI;
 using NAV.Gameplay.Combat;
 
@@ -11,7 +12,10 @@ namespace NAV.Gameplay.Bosses
     {
         Slam,
         Sweep,
-        Roar
+        Roar,
+        /// <summary>A quick straight blow at one target close in front (Mixamo "Mutant Punch", 2026-12-18).
+        /// Last, so the numbers sent over the network keep their meaning.</summary>
+        Punch,
     }
 
     /// <summary>
@@ -48,12 +52,27 @@ namespace NAV.Gameplay.Bosses
 
         [SerializeField] private Blow _slam = new() { Damage = 40f, HitDelay = 2.15f, Duration = 3.6f, Reach = 2f, Radius = 1.7f, Arc = 360f };
         [SerializeField] private Blow _sweep = new() { Damage = 25f, HitDelay = 1.95f, Duration = 3.2f, Reach = 0f, Radius = 3.1f, Arc = 150f };
+        [SerializeField] private Blow _punch = new() { Damage = 30f, HitDelay = 0.8f, Duration = 1.8f, Reach = 2f, Radius = 1.3f, Arc = 90f };
+        [Tooltip("Chance a close blow (sweep range) is the punch instead of the sweep.")]
+        [SerializeField, Range(0f, 1f)] private float _punchChance = 0.35f;
         [Tooltip("Chance a blow is a slam when the target is close enough for both.")]
         [SerializeField, Range(0f, 1f)] private float _slamChance = 0.5f;
         [Tooltip("Within this distance (m) he may sweep; farther only the slam reaches.")]
         [SerializeField, Min(0f)] private float _sweepMaxDistance = 2.8f;
         [Tooltip("How far above/below him a target can be and still be hit (m).")]
         [SerializeField, Min(0.5f)] private float _verticalReach = 3f;
+
+        [Header("Leap (the slam - Mixamo Jump Attack, 2026-12-18: \"прыгал на игрока\")")]
+        [Tooltip("The slam's travel: clip seconds -> share of the way (0..1) - the clip's own (LeshyMutantSetup takes it out of the clip).")]
+        [SerializeField] private AnimationCurve _leapCurve = AnimationCurve.Linear(0.5f, 0f, 1.5f, 1f);
+        [Tooltip("How far the clip itself carries him (m) - for reference; the leap goes where the target is.")]
+        [SerializeField, Min(0f)] private float _leapDistance = 3f;
+        [Tooltip("Farthest he leaps (m) - so his hands come down on the target.")]
+        [SerializeField, Min(0f)] private float _leapMaxDistance = 7f;
+        [Tooltip("While chasing, a target this close (m) may be leapt at instead of walked to.")]
+        [SerializeField, Min(0f)] private float _leapFromDistance = 9f;
+        [Tooltip("Seconds between leaps from a chase.")]
+        [SerializeField, Min(0f)] private float _leapCooldown = 7f;
 
         [Header("Roar")]
         [SerializeField, Min(0.5f)] private float _roarSeconds = 4.4f;
@@ -75,6 +94,9 @@ namespace NAV.Gameplay.Bosses
         private bool _enraged;
         private bool _rageRoarPending;
         private Coroutine _pendingBlow;
+        private Coroutine _leap;
+        private NavMeshAgent _agent;
+        private float _nextLeapTime;
 
         /// <summary>A blow or roar began - the animator plays it at ActionSpeed.</summary>
         public event Action<LeshyAction> ActionStarted;
@@ -95,15 +117,15 @@ namespace NAV.Gameplay.Bosses
         /// cry) at the current speed - sounds are timed to it.</summary>
         public float MomentOf(LeshyAction action)
         {
-            float seconds = action == LeshyAction.Slam ? _slam.HitDelay
-                : action == LeshyAction.Sweep ? _sweep.HitDelay
-                : _roarSeconds * 0.22f; // the cry after the deep inhale (Leshy_Roar keys)
+            Blow blow = BlowOf(action);
+            float seconds = blow != null ? blow.HitDelay : _roarSeconds * 0.22f; // the cry after the inhale
             return seconds / ActionSpeed;
         }
 
         private void Awake()
         {
             _creature = GetComponent<Creature>();
+            _agent = GetComponent<NavMeshAgent>();
         }
 
         private void OnEnable()
@@ -154,6 +176,36 @@ namespace NAV.Gameplay.Bosses
                 _rageRoarPending = false;
                 Roar();
             }
+
+            TryLeapFromChase();
+        }
+
+        /// <summary>Chasing a target a few strides off: now and then he leaps at it (the slam) instead of walking up.</summary>
+        private void TryLeapFromChase()
+        {
+            if (IsBusy || _creature.State != CreatureState.Chase || Time.time < _nextLeapTime)
+            {
+                return;
+            }
+
+            Transform target = _creature.TargetTransform;
+            if (target == null)
+            {
+                return;
+            }
+
+            Vector3 offset = target.position - transform.position;
+            float vertical = Mathf.Abs(offset.y);
+            offset.y = 0f;
+            float distance = offset.magnitude;
+            if (distance > _leapFromDistance || distance > _slam.Reach + _leapMaxDistance || vertical > _verticalReach
+                || Vector3.Angle(transform.forward, offset) > 45f)
+            {
+                return;
+            }
+
+            _nextLeapTime = Time.time + _leapCooldown;
+            Begin(LeshyAction.Slam, target);
         }
 
         /// <summary>His entrance: a roar before he goes for anyone.</summary>
@@ -161,6 +213,14 @@ namespace NAV.Gameplay.Bosses
         {
             Roar();
         }
+
+        private Blow BlowOf(LeshyAction action) => action switch
+        {
+            LeshyAction.Slam => _slam,
+            LeshyAction.Sweep => _sweep,
+            LeshyAction.Punch => _punch,
+            _ => null,
+        };
 
         public bool TryBeginAttack(IDamageable target, Transform targetTransform)
         {
@@ -172,15 +232,99 @@ namespace NAV.Gameplay.Bosses
             Vector3 offset = targetTransform.position - transform.position;
             offset.y = 0f;
             bool slam = offset.magnitude > _sweepMaxDistance || UnityEngine.Random.value < _slamChance;
-            Blow blow = slam ? _slam : _sweep;
-            LeshyAction action = slam ? LeshyAction.Slam : LeshyAction.Sweep;
+            LeshyAction action = slam ? LeshyAction.Slam : UnityEngine.Random.value < _punchChance ? LeshyAction.Punch : LeshyAction.Sweep;
+            Begin(action, targetTransform);
+            return true;
+        }
 
+        private void Begin(LeshyAction action, Transform target)
+        {
+            Blow blow = BlowOf(action);
             float speed = ActionSpeed;
             _busyUntil = Time.time + blow.Duration / speed;
             ActionStarted?.Invoke(action);
             ActionForNetwork?.Invoke((int)action);
             _pendingBlow = StartCoroutine(StrikeAfter(blow, action, blow.HitDelay / speed));
-            return true;
+            if (action == LeshyAction.Slam)
+            {
+                _nextLeapTime = Mathf.Max(_nextLeapTime, Time.time + _leapCooldown * 0.5f);
+                if (_leap != null)
+                {
+                    StopCoroutine(_leap);
+                }
+
+                _leap = StartCoroutine(Leap(target, speed));
+            }
+        }
+
+        /// <summary>
+        /// The slam is a leap (Mixamo's travel is taken out of the clip): along _leapCurve he is carried to where his
+        /// hands come down on the target - he keeps turning to it until he leaves the ground; up to _leapMaxDistance,
+        /// along the NavMesh (an edge or an obstacle stops him short).
+        /// </summary>
+        private IEnumerator Leap(Transform target, float speed)
+        {
+            float started = Time.time;
+            float takeoff = TakeoffTime();
+            Vector3 from = transform.position;
+            Vector3 direction = transform.forward;
+            float distance = 0f;
+            Vector3 to = from;
+            float end = _leapCurve.length > 0 ? _leapCurve.keys[_leapCurve.length - 1].time : 0f;
+            while (true)
+            {
+                if (!_creature.IsAlive || _agent == null || !_agent.isActiveAndEnabled || !_agent.isOnNavMesh)
+                {
+                    break;
+                }
+
+                float clipTime = (Time.time - started) * speed;
+                if (clipTime <= takeoff && target != null)
+                {
+                    // Still on the ground: aim at where the target is now.
+                    Vector3 flat = target.position - from;
+                    flat.y = 0f;
+                    if (flat.sqrMagnitude > 0.01f)
+                    {
+                        direction = Vector3.RotateTowards(direction, flat.normalized, 2f * Time.deltaTime, 0f);
+                        transform.rotation = Quaternion.LookRotation(direction);
+                    }
+
+                    distance = Mathf.Clamp(flat.magnitude - _slam.Reach, 0f, _leapMaxDistance);
+                    to = from + direction * distance;
+                    if (NavMesh.Raycast(from, to, out NavMeshHit edge, _agent.areaMask))
+                    {
+                        to = edge.position;
+                    }
+                }
+
+                Vector3 want = Vector3.Lerp(from, to, _leapCurve.Evaluate(clipTime));
+                Vector3 step = want - transform.position;
+                step.y = 0f;
+                _agent.Move(step);
+                if (clipTime >= end)
+                {
+                    break;
+                }
+
+                yield return null;
+            }
+
+            _leap = null;
+        }
+
+        /// <summary>Clip seconds when the travel really begins (2 % of the way).</summary>
+        private float TakeoffTime()
+        {
+            foreach (Keyframe key in _leapCurve.keys)
+            {
+                if (key.value > 0.02f)
+                {
+                    return key.time;
+                }
+            }
+
+            return 0f;
         }
 
         private void Roar()
@@ -194,13 +338,13 @@ namespace NAV.Gameplay.Bosses
         /// sounds, the slam's shake at the moment of the hit. Never any damage (the owner deals it).</summary>
         public void PlayActionAsCopy(int action)
         {
-            if (!_creature.IsAlive || action < 0 || action > (int)LeshyAction.Roar)
+            if (!_creature.IsAlive || action < 0 || action > (int)LeshyAction.Punch)
             {
                 return;
             }
 
             var leshyAction = (LeshyAction)action;
-            Blow blow = leshyAction == LeshyAction.Slam ? _slam : leshyAction == LeshyAction.Sweep ? _sweep : null;
+            Blow blow = BlowOf(leshyAction);
             _busyUntil = Time.time + (blow != null ? blow.Duration : _roarSeconds) / ActionSpeed;
             ActionStarted?.Invoke(leshyAction);
             if (blow != null)
@@ -310,6 +454,12 @@ namespace NAV.Gameplay.Bosses
             {
                 StopCoroutine(_pendingBlow);
                 _pendingBlow = null;
+            }
+
+            if (_leap != null)
+            {
+                StopCoroutine(_leap);
+                _leap = null;
             }
 
             _busyUntil = 0f;

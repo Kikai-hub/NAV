@@ -280,7 +280,16 @@ namespace NAV.Editor
                 Set(leshyAnimator, "_boss", leshy);
                 Set(leshyAnimator, "_animator", animator);
                 var speed = new SerializedObject(leshyAnimator);
-                speed.FindProperty("_walkClipSpeed").floatValue = LeshyAnimationSetup.WalkSpeed;
+                var mutant = AssetDatabase.LoadAssetAtPath<LeshyMutantSpeeds>(LeshyMutantSpeeds.Path);
+                speed.FindProperty("_walkClipSpeed").floatValue = mutant != null ? mutant.Walk : LeshyAnimationSetup.WalkSpeed;
+                speed.FindProperty("_runClipSpeed").floatValue = mutant != null ? mutant.Run : 0f;
+                if (mutant != null)
+                {
+                    LeshyMutantSetup.BlendSpeeds(out float walkBlend, out float runBlend);
+                    speed.FindProperty("_walkBlendSpeed").floatValue = walkBlend;
+                    speed.FindProperty("_runBlendSpeed").floatValue = runBlend;
+                    speed.FindProperty("_walkPlaybackRange").vector2Value = new Vector2(0.25f, 1.8f);
+                }
                 speed.ApplyModifiedPropertiesWithoutUndo();
 
                 // The small peaceful form's own body (developer's models, 2026-12-05): ModelSmall plays the
@@ -314,20 +323,35 @@ namespace NAV.Editor
                 var grounding = GetOrAdd<LegGrounding>(root);
                 Transform Bone(string bone) => LeshyModelSetup.FindBone(model, bone);
                 grounding.EditorConfigure(animator,
-                    new[] { Bone("LeftUpLeg"), Bone("LeftLeg"), Bone("LeftFoot") },
-                    new[] { Bone("RightUpLeg"), Bone("RightLeg"), Bone("RightFoot") });
+                    new[] { Bone("LeftUpLeg"), Bone("LeftLeg"), Bone("LeftFoot"), Bone("LeftToeBase"), Bone("LeftToe_End") },
+                    new[] { Bone("RightUpLeg"), Bone("RightLeg"), Bone("RightFoot"), Bone("RightToeBase"), Bone("RightToe_End") });
+                grounding.EditorFindSoles(animator.GetComponentInChildren<SkinnedMeshRenderer>());
                 EditorUtility.SetDirty(grounding);
 
                 // Areas where his hands actually land (developer, 2026-11-06: "too long a reach"):
                 // the slam's hands come down ~1.8 m in front (2026-12-05 slam), the sweeping arm reaches ~3 m round him.
                 var blows = new SerializedObject(leshy);
                 SerializedProperty slam = blows.FindProperty("_slam");
-                slam.FindPropertyRelative("HitDelay").floatValue = LeshyAnimationSetup.SlamHitTime;
+                // The Mixamo "Mutant" clips' measured moments when baked (LeshyMutantSetup), else his own clips'.
+                var timings = AssetDatabase.LoadAssetAtPath<LeshyMutantSpeeds>(LeshyMutantSpeeds.Path);
+                slam.FindPropertyRelative("HitDelay").floatValue = timings != null ? timings.SlamHit : LeshyAnimationSetup.SlamHitTime;
                 slam.FindPropertyRelative("Reach").floatValue = 1.7f;
-                slam.FindPropertyRelative("Duration").floatValue = 3.8f;
+                slam.FindPropertyRelative("Duration").floatValue = timings != null ? timings.SlamLength : 3.8f;
                 slam.FindPropertyRelative("Radius").floatValue = 1.7f;
+                if (timings != null)
+                {
+                    LeshyMutantSetup.ApplyLeap(blows, timings);
+                }
                 SerializedProperty sweep = blows.FindProperty("_sweep");
-                sweep.FindPropertyRelative("HitDelay").floatValue = LeshyAnimationSetup.SweepHitTime;
+                sweep.FindPropertyRelative("HitDelay").floatValue = timings != null ? timings.SweepHit : LeshyAnimationSetup.SweepHitTime;
+                if (timings != null)
+                {
+                    sweep.FindPropertyRelative("Duration").floatValue = timings.SweepLength;
+                    SerializedProperty punch = blows.FindProperty("_punch");
+                    punch.FindPropertyRelative("HitDelay").floatValue = timings.PunchHit;
+                    punch.FindPropertyRelative("Duration").floatValue = timings.PunchLength;
+                    blows.FindProperty("_roarSeconds").floatValue = timings.RoarLength;
+                }
                 sweep.FindPropertyRelative("Reach").floatValue = 0f;
                 sweep.FindPropertyRelative("Radius").floatValue = 3.1f;
                 sweep.FindPropertyRelative("Arc").floatValue = 150f;

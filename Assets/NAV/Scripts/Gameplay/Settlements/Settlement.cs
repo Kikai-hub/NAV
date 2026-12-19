@@ -55,7 +55,55 @@ namespace NAV.Gameplay.Settlements
 
         public float Radius => _definition != null ? _definition.Get(Level).Radius : 0f;
         public int MaxResidents => _definition != null ? _definition.Get(Level).MaxResidents : 0;
+
+        /// <summary>Bosses defeated in this world (VILLAGE_PLAN V10) - each raises the village a level, also one
+        /// defeated before the village was founded.</summary>
+        public int BossesDefeated { get; private set; }
+
+        /// <summary>The residents' work bonus now (0 without a village).</summary>
+        public static float WorkBonus => Instance != null && Instance.IsFounded && Instance._definition != null
+            ? Instance._definition.Get(Instance.Level).WorkBonus
+            : 0f;
+
+        /// <summary>An amount of work's yield with the village's bonus (the fraction is a chance of one more).</summary>
+        public static int Boosted(int amount)
+        {
+            float boosted = amount * (1f + WorkBonus);
+            int whole = Mathf.FloorToInt(boosted);
+            return whole + (UnityEngine.Random.value < boosted - whole ? 1 : 0);
+        }
+
+        private void HandleCreatureDied(NAV.Gameplay.AI.Creature creature)
+        {
+            if (creature == null || creature.GetComponent<NAV.Gameplay.Bosses.BossActor>() == null)
+            {
+                return;
+            }
+
+            BossesDefeated++;
+            SetLevel(BossesDefeated);
+        }
         public SettlementFence Fence => _fence;
+
+        /// <summary>
+        /// True if a beast stepping from -> to would get into the village (developer, 2026-12-19: wolves walked in
+        /// through the shut gates - the NavMesh leaves the gateways open for the residents): crossing the fence line
+        /// inwards, anywhere but at an open gate. Going out is free.
+        /// </summary>
+        public bool KeepsBeastOut(Vector3 from, Vector3 to)
+        {
+            if (!IsFounded || _fence == null)
+            {
+                return false;
+            }
+
+            float line = Radius + BeastMargin;
+            return FlatDistance(from, Centre) >= line && FlatDistance(to, Centre) < line
+                && !_fence.OpenGateNear(to, GateReach);
+        }
+
+        private const float BeastMargin = 0.4f;
+        private const float GateReach = 3.5f;
 
         /// <summary>A line for the player (English key, translated by the HUD).</summary>
         public event Action<string> Message;
@@ -97,6 +145,7 @@ namespace NAV.Gameplay.Settlements
         private void OnEnable()
         {
             Instance = this;
+            NAV.Gameplay.AI.Creature.AnyDied += HandleCreatureDied;
         }
 
         private void Start()
@@ -118,6 +167,7 @@ namespace NAV.Gameplay.Settlements
 
         private void OnDisable()
         {
+            NAV.Gameplay.AI.Creature.AnyDied -= HandleCreatureDied;
             if (Instance == this)
             {
                 Instance = null;
@@ -193,7 +243,7 @@ namespace NAV.Gameplay.Settlements
             // The first gate faces where the player stands, so they walk straight out of it.
             Vector3 towards = _playerBuilding != null ? _playerBuilding.transform.position - seat.transform.position : seat.transform.forward;
             float gateYaw = towards.sqrMagnitude > 0.01f ? Mathf.Atan2(towards.x, towards.z) * Mathf.Rad2Deg : seat.transform.eulerAngles.y;
-            Apply(true, seat.transform.position, 0, gateYaw, true);
+            Apply(true, seat.transform.position, BossesDefeated, gateYaw, true);
             BindSeat(seat);
             Debug.Log($"[Settlement] Founded at {Centre}, radius {Radius} m, {_fence.PostCount} fence parts, {_fence.GateCount} gates.", this);
             Message?.Invoke("The village is founded!");
@@ -210,7 +260,7 @@ namespace NAV.Gameplay.Settlements
                 return;
             }
 
-            level = Mathf.Max(0, level);
+            level = Mathf.Clamp(level, 0, _definition != null ? _definition.LevelCount - 1 : level);
             if (level == Level)
             {
                 return;
@@ -234,7 +284,7 @@ namespace NAV.Gameplay.Settlements
         public void DebugFoundAt(Vector3 centre, float gateYaw)
         {
             BindSeat(null);
-            Apply(true, centre, 0, gateYaw, true);
+            Apply(true, centre, BossesDefeated, gateYaw, true);
             Founded?.Invoke(this);
         }
 
@@ -249,6 +299,7 @@ namespace NAV.Gameplay.Settlements
         {
             return new SettlementSaveData
             {
+                BossesDefeated = BossesDefeated,
                 Founded = IsFounded,
                 Centre = Centre,
                 Level = Level,
@@ -261,6 +312,7 @@ namespace NAV.Gameplay.Settlements
         /// (a new world, or a save from before villages).</summary>
         public void Restore(SettlementSaveData data)
         {
+            BossesDefeated = data != null ? data.BossesDefeated : 0;
             if (data == null || !data.Founded)
             {
                 Abandon();

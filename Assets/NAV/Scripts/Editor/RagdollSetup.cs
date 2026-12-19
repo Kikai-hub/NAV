@@ -98,6 +98,9 @@ namespace NAV.Editor
 
         // ---- Creatures ----
 
+        /// <summary>Rebuilds one creature prefab's ragdoll (the wolf after its new rig, 2026-12-18).</summary>
+        internal static bool BuildCreature(string path, float mass) => BuildCreature(path, mass, FleshMaterial());
+
         private static bool BuildCreature(string path, float mass, PhysicsMaterial material)
         {
             if (AssetDatabase.LoadAssetAtPath<GameObject>(path) == null)
@@ -158,6 +161,11 @@ namespace NAV.Editor
             }
 
             Transform Find(string name) => rigRoot.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+            if (Find("Back_Leg_Upper_L") != null)
+            {
+                return PickNamedQuadrupedParts(Find);
+            }
+
             Transform thighL = Find("thigh.L");
             Transform frontThighL = Find("front_thigh.L");
             if (thighL == null || frontThighL == null)
@@ -244,6 +252,64 @@ namespace NAV.Editor
                     if (shin != null)
                     {
                         parts.Add((shin, Role.LowerLimb));
+                    }
+                }
+            }
+
+            return parts;
+        }
+
+        /// <summary>The developer's rigged wolf (2026-12-18): Hips, Spine_1..4 (front legs on Spine_2001), Head,
+        /// Tail_Base.., Back_/Front_Leg_Upper/Lower_L/R.</summary>
+        private static List<(Transform, Role)> PickNamedQuadrupedParts(System.Func<string, Transform> find)
+        {
+            Transform pelvis = find("Hips");
+            Transform chest = find("Spine_2001") ?? find("Spine_2");
+            if (pelvis == null || chest == null)
+            {
+                return null;
+            }
+
+            var parts = new List<(Transform, Role)> { (pelvis, Role.Root) };
+            Transform mid = Middle(PathBetween(pelvis, chest));
+            if (mid != null)
+            {
+                parts.Add((mid, Role.Spine));
+            }
+
+            parts.Add((chest, Role.Spine));
+            Transform head = find("Head");
+            if (head != null && head.IsChildOf(chest))
+            {
+                Transform neck = Middle(PathBetween(chest, head));
+                if (neck != null)
+                {
+                    parts.Add((neck, Role.Neck));
+                }
+
+                parts.Add((head, Role.Head));
+            }
+
+            Transform tail = find("Tail_Base");
+            if (tail != null)
+            {
+                parts.Add((tail, Role.Tail));
+            }
+
+            foreach (string leg in new[] { "Back_Leg", "Front_Leg" })
+            {
+                foreach (string side in new[] { "L", "R" })
+                {
+                    Transform upper = find($"{leg}_Upper_{side}");
+                    Transform lower = find($"{leg}_Lower_{side}");
+                    if (upper != null)
+                    {
+                        parts.Add((upper, Role.UpperLimb));
+                    }
+
+                    if (lower != null)
+                    {
+                        parts.Add((lower, Role.LowerLimb));
                     }
                 }
             }

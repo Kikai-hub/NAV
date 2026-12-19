@@ -35,6 +35,9 @@ namespace NAV.Gameplay.Items
         private bool _touching;
 
         public bool HasLanded { get; private set; }
+
+        /// <summary>A village woodcutter felled it (VILLAGE_PLAN V8) - the player gets no skill for it.</summary>
+        public bool FelledByNpc { get; set; }
         public float TreeHeight => _treeHeight;
 
         /// <summary>Fires when the trunk appears in place of the felled tree.</summary>

@@ -159,6 +159,11 @@ namespace NAV.Gameplay.Skills
 
         private void HandleFelled(FallingTree tree)
         {
+            if (tree != null && tree.FelledByNpc)
+            {
+                return; // a village woodcutter's tree - his work, not the player's
+            }
+
             GiveGather(ToolType.Axe, Settings.GatherDoneXp);
         }
 

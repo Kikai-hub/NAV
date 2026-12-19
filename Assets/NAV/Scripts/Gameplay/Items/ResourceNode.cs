@@ -95,6 +95,13 @@ namespace NAV.Gameplay.Items
 
         public int RemainingHits => _remainingHits;
 
+        /// <summary>Felled by a village woodcutter (VILLAGE_PLAN V8): no drops on the ground (his yield goes straight
+        /// into the community chests) and no sapling pickup (he brings the sapling in himself).</summary>
+        public bool FelledByNpc { get; set; }
+
+        /// <summary>The stump (Definition.LeavesBehindPrefab) this node left when it was depleted - a woodcutter uproots it.</summary>
+        public GameObject Leftover { get; private set; }
+
         public bool ReceiveMeleeHit(GameObject attacker, WeaponDefinition weapon)
         {
             return TryGather(attacker);
@@ -193,7 +200,11 @@ namespace NAV.Gameplay.Items
             {
                 Debug.Log($"{name} was depleted and scattered its yield.", this);
                 Depleted?.Invoke(this);
-                SpawnDrops();
+                if (!FelledByNpc)
+                {
+                    SpawnDrops();
+                }
+
                 SpawnNextStage(fromPosition);
             }
             else
@@ -248,6 +259,7 @@ namespace NAV.Gameplay.Items
             {
                 // Same parent/layer as the node, so render-distance culling treats it alike.
                 GameObject leftover = Instantiate(_definition.LeavesBehindPrefab, transform.position, transform.rotation, transform.parent);
+                Leftover = leftover;
                 InheritScale(leftover.transform);
                 SetLayerRecursively(leftover.transform, gameObject.layer);
             }
@@ -264,6 +276,20 @@ namespace NAV.Gameplay.Items
         {
             GameObject instance = Instantiate(_definition.BecomesPrefab, position, rotation, transform.parent);
             InheritScale(instance.transform);
+            if (FelledByNpc)
+            {
+                // Before Start (where FallingTree.AnyFelled fires): his trunk gives the player no skill, no drops.
+                if (instance.TryGetComponent(out ResourceNode stage))
+                {
+                    stage.FelledByNpc = true;
+                }
+
+                if (instance.TryGetComponent(out FallingTree trunk))
+                {
+                    trunk.FelledByNpc = true;
+                }
+            }
+
             SetLayerRecursively(instance.transform, gameObject.layer);
             var body = instance.GetComponent<Rigidbody>();
             if (body == null)

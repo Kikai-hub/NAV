@@ -26,6 +26,9 @@ namespace NAV.Gameplay.Combat
         private const float Penetration = 0.18f;
 
         private PlayerCombat _shooter;
+        // A village hunter's arrow (VILLAGE_PLAN V8): who loosed it - a creature it kills is "killed by" him
+        // (no loot on the ground, no quest kill for the player).
+        private object _source;
         private Transform _shooterRoot;
         private WeaponDefinition _bow;
         private ItemDefinition _arrowItem;
@@ -53,6 +56,15 @@ namespace NAV.Gameplay.Combat
             {
                 collider.enabled = false;
             }
+        }
+
+        /// <summary>An arrow loosed by a village resident: no player behind it, the shooter's own body is ignored,
+        /// the kill is credited to source (Creature.KilledBy).</summary>
+        public void LaunchFromResident(Transform shooterRoot, object source, float damage, Vector3 velocity, LayerMask hitLayers)
+        {
+            Launch(null, null, null, damage, velocity, hitLayers);
+            _shooterRoot = shooterRoot;
+            _source = source;
         }
 
         private void Update()
@@ -144,7 +156,15 @@ namespace NAV.Gameplay.Combat
                     var stats = _shooter != null ? _shooter.GetComponent<NAV.Gameplay.Stats.PlayerStats>() : null;
                     float damage = NAV.Gameplay.Stats.PlayerStats.Read(stats, NAV.Gameplay.Stats.StatId.Damage, _damage,
                         NAV.Gameplay.Stats.WeaponStats.QueryFor(_bow, targetIsUnclean: unclean));
-                    target.TakeDamage(_bow != null ? _bow.DamageAgainst(target, damage) : damage);
+                    float dealt = _bow != null ? _bow.DamageAgainst(target, damage) : damage;
+                    if (_source != null && target is NAV.Gameplay.AI.Creature creature)
+                    {
+                        creature.TakeDamageFrom(dealt, _source);
+                    }
+                    else
+                    {
+                        target.TakeDamage(dealt);
+                    }
                     (target as IHitReactive)?.ReactToHit(away);
                     _shooter?.ReportProjectileHit(new MeleeHitInfo(hit.collider, hit.point, direction, away, _bow, surface, true, true, !target.IsAlive));
                 }

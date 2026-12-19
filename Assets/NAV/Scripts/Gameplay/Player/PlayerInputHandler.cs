@@ -55,6 +55,42 @@ namespace NAV.Gameplay.Player
             }
         }
 
+        private int _movementLockRequests;
+
+        /// <summary>A conversation (the dialogue window, VILLAGE_PLAN V5) holds the player still: Move
+        /// reads zero and the hotbar keys (used to pick answers) don't equip. Request-counted like
+        /// <see cref="SetMenuOpen"/>, which the dialogue also takes for the cursor and the camera.</summary>
+        public bool MovementLocked => _movementLockRequests > 0;
+
+        public void SetMovementLocked(bool locked)
+        {
+            _movementLockRequests = locked ? _movementLockRequests + 1 : Mathf.Max(0, _movementLockRequests - 1);
+        }
+
+        private int _textEntryRequests;
+
+        /// <summary>A text line is being typed (the developer console, the chat): every Player action is off, so
+        /// the letters neither walk the player nor open windows that would take the keyboard away
+        /// (developer, 2026-12-19). Request-counted like <see cref="SetMenuOpen"/>.</summary>
+        public void SetTextEntry(bool typing)
+        {
+            _textEntryRequests = typing ? _textEntryRequests + 1 : Mathf.Max(0, _textEntryRequests - 1);
+            InputActionMap map = _actions != null ? _actions.FindActionMap("Player") : null;
+            if (map == null)
+            {
+                return;
+            }
+
+            if (_textEntryRequests > 0)
+            {
+                map.Disable();
+            }
+            else
+            {
+                map.Enable();
+            }
+        }
+
         public event Action JumpRequested;
 
         /// <summary>Crouch key (Ctrl) held - the player crouches only while it is down.</summary>
@@ -304,7 +340,7 @@ namespace NAV.Gameplay.Player
 
         private void Update()
         {
-            MoveInput = _moveAction.ReadValue<Vector2>();
+            MoveInput = MovementLocked ? Vector2.zero : _moveAction.ReadValue<Vector2>();
             LookInput = MenuOpen ? Vector2.zero : _lookAction.ReadValue<Vector2>();
             SprintHeld = !MenuOpen && _sprintAction.IsPressed();
             BlockHeld = !MenuOpen && _blockAction.IsPressed();
@@ -412,7 +448,7 @@ namespace NAV.Gameplay.Player
             // The action's bindings are the slots in order (1-6 by default) - read which binding
             // fired rather than the key's name, so a rebound slot (say, Z) still maps right.
             int bindingIndex = context.action.GetBindingIndexForControl(context.control);
-            if (bindingIndex >= 0)
+            if (bindingIndex >= 0 && !MovementLocked)
             {
                 HotbarSlotPerformed?.Invoke(bindingIndex);
             }

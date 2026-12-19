@@ -38,6 +38,35 @@ namespace NAV.Presentation.Camera
         private float _yaw;
         private float _pitch;
 
+        // Where the view looks when the player is placed (spawn, load, respawn, waking up): behind them, a
+        // little down from the horizon (2026-12-18: the first frame's camera looked at the sky).
+        private const float PlacedPitch = 10f;
+        private PlayerMotor _motor;
+
+        /// <summary>Turns the view behind the player, looking at the horizon.</summary>
+        public void ResetView()
+        {
+            Transform player = _motor != null ? _motor.transform : _target;
+            _yaw = player.eulerAngles.y;
+            _pitch = Mathf.Clamp(PlacedPitch, _minPitch, _maxPitch);
+            _currentDistance = -1f;
+            _viewDistance = -1f;
+        }
+
+        // A conversation's view (VILLAGE_PLAN V5): turned toward the one spoken to, closer in.
+        private Transform _focus;
+        private float _viewDistance = -1f;
+        private const float FocusTurnSpeed = 4f;
+        private const float FocusPitch = 8f;
+        private const float FocusDistance = 2.6f;
+        private const float FocusSideAngle = 28f;
+
+        /// <summary>Turns the view toward someone (over the player's shoulder) until cleared with null.</summary>
+        public void SetFocus(Transform focus)
+        {
+            _focus = focus;
+        }
+
         // Camera shake (a boss's slam, a heavy fall): strongest shake wins, fading out.
         private float _shakeDegrees;
         private float _shakeEnd;
@@ -78,9 +107,13 @@ namespace NAV.Presentation.Camera
             {
                 Quaternion lookRotation = Quaternion.LookRotation(-offset.normalized);
                 Vector3 initialEuler = lookRotation.eulerAngles;
-                _pitch = NormalizePitch(initialEuler.x);
                 _yaw = initialEuler.y;
             }
+
+            // Never from the scene camera's offset - the player is lifted onto the terrain after this and the
+            // camera ended up below them, looking at the sky.
+            _pitch = Mathf.Clamp(PlacedPitch, _minPitch, _maxPitch);
+            _motor = _inputHandler.GetComponent<PlayerMotor>();
 
             // Trees the camera ends up inside are drawn as shadow only (2026-11-18).
             if (GetComponent<CanopyCameraFade>() == null)
@@ -93,10 +126,19 @@ namespace NAV.Presentation.Camera
         {
             Cursor.lockState = CursorLockMode.Locked;
             Cursor.visible = false;
+            if (_motor != null)
+            {
+                _motor.Placed += ResetView;
+            }
         }
 
         private void OnDisable()
         {
+            if (_motor != null)
+            {
+                _motor.Placed -= ResetView;
+            }
+
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -155,9 +197,26 @@ namespace NAV.Presentation.Camera
             float invert = GameSettings.Current.InvertY ? -1f : 1f;
             _yaw += look.x * sensitivity;
             _pitch = Mathf.Clamp(_pitch - look.y * sensitivity * invert, _minPitch, _maxPitch);
+            float distanceLimit = _distance;
+            if (_focus != null)
+            {
+                Vector3 toFocus = _focus.position - _target.position;
+                toFocus.y = 0f;
+                if (toFocus.sqrMagnitude > 0.01f)
+                {
+                    float wantedYaw = Quaternion.LookRotation(toFocus).eulerAngles.y + FocusSideAngle;
+                    float ease = 1f - Mathf.Exp(-FocusTurnSpeed * Time.unscaledDeltaTime);
+                    _yaw = Mathf.LerpAngle(_yaw, wantedYaw, ease);
+                    _pitch = Mathf.Lerp(_pitch, FocusPitch, ease);
+                }
+
+                distanceLimit = Mathf.Min(_distance, FocusDistance);
+            }
 
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
-            Vector3 position = _target.position - rotation * Vector3.forward * CollideDistance(rotation);
+            // Eases in to the conversation's closer view and back out after it.
+            _viewDistance = _viewDistance < 0f ? distanceLimit : Mathf.MoveTowards(_viewDistance, distanceLimit, _returnSpeed * 0.5f * Time.unscaledDeltaTime);
+            Vector3 position = _target.position - rotation * Vector3.forward * Mathf.Min(_viewDistance, CollideDistance(rotation));
 
             float shake = CurrentShake();
             if (shake > 0f)
@@ -249,11 +308,6 @@ namespace NAV.Presentation.Camera
             }
 
             return null;
-        }
-
-        private static float NormalizePitch(float pitch)
-        {
-            return pitch > 180f ? pitch - 360f : pitch;
         }
     }
 }

@@ -350,6 +350,12 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
+            // Placing a house for the carpenter (V7): LMB puts it down, no swing.
+            if (NAV.Gameplay.Settlements.Housing.BlueprintPlacer.IsPlacing)
+            {
+                return;
+            }
+
             WeaponDefinition weapon = EquippedWeapon;
             // A bow isn't swung - PlayerArchery draws and looses it.
             if (weapon == null || weapon.IsRanged || Time.time < _nextAttackTime)

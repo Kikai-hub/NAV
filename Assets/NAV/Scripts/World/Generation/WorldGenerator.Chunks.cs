@@ -836,6 +836,42 @@ namespace NAV.World.Generation
             _depleted.Add(id);
         }
 
+        /// <summary>A gathered node grows back (PlantRegrowth - the wild herbs): it is no longer gathered; in a loaded
+        /// chunk its object is put back on its spot now, in an unloaded one it spawns with the chunk. False if the id is
+        /// not a chunk node (a starter item) - nothing to do.</summary>
+        public bool RegrowNode(int id, GameObject prefab, Vector3 position, Quaternion rotation, Vector3 scale)
+        {
+            if (id >= StarterIdBase)
+            {
+                return true; // the starter items round the spawn point don't come back
+            }
+
+            _depleted.Remove(id);
+            foreach (Chunk chunk in _chunks.Values)
+            {
+                for (int i = 0; i < chunk.Nodes.Count; i++)
+                {
+                    if (chunk.Nodes[i].Key != id)
+                    {
+                        continue;
+                    }
+
+                    if (chunk.Nodes[i].Value == null && prefab != null)
+                    {
+                        GameObject instance = Instantiate(prefab, position, rotation, chunk.Root.transform);
+                        instance.transform.localScale = scale;
+                        SetLayer(instance);
+                        chunk.Nodes[i] = new KeyValuePair<int, GameObject>(id, instance);
+                        _drawListsDirty = true;
+                    }
+
+                    return true;
+                }
+            }
+
+            return true;
+        }
+
         /// <summary>Ids of gathered nodes: remembered from unloaded chunks, the loaded chunks'
         /// gone ones, and picked-up starter items.</summary>
         public List<int> GetDepletedResourceIds()

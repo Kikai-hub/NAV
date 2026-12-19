@@ -55,8 +55,48 @@ namespace NAV.Gameplay.Npc
         private float _talkUntil;
         private Transform _talkTo;
         private bool _hasActivity;
+        private Jobs.INpcJob _job;
+        private bool _jobRunning;
 
         public NpcBrainState State { get; private set; }
+
+        /// <summary>Their trade's job (VILLAGE_PLAN V8), if any - it runs their working hours.</summary>
+        public Jobs.INpcJob Job => _job ??= GetComponent<Jobs.INpcJob>();
+
+        /// <summary>A job sets what the body shows: Working (the work loop), Walking or Idle.</summary>
+        public void SetJobState(NpcBrainState state)
+        {
+            if (_jobRunning && (state == NpcBrainState.Working || state == NpcBrainState.Walking || state == NpcBrainState.Idle))
+            {
+                SetState(state);
+            }
+        }
+
+        // A meeting's NPC (V6): not a resident yet - no day, no fleeing; stays at the spot (facing the
+        // player near by) until sent away to the village (LeaveTowards), then walks off.
+        private bool _wild;
+        private Vector3 _wildSpot;
+        private Vector3? _leaveTo;
+        private Transform _watch;
+
+        /// <summary>A meeting's NPC, not a resident (VILLAGE_PLAN V6).</summary>
+        public bool IsWild => _wild;
+
+        // Pinned under a trunk (the woodcutter's meeting): lying on the ground, not moving.
+        private bool _pinned;
+
+        /// <summary>A meeting's NPC lies pinned (true) or gets up (false).</summary>
+        public void SetPinned(bool pinned)
+        {
+            _pinned = pinned;
+            if (pinned)
+            {
+                _legs.Stop();
+                SetState(NpcBrainState.Idle);
+            }
+
+            _nextThink = 0f;
+        }
         public NpcActivity Activity { get; private set; }
 
         /// <summary>Where their home is (their bed stands here) - set when they move in.</summary>
@@ -74,7 +114,7 @@ namespace NAV.Gameplay.Npc
         public bool IsHomeless => HomeBed == null;
 
         /// <summary>Lying down (in bed, or on the ground when homeless) - NpcAnimator lays the body flat.</summary>
-        public bool IsLying => State == NpcBrainState.Sleeping;
+        public bool IsLying => State == NpcBrainState.Sleeping || _pinned;
 
         /// <summary>The bed they lie in now (null on the ground).</summary>
         public Bed LyingInBed { get; private set; }
@@ -121,11 +161,91 @@ namespace NAV.Gameplay.Npc
                 return;
             }
 
+            StopJob();
             _legs.Stop();
             _talkTo = speaker;
             _talkUntil = Time.time + TalkSeconds;
             SetState(NpcBrainState.Talking);
             Say(PickTalkLine());
+        }
+
+        /// <summary>Says a line over the head (an English key) - for the meeting spot and the like.</summary>
+        public void Shout(string line) => Say(line);
+
+        private const float AskShoutSeconds = 15f;
+        private float _askUntil;
+        private float _nextAskShout;
+        private string _askLine;
+
+        /// <summary>Standing without materials and asking for them (developer, 2026-12-19): gestures (NpcAnimator)
+        /// and says the line now and then. Call again before holdSeconds pass to keep asking.</summary>
+        public void Ask(string line, float holdSeconds = 1f)
+        {
+            _askUntil = Time.time + holdSeconds;
+            if (line != _askLine || Time.time >= _nextAskShout)
+            {
+                _askLine = line;
+                _nextAskShout = Time.time + AskShoutSeconds;
+                Say(line);
+            }
+        }
+
+        public bool IsAsking => Time.time < _askUntil && State != NpcBrainState.Fleeing && State != NpcBrainState.Down
+            && State != NpcBrainState.Sleeping && !IsLying;
+
+        public void StopAsking() => _askUntil = 0f;
+
+        /// <summary>Makes this a meeting's NPC waiting at the spot (V6). Watch = whom to face when near (the player).</summary>
+        public void BeginWild(Vector3 spot, Transform watch)
+        {
+            _wild = true;
+            _wildSpot = spot;
+            _watch = watch;
+            _leaveTo = null;
+            SetState(NpcBrainState.Idle);
+            _nextThink = 0f;
+        }
+
+        /// <summary>Invited: the meeting's NPC walks off toward the village (they appear at its gates later).</summary>
+        public void LeaveTowards(Vector3 target)
+        {
+            _leaveTo = target;
+            _nextThink = 0f;
+        }
+
+        /// <summary>A conversation (the dialogue window) holds the resident: they stop, face the
+        /// speaker and stay in Talking until <see cref="EndConversation"/>. False when they can't talk now
+        /// (down, fleeing, asleep - asleep they mumble instead).</summary>
+        public bool BeginConversation(Transform speaker)
+        {
+            if (!_actor.IsAlive || State == NpcBrainState.Fleeing)
+            {
+                return false;
+            }
+
+            if (State == NpcBrainState.Sleeping)
+            {
+                Say("Mm... let me sleep.");
+                return false;
+            }
+
+            StopJob();
+            _legs.Stop();
+            _talkTo = speaker;
+            _talkUntil = float.PositiveInfinity;
+            SetState(NpcBrainState.Talking);
+            return true;
+        }
+
+        /// <summary>The conversation is over: back to the day's routine.</summary>
+        public void EndConversation()
+        {
+            if (State != NpcBrainState.Talking)
+            {
+                return;
+            }
+
+            _talkUntil = 0f;
         }
 
         /// <summary>Puts the resident where the schedule wants them now, at once (back from afar,
@@ -181,11 +301,61 @@ namespace NAV.Gameplay.Npc
             Think();
         }
 
+        private void ThinkWild()
+        {
+            if (_pinned)
+            {
+                return;
+            }
+
+            if (_leaveTo.HasValue)
+            {
+                // Walk a good way toward the village; NavMesh only reaches so far - the rest is the trip's timer.
+                Vector3 away = transform.position + (_leaveTo.Value - transform.position).normalized * 60f;
+                away.y = transform.position.y;
+                if (!_legs.IsMoving && _legs.MoveTo(away, false))
+                {
+                    SetState(NpcBrainState.Walking);
+                }
+
+                return;
+            }
+
+            if (!_legs.IsAt(_wildSpot, CloseEnough) && !_legs.IsMoving)
+            {
+                if (_legs.MoveTo(_wildSpot, false))
+                {
+                    SetState(NpcBrainState.Walking);
+                }
+
+                return;
+            }
+
+            if (_legs.IsMoving)
+            {
+                return;
+            }
+
+            _legs.Stop();
+            SetState(NpcBrainState.Idle);
+            if (_watch != null && (_watch.position - transform.position).sqrMagnitude < 15f * 15f)
+            {
+                _legs.FaceTowards(_watch.position, 360f);
+            }
+        }
+
         private void Think()
         {
+            if (_wild)
+            {
+                ThinkWild();
+                return;
+            }
+
             Creature threat = NearestThreat();
             if (threat != null)
             {
+                StopJob();
                 _calmUntil = Time.time + CalmDownSeconds;
                 if (State != NpcBrainState.Fleeing)
                 {
@@ -214,8 +384,22 @@ namespace NAV.Gameplay.Npc
                     Say(activity == NpcActivity.Work ? "Time to work." : activity == NpcActivity.Sleep ? "Time to sleep." : "Home, then.");
                 }
 
+                StopJob();
                 StandUp();
                 SetState(NpcBrainState.Idle);
+            }
+
+            // Working hours with a job of their own (the carpenter's building site comes first - WorkPosition).
+            if (WorkPosition.HasValue)
+            {
+                StopJob();
+            }
+
+            if (Activity == NpcActivity.Work && !WorkPosition.HasValue && Job != null)
+            {
+                _jobRunning = true;
+                Job.Think();
+                return;
             }
 
             Vector3 target = TargetFor(Activity, out Quaternion _);
@@ -265,7 +449,9 @@ namespace NAV.Gameplay.Npc
             SeasonSystem seasons = SeasonSystem.Instance;
             bool winter = seasons != null && seasons.IsReady && seasons.CurrentSeason == Season.Winter;
             bool raining = _weather != null && _weather.Current != null && _weather.Current.RainRate > 0f;
-            return NpcSchedule.ActivityAt(_actor.Definition, hour, winter, raining, WorkPosition.HasValue);
+            // The carpenter builds and works at the bench in any weather (developer, 2026-12-19).
+            bool outInRain = WorkPosition.HasValue || Job is NAV.Gameplay.Npc.Jobs.CarpenterJob;
+            return NpcSchedule.ActivityAt(_actor.Definition, hour, winter, raining && !outInRain, WorkPosition.HasValue || Job != null);
         }
 
         /// <summary>Where an activity happens: the work spot; the bed (or the camp) for sleep; a
@@ -276,6 +462,11 @@ namespace NAV.Gameplay.Npc
             if (activity == NpcActivity.Work && WorkPosition.HasValue)
             {
                 return WorkPosition.Value;
+            }
+
+            if (activity == NpcActivity.Work && Job != null)
+            {
+                return Job.Anchor;
             }
 
             Bed bed = HomeBed;
@@ -369,12 +560,13 @@ namespace NAV.Gameplay.Npc
         {
             if (actor.IsAlive && actor.CurrentHealth > 0f)
             {
-                Say("Ow! What was that for?");
+                Say(_wild ? "Help! Somebody, help!" : "Ow! What was that for?");
             }
         }
 
         private void HandleWentDown(NpcActor actor)
         {
+            StopJob();
             LyingInBed = null;
             _legs.SetAgentActive(false);
             SetState(NpcBrainState.Down);
@@ -409,6 +601,15 @@ namespace NAV.Gameplay.Npc
         private void Say(string line)
         {
             Said?.Invoke(this, line);
+        }
+
+        private void StopJob()
+        {
+            if (_jobRunning)
+            {
+                _jobRunning = false;
+                Job?.Stop();
+            }
         }
 
         private void SetState(NpcBrainState state)

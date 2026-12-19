@@ -137,6 +137,7 @@ namespace NAV.UI
             IsOpen = open;
             _panel.EnableInClassList("console--hidden", !open);
             _input?.SetMenuOpen(open);
+            _input?.SetTextEntry(open);
             if (open)
             {
                 _field.value = string.Empty;
@@ -169,7 +170,13 @@ namespace NAV.UI
                     }
 
                     evt.StopPropagation();
-                    _field.schedule.Execute(() => _field.Focus());
+                    // Enter ends the field's editing; a plain Focus() on the already focused field
+                    // would not start it again, and the next command would be typed into nothing.
+                    _field.schedule.Execute(() =>
+                    {
+                        _field.Blur();
+                        _field.Focus();
+                    });
                     break;
                 case KeyCode.UpArrow:
                     if (_history.Count > 0)
@@ -255,7 +262,10 @@ namespace NAV.UI
                 return string.Join("\n", DevConsole.All.Select(c => $"{c.Usage}  -  {c.Help}"));
             });
             StatConsoleCommands.Register(() => Player);
+            HousingConsoleCommands.Register(() => Player);
             SkillConsoleCommands.Register(() => Player);
+            StoryConsoleCommands.Register(() => Player);
+            EncounterConsoleCommands.Register(() => Player);
             DevConsole.Register("clear", "clear", "Clears the console.", _ =>
             {
                 _log.Clear();
@@ -490,6 +500,46 @@ namespace NAV.UI
 
                 return $"Snow cover {snow.Cover:F2}.";
             });
+            DevConsole.Register("herbs", "herbs [regrow]", "Picked wild herbs waiting to grow back; regrow - all of them now.", args =>
+            {
+                var regrowth = NAV.World.Plants.PlantRegrowth.Instance;
+                if (regrowth == null)
+                {
+                    return "No PlantRegrowth in this world (NAV > Settlement > Set Up Herbs).";
+                }
+
+                if (args.Length > 0 && args[0].ToLowerInvariant() == "regrow")
+                {
+                    return $"{regrowth.RegrowAllNow()} herb(s) grow back now.";
+                }
+
+                return $"{regrowth.WaitingCount} picked herb(s) waiting to grow back.";
+            });
+
+            DevConsole.Register("jobs", "jobs", "What each resident's job is doing now (VILLAGE_PLAN V8).", _ =>
+            {
+                var npcs = NAV.Gameplay.Npc.NpcManager.Instance;
+                if (npcs == null || npcs.Residents.Count == 0)
+                {
+                    return "No residents.";
+                }
+
+                var text = new System.Text.StringBuilder();
+                foreach (var actor in npcs.Residents)
+                {
+                    if (actor == null)
+                    {
+                        continue;
+                    }
+
+                    var brain = actor.GetComponent<NAV.Gameplay.Npc.NpcBrain>();
+                    var job = brain.Job;
+                    text.AppendLine($"{actor.name}: {brain.Activity}/{brain.State} - {(job != null ? job.Status : "no job")}");
+                }
+
+                return text.ToString().TrimEnd();
+            });
+
             DevConsole.Register("npc", "npc [spawn <id>|home|work|hit <dmg>|revive]", "Village residents: lists them; spawns one in front of you; gives the nearest one the nearest bed as home / your spot as work; hurts or revives the nearest one.", args =>
             {
                 var npcs = NAV.Gameplay.Npc.NpcManager.Instance;

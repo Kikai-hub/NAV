@@ -41,6 +41,21 @@ namespace NAV.Gameplay.Player
 
         public bool IsGrounded { get; private set; }
 
+        // 2026-12-18 ("каждый раз ... пауза ... и при спавне анимация показывает прыжок"): CharacterController
+        // .isGrounded is only true after a Move that touched the ground - a paused frame (deltaTime 0) or the
+        // first frames after a teleport read "in the air", and the animator jumped.
+        private const float AirGraceSeconds = 0.25f;
+        private float _airTime;
+        private bool _jumpedSinceGrounded;
+
+        /// <summary>For the body's look (animator, foot IK): on the ground, or off it only a moment without
+        /// having jumped (a step down, a teleport, a pause) - no fall pose for that.</summary>
+        public bool LooksGrounded => IsGrounded || (!_jumpedSinceGrounded && _airTime < AirGraceSeconds);
+
+        /// <summary>The player was put somewhere on purpose (spawn, load, respawn, waking up) - the camera
+        /// turns behind them, looking at the horizon.</summary>
+        public event System.Action Placed;
+
         /// <summary>Crouched: while Ctrl is held (sprinting or swimming stands up).</summary>
         public bool IsCrouching { get; private set; }
 
@@ -142,11 +157,34 @@ namespace NAV.Gameplay.Player
             transform.SetPositionAndRotation(position, rotation);
             _controller.enabled = true;
             _verticalVelocity = 0f;
+            _airTime = 0f;
+            _jumpedSinceGrounded = false;
+        }
+
+        /// <summary>Teleport, and the view is reset behind the player (spawn, load, respawn, waking up).</summary>
+        public void PlaceAt(Vector3 position, Quaternion rotation)
+        {
+            Teleport(position, rotation);
+            Placed?.Invoke();
         }
 
         private void Update()
         {
+            if (Time.deltaTime <= 0f)
+            {
+                return; // paused: no move happens, and isGrounded would read false
+            }
+
             IsGrounded = _controller.isGrounded;
+            if (IsGrounded)
+            {
+                _airTime = 0f;
+                _jumpedSinceGrounded = false;
+            }
+            else
+            {
+                _airTime += Time.deltaTime;
+            }
 
             Vector3 forward = _cameraTransform.forward;
             forward.y = 0f;
@@ -268,6 +306,7 @@ namespace NAV.Gameplay.Player
                     {
                         float height = PlayerStats.Read(_playerStats, StatId.JumpHeight, _stats.JumpHeight);
                         _verticalVelocity = Mathf.Sqrt(-2f * _stats.Gravity * height);
+                        _jumpedSinceGrounded = true;
                         Jumped?.Invoke();
                     }
                     _jumpQueued = false;

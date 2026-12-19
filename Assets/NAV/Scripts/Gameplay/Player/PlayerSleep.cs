@@ -210,7 +210,7 @@ namespace NAV.Gameplay.Player
             HasBed = true;
             BedPosition = bed.transform.position;
             bed.GetWakePose(out Vector3 wakePosition, out Quaternion wakeRotation);
-            _motor.Teleport(wakePosition, wakeRotation);
+            _motor.PlaceAt(wakePosition, wakeRotation);
 
             yield return new WaitForSeconds(HoldSeconds);
             yield return FadeTo(0f);

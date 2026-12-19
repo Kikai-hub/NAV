@@ -142,6 +142,14 @@ namespace NAV.Editor
             PrefabUtility.SaveAsPrefabAsset(prefabRoot, LeshyModelSetup.ModelPrefabPath);
             PrefabUtility.UnloadPrefabContents(prefabRoot);
             AssetDatabase.SaveAssets();
+
+            // The Mixamo "Mutant" clips (LeshyMutantSetup, 2026-12-18) replace these in the controller once baked.
+            if (LeshyMutantSetup.IsBaked)
+            {
+                LeshyMutantSetup.BuildController();
+                Debug.Log("Leshy: the baked Mutant clips are in use - the controller was set up with them again.");
+            }
+
             Debug.Log($"Leshy: {clips.Count} clips baked -> {ClipFolder}, controller {ControllerPath}");
         }
 

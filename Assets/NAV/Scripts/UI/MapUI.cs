@@ -31,6 +31,7 @@ namespace NAV.UI
             public VisualElement Layer;
             public readonly Dictionary<Vector2Int, VisualElement> Tiles = new();
             public readonly List<(MapExplorers.Explorer explorer, VisualElement element)> Others = new();
+            public readonly List<PinElement> Pins = new();
             public float Scale;
             public ArrowElement Player;
         }
@@ -213,6 +214,11 @@ namespace NAV.UI
             if (_worldOpen)
             {
                 Layout(_world, _worldFocus, player);
+                Rect worldField = _world.Field.contentRect;
+                if (worldField.width > 0f)
+                {
+                    LayoutPins(_world, new Vector2(worldField.width * 0.5f, worldField.height * 0.5f), _worldFocus);
+                }
             }
         }
 
@@ -259,6 +265,41 @@ namespace NAV.UI
                 Vector2 at = _exploration.ToMap(others[i].Transform.position);
                 PlaceMarker(dot, centre + new Vector2(at.x - focus.x, -(at.y - focus.y)) * view.Scale);
                 ((Label)dot[0]).text = others[i].Name;
+            }
+        }
+
+        /// <summary>Marked places (MapPins - the meetings found, the village, VILLAGE_PLAN V6): a diamond with its name.
+        /// Drawn on the world map only (the minimap stays clean).</summary>
+        private void LayoutPins(View view, Vector2 centre, Vector2 focus)
+        {
+            IReadOnlyList<MapPins.Pin> pins = MapPins.All;
+            while (view.Pins.Count < pins.Count)
+            {
+                var pin = new PinElement { pickingMode = PickingMode.Ignore };
+                pin.AddToClassList("map-marker");
+                pin.AddToClassList(NAV.Core.Localization.Loc.NoLocClass);
+                var label = new Label { pickingMode = PickingMode.Ignore };
+                label.AddToClassList("map-marker__name");
+                label.AddToClassList(NAV.Core.Localization.Loc.NoLocClass);
+                pin.Add(label);
+                view.Field.Add(pin);
+                view.Pins.Add(pin);
+            }
+
+            for (int i = 0; i < view.Pins.Count; i++)
+            {
+                PinElement element = view.Pins[i];
+                bool used = i < pins.Count;
+                element.style.display = used ? DisplayStyle.Flex : DisplayStyle.None;
+                if (!used)
+                {
+                    continue;
+                }
+
+                Vector2 at = _exploration.ToMap(pins[i].Position);
+                PlaceMarker(element, centre + new Vector2(at.x - focus.x, -(at.y - focus.y)) * view.Scale);
+                element.SetColor(pins[i].Color);
+                ((Label)element[0]).text = pins[i].Label;
             }
         }
 
@@ -333,6 +374,44 @@ namespace NAV.UI
                 painter.LineTo(new Vector2(15f, 15f));
                 painter.LineTo(new Vector2(8f, 11f));
                 painter.LineTo(new Vector2(1f, 15f));
+                painter.ClosePath();
+                painter.Fill();
+                painter.Stroke();
+            }
+        }
+
+        /// <summary>A marked place: a diamond in the pin's colour with a dark rim.</summary>
+        private sealed class PinElement : VisualElement
+        {
+            private Color _color = Color.white;
+
+            public PinElement()
+            {
+                style.width = 16;
+                style.height = 16;
+                generateVisualContent += Draw;
+            }
+
+            public void SetColor(Color color)
+            {
+                if (color != _color)
+                {
+                    _color = color;
+                    MarkDirtyRepaint();
+                }
+            }
+
+            private void Draw(MeshGenerationContext context)
+            {
+                Painter2D painter = context.painter2D;
+                painter.fillColor = _color;
+                painter.strokeColor = new Color(0.15f, 0.08f, 0.03f);
+                painter.lineWidth = 1.5f;
+                painter.BeginPath();
+                painter.MoveTo(new Vector2(8f, 1f));
+                painter.LineTo(new Vector2(15f, 8f));
+                painter.LineTo(new Vector2(8f, 15f));
+                painter.LineTo(new Vector2(1f, 8f));
                 painter.ClosePath();
                 painter.Fill();
                 painter.Stroke();

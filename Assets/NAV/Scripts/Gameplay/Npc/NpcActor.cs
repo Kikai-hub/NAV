@@ -57,17 +57,34 @@ namespace NAV.Gameplay.Npc
             : 0f;
 
         public event Action<NpcActor, float> Hurt;
+        /// <summary>Health never drops below this (a meeting's NPC in trouble holds on until helped - V6). 0 = can go down.</summary>
+        public float HealthFloor { get; set; }
+
         public event Action<NpcActor> WentDown;
         public event Action<NpcActor> Recovered;
         public event Action<NpcActor> Died;
 
         private double ClockHours => _clock != null ? _clock.Day * 24.0 + _clock.Hour : Time.time / 60.0;
 
+        /// <summary>Sets the health directly (a meeting's NPC starts hurt).</summary>
+        public void SetHealth(float health)
+        {
+            CurrentHealth = Mathf.Clamp(health, 1f, MaxHealth);
+            UpdateDebug();
+        }
+
+        /// <summary>Which of the definition's bodies this one is (NpcDefinition.Bodies).</summary>
+        public int BodyIndex { get; private set; }
+
+        /// <summary>The name in their body ("Herbalist", "Woodcutter (woman)"), translated.</summary>
+        public string DisplayName => _definition != null ? _definition.DisplayNameFor(BodyIndex) : name;
+
         /// <summary>Set by NpcManager right after spawning (before the first frame).</summary>
-        public void Initialise(NpcDefinition definition, int npcId)
+        public void Initialise(NpcDefinition definition, int npcId, int bodyIndex = 0)
         {
             _definition = definition;
             NpcId = npcId;
+            BodyIndex = bodyIndex;
             CurrentHealth = definition.MaxHealth;
             State = NpcLifeState.Alive;
             UpdateDebug();
@@ -106,7 +123,7 @@ namespace NAV.Gameplay.Npc
                 return;
             }
 
-            CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
+            CurrentHealth = Mathf.Max(Mathf.Min(HealthFloor, CurrentHealth), CurrentHealth - amount);
             UpdateDebug();
             Hurt?.Invoke(this, amount);
             if (CurrentHealth <= 0f)

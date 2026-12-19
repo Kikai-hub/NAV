@@ -833,6 +833,16 @@ namespace NAV.Presentation.Combat
                 _parryClips[i] = PlaceholderCombatAudio.CreateParry(i);
                 _treeFallClips[i] = PlaceholderCombatAudio.CreateTreeFall(i);
             }
+
+            _fleshClips = NAV.Presentation.Audio.SoundFiles.Or("hit_flesh", _fleshClips);
+            _woodClips = NAV.Presentation.Audio.SoundFiles.Or("hit_wood", _woodClips);
+            _stoneClips = NAV.Presentation.Audio.SoundFiles.Or("hit_stone", _stoneClips);
+            _dullClips = NAV.Presentation.Audio.SoundFiles.Or("hit_dull", _dullClips);
+            _swingClips = NAV.Presentation.Audio.SoundFiles.Or("swing", _swingClips);
+            _hurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt", _hurtClips);
+            _blockClips = NAV.Presentation.Audio.SoundFiles.Or("block", _blockClips);
+            _parryClips = NAV.Presentation.Audio.SoundFiles.Or("parry", _parryClips);
+            _treeFallClips = NAV.Presentation.Audio.SoundFiles.Or("tree_fall", _treeFallClips);
         }
 
         /// <summary>Plays a random variation at a world position on the next voice (round robin -

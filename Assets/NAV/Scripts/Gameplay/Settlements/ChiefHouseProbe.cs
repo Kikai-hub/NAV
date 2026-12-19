@@ -84,7 +84,7 @@ namespace NAV.Gameplay.Settlements
             return wall;
         }
 
-        private static bool HasDoorNear(Vector3 position, float distance)
+        public static bool HasDoorNear(Vector3 position, float distance)
         {
             int count = Physics.OverlapSphereNonAlloc(position, distance, Nearby, ~0, QueryTriggerInteraction.Collide);
             for (int i = 0; i < count; i++)

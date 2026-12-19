@@ -108,6 +108,33 @@ namespace NAV.Gameplay.Player
             Changed?.Invoke();
         }
 
+        /// <summary>Uses one healing remedy (ItemDefinition.IsHealing - a bandage) from an inventory slot. False if the
+        /// slot holds none or health is already full (nothing is wasted).</summary>
+        public bool TryUseHealing(NAV.Gameplay.Inventory.Inventory inventory, int slotIndex)
+        {
+            if (inventory == null || !IsAlive || CurrentHealth >= MaxHealth || slotIndex < 0 || slotIndex >= inventory.Slots.Count)
+            {
+                return false;
+            }
+
+            NAV.Gameplay.Items.ItemStack stack = inventory.Slots[slotIndex];
+            if (stack == null || stack.IsEmpty || !stack.Definition.IsHealing)
+            {
+                return false;
+            }
+
+            NAV.Gameplay.Items.ItemDefinition remedy = stack.Definition;
+            inventory.RemoveFromSlot(slotIndex, 1, out int removed);
+            if (removed <= 0)
+            {
+                return false;
+            }
+
+            Heal(remedy.HealAmount);
+            Debug.Log($"{name} used {remedy.DisplayName} (+{remedy.HealAmount} health).", this);
+            return true;
+        }
+
         private void Update()
         {
             float regen = _stats.BaseRegenPerSecond + _bonusRegenPerSecond;

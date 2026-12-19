@@ -547,6 +547,14 @@ namespace NAV.UI
             {
                 _playerFood.TryEatFromSlot(index);
             }
+            else if (item.IsHealing)
+            {
+                PlayerHealth health = _playerInventory.GetComponent<PlayerHealth>();
+                if (health != null)
+                {
+                    health.TryUseHealing(_playerInventory.Inventory, index);
+                }
+            }
             else if (item.IsAntidote)
             {
                 // The antidote works on the player's poison (same object as the inventory).

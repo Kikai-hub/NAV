@@ -56,7 +56,14 @@ namespace NAV.Editor
                 return;
             }
 
-            GameObject prefab = BuildPrefab(controller);
+            var dummy = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPrefabPath);
+            if (dummy == null)
+            {
+                Debug.LogError($"NpcSetup: {ModelPrefabPath} not found.");
+                return;
+            }
+
+            GameObject prefab = BuildPrefab(controller, dummy, PrefabPath, null);
             if (prefab == null)
             {
                 return;
@@ -82,6 +89,21 @@ namespace NAV.Editor
         }
 
         // ---- Animator ----
+
+        /// <summary>IK Pass on the base layer - FootGrounding puts the feet on the ground in OnAnimatorIK.</summary>
+        internal static void EnableIkPass(AnimatorController controller)
+        {
+            AnimatorControllerLayer[] layers = controller.layers;
+            if (!layers[0].iKPass)
+            {
+                layers[0].iKPass = true;
+                controller.layers = layers;
+                EditorUtility.SetDirty(controller);
+            }
+        }
+
+        /// <summary>The residents' controller (built by Build Npc Base).</summary>
+        internal static AnimatorController LoadController() => AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
 
         private static AnimatorController BuildController()
         {
@@ -157,6 +179,8 @@ namespace NAV.Editor
             }
 
             EnsureLying(controller);
+            NpcToolsSetup.AddWorkStates(controller); // the trades' own work clips (2026-12-19)
+            EnableIkPass(controller);
             EditorUtility.SetDirty(controller);
             return controller;
         }
@@ -304,23 +328,37 @@ namespace NAV.Editor
 
         // ---- Prefab ----
 
-        private static GameObject BuildPrefab(AnimatorController controller)
+        /// <summary>A resident prefab around a Humanoid body (the dummy, or one of the developer's
+        /// bodies - NpcBodySetup): the components, the animator controller, the ragdoll, the speech
+        /// line and the quest mark. Material (optional) replaces the body's materials.</summary>
+        internal static GameObject BuildPrefab(AnimatorController controller, GameObject modelAsset, string prefabPath, Material material)
         {
-            var modelAsset = AssetDatabase.LoadAssetAtPath<GameObject>(ModelPrefabPath);
-            if (modelAsset == null)
-            {
-                Debug.LogError($"NpcSetup: {ModelPrefabPath} not found.");
-                return null;
-            }
-
-            var root = new GameObject("NpcBase");
+            var root = new GameObject(Path.GetFileNameWithoutExtension(prefabPath));
             try
             {
                 var model = (GameObject)PrefabUtility.InstantiatePrefab(modelAsset);
                 model.name = "Model";
                 model.transform.SetParent(root.transform, false);
                 var animator = model.GetComponent<Animator>();
+                if (animator == null)
+                {
+                    animator = model.AddComponent<Animator>();
+                }
+
                 animator.runtimeAnimatorController = controller;
+                if (material != null)
+                {
+                    foreach (Renderer renderer in model.GetComponentsInChildren<Renderer>(true))
+                    {
+                        var materials = new Material[renderer.sharedMaterials.Length];
+                        for (int i = 0; i < materials.Length; i++)
+                        {
+                            materials[i] = material;
+                        }
+
+                        renderer.sharedMaterials = materials;
+                    }
+                }
                 animator.applyRootMotion = false;
                 animator.cullingMode = AnimatorCullingMode.CullUpdateTransforms;
 
@@ -360,6 +398,15 @@ namespace NAV.Editor
                     ragdoll.EditorConfigure(animator, parts, new Behaviour[0], new Collider[] { capsule }, RagdollSetup.SharedFleshMaterial());
                 }
 
+                // Feet on the slope (the player's foot IK; the controller's base layer has IK Pass on).
+                if (animator.avatar != null && animator.avatar.isHuman)
+                {
+                    var feet = model.AddComponent<FootGrounding>();
+                    var feetSerialized = new SerializedObject(feet);
+                    feetSerialized.FindProperty("_owner").objectReferenceValue = root.transform;
+                    feetSerialized.ApplyModifiedPropertiesWithoutUndo();
+                }
+
                 var npcAnimator = root.AddComponent<NpcAnimator>();
                 var animatorSerialized = new SerializedObject(npcAnimator);
                 animatorSerialized.FindProperty("_animator").objectReferenceValue = animator;
@@ -382,7 +429,14 @@ namespace NAV.Editor
                 }
 
                 bubbleSerialized.ApplyModifiedPropertiesWithoutUndo();
-                return PrefabUtility.SaveAsPrefabAsset(root, PrefabPath);
+
+                // "!" / "?" over the head (V5) - same font and shader as the speech line.
+                var marker = root.AddComponent<NpcQuestMarker>();
+                var markerSerialized = new SerializedObject(marker);
+                markerSerialized.FindProperty("_font").objectReferenceValue = bubbleSerialized.FindProperty("_font").objectReferenceValue;
+                markerSerialized.FindProperty("_textShader").objectReferenceValue = bubbleSerialized.FindProperty("_textShader").objectReferenceValue;
+                markerSerialized.ApplyModifiedPropertiesWithoutUndo();
+                return PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally
             {

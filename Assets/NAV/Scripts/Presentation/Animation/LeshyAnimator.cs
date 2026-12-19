@@ -25,6 +25,11 @@ namespace NAV.Presentation.Animation
         private static readonly int SweepHash = Animator.StringToHash("Sweep");
         private static readonly int RoarHash = Animator.StringToHash("Roar");
         private static readonly int HitHash = Animator.StringToHash("Hit");
+        // Mixamo "Mutant" clips (2026-12-18): a punch, stepping on the spot while he turns, a death lead-in.
+        private static readonly int PunchHash = Animator.StringToHash("Punch");
+        private static readonly int TurnLeftHash = Animator.StringToHash("TurnLeft");
+        private static readonly int TurnRightHash = Animator.StringToHash("TurnRight");
+        private static readonly int DieHash = Animator.StringToHash("Die");
 
         [SerializeField] private Creature _creature;
         [SerializeField] private LeshyBoss _boss;
@@ -33,7 +38,15 @@ namespace NAV.Presentation.Animation
         [SerializeField] private Animator _smallAnimator;
         [Tooltip("Ground speed (m/s) the walk clip shows (LeshyAnimationSetup.WalkSpeed).")]
         [SerializeField, Min(0.05f)] private float _walkClipSpeed = 1.05f;
+        [Tooltip("Ground speed (m/s) the run clip shows; 0 = no run clip (the walk just plays faster).")]
+        [SerializeField, Min(0f)] private float _runClipSpeed;
+        [Tooltip("His speed (m/s) where the blend tree is all walk - the controller's Walk threshold (his patrol speed).")]
+        [SerializeField, Min(0.05f)] private float _walkBlendSpeed = 1.1f;
+        [Tooltip("His speed (m/s) where the blend tree is all run - the controller's Run threshold (an enraged chase).")]
+        [SerializeField, Min(0.1f)] private float _runBlendSpeed = 2.15f;
         [SerializeField] private Vector2 _walkPlaybackRange = new(0.6f, 1.8f);
+        [Tooltip("Turning faster than this (deg/s) while standing plays the stepping-on-the-spot clips.")]
+        [SerializeField, Min(1f)] private float _turnRate = 25f;
         [Tooltip("How fast Speed follows the agent (m/s per second).")]
         [SerializeField, Min(0.1f)] private float _speedBlendRate = 3f;
         [SerializeField, Min(0f)] private float _hitCooldown = 4f;
@@ -42,6 +55,8 @@ namespace NAV.Presentation.Animation
         [Tooltip("The body's ragdoll (NAV > Animation > Build Ragdolls).")]
         [SerializeField] private Ragdoll _ragdoll;
         [SerializeField, Min(0f)] private float _deathPush = 1.5f;
+        [Tooltip("Seconds of the dying clip before the body goes limp into the ragdoll (0 = at once). The clip only leads into the ragdoll (Death Rule).")]
+        [SerializeField, Min(0f)] private float _deathLeadIn = 0.6f;
 
         private NavMeshAgent _agent;
         private float _speed;
@@ -49,6 +64,10 @@ namespace NAV.Presentation.Animation
         private float _nextHitTime;
         private bool _ragdollPending;
         private Vector3 _lastVelocity;
+        private float _lastYaw;
+        private float _ragdollAt;
+        private bool _hasTurns;
+        private bool _hasDie;
 
         private void Awake()
         {
@@ -61,6 +80,9 @@ namespace NAV.Presentation.Animation
 
             _agent = _creature.GetComponent<NavMeshAgent>();
             _lastHealth = _creature.MaxHealth;
+            // animator.parameters allocates - asked once, not every frame.
+            _hasTurns = HasParameter(_animator, TurnLeftHash) && HasParameter(_animator, TurnRightHash);
+            _hasDie = HasParameter(_animator, DieHash);
         }
 
         private void OnEnable()
@@ -87,7 +109,13 @@ namespace NAV.Presentation.Animation
 
         private void HandleAction(LeshyAction action)
         {
-            int trigger = action == LeshyAction.Slam ? SlamHash : action == LeshyAction.Sweep ? SweepHash : RoarHash;
+            int trigger = action switch
+            {
+                LeshyAction.Slam => SlamHash,
+                LeshyAction.Sweep => SweepHash,
+                LeshyAction.Punch => PunchHash,
+                _ => RoarHash,
+            };
             _animator.ResetTrigger(HitHash);
             _animator.SetTrigger(trigger);
             if (_smallAnimator != null)
@@ -100,6 +128,15 @@ namespace NAV.Presentation.Animation
         private void HandleDied()
         {
             _ragdollPending = _ragdoll != null;
+            _ragdollAt = Time.time;
+            if (_ragdoll != null && _deathLeadIn > 0f && _hasDie)
+            {
+                // A moment of the dying clip (he sags), then the ragdoll takes the body.
+                _animator.speed = 1f;
+                _animator.SetTrigger(DieHash);
+                _ragdollAt = Time.time + _deathLeadIn;
+            }
+
             if (_ragdoll == null)
             {
                 Debug.LogWarning($"{name}: no Ragdoll - run NAV > Animation > Build Ragdolls (Death Rule).", this);
@@ -107,11 +144,24 @@ namespace NAV.Presentation.Animation
             }
         }
 
+        private static bool HasParameter(Animator animator, int hash)
+        {
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.nameHash == hash)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void Update()
         {
             if (!_creature.IsAlive)
             {
-                if (_ragdollPending)
+                if (_ragdollPending && Time.time >= _ragdollAt)
                 {
                     _ragdollPending = false;
                     _ragdoll.Activate(_lastVelocity, _creature.LastHitDirection * _deathPush);
@@ -137,9 +187,26 @@ namespace NAV.Presentation.Animation
             }
             else
             {
+                // Between the walk and the run the blend tree mixes the two clips - their ground speed too;
+                // the clips are played slower or faster so the planted foot keeps pace with the ground.
+                float speed = _speed / size;
+                float clipSpeed = _runClipSpeed > 0f && speed > _walkBlendSpeed
+                    ? Mathf.Lerp(_walkClipSpeed, _runClipSpeed, Mathf.InverseLerp(_walkBlendSpeed, _runBlendSpeed, speed))
+                    : _walkClipSpeed;
                 _animator.speed = _speed > 0.1f
-                    ? Mathf.Clamp(_speed / (_walkClipSpeed * size), _walkPlaybackRange.x, _walkPlaybackRange.y / Mathf.Sqrt(size))
+                    ? Mathf.Clamp(speed / clipSpeed, _walkPlaybackRange.x, _walkPlaybackRange.y / Mathf.Sqrt(size))
                     : 1f;
+            }
+
+            // Turning on the spot (the agent swings him round while standing): step in place.
+            float yaw = transform.eulerAngles.y;
+            float yawRate = Time.deltaTime > 0f ? Mathf.DeltaAngle(_lastYaw, yaw) / Time.deltaTime : 0f;
+            _lastYaw = yaw;
+            bool turning = !_boss.IsBusy && _speed < 0.3f && Mathf.Abs(yawRate) > _turnRate;
+            if (_hasTurns)
+            {
+                _animator.SetBool(TurnLeftHash, turning && yawRate < 0f);
+                _animator.SetBool(TurnRightHash, turning && yawRate > 0f);
             }
 
             float health = _creature.CurrentHealth;

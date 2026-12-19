@@ -18,6 +18,8 @@ namespace NAV.Gameplay.Settlements
         {
             [Min(5f)] public float Radius = 25f;
             [Min(0)] public int MaxResidents = 4;
+            [Tooltip("How much more the residents bring and how much faster they make things at this level (0.25 = +25 %).")]
+            [Range(0f, 1f)] public float WorkBonus;
         }
 
         [Header("Levels (0 = just founded)")]

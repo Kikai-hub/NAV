@@ -331,12 +331,10 @@ namespace NAV.Presentation.Weather
         {
             _thunderAudio = gameObject.AddComponent<AudioSource>();
             _thunderAudio.spatialBlend = 0f;
-            _thunderClips = new[]
-            {
+            _thunderClips = NAV.Presentation.Audio.SoundFiles.Or("thunder",
                 PlaceholderWeatherAudio.CreateThunder(1),
                 PlaceholderWeatherAudio.CreateThunder(2),
-                PlaceholderWeatherAudio.CreateThunder(3),
-            };
+                PlaceholderWeatherAudio.CreateThunder(3));
         }
     }
 }

@@ -265,7 +265,7 @@ namespace NAV.Editor
             cube.GetComponent<MeshRenderer>().sharedMaterial = material;
         }
 
-        private static Sprite RenderIcon(GameObject prefab)
+        internal static Sprite RenderIcon(GameObject prefab, string iconPath = IconPath)
         {
             bool async = ShaderUtil.allowAsyncCompilation;
             ShaderUtil.allowAsyncCompilation = false;
@@ -285,10 +285,10 @@ namespace NAV.Editor
                 ShaderUtil.allowAsyncCompilation = async;
             }
 
-            File.WriteAllBytes(IconPath, png);
-            AssetDatabase.ImportAsset(IconPath);
-            ItemIconRenderer.ConfigureSprite(IconPath);
-            return AssetDatabase.LoadAssetAtPath<Sprite>(IconPath);
+            File.WriteAllBytes(iconPath, png);
+            AssetDatabase.ImportAsset(iconPath);
+            ItemIconRenderer.ConfigureSprite(iconPath);
+            return AssetDatabase.LoadAssetAtPath<Sprite>(iconPath);
         }
 
         private static bool IsEmpty(byte[] png)
@@ -309,7 +309,7 @@ namespace NAV.Editor
             return empty;
         }
 
-        private static void AddToList(SerializedObject owner, string listName, Object item)
+        internal static void AddToList(SerializedObject owner, string listName, Object item)
         {
             SerializedProperty list = owner.FindProperty(listName);
             for (int i = 0; i < list.arraySize; i++)

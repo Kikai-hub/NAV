@@ -65,6 +65,10 @@ namespace NAV.World.Generation
                 float yaw = WorldHash.Value(_seed, PoiRotationSalt, PoiPlacer.StableHash(poi.Definition.Id), poi.Index, 0) * 360f;
                 GameObject instance = Instantiate(poi.Definition.Prefab, poi.Position, Quaternion.Euler(0f, yaw, 0f), parent);
                 instance.name = $"{poi.Definition.Prefab.name} ({poi.Definition.Id} {poi.Index})";
+                if (instance.TryGetComponent(out PoiInstance tag))
+                {
+                    tag.Configure(poi.Definition.Id, poi.Index);
+                }
             }
         }
 

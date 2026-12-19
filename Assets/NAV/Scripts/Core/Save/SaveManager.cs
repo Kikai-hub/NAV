@@ -65,6 +65,13 @@ namespace NAV.Core.Save
         [SerializeField] private NAV.World.Trees.TreeGrowthSystem _treeGrowth;
         [Tooltip("Optional - village residents (found in the scene when empty).")]
         [SerializeField] private NAV.Gameplay.Npc.NpcManager _npcs;
+        [Tooltip("Optional - the world's story flags and quests (found in the scene when empty).")]
+        [SerializeField] private NAV.Gameplay.Story.StoryState _story;
+        [Tooltip("Optional - the meetings in the world (found in the scene when empty).")]
+        [SerializeField] private NAV.Gameplay.Encounters.EncounterRegistry _encounters;
+        private NAV.World.Plants.PlantRegrowth _regrowth;
+        [Tooltip("Optional - the carpenter's building sites (found in the scene when empty).")]
+        [SerializeField] private NAV.Gameplay.Settlements.Housing.ConstructionSystem _construction;
         [Tooltip("How often this world autosaves into its own save slot (overwriting the previous autosave, never creating a second file).")]
         [SerializeField] private float _autosaveIntervalSeconds = 180f;
 
@@ -91,6 +98,26 @@ namespace NAV.Core.Save
             {
                 _npcs = FindAnyObjectByType<NAV.Gameplay.Npc.NpcManager>();
             }
+
+            if (_story == null)
+            {
+                _story = FindAnyObjectByType<NAV.Gameplay.Story.StoryState>();
+            }
+
+            if (_encounters == null)
+            {
+                _encounters = FindAnyObjectByType<NAV.Gameplay.Encounters.EncounterRegistry>();
+            }
+
+            if (_regrowth == null)
+            {
+                _regrowth = FindAnyObjectByType<NAV.World.Plants.PlantRegrowth>();
+            }
+
+            if (_construction == null)
+            {
+                _construction = FindAnyObjectByType<NAV.Gameplay.Settlements.Housing.ConstructionSystem>();
+            }
         }
 
         // The character playing this world (picked at the menu campfire, 2026-11-17): their things,
@@ -104,6 +131,12 @@ namespace NAV.Core.Save
 
         // The world's last character, kept as it was while no character plays (editor tests).
         private string _worldCharacterId;
+
+        // Every character's story in this world (quests, flags) - the playing one's is live in
+        // StoryState, the others' are kept as loaded. The world-level story (no character) likewise.
+        private List<CharacterStorySaveData> _characterStories = new();
+        private List<NAV.Story.FlagSaveData> _worldFlags = new();
+        private List<NAV.Story.QuestSaveData> _worldQuests = new();
 
         // A world from before profiles whose things could not be moved into an Old Belongings
         // stone (no gravestone prefab) - written back into Player so nothing is lost.
@@ -194,6 +227,23 @@ namespace NAV.Core.Save
         private void StartNewGame()
         {
             NAV.Gameplay.Tutorial.TutorialProgress.Restore(null); // a new world starts the hints again
+            _characterStories = new List<CharacterStorySaveData>();
+            _worldFlags = new List<NAV.Story.FlagSaveData>();
+            _worldQuests = new List<NAV.Story.QuestSaveData>();
+            if (_story != null)
+            {
+                _story.Restore(null, null); // a new world: no flags, no quests
+            }
+
+            if (_encounters != null)
+            {
+                _encounters.Restore(null);
+            }
+
+            if (_construction != null)
+            {
+                _construction.Restore(null);
+            }
             string name = SaveSystem.PendingNewGameName;
             SaveSystem.PendingNewGameName = null;
 
@@ -207,7 +257,7 @@ namespace NAV.Core.Save
 
             if (_worldGenerator.HasSpawnPoint)
             {
-                _playerMotor.Teleport(_worldGenerator.SpawnPoint, _playerMotor.transform.rotation);
+                _playerMotor.PlaceAt(_worldGenerator.SpawnPoint, _playerMotor.transform.rotation);
             }
 
             ApplyRespawnPoint();
@@ -280,7 +330,7 @@ namespace NAV.Core.Save
                 playerPosition = _worldGenerator.LiftAboveGround(playerPosition);
             }
 
-            _playerMotor.Teleport(playerPosition, playerRotation);
+            _playerMotor.PlaceAt(playerPosition, playerRotation);
             ApplyBuildings(data.Buildings);
             // The local NavMesh was built with the world, before the loaded buildings stood - without a
             // rebuild creatures and residents walked through loaded houses and missed their doors (V4).
@@ -308,6 +358,12 @@ namespace NAV.Core.Save
                 _npcs.Restore(data.Residents, data.NextNpcId);
             }
 
+            if (_construction != null)
+            {
+                // After the buildings: the pieces built so far are among them, the rest stand as ghosts again.
+                _construction.Restore(data.Constructions);
+            }
+
             ApplyGravestones(data.Gravestones);
             if (_character == null)
             {
@@ -321,6 +377,34 @@ namespace NAV.Core.Save
 
             ApplyDroppedItems(data.DroppedItems);
             NAV.Gameplay.Tutorial.TutorialProgress.Restore(data.CompletedHints);
+            if (_encounters != null)
+            {
+                _encounters.Restore(data.Encounters);
+            }
+
+            if (_regrowth != null)
+            {
+                // A regenerated world (new generation version) has its herbs back anyway - nothing waits.
+                _regrowth.Restore(SaveSystem.IsWorldGenerationOutdated(data) ? null : data.RegrowingPlants);
+            }
+
+            _characterStories = data.CharacterStories ?? new List<CharacterStorySaveData>();
+            _worldFlags = data.Flags ?? new List<NAV.Story.FlagSaveData>();
+            _worldQuests = data.Quests ?? new List<NAV.Story.QuestSaveData>();
+            if (_story != null)
+            {
+                // After the player's things: item objectives count the inventory. A character
+                // new to this world starts with no story here - the residents don't know them.
+                CharacterStorySaveData mine = _character != null ? _characterStories.Find(s => s.CharacterId == _character.Id) : null;
+                if (_character != null)
+                {
+                    _story.Restore(mine?.Flags, mine?.Quests);
+                }
+                else
+                {
+                    _story.Restore(_worldFlags, _worldQuests);
+                }
+            }
             if (_forestWrath != null)
             {
                 _forestWrath.Restore(data.ForestWrath, data.LeshyDefeats, data.LeshyCooldownSeconds);
@@ -591,6 +675,12 @@ namespace NAV.Core.Save
                 {
                     spit.RestoreState(saved.CookingInputId, saved.CookingSeconds, saved.CookingReady);
                 }
+
+                var pieceState = instance.GetComponentInChildren<IPieceState>(true);
+                if (pieceState != null && !string.IsNullOrEmpty(saved.State))
+                {
+                    pieceState.RestoreState(saved.State);
+                }
             }
         }
 
@@ -705,7 +795,13 @@ namespace NAV.Core.Save
                 PlantedTrees = _treeGrowth != null ? _treeGrowth.Save() : new List<PlantedTreeSaveData>(),
                 NextPlantedTreeId = _treeGrowth != null ? _treeGrowth.NextId : 1,
                 Residents = _npcs != null ? _npcs.Save() : new List<ResidentSaveData>(),
-                NextNpcId = _npcs != null ? _npcs.NextId : 1
+                NextNpcId = _npcs != null ? _npcs.NextId : 1,
+                Flags = _character == null && _story != null ? _story.SaveFlags() : _worldFlags,
+                Quests = _character == null && _story != null ? _story.SaveQuests() : _worldQuests,
+                CharacterStories = BuildCharacterStories(),
+                Encounters = _encounters != null ? _encounters.Save() : new List<EncounterSaveData>(),
+                RegrowingPlants = _regrowth != null ? _regrowth.Save() : new List<NAV.World.Plants.RegrowingPlantSaveData>(),
+                Constructions = _construction != null ? _construction.Save() : new List<ConstructionSaveData>()
             };
 
             SaveSystem.Save(data);
@@ -802,6 +898,25 @@ namespace NAV.Core.Save
             return state;
         }
 
+        /// <summary>The characters' stories with the playing one's taken from StoryState now.</summary>
+        private List<CharacterStorySaveData> BuildCharacterStories()
+        {
+            if (_character != null && _story != null)
+            {
+                CharacterStorySaveData mine = _characterStories.Find(s => s.CharacterId == _character.Id);
+                if (mine == null)
+                {
+                    mine = new CharacterStorySaveData { CharacterId = _character.Id };
+                    _characterStories.Add(mine);
+                }
+
+                mine.Flags = _story.SaveFlags();
+                mine.Quests = _story.SaveQuests();
+            }
+
+            return _characterStories;
+        }
+
         /// <summary>Records where the playing character stands in this world.</summary>
         private void UpdateCharacterPlace()
         {
@@ -885,6 +1000,7 @@ namespace NAV.Core.Save
 
                 var storage = piece.GetComponentInChildren<IStoredContents>(true);
                 var spit = piece.GetComponentInChildren<CookingStation>(true);
+                var pieceState = piece.GetComponentInChildren<IPieceState>(true);
                 buildings.Add(new BuildingSaveData
                 {
                     PieceId = piece.Definition.Id,
@@ -893,7 +1009,8 @@ namespace NAV.Core.Save
                     ContainerSlots = storage != null ? BuildSlotsData(storage.Contents) : new List<InventorySlotSaveData>(),
                     CookingInputId = spit != null ? spit.SavedInputId : null,
                     CookingSeconds = spit != null ? spit.SavedSeconds : 0f,
-                    CookingReady = spit != null && spit.SavedReady
+                    CookingReady = spit != null && spit.SavedReady,
+                    State = pieceState != null ? pieceState.SaveState() : null
                 });
             }
 

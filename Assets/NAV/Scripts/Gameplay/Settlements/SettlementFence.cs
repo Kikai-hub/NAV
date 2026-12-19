@@ -36,7 +36,30 @@ namespace NAV.Gameplay.Settlements
         private float _growSeconds;
         private bool _growing;
 
+        private readonly List<BuildingDoor> _gates = new();
+
         public int PostCount => _posts.Count;
+
+        /// <summary>An open gate within this flat distance of the point - a way in.</summary>
+        public bool OpenGateNear(Vector3 point, float distance)
+        {
+            foreach (BuildingDoor gate in _gates)
+            {
+                if (gate == null || !gate.IsOpen)
+                {
+                    continue;
+                }
+
+                Vector3 d = gate.transform.position - point;
+                d.y = 0f;
+                if (d.sqrMagnitude <= distance * distance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
         public int GateCount { get; private set; }
 
         /// <summary>Builds the ring. groundHeight(x, z) is the terrain height; waterHeight the sea
@@ -131,6 +154,7 @@ namespace NAV.Gameplay.Settlements
                 {
                     // Its leaves leave the NavMesh by themselves (BuildingDoor.Awake, plan 12.1).
                     door.DisplayNameOverride = "gate";
+                    _gates.Add(door);
                 }
 
                 gateTransform.SetPositionAndRotation(position, Quaternion.LookRotation(position - new Vector3(centre.x, position.y, centre.z)));
@@ -154,6 +178,7 @@ namespace NAV.Gameplay.Settlements
         {
             _growing = false;
             _posts.Clear();
+            _gates.Clear();
             for (int i = transform.childCount - 1; i >= 0; i--)
             {
                 Transform child = transform.GetChild(i);

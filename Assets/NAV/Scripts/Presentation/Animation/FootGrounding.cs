@@ -22,6 +22,8 @@ namespace NAV.Presentation.Animation
     {
         [Tooltip("Optional - fades the IK out while the player is airborne (jumping/falling).")]
         [SerializeField] private PlayerMotor _motor;
+        [Tooltip("Optional - whose colliders the feet ignore (a resident's root). Empty: the motor's, or the hierarchy root.")]
+        [SerializeField] private Transform _owner;
         [SerializeField] private LayerMask _groundLayers = ~0;
 
         [Header("Raycast")]
@@ -49,11 +51,14 @@ namespace NAV.Presentation.Animation
         private float _leftOffset;
         private float _rightOffset;
 
+        /// <summary>Fades the IK out (a resident lying down - the body is turned on its back).</summary>
+        public bool Paused { get; set; }
+
         private void Awake()
         {
             _animator = GetComponent<Animator>();
             // Ignore our own colliders (the CharacterController on the player root).
-            _ownerRoot = _motor != null ? _motor.transform : transform.root;
+            _ownerRoot = _owner != null ? _owner : _motor != null ? _motor.transform : transform.root;
         }
 
         private void OnAnimatorIK(int layerIndex)
@@ -64,7 +69,7 @@ namespace NAV.Presentation.Animation
             }
 
             float dt = Time.deltaTime;
-            bool grounded = _motor == null || _motor.IsGrounded;
+            bool grounded = (_motor == null || _motor.LooksGrounded) && !Paused;
             _weight = Mathf.MoveTowards(_weight, grounded ? 1f : 0f, _weightSmoothing * dt);
 
             Vector3 up = transform.up;

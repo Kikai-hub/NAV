@@ -35,6 +35,21 @@ namespace NAV.Editor
             }
 
             HandGrip grip = character.GetComponent<HandGrip>() ?? character.gameObject.AddComponent<HandGrip>();
+            if (!FitGrip(grip, character, source))
+            {
+                return;
+            }
+
+            EditorSceneManager.MarkSceneDirty(character.gameObject.scene);
+            EditorSceneManager.SaveScene(character.gameObject.scene);
+            Debug.Log($"HandGripSetup: HandGrip on '{character.name}', hand sockets moved into the grip. Scene saved.");
+        }
+
+        /// <summary>Fits a HandGrip to a humanoid character from its model asset (source - the FBX root with the
+        /// Animator, open T-pose): the fingers' rest rotations, the curl axes, and the B-handProp.R/.L sockets under the
+        /// hands moved into the curled fist's ring. Used for the hero and the village residents (NpcToolsSetup).</summary>
+        internal static bool FitGrip(HandGrip grip, Animator character, GameObject source)
+        {
             Vector3 curl = new SerializedObject(grip).FindProperty("_curl").vector3Value;
 
             // The model asset in its own (open, T-pose) pose: rest rotations and the ring centres.
@@ -48,7 +63,7 @@ namespace NAV.Editor
                 if (rightRest == null || leftRest == null)
                 {
                     Debug.LogError("HandGripSetup: the model has no index finger chains (Proximal/Intermediate/Distal) in its avatar.");
-                    return;
+                    return false;
                 }
 
                 Undo.RecordObject(grip, "Setup Hand Grip");
@@ -73,9 +88,8 @@ namespace NAV.Editor
                 Object.DestroyImmediate(model);
             }
 
-            EditorSceneManager.MarkSceneDirty(character.gameObject.scene);
-            EditorSceneManager.SaveScene(character.gameObject.scene);
-            Debug.Log($"HandGripSetup: HandGrip on '{character.name}' (curl {curl}), hand sockets moved into the grip. Scene saved.");
+
+            return true;
         }
 
         private static Quaternion[] Rest(Animator animator, HumanBodyBones[] bones)

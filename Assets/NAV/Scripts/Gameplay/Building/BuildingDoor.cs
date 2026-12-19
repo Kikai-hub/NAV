@@ -118,15 +118,95 @@ namespace NAV.Gameplay.Building
         /// <summary>Opened or closed by a player here (not by SetOpen) - multiplayer sends it.</summary>
         public event System.Action<BuildingDoor, bool> Toggled;
 
+        private static readonly System.Collections.Generic.List<BuildingDoor> Doors = new();
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDoors() => Doors.Clear();
+
+        private float _halfWidth = -1f;
+
+        private void OnEnable() => Doors.Add(this);
+
+        private void OnDisable() => Doors.Remove(this);
+
+        /// <summary>
+        /// True if a step from -> to goes through a shut door or gate (developer, 2026-12-19: "они проходят сквозь
+        /// двери" - the NavMesh leaves doorways open so the residents can walk through, beasts used them too).
+        /// </summary>
+        public static bool ShutDoorBetween(Vector3 from, Vector3 to, float bodyRadius)
+        {
+            foreach (BuildingDoor door in Doors)
+            {
+                if (door == null || door.IsOpen || (door._piece != null && !door._piece.IsPlaced))
+                {
+                    continue;
+                }
+
+                Transform t = door.transform;
+                Vector3 a = from - t.position;
+                Vector3 b = to - t.position;
+                float reach = door.HalfWidth + bodyRadius;
+                if (a.sqrMagnitude > (reach + 3f) * (reach + 3f) || Mathf.Abs(a.y) > 4f)
+                {
+                    continue;
+                }
+
+                // Stopped a body's radius in front of the leaves: towards the plane and closer than that.
+                float before = Vector3.Dot(a, t.forward);
+                float after = Vector3.Dot(b, t.forward);
+                bool closer = Mathf.Abs(after) < Mathf.Abs(before) && Mathf.Abs(after) < bodyRadius;
+                if ((before * after < 0f || closer) && Mathf.Abs(Vector3.Dot(b, t.right)) < door.HalfWidth)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        /// <summary>Half the width of what stands in the doorway, from the colliders (local X).</summary>
+        private float HalfWidth
+        {
+            get
+            {
+                if (_halfWidth < 0f)
+                {
+                    _halfWidth = 1f;
+                    foreach (Collider collider in GetComponentsInChildren<Collider>(true))
+                    {
+                        if (!collider.isTrigger)
+                        {
+                            Bounds bounds = collider.bounds;
+                            Vector3 right = transform.right;
+                            float extent = Mathf.Abs(right.x) * bounds.extents.x + Mathf.Abs(right.z) * bounds.extents.z;
+                            float offset = Mathf.Abs(Vector3.Dot(bounds.center - transform.position, right));
+                            _halfWidth = Mathf.Max(_halfWidth, offset + extent);
+                        }
+                    }
+                }
+
+                return _halfWidth;
+            }
+        }
+
+        /// <summary>Any door or gate began to open or close (a player or a resident) - the creak.</summary>
+        public static event System.Action<BuildingDoor, bool> AnyMoved;
+
         public void Interact(GameObject interactor)
         {
             IsOpen = !IsOpen;
+            AnyMoved?.Invoke(this, IsOpen);
             Toggled?.Invoke(this, IsOpen);
         }
 
         /// <summary>Opens or closes it without announcing it (another player did, online).</summary>
         public void SetOpen(bool open)
         {
+            if (open != IsOpen)
+            {
+                AnyMoved?.Invoke(this, open);
+            }
+
             IsOpen = open;
         }
 

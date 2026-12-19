@@ -33,6 +33,12 @@ namespace NAV.Presentation.Npc
         [SerializeField] private Vector3 _bedOffset = new(0f, 0.32f, -0.1f);
         [SerializeField] private Vector3 _groundOffset = new(0f, 0.12f, -0.1f);
 
+        [Header("Ground")]
+        [Tooltip("Largest distance (m) the model is moved down (or up) to meet the real ground under the NavMesh.")]
+        [SerializeField, Min(0f)] private float _maxGroundDrop = 0.6f;
+        [Tooltip("How quickly the model follows the ground height (per second).")]
+        [SerializeField, Min(0.1f)] private float _groundRate = 15f;
+
         private NpcActor _actor;
         private NpcBrain _brain;
         private NpcLocomotion _legs;
@@ -40,6 +46,12 @@ namespace NAV.Presentation.Npc
         private Vector3 _modelPosition;
         private Quaternion _modelRotation;
         private bool _lying;
+        private FootGrounding _feet;
+        // The NavMesh lies ~0.05-0.3 m above the terrain (2026-11-16) - the agent's root walks on air.
+        // The model is lowered to the real ground under the root, like the creatures (CreatureAnimator);
+        // FootGrounding then puts each foot on the slope (2026-12-18, "НПС летали").
+        private float _groundDrop;
+        private readonly RaycastHit[] _groundHits = new RaycastHit[6];
 
         private void Awake()
         {
@@ -59,6 +71,7 @@ namespace NAV.Presentation.Npc
             }
 
             _model = _animator.transform;
+            _feet = _animator.GetComponent<FootGrounding>();
             _modelPosition = _model.localPosition;
             _modelRotation = _model.localRotation;
         }
@@ -83,11 +96,18 @@ namespace NAV.Presentation.Npc
             }
 
             _animator.SetFloat(SpeedHash, _legs.Speed01, 0.1f, Time.deltaTime);
-            _animator.SetBool(WorkingHash, _brain.State == NpcBrainState.Working);
-            _animator.SetBool(TalkingHash, _brain.State == NpcBrainState.Talking);
+            // Asking for materials: stops the work and gestures in bursts, standing still.
+            bool asking = _brain.IsAsking && _legs.Speed01 < 0.05f;
+            _animator.SetBool(WorkingHash, _brain.State == NpcBrainState.Working && !asking);
+            _animator.SetBool(TalkingHash, _brain.State == NpcBrainState.Talking || (asking && Mathf.Repeat(Time.time, 7f) < 5f));
 
             bool lying = _brain.IsLying;
             _animator.SetBool(LyingHash, lying);
+            if (_feet != null)
+            {
+                _feet.Paused = lying;
+            }
+
             if (lying != _lying)
             {
                 _lying = lying;
@@ -103,6 +123,47 @@ namespace NAV.Presentation.Npc
                     _model.localRotation = _modelRotation;
                 }
             }
+
+            if (!lying)
+            {
+                TickGround();
+            }
+        }
+
+        private void TickGround()
+        {
+            Vector3 root = transform.position;
+            if (GroundHeight(root, out float ground))
+            {
+                float drop = Mathf.Clamp(root.y - ground, -_maxGroundDrop, _maxGroundDrop);
+                _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));
+            }
+
+            _model.localPosition = _modelPosition + Vector3.down * _groundDrop;
+        }
+
+        /// <summary>The highest solid surface (not this resident, not a body with a rigidbody, not a trigger) under a point.</summary>
+        private bool GroundHeight(Vector3 point, out float height)
+        {
+            height = 0f;
+            int count = Physics.RaycastNonAlloc(point + Vector3.up * 1.5f, Vector3.down, _groundHits, 3f, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore);
+            bool found = false;
+            for (int i = 0; i < count; i++)
+            {
+                Collider hit = _groundHits[i].collider;
+                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(transform))
+                {
+                    continue;
+                }
+
+                if (!found || _groundHits[i].point.y > height)
+                {
+                    height = _groundHits[i].point.y;
+                    found = true;
+                }
+            }
+
+            return found;
         }
 
         private void HandleWentDown(NpcActor actor)

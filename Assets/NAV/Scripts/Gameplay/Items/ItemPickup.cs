@@ -133,6 +133,12 @@ namespace NAV.Gameplay.Items
             pickup.Configure(definition, quantity);
             Dropped.Add(pickup);
 
+            // An item that rests in place where the world grows it (a herb - kinematic) falls like any other when dropped.
+            if (instance.TryGetComponent(out Rigidbody grown) && grown.isKinematic)
+            {
+                grown.isKinematic = false;
+            }
+
             if (instance.TryGetComponent(out Rigidbody body) && !body.isKinematic)
             {
                 // Small, thin items (flint) thrown out fast could tunnel through the terrain.

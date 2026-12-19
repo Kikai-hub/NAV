@@ -44,6 +44,9 @@ namespace NAV.World.Generation
             public TileData Data;
             public Terrain Terrain;
             public bool Failed;
+            // Detail plants cleared under buildings (NAV.Core.GrassBlockers): the version applied and the cells cleared.
+            public int MaskVersion = -1;
+            public RectInt Masked;
         }
 
         private sealed class TileData
@@ -207,6 +210,162 @@ namespace NAV.World.Generation
                 Remove(_remove[_remove.Count - 1]);
                 _remove.RemoveAt(_remove.Count - 1);
             }
+
+            MaskDetailsUnderBuildings();
+        }
+
+        // ---- no terrain plants through floors (developer, 2026-12-19) ----
+
+        // A detail cell is 2 m and its plants stand anywhere in it, so every cell a building piece touches is cleared.
+        private const float BlockerMargin = 0.3f;
+
+        private readonly List<Bounds> _blockerBounds = new();
+        private int _blockerBoundsVersion = -1;
+
+        /// <summary>One tile a frame whose buildings changed: its detail cells under them are emptied, the ones freed
+        /// by a demolished piece get their plants back.</summary>
+        private void MaskDetailsUnderBuildings()
+        {
+            int version = NAV.Core.GrassBlockers.Version;
+            foreach (KeyValuePair<Vector2Int, Tile> pair in _tiles)
+            {
+                Tile tile = pair.Value;
+                if (tile.Terrain == null || tile.Data == null || tile.MaskVersion == version)
+                {
+                    continue;
+                }
+
+                if (_blockerBoundsVersion != version)
+                {
+                    CollectBlockerBounds();
+                    _blockerBoundsVersion = version;
+                }
+
+                ApplyMask(pair.Key, tile);
+                tile.MaskVersion = version;
+                return;
+            }
+        }
+
+        private void CollectBlockerBounds()
+        {
+            _blockerBounds.Clear();
+            foreach (Transform blocker in NAV.Core.GrassBlockers.All)
+            {
+                if (blocker == null)
+                {
+                    continue;
+                }
+
+                bool any = false;
+                Bounds bounds = default;
+                foreach (Collider collider in blocker.GetComponentsInChildren<Collider>())
+                {
+                    if (collider.isTrigger || !collider.enabled)
+                    {
+                        continue;
+                    }
+
+                    if (!any)
+                    {
+                        bounds = collider.bounds;
+                        any = true;
+                    }
+                    else
+                    {
+                        bounds.Encapsulate(collider.bounds);
+                    }
+                }
+
+                if (any)
+                {
+                    _blockerBounds.Add(bounds);
+                }
+            }
+        }
+
+        private void ApplyMask(Vector2Int key, Tile tile)
+        {
+            int[][,] details = tile.Data.Details;
+            if (details == null || tile.Terrain.terrainData.detailPrototypes.Length == 0)
+            {
+                return;
+            }
+
+            // The cells under each piece in this tile.
+            var cells = new List<RectInt>();
+            float originX = key.x * TileSize, originZ = key.y * TileSize;
+            foreach (Bounds bounds in _blockerBounds)
+            {
+                int x0 = Mathf.Max(0, Mathf.FloorToInt((bounds.min.x - BlockerMargin - originX) / GroundCellSize));
+                int z0 = Mathf.Max(0, Mathf.FloorToInt((bounds.min.z - BlockerMargin - originZ) / GroundCellSize));
+                int x1 = Mathf.Min(GroundResolution - 1, Mathf.FloorToInt((bounds.max.x + BlockerMargin - originX) / GroundCellSize));
+                int z1 = Mathf.Min(GroundResolution - 1, Mathf.FloorToInt((bounds.max.z + BlockerMargin - originZ) / GroundCellSize));
+                if (x1 >= x0 && z1 >= z0)
+                {
+                    cells.Add(new RectInt(x0, z0, x1 - x0 + 1, z1 - z0 + 1));
+                }
+            }
+
+            RectInt now = default;
+            foreach (RectInt cell in cells)
+            {
+                now = Union(now, cell);
+            }
+
+            // Rewrite what was masked before and what is now from the generated plants, then empty the covered cells.
+            RectInt dirty = Union(tile.Masked, now);
+            tile.Masked = now;
+            if (dirty.width <= 0 || dirty.height <= 0)
+            {
+                return;
+            }
+
+            for (int layer = 0; layer < details.Length; layer++)
+            {
+                if (details[layer] == null)
+                {
+                    continue;
+                }
+
+                var patch = new int[dirty.height, dirty.width];
+                for (int z = 0; z < dirty.height; z++)
+                {
+                    for (int x = 0; x < dirty.width; x++)
+                    {
+                        patch[z, x] = details[layer][dirty.y + z, dirty.x + x];
+                    }
+                }
+
+                foreach (RectInt cell in cells)
+                {
+                    for (int z = cell.yMin; z < cell.yMax; z++)
+                    {
+                        for (int x = cell.xMin; x < cell.xMax; x++)
+                        {
+                            patch[z - dirty.y, x - dirty.x] = 0;
+                        }
+                    }
+                }
+
+                tile.Terrain.terrainData.SetDetailLayer(dirty.x, dirty.y, layer, patch);
+            }
+        }
+
+        private static RectInt Union(RectInt a, RectInt b)
+        {
+            if (a.width <= 0 || a.height <= 0)
+            {
+                return b;
+            }
+
+            if (b.width <= 0 || b.height <= 0)
+            {
+                return a;
+            }
+
+            int x0 = Mathf.Min(a.xMin, b.xMin), z0 = Mathf.Min(a.yMin, b.yMin);
+            return new RectInt(x0, z0, Mathf.Max(a.xMax, b.xMax) - x0, Mathf.Max(a.yMax, b.yMax) - z0);
         }
 
         public void Clear()

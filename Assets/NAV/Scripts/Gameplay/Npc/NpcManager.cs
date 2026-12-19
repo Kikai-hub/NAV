@@ -87,15 +87,45 @@ namespace NAV.Gameplay.Npc
 
         /// <summary>A new resident standing here; their camp (where they stay while homeless) is
         /// this spot.</summary>
-        public NpcActor Spawn(NpcDefinition definition, Vector3 position, float yaw)
+        public NpcActor Spawn(NpcDefinition definition, Vector3 position, float yaw, int bodyIndex = -1)
         {
-            NpcActor actor = Create(definition, _nextId++, position, yaw);
+            if (bodyIndex < 0 && definition != null)
+            {
+                bodyIndex = definition.PickBody(UnityEngine.Random.Range(0, int.MaxValue));
+            }
+
+            NpcActor actor = Create(definition, _nextId++, position, yaw, Mathf.Max(0, bodyIndex));
             if (actor != null)
             {
                 actor.GetComponent<NpcBrain>().CampPosition = position;
                 Debug.Log($"[Npc] {definition.Id} #{actor.NpcId} appeared at {position:F1}.", actor);
             }
 
+            return actor;
+        }
+
+        /// <summary>A meeting's NPC (V6): the same body, but not a resident - not counted, saved or
+        /// LOD-managed here; it lives under the meeting's spot and goes with its chunk.</summary>
+        public NpcActor CreateVisitor(NpcDefinition definition, Vector3 position, float yaw, Transform parent, int bodyIndex = 0)
+        {
+            GameObject prefab = definition != null ? definition.PrefabFor(bodyIndex) : null;
+            if (prefab == null)
+            {
+                Debug.LogError($"[Npc] {(definition != null ? definition.name : "null")} has no prefab.", this);
+                return null;
+            }
+
+            GameObject body = Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f), parent);
+            body.name = $"{definition.Id} (met)";
+            var actor = body.GetComponent<NpcActor>();
+            if (actor == null || body.GetComponent<NpcBrain>() == null)
+            {
+                Debug.LogError($"[Npc] Prefab {definition.Prefab.name} has no NpcActor/NpcBrain.", body);
+                Destroy(body);
+                return null;
+            }
+
+            actor.Initialise(definition, 0, bodyIndex);
             return actor;
         }
 
@@ -198,6 +228,7 @@ namespace NAV.Gameplay.Npc
                 {
                     NpcId = actor.NpcId,
                     DefinitionId = actor.Definition.Id,
+                    BodyIndex = actor.BodyIndex,
                     Position = actor.transform.position,
                     Yaw = actor.transform.eulerAngles.y,
                     Health = actor.CurrentHealth,
@@ -242,7 +273,7 @@ namespace NAV.Gameplay.Npc
                     continue;
                 }
 
-                NpcActor actor = Create(definition, data.NpcId, data.Position, data.Yaw);
+                NpcActor actor = Create(definition, data.NpcId, data.Position, data.Yaw, data.BodyIndex);
                 if (actor == null)
                 {
                     continue;
@@ -262,15 +293,16 @@ namespace NAV.Gameplay.Npc
 
         // ---- Internals ----
 
-        private NpcActor Create(NpcDefinition definition, int npcId, Vector3 position, float yaw)
+        private NpcActor Create(NpcDefinition definition, int npcId, Vector3 position, float yaw, int bodyIndex)
         {
-            if (definition == null || definition.Prefab == null)
+            GameObject prefab = definition != null ? definition.PrefabFor(bodyIndex) : null;
+            if (prefab == null)
             {
                 Debug.LogError($"[Npc] {(definition != null ? definition.name : "null")} has no prefab.", this);
                 return null;
             }
 
-            GameObject body = Instantiate(definition.Prefab, position, Quaternion.Euler(0f, yaw, 0f), _root);
+            GameObject body = Instantiate(prefab, position, Quaternion.Euler(0f, yaw, 0f), _root);
             body.name = $"{definition.Id} #{npcId}";
             var actor = body.GetComponent<NpcActor>();
             if (actor == null || body.GetComponent<NpcBrain>() == null)
@@ -280,11 +312,38 @@ namespace NAV.Gameplay.Npc
                 return null;
             }
 
-            actor.Initialise(definition, npcId);
+            actor.Initialise(definition, npcId, bodyIndex);
+            AddJob(actor, definition);
             actor.Died += HandleDied;
             _residents.Add(actor);
             ResidentAdded?.Invoke(actor);
             return actor;
+        }
+
+        /// <summary>A resident with a trade gets its job (VILLAGE_PLAN V8); the brain runs it in working hours.</summary>
+        private static void AddJob(NpcActor actor, NpcDefinition definition)
+        {
+            Jobs.NpcTradeDefinition trade = definition.Trade;
+            if (trade == null)
+            {
+                return;
+            }
+
+            switch (trade.Kind)
+            {
+                case Jobs.NpcTradeKind.Woodcutter:
+                    actor.gameObject.AddComponent<Jobs.WoodcutterJob>().Configure(trade);
+                    break;
+                case Jobs.NpcTradeKind.Hunter:
+                    actor.gameObject.AddComponent<Jobs.HunterJob>().Configure(trade);
+                    break;
+                case Jobs.NpcTradeKind.Herbalist:
+                    actor.gameObject.AddComponent<Jobs.HerbalistJob>().Configure(trade);
+                    break;
+                case Jobs.NpcTradeKind.Carpenter:
+                    actor.gameObject.AddComponent<Jobs.CarpenterJob>().Configure(trade);
+                    break;
+            }
         }
 
         private void HandleDied(NpcActor actor)

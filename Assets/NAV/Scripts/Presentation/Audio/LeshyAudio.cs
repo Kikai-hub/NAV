@@ -160,7 +160,8 @@ namespace NAV.Presentation.Audio
                     StartCoroutine(PlayAfter(_sounds.SlamWindup, 0.25f, 3f));
                     break;
                 case LeshyAction.Sweep:
-                    StartCoroutine(PlayAfter(_sounds.SweepWhoosh, Mathf.Max(0f, _boss.MomentOf(LeshyAction.Sweep) - _whooshLead), 2.5f));
+                case LeshyAction.Punch:
+                    StartCoroutine(PlayAfter(_sounds.SweepWhoosh, Mathf.Max(0f, _boss.MomentOf(action) - _whooshLead), 2.5f));
                     break;
             }
         }

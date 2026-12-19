@@ -78,6 +78,15 @@ namespace NAV.Gameplay.AI
         /// <summary>Every living, enabled creature - pack alerts and the population manager.</summary>
         public static readonly System.Collections.Generic.List<Creature> All = new();
 
+        /// <summary>Any creature died on this machine (quests count kills - VILLAGE_PLAN V5).</summary>
+        public static event System.Action<Creature> AnyDied;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetAnyDied()
+        {
+            AnyDied = null;
+        }
+
         /// <summary>Who spawned it (the population manager's bookkeeping - e.g. a biome spawn
         /// entry). Opaque to the creature itself.</summary>
         public object SpawnSource { get; set; }
@@ -112,6 +121,17 @@ namespace NAV.Gameplay.AI
         /// forest isn't angry): it wanders and neither notices nor hunts anything until it is
         /// provoked - hit, or Provoke called (felling trees before its eyes).</summary>
         public bool IsPeaceful { get; private set; }
+
+        /// <summary>A peaceful-until-provoked creature turns hostile now (a meeting's boar that has
+        /// already wounded the hunter - VILLAGE_PLAN V6). No effect on others.</summary>
+        public void Provoke()
+        {
+            if (IsPeaceful)
+            {
+                IsPeaceful = false;
+                Provoked?.Invoke();
+            }
+        }
 
         /// <summary>A peaceful creature was provoked and turns hostile.</summary>
         public event System.Action Provoked;
@@ -165,6 +185,10 @@ namespace NAV.Gameplay.AI
         public float MaxHealth => _definition != null ? _definition.MaxHealth : 0f;
         public bool IsAlive => CurrentHealth > 0f;
         public CreatureState State => _state;
+
+        /// <summary>What it is after now (chasing or attacking) - null when none.</summary>
+        public Transform TargetTransform => _target != null ? _targetTransform : null;
+        public IDamageable Target => _target;
         public CreatureDefinition Definition => _definition;
         public bool IsUnclean => _definition != null && _definition.IsUnclean;
 
@@ -256,6 +280,7 @@ namespace NAV.Gameplay.AI
             _agent = GetComponent<NavMeshAgent>();
             _agent.speed = _definition.MoveSpeed;
             _customAttack = GetComponent<ICreatureAttack>();
+            _ignoresFence = GetComponent<NAV.Gameplay.Bosses.BossActor>() != null;
             if (_definition.PeacefulUntilProvoked && _definition.IsHostile)
             {
                 IsPeaceful = true;
@@ -282,6 +307,33 @@ namespace NAV.Gameplay.AI
         /// <summary>Set by the network while it instantiates a copy of another machine's
         /// creature, so Awake starts it as a copy (no patrol, no agent).</summary>
         public static bool CreatingRemoteCopy { get; set; }
+
+        private Vector3 _outsidePosition;
+        private bool _hasOutside;
+        private bool _ignoresFence;
+
+        /// <summary>The village fence and its shut gates stop ordinary beasts (not a boss - the angry forest breaks in).</summary>
+        private void LateUpdate()
+        {
+            if (!IsAlive || IsRemoteCopy || _ignoresFence || _agent == null || !_agent.isActiveAndEnabled)
+            {
+                return;
+            }
+
+            Vector3 position = transform.position;
+            NAV.Gameplay.Settlements.Settlement village = NAV.Gameplay.Settlements.Settlement.Instance;
+            // Only steps: a jump of metres is a spawn or a teleport, not walking through the fence.
+            if (_hasOutside && (position - _outsidePosition).sqrMagnitude < 4f
+                && (NAV.Gameplay.Building.BuildingDoor.ShutDoorBetween(_outsidePosition, position, _agent.radius)
+                    || (village != null && village.KeepsBeastOut(_outsidePosition, position))))
+            {
+                _agent.Warp(_outsidePosition); // back where it was; the path goes with it
+                return;
+            }
+
+            _outsidePosition = position;
+            _hasOutside = true;
+        }
 
         private void Update()
         {
@@ -848,6 +900,7 @@ namespace NAV.Gameplay.AI
             Debug.Log($"{name} defeated.", this);
             KilledBy = _damageSource;
             Died?.Invoke();
+            AnyDied?.Invoke(this);
 
             // Killed by another machine's player: the loot drops on their machine instead.
             if (!_hasDroppedLoot && KilledBy == null)

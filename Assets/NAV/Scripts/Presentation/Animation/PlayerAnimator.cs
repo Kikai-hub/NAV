@@ -441,7 +441,7 @@ namespace NAV.Presentation.Animation
             _animator.SetFloat(MoveYHash, move.y, _moveDampTime, Time.deltaTime);
             _animator.SetBool(SprintingHash, _motor.IsSprinting);
             // A swimmer counts as grounded (never the fall pose); the Swim state takes over.
-            _animator.SetBool(GroundedHash, _motor.IsGrounded || _motor.IsSwimming);
+            _animator.SetBool(GroundedHash, _motor.LooksGrounded || _motor.IsSwimming);
             if (_hasMovementParameters)
             {
                 _animator.SetBool(CrouchingHash, _motor.IsCrouching);
@@ -472,7 +472,7 @@ namespace NAV.Presentation.Animation
             {
                 // Full-body stance only when standing still on the ground with a weapon;
                 // walking keeps the locomotion legs (the upper-body stance stays).
-                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.IsGrounded && !_motor.IsCrouching && !_motor.IsSwimming;
+                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.LooksGrounded && !_motor.IsCrouching && !_motor.IsSwimming;
                 _fullStanceWeight = Mathf.MoveTowards(_fullStanceWeight, standing ? 1f : 0f, _fullStanceFadeSpeed * Time.deltaTime);
                 _animator.SetLayerWeight(_fullStanceLayer, _fullStanceWeight);
             }

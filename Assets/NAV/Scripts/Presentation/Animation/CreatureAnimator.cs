@@ -82,6 +82,13 @@ namespace NAV.Presentation.Animation
         private float _groundDrop;
         private readonly RaycastHit[] _groundHits = new RaycastHit[6];
 
+        // 2026-12-18 ("животные ... ровно по земле"): lowering the model by the ground under its middle left the
+        // deer 0.1-0.25 m in the air (their walk clips only rotate bones, so legs bent = hooves up) and sank
+        // the wolves a little. Now the lowest toe is put on the ground under it: the toe bones and how high
+        // each sits above the sole in the rest pose (measured once from the baked mesh).
+        private Transform[] _toes;
+        private float[] _toeSoles;
+
         private void Awake()
         {
             if (_creature == null || _animator == null || _model == null)
@@ -103,6 +110,65 @@ namespace NAV.Presentation.Animation
             Vector3 extents = renderer != null ? renderer.bounds.extents : new Vector3(0.3f, 0.5f, 0.6f);
             _halfLength = Mathf.Max(0.2f, Mathf.Max(extents.x, extents.z) * 0.75f);
             _halfSide = Mathf.Max(0.1f, Mathf.Min(extents.x, extents.z) * 0.8f);
+            FindToes();
+        }
+
+        /// <summary>The toe bones (names with "toe", "hoof" or "paw") and their height above the lowest
+        /// point of the body in the prefab's rest pose - all feet stand on the floor there.</summary>
+        private void FindToes()
+        {
+            var toes = new System.Collections.Generic.List<Transform>();
+            foreach (Transform bone in _model.GetComponentsInChildren<Transform>())
+            {
+                string lower = bone.name.ToLowerInvariant();
+                // "toe.L" (ithappy), "Back_Leg_Tip_L" (the developer's rigged wolf, 2026-12-18).
+                bool toe = (lower.Contains("toe") || lower.Contains("hoof") || lower.Contains("paw")) && !lower.Contains("end");
+                if (toe || (lower.Contains("leg") && lower.Contains("tip")))
+                {
+                    toes.Add(bone);
+                }
+            }
+
+            var skin = _model.GetComponentInChildren<SkinnedMeshRenderer>();
+            if (toes.Count < 2 || skin == null)
+            {
+                return; // no feet to stand on - the middle of the body is used
+            }
+
+            var baked = new Mesh();
+            skin.BakeMesh(baked, true);
+            Matrix4x4 toWorld = skin.transform.localToWorldMatrix;
+            float lowest = float.MaxValue;
+            foreach (Vector3 vertex in baked.vertices)
+            {
+                lowest = Mathf.Min(lowest, toWorld.MultiplyPoint3x4(vertex).y);
+            }
+
+            Destroy(baked);
+            _toes = toes.ToArray();
+            _toeSoles = new float[_toes.Length];
+            for (int i = 0; i < _toes.Length; i++)
+            {
+                _toeSoles[i] = Mathf.Max(0f, _toes[i].position.y - lowest);
+            }
+        }
+
+        /// <summary>How far the lowest sole is above (+) or below (-) the ground under it; false when no toe found ground.</summary>
+        private bool LowestSoleGap(out float gap)
+        {
+            gap = float.MaxValue;
+            bool any = false;
+            for (int i = 0; i < _toes.Length; i++)
+            {
+                Vector3 toe = _toes[i].position;
+                if (GroundHeight(toe, out float ground))
+                {
+                    gap = Mathf.Min(gap, toe.y - _toeSoles[i] - ground);
+                    any = true;
+                }
+            }
+
+            return any;
         }
 
         private void OnEnable()
@@ -205,7 +271,13 @@ namespace NAV.Presentation.Animation
 
             // The NavMesh is baked ~0.05-0.3 m above the terrain (measured 2026-11-16, ~0.2 on average), so
             // an agent walked on air. The model is lowered to the ground under its middle instead.
-            if (GroundHeight(centre, out float ground))
+            // With toes: the lowest one is set on the ground under it (the model already sits _groundDrop down).
+            if (_toes != null && LowestSoleGap(out float gap))
+            {
+                float drop = Mathf.Clamp(_groundDrop + gap, -_maxGroundDrop, _maxGroundDrop);
+                _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));
+            }
+            else if (GroundHeight(centre, out float ground))
             {
                 float drop = Mathf.Clamp(centre.y - ground, -_maxGroundDrop, _maxGroundDrop);
                 _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));

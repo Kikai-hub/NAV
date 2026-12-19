@@ -106,6 +106,43 @@ namespace NAV.Dev
             Debug.Log("SMOKE FAIL " + message);
         }
 
+        private static bool TryFindPlain(NAV.World.Generation.WorldGenerator world, Vector3 around, out Vector3 point)
+        {
+            for (float radius = 0f; radius <= 2000f; radius += 80f)
+            {
+                for (int angle = 0; angle < 360; angle += 20)
+                {
+                    Vector3 centre = around + Quaternion.Euler(0f, angle, 0f) * Vector3.forward * radius;
+                    if (IsPlain(world, centre, out point))
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            point = around;
+            return false;
+        }
+
+        /// <summary>Plains over the whole village circle, dry and nearly level.</summary>
+        private static bool IsPlain(NAV.World.Generation.WorldGenerator world, Vector3 centre, out Vector3 point)
+        {
+            point = centre;
+            point.y = world.GroundHeight(centre.x, centre.z);
+            for (int k = 0; k < 9; k++)
+            {
+                Vector3 p = k == 8 ? centre : centre + Quaternion.Euler(0f, k * 45f, 0f) * Vector3.forward * 40f;
+                var biome = world.GetBiomeAt(p);
+                float height = world.GroundHeight(p.x, p.z);
+                if (biome == null || biome.name != "PlainsBiome" || height < world.SeaHeight + 1f || Mathf.Abs(height - point.y) > 4f)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         private IEnumerator Run(string loadId)
         {
             Application.runInBackground = true;
@@ -183,6 +220,10 @@ namespace NAV.Dev
                 Teleport(player, home);
                 yield return Measure("back home", 5f, null);
                 yield return NewWorldChecks(player);
+                if (Environment.GetCommandLineArgs().Contains("-navSmokeVillage"))
+                {
+                    yield return VillageRun(player);
+                }
                 if (_shotsDir != null)
                 {
                     yield return LightingShots(player);
@@ -280,6 +321,120 @@ namespace NAV.Dev
             controller.enabled = false;
             player.transform.position = target;
             controller.enabled = true;
+        }
+
+        // ---- the village (VILLAGE_PLAN V11: -navSmokeVillage) ----
+
+        /// <summary>A village with four residents, a chest and their stations, then game days at 8x: frame times
+        /// standing by it, no exceptions, what the chests got.</summary>
+        private IEnumerator VillageRun(PlayerMotor player)
+        {
+            var errors = new Dictionary<string, int>();
+            void Catch(string message, string trace, LogType type)
+            {
+                if (type == LogType.Exception || type == LogType.Error)
+                {
+                    string key = message + " @ " + trace.Split('\n')[0];
+                    errors.TryGetValue(key, out int n);
+                    errors[key] = n + 1;
+                }
+            }
+
+            Application.logMessageReceived += Catch;
+            var village = NAV.Gameplay.Settlements.Settlement.Instance;
+            var construction = NAV.Gameplay.Settlements.Housing.ConstructionSystem.Instance;
+            var npcs = NAV.Gameplay.Npc.NpcManager.Instance;
+            if (village == null || construction == null || npcs == null)
+            {
+                Fail("village: systems missing");
+                yield break;
+            }
+
+            // Open ground, not the woods (developer, 2026-12-19): the nearest flat plain around the start.
+            var world = FindAnyObjectByType<NAV.World.Generation.WorldGenerator>();
+            Vector3 home = player.transform.position;
+            if (world != null && TryFindPlain(world, home, out Vector3 plain))
+            {
+                var controller = player.GetComponent<CharacterController>();
+                if (controller != null) controller.enabled = false;
+                player.transform.position = plain + Vector3.up * 2f;
+                if (controller != null) controller.enabled = true;
+                yield return new WaitForSecondsRealtime(20f); // the tiles around stream in
+                home = player.transform.position;
+                Debug.Log($"SMOKE village site: {world.GetBiomeAt(home).name} at {home}");
+            }
+            else
+            {
+                Fail("village: no open plain found");
+            }
+
+            village.DebugFoundAt(home, 0f);
+            void Put(string id, Vector3 offset)
+            {
+                Vector3 at = home + offset;
+                if (Physics.Raycast(at + Vector3.up * 10f, Vector3.down, out RaycastHit hit, 30f, ~0, QueryTriggerInteraction.Ignore))
+                {
+                    at = hit.point;
+                }
+
+                NAV.Gameplay.Building.PiecePlacer.Place(construction.Pieces.Get(id), at, Quaternion.identity);
+            }
+
+            Put("CommunityChestPiece", new Vector3(3f, 0f, 3f));
+            Put("CarpenterBenchPiece", new Vector3(-4f, 0f, 3f));
+            Put("HerbTablePiece", new Vector3(-4f, 0f, -3f));
+            Put("DryingRackPiece", new Vector3(4f, 0f, -3f));
+            int k = 0;
+            foreach (string id in new[] { "Woodcutter", "Hunter", "Herbalist", "Carpenter" })
+            {
+                npcs.Spawn(npcs.DefinitionById(id), home + new Vector3(-3f + 2f * k++, 0f, 6f), 0f, 0);
+            }
+
+            var clock = FindAnyObjectByType<NAV.World.TimeOfDay.WorldClock>();
+            int firstDay = clock != null ? clock.Day : 0;
+            yield return new WaitForSecondsRealtime(20f);
+            yield return Measure("village, 4 residents", 30f, null);
+            Time.timeScale = 8f;
+            // Held each frame: a click into the window (pause and resume) sets the speed back to 1.
+            for (float until = Time.realtimeSinceStartup + 900f; Time.realtimeSinceStartup < until;)
+            {
+                Time.timeScale = 8f;
+                yield return null;
+            }
+
+            Time.timeScale = 1f;
+            yield return Measure("village after the days", 20f, null);
+
+            var stock = new StringBuilder();
+            foreach (var inventory in NAV.Gameplay.Settlements.Housing.VillageStorage.Inventories)
+            {
+                foreach (var slot in inventory.Slots)
+                {
+                    if (slot != null && !slot.IsEmpty)
+                    {
+                        stock.Append($"{slot.Definition.Id} x{slot.Quantity}, ");
+                    }
+                }
+            }
+
+            Log($"village: game days {firstDay} -> {(clock != null ? clock.Day : 0)}, residents {npcs.Residents.Count}, chests: {stock}");
+            if (npcs.Residents.Count < 4)
+            {
+                Fail($"village: only {npcs.Residents.Count} residents left");
+            }
+
+            if (stock.Length == 0)
+            {
+                Fail("village: nothing was brought to the chests");
+            }
+
+            Application.logMessageReceived -= Catch;
+            foreach (KeyValuePair<string, int> error in errors)
+            {
+                Fail($"village error x{error.Value}: {error.Key}");
+            }
+
+            Log($"village: {errors.Count} distinct errors");
         }
 
         // ---- Gameplay ----

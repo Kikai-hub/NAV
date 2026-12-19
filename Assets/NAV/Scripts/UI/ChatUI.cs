@@ -140,6 +140,7 @@ namespace NAV.UI
             _field.style.display = DisplayStyle.Flex;
             _field.schedule.Execute(() => _field.Focus());
             _input?.SetMenuOpen(true);
+            _input?.SetTextEntry(true);
         }
 
         private void CloseField()
@@ -149,6 +150,7 @@ namespace NAV.UI
             _field.style.display = DisplayStyle.None;
             _field.Blur();
             _input?.SetMenuOpen(false);
+            _input?.SetTextEntry(false);
         }
     }
 }

@@ -92,6 +92,22 @@ namespace NAV.Core.Save
         /// Empty in older saves. The dead are not kept.</summary>
         public List<ResidentSaveData> Residents = new();
         public int NextNpcId;
+
+        // VILLAGE_PLAN V5: story flags and taken quests are each character's own in this world
+        // (2026-12-18: a new character is a stranger to the residents) - CharacterStories. Flags /
+        // Quests here are only for a scene started without a character (editor tests).
+        public List<NAV.Story.FlagSaveData> Flags = new();
+        public List<NAV.Story.QuestSaveData> Quests = new();
+        public List<CharacterStorySaveData> CharacterStories = new();
+
+        // VILLAGE_PLAN V6: what became of each meeting in the world (world-level, not per character).
+        public List<EncounterSaveData> Encounters = new();
+
+        // VILLAGE_PLAN V8: picked wild herbs waiting to grow back (PlantRegrowth).
+        public List<NAV.World.Plants.RegrowingPlantSaveData> RegrowingPlants = new();
+
+        // VILLAGE_PLAN V7: the carpenter's building sites (the pieces built so far are in Buildings).
+        public List<ConstructionSaveData> Constructions = new();
     }
 
     /// <summary>One resident: who (NpcDefinition id + own id), where, health, whether down (and
@@ -102,6 +118,8 @@ namespace NAV.Core.Save
     {
         public int NpcId;
         public string DefinitionId;
+        /// <summary>Which of the definition's bodies (NpcDefinition.Bodies) - man or woman (2026-12-18).</summary>
+        public int BodyIndex;
         public Vector3 Position;
         public float Yaw;
         public float Health;
@@ -141,6 +159,7 @@ namespace NAV.Core.Save
         public int Level;
         public float GateYaw;
         public Vector3 SeatPosition;
+        public int BossesDefeated;
     }
 
     /// <summary>The bed a character last slept in here = their respawn point (PlayerSleep,
@@ -159,6 +178,40 @@ namespace NAV.Core.Save
         public int Quantity;
         public Vector3 Position;
         public Quaternion Rotation;
+    }
+
+    /// <summary>A carpenter's building site (VILLAGE_PLAN V7): which house, where the plot's post stood, how far.</summary>
+    [Serializable]
+    public class ConstructionSaveData
+    {
+        public string BlueprintId;
+        public Vector3 Origin;
+        public float Yaw;
+        public int NextIndex;
+    }
+
+    /// <summary>A meeting in the world (VILLAGE_PLAN V6), keyed by its point of interest.</summary>
+    [Serializable]
+    public class EncounterSaveData
+    {
+        public string Key;
+        public string NpcId;
+        /// <summary>NAV.Story.EncounterStage.</summary>
+        public int Stage;
+        /// <summary>The NPC's body (man / woman) at this spot - kept when they move to the village.</summary>
+        public int BodyIndex;
+        public Vector3 Position;
+        /// <summary>Invited: the absolute game hour (day x 24 + hour) they reach the village gate.</summary>
+        public double ArrivalHours;
+    }
+
+    /// <summary>A character's story in one world - what they've set and taken here (V5, 2026-12-18).</summary>
+    [Serializable]
+    public class CharacterStorySaveData
+    {
+        public string CharacterId;
+        public List<NAV.Story.FlagSaveData> Flags = new();
+        public List<NAV.Story.QuestSaveData> Quests = new();
     }
 
     /// <summary>A character's last position in one world (2026-11-17).</summary>
@@ -283,5 +336,8 @@ namespace NAV.Core.Save
         /// station's loaded inputs and fuel); empty for every
         /// other piece and for saves from before chests existed.</summary>
         public List<InventorySlotSaveData> ContainerSlots = new();
+
+        /// <summary>The piece's own state (IPieceState - a house plot's trade, V7); empty for most pieces.</summary>
+        public string State;
     }
 }

@@ -68,6 +68,7 @@ namespace NAV.UI
 
             UnwatchSkills();
             UnwatchSettlement();
+            UnwatchStory();
         }
 
         private void ShowMessage(string text)
@@ -114,6 +115,21 @@ namespace NAV.UI
             if (_settlement != null)
             {
                 _settlement.Message += ShowMessage;
+                // The village's houses and the carpenter's work (V7) live on the same object.
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.HousingSystem housing))
+                {
+                    housing.Message += ShowMessage;
+                }
+
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.ConstructionSystem construction))
+                {
+                    construction.Message += ShowMessage;
+                }
+
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.BlueprintPlacer placer))
+                {
+                    placer.Message += ShowMessage;
+                }
             }
         }
 
@@ -122,6 +138,21 @@ namespace NAV.UI
             if (_settlement != null)
             {
                 _settlement.Message -= ShowMessage;
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.HousingSystem housing))
+                {
+                    housing.Message -= ShowMessage;
+                }
+
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.ConstructionSystem construction))
+                {
+                    construction.Message -= ShowMessage;
+                }
+
+                if (_settlement.TryGetComponent(out NAV.Gameplay.Settlements.Housing.BlueprintPlacer placer))
+                {
+                    placer.Message -= ShowMessage;
+                }
+
                 _settlement = null;
             }
         }
@@ -198,10 +229,39 @@ namespace NAV.UI
             _inLockedLand = locked;
         }
 
+        // The story's lines (new quest, ready, completed), VILLAGE_PLAN V5.
+        private NAV.Gameplay.Story.StoryState _story;
+
+        private void WatchStory()
+        {
+            NAV.Gameplay.Story.StoryState story = NAV.Gameplay.Story.StoryState.Instance;
+            if (story == _story)
+            {
+                return;
+            }
+
+            UnwatchStory();
+            _story = story;
+            if (_story != null)
+            {
+                _story.Message += ShowMessage;
+            }
+        }
+
+        private void UnwatchStory()
+        {
+            if (_story != null)
+            {
+                _story.Message -= ShowMessage;
+                _story = null;
+            }
+        }
+
         private void Update()
         {
             WatchSeasons();
             WatchSettlement();
+            WatchStory();
             if (_message.ClassListContains("omen-message--shown") && Time.time >= _messageUntil)
             {
                 _message.RemoveFromClassList("omen-message--shown");

@@ -138,11 +138,11 @@ namespace NAV.Gameplay.Player
             // At the player's bed once they have slept in it (PlayerSleep), else the world's spawn.
             if (_sleep != null && _sleep.TryGetRespawnPose(out Vector3 bedPosition, out Quaternion bedRotation))
             {
-                _motor.Teleport(bedPosition, bedRotation);
+                _motor.PlaceAt(bedPosition, bedRotation);
             }
             else
             {
-                _motor.Teleport(_respawnPosition, _respawnRotation);
+                _motor.PlaceAt(_respawnPosition, _respawnRotation);
             }
 
             _health.Revive();

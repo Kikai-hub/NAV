@@ -126,6 +126,30 @@ namespace NAV.World.Trees
 
         // --- Species ---
 
+        /// <summary>The species of a grown tree in the world - planted or generated - or null.</summary>
+        public TreeSpeciesDefinition SpeciesOfTree(GameObject tree)
+        {
+            if (tree == null)
+            {
+                return null;
+            }
+
+            if (_byInstance.TryGetValue(tree, out PlantedTree planted))
+            {
+                return planted.Stage == TreeSpeciesDefinition.Stage.Mature ? planted.Species : null;
+            }
+
+            foreach (TreeSpeciesDefinition candidate in _species)
+            {
+                if (candidate != null && candidate.IsMatureTree(tree))
+                {
+                    return candidate;
+                }
+            }
+
+            return null;
+        }
+
         public TreeSpeciesDefinition SpeciesForSapling(ItemDefinition item)
         {
             if (item == null)
@@ -204,7 +228,10 @@ namespace NAV.World.Trees
         }
 
         /// <summary>Plants a tree (the rules are the caller's - FindPlantingProblem). Returns its id.</summary>
-        public int Plant(TreeSpeciesDefinition species, Vector3 position, float yaw)
+        public int Plant(TreeSpeciesDefinition species, Vector3 position, float yaw) => Plant(species, position, yaw, false);
+
+        /// <summary>byResident: a village woodcutter planted it - the Planted event (the player's quests) isn't raised.</summary>
+        public int Plant(TreeSpeciesDefinition species, Vector3 position, float yaw, bool byResident)
         {
             var tree = new PlantedTree
             {
@@ -221,7 +248,11 @@ namespace NAV.World.Trees
             Show(tree);
             UpdateDebug();
             Debug.Log($"[Trees] Planted {species.Id} #{tree.Id} at {position:F1} (day {tree.PlantedDay}).", this);
-            Planted?.Invoke(species, position);
+            if (!byResident)
+            {
+                Planted?.Invoke(species, position);
+            }
+
             return tree.Id;
         }
 
@@ -353,14 +384,12 @@ namespace NAV.World.Trees
             }
             else
             {
-                foreach (TreeSpeciesDefinition candidate in _species)
-                {
-                    if (candidate != null && candidate.IsMatureTree(felled))
-                    {
-                        species = candidate;
-                        break;
-                    }
-                }
+                species = SpeciesOfTree(felled);
+            }
+
+            if (node.FelledByNpc)
+            {
+                return; // the woodcutter carries his sapling to the chests himself
             }
 
             if (species == null || species.SaplingItem == null || UnityEngine.Random.value > species.SaplingDropChance)

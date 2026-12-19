@@ -233,7 +233,8 @@ namespace NAV.World.Encounters
             }
 
             // Felling trees before the eyes of a peaceful Leshy is a provocation.
-            if (_boss != null && _boss.IsPeaceful && FindPlayer()
+            // (Not a village woodcutter's tree - the player didn't do it.)
+            if (!node.FelledByNpc && _boss != null && _boss.IsPeaceful && FindPlayer()
                 && Vector3.Distance(node.transform.position, _boss.transform.position) <= _settings.ProvokeTreeDistance)
             {
                 _boss.Provoke(_player.GetComponentInChildren<IDamageable>(), _player);

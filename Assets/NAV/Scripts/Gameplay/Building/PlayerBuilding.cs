@@ -140,6 +140,9 @@ namespace NAV.Gameplay.Building
         /// <summary>RMB belongs to building (toggling build mode) right now, not to blocking -
         /// PlayerCombat checks this.</summary>
         public bool UsesSecondaryAction => HoldsHammer || IsBuildModeActive;
+        /// <summary>Where the build ghost stands now, or null (not building).</summary>
+        public Vector3? GhostPosition => _ghostInstance != null && _ghostInstance.activeInHierarchy ? _ghostInstance.transform.position : null;
+
         public BuildingPieceDefinition SelectedPiece => _availablePieces.Count > 0 ? _availablePieces[_selectedIndex] : null;
         public bool IsPlacementValid => _hasValidHit;
         public bool IsSnapped { get; private set; }

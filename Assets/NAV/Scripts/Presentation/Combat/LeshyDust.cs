@@ -107,6 +107,10 @@ namespace NAV.Presentation.Combat
                 case LeshyAction.Slam:
                     _impacts.GroundSlam(ground, Mathf.Max(1.5f, radius), 1.4f);
                     break;
+                case LeshyAction.Punch:
+                    _impacts.Leaves(ground + Vector3.up * 1.6f, 0.7f, 10, BarkDark, BarkLight);
+                    _impacts.Footfall(ground, 1.5f);
+                    break;
                 case LeshyAction.Sweep:
                     // The branch arm whips past: leaves and bark fly off it, a little dust kicked up.
                     _impacts.Leaves(ground + Vector3.up * 1.4f, Mathf.Max(0.8f, radius * 0.6f), 16, LeafDark, LeafLight);

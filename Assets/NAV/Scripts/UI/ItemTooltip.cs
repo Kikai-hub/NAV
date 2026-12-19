@@ -127,6 +127,11 @@ namespace NAV.UI
                 return NAV.Core.Localization.Loc.T("Right-click to drink - cures poison");
             }
 
+            if (item.IsHealing)
+            {
+                return NAV.Core.Localization.Loc.F("Right-click to use - heals {0}", Mathf.RoundToInt(item.HealAmount));
+            }
+
             return item.IsArmor || item.IsEquippable ? NAV.Core.Localization.Loc.T("Right-click to equip") : null;
         }
 
