@@ -105,7 +105,7 @@ namespace NAV.UI
                 }
             }
 
-            bool blocked = DialogueUIController.IsOpen || QuestJournalUI.IsOpen || CarpenterPanel.IsOpen || ChatUI.IsTyping || DevConsoleUI.IsOpen;
+            bool blocked = DialogueUIController.IsOpen || QuestJournalUI.IsOpen || CarpenterPanel.IsOpen || NpcMenuUI.IsOpen || ChatUI.IsTyping || DevConsoleUI.IsOpen;
             if (_toggle != null && _toggle.WasPressedThisFrame() && !blocked)
             {
                 SetOpen(!IsOpen);

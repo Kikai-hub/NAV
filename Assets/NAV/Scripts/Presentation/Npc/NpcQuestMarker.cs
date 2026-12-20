@@ -41,7 +41,7 @@ namespace NAV.Presentation.Npc
         // The resident's name over their head (VILLAGE_PLAN V9), close by only; hidden while they talk or lie.
         private const float NameDistance = 10f;
         private const float NameHeight = 1.92f;
-        private const float NameLetter = 0.14f;
+        private const float NameLetter = 0.2f;
         private Transform _nameLabel;
         private TextMesh _nameText;
         private TextMesh _nameShadow;
@@ -62,12 +62,14 @@ namespace NAV.Presentation.Npc
             _label = new GameObject($"{name} Quest Mark").transform;
             _shadow = CreateText("Shadow", _shadowColor, 0);
             _shadow.transform.localPosition = new Vector3(1f, -1f, 1f) * (_letterHeight * 0.06f);
+            WorldTextOutline.Add(_shadow, _letterHeight * 0.06f);
             _text = CreateText("Text", _offerColor, 1);
             _label.gameObject.SetActive(false);
 
             _nameLabel = new GameObject($"{name} Name").transform;
             _nameShadow = CreateText("Shadow", _shadowColor, 0, _nameLabel, NameLetter);
             _nameShadow.transform.localPosition = new Vector3(1f, -1f, 1f) * (NameLetter * 0.06f);
+            WorldTextOutline.Add(_nameShadow, NameLetter * 0.06f);
             _nameText = CreateText("Text", new Color(0.96f, 0.92f, 0.82f), 1, _nameLabel, NameLetter);
             _nameLabel.gameObject.SetActive(false);
         }

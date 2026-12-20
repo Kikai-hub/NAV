@@ -204,8 +204,8 @@ MonoBehaviour:
   _textShader: {fileID: 4800000, guid: 961733aadfe974c4db17db1914213143, type: 3}
   _color: {r: 1, g: 0.95, b: 0.85, a: 1}
   _shadowColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.9}
-  _letterHeight: 0.16
-  _height: 2.15
+  _letterHeight: 0.24
+  _height: 2.2
   _showSeconds: 4
   _visibleDistance: 18
   _wrapAt: 28

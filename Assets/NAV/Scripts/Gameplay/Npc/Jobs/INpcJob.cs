@@ -22,6 +22,11 @@ namespace NAV.Gameplay.Npc.Jobs
         /// <summary>Twice a second while it is working time.</summary>
         void Think();
 
+        /// <summary>One round of the trade done while the resident is far from the player and switched off (VILLAGE_PLAN
+        /// 2.5): the same result into the chests, under the same conditions, without the walking. NpcManager calls it
+        /// every NpcTradeDefinition.AwayRoundHours of working time.</summary>
+        void WorkAway();
+
         /// <summary>Work is over or interrupted (evening, fear, talk): drop what is under way.</summary>
         void Stop();
     }

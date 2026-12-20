@@ -130,6 +130,10 @@ namespace NAV.Core.Save
         public bool HasWork;
         public Vector3 WorkPosition;
         public Vector3 CampPosition;
+        /// <summary>Unfinished away-from-the-player round, in working hours (0 in older saves).</summary>
+        public float AwayWorkHours;
+        /// <summary>Told to rest (their menu) - stays so after a load.</summary>
+        public bool Resting;
     }
 
     /// <summary>One planted tree: species, where, and when it was planted (clock day and hour) -

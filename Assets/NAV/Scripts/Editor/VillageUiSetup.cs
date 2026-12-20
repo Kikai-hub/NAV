@@ -39,6 +39,21 @@ namespace NAV.Editor
             }
 
             to.ApplyModifiedPropertiesWithoutUndo();
+
+            // The residents' menu (talk and orders) - the same settings.
+            NpcMenuUI menu = carpenter.GetComponent<NpcMenuUI>();
+            if (menu == null)
+            {
+                menu = carpenter.gameObject.AddComponent<NpcMenuUI>();
+            }
+
+            var toMenu = new SerializedObject(menu);
+            foreach (string field in new[] { "_panelSettings", "_style", "_input" })
+            {
+                toMenu.FindProperty(field).objectReferenceValue = from.FindProperty(field).objectReferenceValue;
+            }
+
+            toMenu.ApplyModifiedPropertiesWithoutUndo();
             var settlement = Object.FindAnyObjectByType<NAV.Gameplay.Settlements.Settlement>(FindObjectsInactive.Include);
             if (settlement != null && settlement.GetComponent<NAV.Presentation.Settlements.VillageRadiusRing>() == null)
             {

@@ -19,6 +19,9 @@ namespace NAV.Gameplay.Skills
         [Header("Curve")]
         [Tooltip("Perk levels - the segment borders of the saw (must match the skills' stages).")]
         [SerializeField] private int[] _perkLevels = { 15, 30, 45, 60, 75, 90, 100 };
+        [Tooltip("XP for a level = Base Cost + Cost Growth x level^1.5 (then the cheap / plateau wave).")]
+        [SerializeField, Min(0.1f)] private float _baseCost = 10f;
+        [SerializeField, Min(0f)] private float _costGrowth = 1.2f;
         [SerializeField, Min(0)] private int _cheapLevels = 3;
         [SerializeField, Min(0.01f)] private float _cheapMultiplier = 0.55f;
         [SerializeField, Min(0)] private int _plateauLevels = 4;
@@ -111,7 +114,9 @@ namespace NAV.Gameplay.Skills
             float baseTotal = 0f, waved = 0f;
             for (int level = 0; level < MaxLevel; level++)
             {
-                float baseCost = 0.5f * Mathf.Pow(level + 1, 1.5f) + 0.5f;
+                // 2026-12-20 (developer: level 6 after five punches): was 0.5 x (level+1)^1.5 + 0.5 - level 1 for half
+                // a blow. Now ~8 blows to the first level, ~95 to the 6th, ~550 to the 15th.
+                float baseCost = _baseCost + _costGrowth * Mathf.Pow(level, 1.5f);
                 costs[level] = baseCost * Wave(level);
                 baseTotal += baseCost;
                 waved += costs[level];

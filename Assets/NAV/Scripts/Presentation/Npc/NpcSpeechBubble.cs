@@ -21,9 +21,9 @@ namespace NAV.Presentation.Npc
         [SerializeField] private Shader _textShader;
         [SerializeField] private Color _color = new(1f, 0.95f, 0.85f);
         [SerializeField] private Color _shadowColor = new(0.08f, 0.04f, 0.02f, 0.9f);
-        [SerializeField, Min(0.01f)] private float _letterHeight = 0.16f;
+        [SerializeField, Min(0.01f)] private float _letterHeight = 0.24f;
         [Tooltip("Height of the text above the resident's feet (m).")]
-        [SerializeField, Min(0.5f)] private float _height = 2.15f;
+        [SerializeField, Min(0.5f)] private float _height = 2.2f;
         [SerializeField, Min(0.5f)] private float _showSeconds = 4f;
         [SerializeField, Min(1f)] private float _visibleDistance = 18f;
         [Tooltip("Longest line before it wraps (characters).")]
@@ -51,6 +51,7 @@ namespace NAV.Presentation.Npc
             _label = new GameObject($"{name} Line").transform;
             _shadow = CreateText("Shadow", _shadowColor, 0);
             _shadow.transform.localPosition = new Vector3(1f, -1f, 1f) * (_letterHeight * 0.06f);
+            WorldTextOutline.Add(_shadow, _letterHeight * 0.06f);
             _text = CreateText("Text", _color, 1);
             _label.gameObject.SetActive(false);
         }
@@ -155,6 +156,7 @@ namespace NAV.Presentation.Npc
             text.anchor = TextAnchor.LowerCenter;
             text.alignment = TextAlignment.Center;
             text.color = color;
+            text.fontStyle = FontStyle.Bold;
             MeshRenderer meshRenderer = go.GetComponent<MeshRenderer>();
             meshRenderer.sharedMaterial = _material;
             meshRenderer.sortingOrder = sortingOrder;

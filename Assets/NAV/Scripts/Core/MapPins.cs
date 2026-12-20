@@ -17,6 +17,8 @@ namespace NAV.Core
             /// <summary>Shown as it is (already translated).</summary>
             public string Label;
             public Color Color;
+            /// <summary>Metres of ground round the place, drawn as a ring (the village's border); 0 = none.</summary>
+            public float Radius;
         }
 
         private static readonly List<Pin> List = new();
@@ -33,7 +35,7 @@ namespace NAV.Core
             Changed = null;
         }
 
-        public static void Set(string id, Vector3 position, string label, Color color)
+        public static void Set(string id, Vector3 position, string label, Color color, float radius = 0f)
         {
             Pin pin = List.Find(p => p.Id == id);
             if (pin == null)
@@ -41,7 +43,7 @@ namespace NAV.Core
                 pin = new Pin { Id = id };
                 List.Add(pin);
             }
-            else if (pin.Position == position && pin.Label == label && pin.Color == color)
+            else if (pin.Position == position && pin.Label == label && pin.Color == color && Mathf.Approximately(pin.Radius, radius))
             {
                 return;
             }
@@ -49,6 +51,7 @@ namespace NAV.Core
             pin.Position = position;
             pin.Label = label;
             pin.Color = color;
+            pin.Radius = radius;
             Changed?.Invoke();
         }
 

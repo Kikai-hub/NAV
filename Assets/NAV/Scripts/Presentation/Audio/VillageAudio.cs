@@ -29,6 +29,9 @@ namespace NAV.Presentation.Audio
         private AudioClip[] _rustle;
         private AudioClip[] _twang;
         private AudioClip[] _blips;
+        private AudioClip[] _femaleBlips;
+        private AudioSource _voice;
+        private float _voiceUntil;
         private AudioClip[] _horn;
         private AudioClip[] _placed;
         private AudioClip[] _chop;
@@ -42,17 +45,45 @@ namespace NAV.Presentation.Audio
         private readonly HashSet<WoodcutterJob> _woodcutters = new();
         private readonly HashSet<HunterJob> _hunters = new();
 
-        /// <summary>A short mumbled syllable (the dialogue window, as the line types).</summary>
-        public static void Blip()
+        private const float VoiceVolume = 0.45f;
+        private const float VoiceFade = 0.25f;
+
+        /// <summary>The speaker's mumble while the dialogue window types their line (call it as letters appear): a
+        /// random phrase in a man's or a woman's voice, faded out once the typing stops.</summary>
+        public static void Blip(bool female)
         {
-            if (_instance == null || _instance._flat == null || Time.unscaledTime < _instance._nextBlip)
+            if (_instance == null || _instance._voice == null)
             {
                 return;
             }
 
+            _instance._voiceUntil = Time.unscaledTime + 0.2f;
+            AudioSource voice = _instance._voice;
+            if (voice.isPlaying || Time.unscaledTime < _instance._nextBlip)
+            {
+                voice.volume = VoiceVolume * GameSettings.GetVolume(AudioCategory.Effects);
+                return;
+            }
+
             _instance._nextBlip = Time.unscaledTime + 0.07f;
-            _instance._flat.pitch = 1f + Random.Range(-0.12f, 0.12f);
-            _instance._flat.PlayOneShot(_instance._blips[Random.Range(0, _instance._blips.Length)], 0.25f * GameSettings.GetVolume(AudioCategory.Effects));
+            voice.clip = SoundFiles.Pick(female ? _instance._femaleBlips : _instance._blips);
+            voice.pitch = 1f + Random.Range(-0.05f, 0.05f);
+            voice.volume = VoiceVolume * GameSettings.GetVolume(AudioCategory.Effects);
+            voice.Play();
+        }
+
+        private void FadeVoice()
+        {
+            if (!_voice.isPlaying || Time.unscaledTime < _voiceUntil)
+            {
+                return;
+            }
+
+            _voice.volume -= VoiceVolume * Time.unscaledDeltaTime / VoiceFade;
+            if (_voice.volume <= 0.001f)
+            {
+                _voice.Stop();
+            }
         }
 
         // The scene's own effects, with their materials - a second ImpactEffects added from code had none and
@@ -80,6 +111,9 @@ namespace NAV.Presentation.Audio
             _flat = gameObject.AddComponent<AudioSource>();
             _flat.playOnAwake = false;
             _flat.spatialBlend = 0f;
+            _voice = gameObject.AddComponent<AudioSource>();
+            _voice.playOnAwake = false;
+            _voice.spatialBlend = 0f;
             _knock = Variations("Knock", 0.3f, 4, (t, n, p) => (Mathf.Sin(6.283f * 260f * p * t) * 0.6f + Mathf.Sin(6.283f * 530f * p * t) * 0.3f) * Mathf.Exp(-t * 24f) + n * 0.5f * Mathf.Exp(-t * 90f));
             _rustle = Variations("Rustle", 0.45f, 3, (t, n, p) => n * 0.35f * Mathf.Sin(Mathf.PI * t / 0.45f) * (0.6f + 0.4f * Mathf.Sin(40f * p * t)));
             _twang = Variations("Twang", 0.4f, 2, (t, n, p) => Mathf.Sin(6.283f * (190f - 60f * t) * p * t) * Mathf.Exp(-t * 14f) * 0.7f + n * 0.2f * Mathf.Exp(-t * 60f));
@@ -101,7 +135,8 @@ namespace NAV.Presentation.Audio
             _knock = SoundFiles.Or("build_hammer", _knock);
             _rustle = SoundFiles.Or("gather_rustle", _rustle);
             _twang = SoundFiles.Or("bow_shot", _twang);
-            _blips = SoundFiles.Or("dialogue_blip", _blips);
+            _blips = SoundFiles.Or("dialogue_blip/male", _blips);
+            _femaleBlips = SoundFiles.Or("dialogue_blip/female", _blips);
             _horn = SoundFiles.Or("village_horn", _horn);
             _creak = SoundFiles.Or("gate_creak", _creak);
         }
@@ -149,7 +184,7 @@ namespace NAV.Presentation.Audio
         private void HandleGrown(Settlement village)
         {
             _flat.pitch = 1f;
-            _flat.PlayOneShot(_horn[Random.Range(0, _horn.Length)], 0.5f * GameSettings.GetVolume(AudioCategory.Effects));
+            _flat.PlayOneShot(SoundFiles.Pick(_horn), 0.5f * GameSettings.GetVolume(AudioCategory.Effects));
         }
 
         private void HandleDoor(BuildingDoor door, bool open) => Play(_creak, door.transform.position + Vector3.up, 0.6f);
@@ -162,6 +197,7 @@ namespace NAV.Presentation.Audio
 
         private void Update()
         {
+            FadeVoice();
             if (Time.time < _nextPoll || NpcManager.Instance == null)
             {
                 return;
@@ -230,7 +266,7 @@ namespace NAV.Presentation.Audio
             AudioSource source = _sources[_next];
             _next = (_next + 1) % _sources.Count;
             source.transform.position = at;
-            source.clip = clips[Random.Range(0, clips.Length)];
+            source.clip = SoundFiles.Pick(clips);
             source.volume = volume * GameSettings.GetVolume(AudioCategory.Effects);
             source.pitch = 1f + Random.Range(-0.08f, 0.08f);
             source.Play();

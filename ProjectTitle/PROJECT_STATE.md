@@ -350,6 +350,46 @@ altar + ritual items; - bosses tied to progression.
 
 ## Current Next Step
 
+**Update 2026-12-20 (main menu, not committed):** the diorama rebuilt on today's assets (developer: the menu was old):
+ground material and plains layers as in the game, the GPU grass (`MenuGrassGround`, `IGrassGround`), the hut from the
+carpenter's blueprint with its door to the camera, two deer grazing on the left (`MenuGraze`), one wolf on the right,
+Leshy far right standing still (frozen pose, no eyes). Sun raised (24 deg). Character screen checked. Props and animals are set on the ground by their lowest point; the deer stand in the rest pose (their idle and mesh left hooves in the air); Leshy sunk 1.6 m behind the crest. All in
+`NAV > UI > Build Main Menu Diorama` - rebuild it after changing it.
+
+**Update 2026-12-20 (music, temporary, not committed):** the developer added "Free 25 Fantasy RPG Tracks" Vol. 1 and 3.
+`Presentation/Audio/MusicPlayer` + `Resources/MusicLibrary` (NAV > Audio > Set Up Music): menu 4 tracks back to back; in
+the world a track, then 80-160 s of silence; day 5 / night 5 / village 3 tracks, picked by measured loudness, key and
+density (not by ear); the angry Leshy fades the music out. Action and dark tracks unused. Checked in Play Mode. Open:
+licence of the packs before release; the packs are ~1.4 GB of WAV (only the 17 listed go into a build) - decide what to
+commit.
+
+**Update 2026-12-20 (skills and text, not committed):** skill XP curve slowed (developer: level 6 after five punches) -
+`XpToNext = 10 + 1.2 x level^1.5` (serialized in SkillSettings), cheap multiplier 0.55 -> 0.8; XP totals: level 1 = 7, 6 = 73,
+15 = 589, 20 = 941 (was 0.5 / 19 / 231 / 358). Already earned levels in old characters stay. Text enlarged, bold, outlined:
+NPC names and lines (`WorldTextOutline`), gravestone name, map labels, parchment windows, omen/village messages, hints.
+World text checked in Play Mode; the windows and the map not yet seen by eye.
+
+**Update 2026-12-20 (sounds, not committed):** the developer's recordings (Desktop "звуки для игры") cut into
+`Resources/Audio/*` (70 wav); male/female `player_hurt` and `dialogue_blip`; `SoundFiles.Pick` never repeats a variant.
+Only `piece_placed` is still synthesised. Checked in Play Mode that every set loads and varies; not judged by ear.
+Licences of the downloaded files to be confirmed before release.
+
+**Update 2026-12-20 (V9 menu, not committed):** E on a resident opens `NpcMenuUI` (talk; follow / stay; rest / work; what do you
+need). `NpcBrain.SetOrder` (rest is saved as `ResidentSaveData.Resting` and stops the away work; follow and stay end when left
+far behind). On "Story UI" via NAV > Settlement > Set Up Village UI (scene saved). Checked in Play Mode; EditMode tests passed.
+V2-V11 are now implemented; waiting for the developer's playtest.
+
+**Update 2026-12-20 (V9/V10, not committed):** the village's border as a ring on the world map and minimap (`MapPins.Pin.Radius`);
+level-up message names the new resident limit; the demo finale says the village has grown; its Russian title no longer wraps.
+Checked in Play Mode (finale opened by hand - a normal build's demo mode is off), EditMode tests passed. Open: the NPC
+"Talk / Work / Orders" menu from V9 (orders not defined yet).
+
+**Update 2026-12-20 (not committed):** residents' work while the player is away (VILLAGE_PLAN 2.5): `NpcManager` counts working
+hours of switched-off residents by the world clock and calls `INpcJob.WorkAway` every `AwayRoundHours` (woodcutter 3, hunter 4
+with `DeerCreature` loot, herbalist 3, carpenter 1); saved as `ResidentSaveData.AwayWorkHours`. Fixed: a carpenter switched off
+mid-work kept building around the clock. Checked in Play Mode: 10 h away filled the chest; a whole small hut was built away;
+EditMode tests passed. Away numbers are first guesses - tune after the playtest.
+
 **Update 2026-12-19 (end of day):** village tier 1 (VILLAGE_PLAN V2-V11) is committed and pushed (f0ed9a79 + 66b9e823),
 demo build 1.2.8 (`Builds/NAV_v1.2.8_Demo` + zip). **Next (2026-12-20):** the developer plays 1.2.8 by hand (village from the
 chief's seat to a built house, four trades, shut gates against wolves, console/carpenter/campfire fixes in the editor or
@@ -8722,3 +8762,8 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     only (restored off, checked). `Builds/NAV_v1.2.8_Demo/NAV.exe` + zip (706 MB, without the Burst debug folder): Succeeded,
     0 errors, 59 warnings. Launch check: 45 s windowed, no exceptions. Smoke test of this build NOT run, not played by hand.
     All world saves moved to the Recycle Bin first (developer's request). Committed and pushed at the developer's request.
+-   **Demo build 1.2.9 (2026-12-20):** bundleVersion 1.2.8 -> 1.2.9; Build Demo Config + Validate (OK, year OK); DemoConfig on for
+    the build only (restored off, checked). `Builds/NAV_v1.2.9_Demo/NAV.exe` + zip (770 MB, without the Burst debug folder):
+    Succeeded, 0 errors, 59 warnings. Launch check: 45 s windowed, no exceptions, menu music played. EditMode tests 22/22.
+    Smoke test of this build NOT run, not played by hand. Committed and pushed at the developer's request; the repository is
+    public and now holds the music packs (Asset Store licence - make it private).

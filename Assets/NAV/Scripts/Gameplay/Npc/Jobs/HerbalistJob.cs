@@ -532,6 +532,19 @@ namespace NAV.Gameplay.Npc.Jobs
                 return;
             }
 
+            int made = BrewFromStock(out string brewed);
+            if (made > 0)
+            {
+                _brain.Shout("Fresh remedies in the chest.");
+            }
+
+            Debug.Log($"[Herbalist] {name} brewed{(made > 0 ? brewed : " nothing (not enough herbs)")}.", this);
+            Rest("Back from the meadows.", HomeRestSeconds, false);
+        }
+
+        /// <summary>Up to CraftsPerTrip remedies from the chests' stock; returns how many, and names them.</summary>
+        private int BrewFromStock(out string names)
+        {
             int made = 0;
             var brewed = new System.Text.StringBuilder();
             foreach (RecipeDefinition recipe in _trade.Recipes)
@@ -549,13 +562,34 @@ namespace NAV.Gameplay.Npc.Jobs
                 }
             }
 
-            if (made > 0)
+            names = brewed.ToString();
+            return made;
+        }
+
+        // ---- away from the player ----
+
+        /// <summary>A trip's herbs (none in winter), then the brewing at her table.</summary>
+        public void WorkAway()
+        {
+            if (_trade == null || _trade.GatherItems.Count == 0 || NearestChest() == null)
             {
-                _brain.Shout("Fresh remedies in the chest.");
+                return;
             }
 
-            Debug.Log($"[Herbalist] {name} brewed{(made > 0 ? brewed.ToString() : " nothing (not enough herbs)")}.", this);
-            Rest("Back from the meadows.", HomeRestSeconds, false);
+            SeasonSystem seasons = SeasonSystem.Instance;
+            int picked = 0;
+            if (seasons == null || !seasons.IsReady || seasons.CurrentSeason != Season.Winter)
+            {
+                picked = _trade.RollTargetsPerTrip();
+                for (int i = 0; i < picked; i++)
+                {
+                    VillageStorage.Add(_trade.GatherItems[Random.Range(0, _trade.GatherItems.Count)], Settlement.Boosted(1));
+                }
+            }
+
+            int made = TradeStation.Nearest(NpcTradeKind.Herbalist, _brain.HomePosition ?? transform.position) != null
+                ? BrewFromStock(out _) : 0;
+            Debug.Log($"[Herbalist] {name} (away) picked {picked}, brewed {made}.", this);
         }
 
         // ---- helpers ----

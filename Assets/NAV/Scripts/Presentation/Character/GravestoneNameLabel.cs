@@ -24,7 +24,7 @@ namespace NAV.Presentation.Character
         [SerializeField] private Color _color = new(1f, 0.82f, 0.45f);
         [SerializeField] private Color _shadowColor = new(0.08f, 0.04f, 0.02f, 0.9f);
         [Tooltip("Letter height in the world (m).")]
-        [SerializeField, Min(0.01f)] private float _letterHeight = 0.22f;
+        [SerializeField, Min(0.01f)] private float _letterHeight = 0.26f;
         [Tooltip("Gap between the top of the stone and the text (m).")]
         [SerializeField, Min(0f)] private float _heightAboveStone = 0.25f;
         [Tooltip("The name is fully visible up to this distance (m)...")]
@@ -64,6 +64,7 @@ namespace NAV.Presentation.Character
             _label = new GameObject($"{name} Name").transform;
             _shadow = CreateText("Shadow", _shadowColor, 0);
             _shadow.transform.localPosition = new Vector3(1f, -1f, 1f) * (_letterHeight * ShadowOffset);
+            NAV.Presentation.Npc.WorldTextOutline.Add(_shadow, _letterHeight * ShadowOffset);
             _text = CreateText("Text", _color, 1);
             _shadowRenderer = _shadow.GetComponent<Renderer>();
             _textRenderer = _text.GetComponent<Renderer>();

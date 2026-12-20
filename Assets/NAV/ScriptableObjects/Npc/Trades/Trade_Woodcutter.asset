@@ -38,3 +38,5 @@ MonoBehaviour:
   _yieldItem: {fileID: 11400000, guid: ce1dc4f3b8a3bb7d6b450ff4280ae2b4, type: 2}
   _yieldMin: 1
   _yieldMax: 2
+  _awayRoundHours: 3
+  _awayPrey: {fileID: 0}

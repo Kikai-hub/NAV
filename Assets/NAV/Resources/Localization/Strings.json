@@ -5647,6 +5647,98 @@
         {
             "en": "Press {0} to see your village: who lives there, what they do and what is in the chests.",
             "ru": "Нажми {0}, чтобы посмотреть деревню: кто живёт, чем занят и что в сундуках."
+        },
+        {
+            "en": "The village has grown: room for {0} residents, and they work better.",
+            "ru": "Деревня выросла: мест для жителей теперь {0}, и работают они лучше."
+        },
+        {
+            "en": "Your village has grown too: {0} residents live there, and its fence stands wider.",
+            "ru": "Выросла и ваша деревня: жителей в ней {0}, а забор отодвинулся дальше."
+        },
+        {
+            "en": "Talk",
+            "ru": "Поговорить"
+        },
+        {
+            "en": "Stay here",
+            "ru": "Стой здесь"
+        },
+        {
+            "en": "Follow me",
+            "ru": "Иди за мной"
+        },
+        {
+            "en": "Go back to your business",
+            "ru": "Вернись к делам"
+        },
+        {
+            "en": "Get back to work",
+            "ru": "Иди работать"
+        },
+        {
+            "en": "Take a rest",
+            "ru": "Отдыхай"
+        },
+        {
+            "en": "What do you need for your work?",
+            "ru": "Что нужно для работы?"
+        },
+        {
+            "en": "Leave",
+            "ru": "Уйти"
+        },
+        {
+            "en": "Lead the way.",
+            "ru": "Веди."
+        },
+        {
+            "en": "I'll wait here.",
+            "ru": "Подожду тут."
+        },
+        {
+            "en": "A rest would do me good.",
+            "ru": "Отдохнуть не помешает."
+        },
+        {
+            "en": "Back to it, then.",
+            "ru": "Ну, за дело."
+        },
+        {
+            "en": "Walking with you.",
+            "ru": "Идёт с тобой."
+        },
+        {
+            "en": "Waiting where you told them.",
+            "ru": "Ждёт, где велено."
+        },
+        {
+            "en": "Going about their day.",
+            "ru": "Занят своими делами."
+        },
+        {
+            "en": "A village: build the Chief's Seat.",
+            "ru": "Деревня: построй кресло старосты."
+        },
+        {
+            "en": "A community chest inside the fence.",
+            "ru": "Общинный сундук внутри забора."
+        },
+        {
+            "en": "My own station: {0}.",
+            "ru": "Моё рабочее место: {0}."
+        },
+        {
+            "en": "A house with a bed.",
+            "ru": "Дом с кроватью."
+        },
+        {
+            "en": "Spring - the herbs sleep under the snow.",
+            "ru": "Весна: травы спят под снегом."
+        },
+        {
+            "en": "I have all I need.",
+            "ru": "У меня всё есть."
         }
     ]
 }

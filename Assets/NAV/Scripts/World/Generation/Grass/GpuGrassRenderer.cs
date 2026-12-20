@@ -59,7 +59,7 @@ namespace NAV.World.Generation.Grass
             }
         }
 
-        private WorldGenerator _world;
+        private IGrassGround _world;
         private GpuGrassProfile _profile;
         private ProceduralGrassSettingsSO _settings;
         private int _seed;
@@ -325,7 +325,7 @@ namespace NAV.World.Generation.Grass
         private Transform _player;
 
         /// <summary>(Re)starts for a world: drops every patch, (re)creates the shared GPU data.</summary>
-        public void Begin(WorldGenerator world, GpuGrassProfile profile, int seed)
+        public void Begin(IGrassGround world, GpuGrassProfile profile, int seed)
         {
             ReleaseAll();
             _world = world;
@@ -385,7 +385,7 @@ namespace NAV.World.Generation.Grass
 
         private void LateUpdate()
         {
-            if (!_ready || _world == null)
+            if (!_ready || _world as Object == null)
             {
                 return;
             }

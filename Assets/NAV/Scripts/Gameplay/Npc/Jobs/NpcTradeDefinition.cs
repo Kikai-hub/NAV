@@ -105,6 +105,15 @@ namespace NAV.Gameplay.Npc.Jobs
         [SerializeField, Min(0)] private int _yieldMin = 1;
         [SerializeField, Min(0)] private int _yieldMax = 2;
 
+        [Header("Away from the player (VILLAGE_PLAN 2.5)")]
+        [Tooltip("Working game hours one round takes while nobody is near - a little slower than in sight.")]
+        [SerializeField, Min(0.25f)] private float _awayRoundHours = 3f;
+        [Tooltip("The hunter's game while away - its loot drops are what he brings.")]
+        [SerializeField] private NAV.Gameplay.AI.CreatureDefinition _awayPrey;
+
+        public float AwayRoundHours => _awayRoundHours;
+        public NAV.Gameplay.AI.CreatureDefinition AwayPrey => _awayPrey;
+
         public NpcTradeKind Kind => _kind;
         public float RangeOutsideVillage => _rangeOutsideVillage;
         public float KeepAwayFromBuildings => _keepAwayFromBuildings;

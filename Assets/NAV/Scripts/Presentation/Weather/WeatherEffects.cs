@@ -123,7 +123,7 @@ namespace NAV.Presentation.Weather
                 _thunderDelay -= Time.deltaTime;
                 if (_thunderDelay < 0f)
                 {
-                    _thunderAudio.PlayOneShot(_thunderClips[Random.Range(0, _thunderClips.Length)], _thunderVolume * GameSettings.GetVolume(AudioCategory.Ambience));
+                    _thunderAudio.PlayOneShot(NAV.Presentation.Audio.SoundFiles.Pick(_thunderClips), _thunderVolume * GameSettings.GetVolume(AudioCategory.Ambience));
                 }
             }
 

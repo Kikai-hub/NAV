@@ -307,7 +307,7 @@ namespace NAV.Gameplay.Encounters
             bool founded = village != null && village.IsFounded;
             if (founded)
             {
-                MapPins.Set(VillagePin, village.Centre, Loc.T("Village"), VillagePinColor);
+                MapPins.Set(VillagePin, village.Centre, Loc.T("Village"), VillagePinColor, village.Radius);
             }
             else if (_villagePinned)
             {

@@ -134,6 +134,25 @@ namespace NAV.Gameplay.Npc.Jobs
             _legs.Stop();
         }
 
+        /// <summary>A trip's wood. The trees themselves stay (nobody sees the forest; no stumps, no saplings).</summary>
+        public void WorkAway()
+        {
+            if (_trade == null || _trade.YieldItem == null || NearestChest() == null)
+            {
+                return;
+            }
+
+            int trees = _trade.RollTargetsPerTrip();
+            int wood = 0;
+            for (int i = 0; i < trees; i++)
+            {
+                wood += Settlement.Boosted(_trade.RollYield());
+            }
+
+            VillageStorage.Add(_trade.YieldItem, wood);
+            Debug.Log($"[Woodcutter] {name} (away) brought {wood} {_trade.YieldItem.DisplayName}.", this);
+        }
+
         public void Think()
         {
             if (_trade == null)

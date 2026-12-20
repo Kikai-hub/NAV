@@ -24,7 +24,9 @@
     color: rgb(226, 176, 74);
     -unity-font-style: bold;
     -unity-text-align: middle-center;
-    white-space: normal;
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 600px;
     -unity-text-outline-width: 1px;
     -unity-text-outline-color: rgb(60, 32, 8);
     text-shadow: 3px 4px 6px rgba(0, 0, 0, 0.85);

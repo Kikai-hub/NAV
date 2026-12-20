@@ -13,8 +13,10 @@ MonoBehaviour:
   m_Name: SkillSettings
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Skills.SkillSettings
   _perkLevels: 0f0000001e0000002d0000003c0000004b0000005a00000064000000
+  _baseCost: 10
+  _costGrowth: 1.2
   _cheapLevels: 3
-  _cheapMultiplier: 0.55
+  _cheapMultiplier: 0.8
   _plateauLevels: 4
   _plateauMultiplier: 1.7
   _hitXp: 1

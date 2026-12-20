@@ -32,6 +32,7 @@ namespace NAV.UI
             public readonly Dictionary<Vector2Int, VisualElement> Tiles = new();
             public readonly List<(MapExplorers.Explorer explorer, VisualElement element)> Others = new();
             public readonly List<PinElement> Pins = new();
+            public readonly List<RingElement> Rings = new();
             public float Scale;
             public ArrowElement Player;
         }
@@ -211,13 +212,21 @@ namespace NAV.UI
 
             Vector2 here = _exploration.ToMap(player.position);
             Layout(_mini, here, player);
+            Rect miniField = _mini.Field.contentRect;
+            if (miniField.width > 0f)
+            {
+                LayoutRings(_mini, new Vector2(miniField.width * 0.5f, miniField.height * 0.5f), here);
+            }
+
             if (_worldOpen)
             {
                 Layout(_world, _worldFocus, player);
                 Rect worldField = _world.Field.contentRect;
                 if (worldField.width > 0f)
                 {
-                    LayoutPins(_world, new Vector2(worldField.width * 0.5f, worldField.height * 0.5f), _worldFocus);
+                    Vector2 middle = new Vector2(worldField.width * 0.5f, worldField.height * 0.5f);
+                    LayoutRings(_world, middle, _worldFocus);
+                    LayoutPins(_world, middle, _worldFocus);
                 }
             }
         }
@@ -300,6 +309,44 @@ namespace NAV.UI
                 PlaceMarker(element, centre + new Vector2(at.x - focus.x, -(at.y - focus.y)) * view.Scale);
                 element.SetColor(pins[i].Color);
                 ((Label)element[0]).text = pins[i].Label;
+            }
+        }
+
+        private const float MinRingRadius = 14f;
+
+        /// <summary>The ground a pin covers (the village's border, VILLAGE_PLAN V9) - on both maps, under the markers.</summary>
+        private void LayoutRings(View view, Vector2 centre, Vector2 focus)
+        {
+            int used = 0;
+            foreach (MapPins.Pin pin in MapPins.All)
+            {
+                if (pin.Radius <= 0f)
+                {
+                    continue;
+                }
+
+                if (used == view.Rings.Count)
+                {
+                    var added = new RingElement { pickingMode = PickingMode.Ignore };
+                    view.Field.Insert(1, added); // above the land, below the arrow and the pins
+                    view.Rings.Add(added);
+                }
+
+                RingElement ring = view.Rings[used++];
+                Vector2 at = _exploration.ToMap(pin.Position);
+                Vector2 middle = centre + new Vector2(at.x - focus.x, -(at.y - focus.y)) * view.Scale;
+                float radius = Mathf.Max(MinRingRadius, pin.Radius * view.Scale); // never hidden under its own marker
+                ring.style.display = DisplayStyle.Flex;
+                ring.style.left = middle.x - radius;
+                ring.style.top = middle.y - radius;
+                ring.style.width = radius * 2f;
+                ring.style.height = radius * 2f;
+                ring.SetColor(pin.Color);
+            }
+
+            for (int i = used; i < view.Rings.Count; i++)
+            {
+                view.Rings[i].style.display = DisplayStyle.None;
             }
         }
 
@@ -412,6 +459,46 @@ namespace NAV.UI
                 painter.LineTo(new Vector2(15f, 8f));
                 painter.LineTo(new Vector2(8f, 15f));
                 painter.LineTo(new Vector2(1f, 8f));
+                painter.ClosePath();
+                painter.Fill();
+                painter.Stroke();
+            }
+        }
+
+        /// <summary>A circle filling the element: a faint wash and a rim in the pin's colour.</summary>
+        private sealed class RingElement : VisualElement
+        {
+            private Color _color = Color.white;
+
+            public RingElement()
+            {
+                style.position = Position.Absolute;
+                generateVisualContent += Draw;
+            }
+
+            public void SetColor(Color color)
+            {
+                if (color != _color)
+                {
+                    _color = color;
+                    MarkDirtyRepaint();
+                }
+            }
+
+            private void Draw(MeshGenerationContext context)
+            {
+                float radius = contentRect.width * 0.5f;
+                if (radius < 2f)
+                {
+                    return;
+                }
+
+                Painter2D painter = context.painter2D;
+                painter.fillColor = new Color(_color.r, _color.g, _color.b, 0.16f);
+                painter.strokeColor = _color;
+                painter.lineWidth = 2f;
+                painter.BeginPath();
+                painter.Arc(new Vector2(radius, radius), radius - 1f, 0f, 360f);
                 painter.ClosePath();
                 painter.Fill();
                 painter.Stroke();

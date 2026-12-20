@@ -45,3 +45,5 @@ MonoBehaviour:
   _yieldItem: {fileID: 0}
   _yieldMin: 1
   _yieldMax: 2
+  _awayRoundHours: 3
+  _awayPrey: {fileID: 0}

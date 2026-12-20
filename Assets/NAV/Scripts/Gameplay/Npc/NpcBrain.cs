@@ -21,6 +21,18 @@ namespace NAV.Gameplay.Npc
         Down,
     }
 
+    /// <summary>What the player told a resident to do (their menu, VILLAGE_PLAN V9).</summary>
+    public enum NpcOrder
+    {
+        None,
+        /// <summary>Walk with the player.</summary>
+        Follow,
+        /// <summary>Stand where told.</summary>
+        Stay,
+        /// <summary>No work until told otherwise - the day goes on as free time. Saved.</summary>
+        Rest,
+    }
+
     /// <summary>
     /// A resident's day (VILLAGE_PLAN V4): what the clock, the season and the weather say they
     /// should do (NpcSchedule) - work at their work spot, be at home, sleep in their bed - and
@@ -195,6 +207,79 @@ namespace NAV.Gameplay.Npc
 
         public void StopAsking() => _askUntil = 0f;
 
+        private const float FollowDistance = 3f;
+        private const float FollowRunDistance = 8f;
+        private Transform _leader;
+        private Vector3 _staySpot;
+
+        public NpcOrder Order { get; private set; }
+
+        /// <summary>An order from the resident's menu; leader = whom to walk with (Follow). None = back to the day.
+        /// A beast still sends them running; Follow and Stay end when the player leaves them far behind.</summary>
+        public void SetOrder(NpcOrder order, Transform leader = null)
+        {
+            if (order == NpcOrder.Follow && leader == null)
+            {
+                return;
+            }
+
+            Order = order;
+            _leader = leader;
+            _staySpot = transform.position;
+            StopJob();
+            StopAsking();
+            StandUp();
+            _legs.Stop();
+            _hasActivity = false; // the day is looked at again
+            if (State != NpcBrainState.Talking)
+            {
+                SetState(NpcBrainState.Idle);
+            }
+
+            _nextThink = 0f;
+        }
+
+        private void FollowOrStay()
+        {
+            StopJob();
+            StandUp();
+            if (Order == NpcOrder.Stay)
+            {
+                if (!_legs.IsAt(_staySpot, ArriveTolerance) && !_legs.IsMoving && _legs.MoveTo(_staySpot, false))
+                {
+                    SetState(NpcBrainState.Walking);
+                }
+                else if (!_legs.IsMoving)
+                {
+                    SetState(NpcBrainState.Idle);
+                }
+
+                return;
+            }
+
+            if (_leader == null)
+            {
+                SetOrder(NpcOrder.None);
+                return;
+            }
+
+            Vector3 to = _leader.position - transform.position;
+            if (to.sqrMagnitude > FollowDistance * FollowDistance)
+            {
+                Vector3 beside = _leader.position - to.normalized * (FollowDistance * 0.6f);
+                if (_legs.MoveTo(beside, to.sqrMagnitude > FollowRunDistance * FollowRunDistance))
+                {
+                    SetState(NpcBrainState.Walking);
+                }
+            }
+            else
+            {
+                _legs.Stop();
+                _legs.FaceTowards(_leader.position, 360f);
+                SetState(NpcBrainState.Idle);
+            }
+        }
+
         /// <summary>Makes this a meeting's NPC waiting at the spot (V6). Watch = whom to face when near (the player).</summary>
         public void BeginWild(Vector3 spot, Transform watch)
         {
@@ -255,6 +340,11 @@ namespace NAV.Gameplay.Npc
             if (!_actor.IsAlive)
             {
                 return;
+            }
+
+            if (Order == NpcOrder.Follow || Order == NpcOrder.Stay)
+            {
+                Order = NpcOrder.None; // left behind - they went about their day
             }
 
             StandUp();
@@ -373,6 +463,12 @@ namespace NAV.Gameplay.Npc
                 return;
             }
 
+            if (Order == NpcOrder.Follow || Order == NpcOrder.Stay)
+            {
+                FollowOrStay();
+                return;
+            }
+
             NpcActivity activity = CurrentActivity();
             if (!_hasActivity || activity != Activity)
             {
@@ -451,7 +547,8 @@ namespace NAV.Gameplay.Npc
             bool raining = _weather != null && _weather.Current != null && _weather.Current.RainRate > 0f;
             // The carpenter builds and works at the bench in any weather (developer, 2026-12-19).
             bool outInRain = WorkPosition.HasValue || Job is NAV.Gameplay.Npc.Jobs.CarpenterJob;
-            return NpcSchedule.ActivityAt(_actor.Definition, hour, winter, raining && !outInRain, WorkPosition.HasValue || Job != null);
+            NpcActivity activity = NpcSchedule.ActivityAt(_actor.Definition, hour, winter, raining && !outInRain, WorkPosition.HasValue || Job != null);
+            return Order == NpcOrder.Rest && activity == NpcActivity.Work ? NpcActivity.Free : activity;
         }
 
         /// <summary>Where an activity happens: the work spot; the bed (or the camp) for sleep; a

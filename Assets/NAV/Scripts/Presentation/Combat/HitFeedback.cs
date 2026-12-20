@@ -87,6 +87,11 @@ namespace NAV.Presentation.Combat
         // A swing whose whoosh waits for the animation's real strike (styles without fixed timing).
         private SwingSoundSet.Entry _pendingStrikeWhoosh;
         private AudioClip[] _hurtClips;
+        private AudioClip[] _femaleHurtClips;
+
+        /// <summary>The player's voice by the character's sex.</summary>
+        private AudioClip[] HurtClips => NAV.Core.Characters.CharacterProfileStore.Current?.Appearance.Sex == NAV.Core.Characters.CharacterSex.Female
+            ? _femaleHurtClips : _hurtClips;
         private AudioClip[] _blockClips;
         private AudioClip[] _parryClips;
         private AudioClip[] _treeFallClips;
@@ -441,7 +446,7 @@ namespace NAV.Presentation.Combat
                         break;
                     default:
                         _impacts.Flesh(point - player.forward * 0.3f, -player.forward, 0.6f);
-                        Play(_hurtClips, point, _volume);
+                        Play(HurtClips, point, _volume);
                         break;
                 }
 
@@ -460,7 +465,7 @@ namespace NAV.Presentation.Combat
                     break;
                 default:
                     Burst(point - player.forward * 0.3f, -player.forward, 6, SurfaceColor(HitSurface.Flesh), new Color(0.35f, 0.02f, 0.02f), true);
-                    Play(_hurtClips, point, _volume);
+                    Play(HurtClips, point, _volume);
                     break;
             }
         }
@@ -839,7 +844,8 @@ namespace NAV.Presentation.Combat
             _stoneClips = NAV.Presentation.Audio.SoundFiles.Or("hit_stone", _stoneClips);
             _dullClips = NAV.Presentation.Audio.SoundFiles.Or("hit_dull", _dullClips);
             _swingClips = NAV.Presentation.Audio.SoundFiles.Or("swing", _swingClips);
-            _hurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt", _hurtClips);
+            _hurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt/male", _hurtClips);
+            _femaleHurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt/female", _hurtClips);
             _blockClips = NAV.Presentation.Audio.SoundFiles.Or("block", _blockClips);
             _parryClips = NAV.Presentation.Audio.SoundFiles.Or("parry", _parryClips);
             _treeFallClips = NAV.Presentation.Audio.SoundFiles.Or("tree_fall", _treeFallClips);
@@ -858,7 +864,7 @@ namespace NAV.Presentation.Combat
             _nextSource = (_nextSource + 1) % _sources.Length;
 
             source.transform.position = position;
-            source.clip = clips[Random.Range(0, clips.Length)];
+            source.clip = NAV.Presentation.Audio.SoundFiles.Pick(clips);
             source.volume = volume * GameSettings.GetVolume(AudioCategory.Effects);
             source.pitch = 1f + Random.Range(-_pitchJitter, _pitchJitter);
             source.Play();

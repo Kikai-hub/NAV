@@ -113,6 +113,48 @@ namespace NAV.Gameplay.Npc.Jobs
             _legs.Stop();
         }
 
+        /// <summary>A hunt's loot from the trade's AwayPrey (half the game in winter), then the cooking at his rack.</summary>
+        public void WorkAway()
+        {
+            if (_trade == null || _trade.AwayPrey == null || NearestChest() == null)
+            {
+                return;
+            }
+
+            NAV.World.Seasons.SeasonSystem seasons = NAV.World.Seasons.SeasonSystem.Instance;
+            bool winter = seasons != null && seasons.IsReady && seasons.CurrentSeason == NAV.World.Seasons.Season.Winter;
+            int kills = winter ? 1 : _trade.RollTargetsPerTrip();
+            int brought = 0;
+            for (int i = 0; i < kills; i++)
+            {
+                foreach (ResourceNodeDrop drop in _trade.AwayPrey.LootDrops)
+                {
+                    if (drop.Item != null && Random.value <= drop.Chance * _trade.LootChanceMultiplier * (1f + Settlement.WorkBonus))
+                    {
+                        VillageStorage.Add(drop.Item, drop.Amount);
+                        brought += drop.Amount;
+                    }
+                }
+            }
+
+            int cooked = 0;
+            if (TradeStation.Nearest(NpcTradeKind.Hunter, _brain.HomePosition ?? transform.position) != null)
+            {
+                for (; cooked < _trade.CraftsPerTrip; cooked++)
+                {
+                    NAV.Gameplay.Crafting.RecipeDefinition dish = NextDish();
+                    if (dish == null || !VillageStorage.TryTake(dish.Ingredients))
+                    {
+                        break;
+                    }
+
+                    VillageStorage.Add(dish.OutputItem, dish.OutputAmount);
+                }
+            }
+
+            Debug.Log($"[Hunter] {name} (away) brought {brought} from {kills} kill(s), cooked {cooked}.", this);
+        }
+
         public void Think()
         {
             if (_trade == null || _trade.Ammo == null || _trade.Ammo.Ammo == null || _trade.Ammo.Ammo.ProjectilePrefab == null)

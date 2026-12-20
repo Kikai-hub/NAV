@@ -308,6 +308,11 @@ namespace NAV.Gameplay.Settlements.Housing
                 brain.WorkPosition = workSpot;
             }
 
+            if (!carpenter.gameObject.activeInHierarchy)
+            {
+                return; // far away and switched off - he builds through CarpenterJob.WorkAway
+            }
+
             bool working = brain.State == NpcBrainState.Working && (carpenter.transform.position - workSpot).sqrMagnitude < WorkReach * WorkReach;
             if (!working)
             {
@@ -339,6 +344,27 @@ namespace NAV.Gameplay.Settlements.Housing
 
             site.Progress = 0f;
             BuildNext(site, brain);
+        }
+
+        /// <summary>The carpenter's work while far from the player: up to this many pieces of the first site, from the
+        /// chests (it stops short without materials). Returns how many were placed.</summary>
+        public int BuildAway(NpcBrain carpenter, int pieces)
+        {
+            int built = 0;
+            while (built < pieces && _sites.Count > 0)
+            {
+                Site site = _sites[0];
+                int before = site.NextIndex;
+                BuildNext(site, carpenter);
+                if (site.NextIndex == before)
+                {
+                    break;
+                }
+
+                built++;
+            }
+
+            return built;
         }
 
         /// <summary>Where the carpenter works: beside the plot's post.</summary>

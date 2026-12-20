@@ -109,7 +109,7 @@ namespace NAV.UI
             }
 
             // Esc in a conversation ends it, in the journal closes it - no pause menu on top (V5).
-            if (!_visible && (DialogueUIController.IsOpen || QuestJournalUI.IsOpen || CarpenterPanel.IsOpen || VillagePanel.IsOpen || NAV.Gameplay.Settlements.Housing.BlueprintPlacer.IsPlacing))
+            if (!_visible && (DialogueUIController.IsOpen || QuestJournalUI.IsOpen || CarpenterPanel.IsOpen || VillagePanel.IsOpen || NpcMenuUI.IsOpen || NAV.Gameplay.Settlements.Housing.BlueprintPlacer.IsPlacing))
             {
                 return;
             }

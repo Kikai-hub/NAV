@@ -13,7 +13,8 @@ namespace NAV.Gameplay.Npc
     /// Hysteresis) they are switched off entirely - no NavMesh or loaded trees out there anyway -
     /// and when the player comes back they are put straight where their day says they should be
     /// (NpcBrain.SnapToSchedule). Nothing happens to them while away, so they can't be hurt or die
-    /// without the player. The jobs' catch-up of work done while away comes with the jobs (V8).
+    /// without the player - but their trade goes on: every AwayRoundHours of working time (by the world clock, so
+    /// sleeping or a long walk count) the job's WorkAway puts a round's result into the chests.
     /// </summary>
     public class NpcManager : MonoBehaviour
     {
@@ -35,6 +36,12 @@ namespace NAV.Gameplay.Npc
         private Transform _root;
         private int _nextId = 1;
         private float _nextLodCheck;
+        private NAV.World.TimeOfDay.WorldClock _clock;
+        private float _lastClockHours = -1f;
+
+        private const float ClockStep = 0.25f;
+        // A bigger jump of the clock is a load, not time the village lived through.
+        private const float MaxClockJump = 30f;
 
         public static NpcManager Instance { get; private set; }
 
@@ -70,6 +77,8 @@ namespace NAV.Gameplay.Npc
                 var motor = FindAnyObjectByType<NAV.Gameplay.Player.PlayerMotor>();
                 _player = motor != null ? motor.transform : null;
             }
+
+            _clock = FindAnyObjectByType<NAV.World.TimeOfDay.WorldClock>();
         }
 
         public NpcDefinition DefinitionById(string id)
@@ -175,6 +184,9 @@ namespace NAV.Gameplay.Npc
             }
 
             _nextLodCheck = Time.time + LodCheckSeconds;
+            float now = _clock != null ? (_clock.Day - 1) * 24f + _clock.Hour : 0f;
+            float since = _lastClockHours;
+            _lastClockHours = _clock != null ? now : -1f;
             int active = 0;
             foreach (NpcActor actor in _residents)
             {
@@ -201,12 +213,48 @@ namespace NAV.Gameplay.Npc
                 {
                     active++;
                 }
+                else if (since >= 0f && now > since && now - since <= MaxClockJump)
+                {
+                    WorkAway(actor, since, now);
+                }
             }
 
 #if UNITY_EDITOR
             _debugResidents = _residents.Count;
             _debugActive = active;
 #endif
+        }
+
+        private static void WorkAway(NpcActor actor, float from, float to)
+        {
+            Jobs.NpcTradeDefinition trade = actor.Definition != null ? actor.Definition.Trade : null;
+            if (trade == null || !actor.IsAlive || actor.State == NpcLifeState.Downed
+                || actor.GetComponent<NpcBrain>().Order == NpcOrder.Rest
+                || !actor.TryGetComponent(out Jobs.INpcJob job))
+            {
+                return;
+            }
+
+            var seasons = NAV.World.Seasons.SeasonSystem.Instance;
+            bool winter = seasons != null && seasons.IsReady && seasons.CurrentSeason == NAV.World.Seasons.Season.Winter;
+            float start = actor.Definition.WorkStartHour(winter);
+            float end = actor.Definition.WorkEndHour(winter);
+            float worked = actor.AwayWorkHours;
+            for (float t = from; t < to; t += ClockStep)
+            {
+                if (NpcSchedule.IsBetween(Mathf.Repeat(t, 24f), start, end))
+                {
+                    worked += Mathf.Min(ClockStep, to - t);
+                }
+            }
+
+            while (worked >= trade.AwayRoundHours)
+            {
+                worked -= trade.AwayRoundHours;
+                job.WorkAway();
+            }
+
+            actor.AwayWorkHours = worked;
         }
 
         // ---- Save ----
@@ -239,6 +287,8 @@ namespace NAV.Gameplay.Npc
                     HasWork = brain.WorkPosition.HasValue,
                     WorkPosition = brain.WorkPosition ?? Vector3.zero,
                     CampPosition = brain.CampPosition,
+                    AwayWorkHours = actor.AwayWorkHours,
+                    Resting = brain.Order == NpcOrder.Rest,
                 });
             }
 
@@ -258,6 +308,7 @@ namespace NAV.Gameplay.Npc
             }
 
             _residents.Clear();
+            _lastClockHours = -1f;
             _nextId = Mathf.Max(1, nextId);
             if (saved == null)
             {
@@ -283,6 +334,12 @@ namespace NAV.Gameplay.Npc
                 brain.HomePosition = data.HasHome ? data.HomePosition : (Vector3?)null;
                 brain.WorkPosition = data.HasWork ? data.WorkPosition : (Vector3?)null;
                 brain.CampPosition = data.CampPosition;
+                actor.AwayWorkHours = data.AwayWorkHours;
+                if (data.Resting)
+                {
+                    brain.SetOrder(NpcOrder.Rest);
+                }
+
                 actor.Restore(data.Health, (NpcLifeState)data.LifeState, data.BleedOutHoursLeft);
                 _nextId = Mathf.Max(_nextId, data.NpcId + 1);
             }

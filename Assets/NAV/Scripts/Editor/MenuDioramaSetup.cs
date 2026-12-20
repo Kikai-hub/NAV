@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -58,10 +59,13 @@ namespace NAV.Editor
             _root = new GameObject(RootName).transform;
             BuildTerrain();
             BuildWater();
-            BuildHouse(new Vector3(8.5f, 0f, 14f), -128f);
+            BuildHouse(new Vector3(8.5f, 0f, 14f), 44f); // the door (the blueprint's -z side) to the camera
             BuildCampfire(new Vector3(1.6f, 0f, 9.5f));
             BuildTrees();
             BuildGroundCover();
+            BuildGrass();
+            BuildWildlife();
+            BuildLeshy(new Vector3(25.5f, 0f, 23f), 228f);
             SetUpLightSkyFog();
             SetUpCamera();
 
@@ -127,6 +131,9 @@ namespace NAV.Editor
                 AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/NAV/Art/Terrain/PlainsLayer.terrainlayer"),
                 AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/NAV/Art/Terrain/ForestLayer.terrainlayer"),
                 AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/NAV/Art/Terrain/GroveLayer.terrainlayer"),
+                // The plains' own ground variants (PlainsBiome) - the grass takes their colours.
+                AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/NAV/Art/Terrain/Variants/PlainsBLayer.terrainlayer"),
+                AssetDatabase.LoadAssetAtPath<TerrainLayer>("Assets/NAV/Art/Terrain/Variants/PlainsCLayer.terrainlayer"),
             };
             data.terrainLayers = layers;
             int ar = data.alphamapResolution;
@@ -141,11 +148,15 @@ namespace NAV.Editor
                     // slopes and far away; meadow grass elsewhere.
                     float fire = 1f - Smooth(1.5f, 3.6f, Vector2.Distance(new Vector2(x, z), new Vector2(1.6f, 9.5f)));
                     float path = 1f - Smooth(0.6f, 1.6f, DistanceToSegment(new Vector2(x, z), new Vector2(2.5f, 10f), new Vector2(7.5f, 12.5f)));
-                    float forest = Mathf.Clamp01(Smooth(30f, 70f, z) * 0.7f + Smooth(25f, 60f, Mathf.Abs(x)) * 0.6f);
+                    float forest = Mathf.Clamp01(Smooth(45f, 80f, z) * 0.8f + Smooth(32f, 65f, Mathf.Abs(x)) * 0.7f);
                     float earth = Mathf.Max(fire, path * 0.8f);
                     alpha[iz, ix, 1] = Mathf.Max(earth, forest * (1f - earth));
-                    alpha[iz, ix, 2] = 0.25f * (1f - alpha[iz, ix, 1]) * Mathf.PerlinNoise(x * 0.1f, z * 0.1f);
-                    alpha[iz, ix, 0] = Mathf.Max(0f, 1f - alpha[iz, ix, 1] - alpha[iz, ix, 2]);
+                    float open = 1f - alpha[iz, ix, 1];
+                    float b = Smooth(0.52f, 0.7f, Mathf.PerlinNoise(x * 0.06f + 31f, z * 0.06f + 3f));
+                    float c = Smooth(0.55f, 0.72f, Mathf.PerlinNoise(x * 0.05f + 7f, z * 0.05f + 19f)) * (1f - b);
+                    alpha[iz, ix, 3] = open * b;
+                    alpha[iz, ix, 4] = open * c;
+                    alpha[iz, ix, 0] = open * Mathf.Max(0f, 1f - b - c);
                 }
             }
 
@@ -159,6 +170,12 @@ namespace NAV.Editor
             go.transform.position = origin;
             _terrain = go.GetComponent<Terrain>();
             _terrain.drawInstanced = true;
+            // The game's ground material (2026-12-15 textures).
+            var ground = AssetDatabase.LoadAssetAtPath<Material>("Assets/NAV/Art/Terrain/NAV_TerrainLit.mat");
+            if (ground != null)
+            {
+                _terrain.materialTemplate = ground;
+            }
             _terrain.basemapDistance = 400f;
         }
 
@@ -187,6 +204,157 @@ namespace NAV.Editor
         }
 
         // ---- Placing the game's own prefabs ----
+
+        // ---- The game's grass, animals and the watcher in the trees (developer, 2026-12-20) ----
+
+        private static void BuildGrass()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<NAV.World.Generation.Grass.GpuGrassProfile>("Assets/NAV/ScriptableObjects/World/GpuGrassProfile.asset");
+            if (profile == null)
+            {
+                Debug.LogWarning("MenuDioramaSetup: no GPU grass profile - the menu has no grass.");
+                return;
+            }
+
+            var holder = new GameObject("MenuGrass");
+            holder.transform.SetParent(_root, false);
+            var grass = holder.AddComponent<NAV.World.Generation.Grass.MenuGrassGround>();
+            var so = new SerializedObject(grass);
+            so.FindProperty("_terrain").objectReferenceValue = _terrain;
+            so.FindProperty("_profile").objectReferenceValue = profile;
+            // Bare: the fire, the path to the house, under the house.
+            var bare = new[] { new Vector3(1.6f, 9.5f, 2.6f), new Vector3(3.8f, 10.5f, 0.7f), new Vector3(5.4f, 11.4f, 0.7f), new Vector3(8.5f, 14f, 3.4f) };
+            so.FindProperty("_density").floatValue = 1f;
+            SerializedProperty list = so.FindProperty("_bare");
+            list.arraySize = bare.Length;
+            for (int i = 0; i < bare.Length; i++)
+            {
+                list.GetArrayElementAtIndex(i).vector3Value = bare[i];
+            }
+
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BuildWildlife()
+        {
+            var animals = new GameObject("Wildlife").transform;
+            animals.SetParent(_root, false);
+            const string C = "Assets/NAV/Prefabs/Creatures/";
+            // Both deer graze on the left under the trees; one wolf watches from the right (developer, 2026-12-20).
+            Graze(Animal(C + "Deer.prefab", new Vector3(-3.9f, 0f, 13f), 105f, 0.1f, animals), 0f);
+            Graze(Animal(C + "Deer.prefab", new Vector3(-5.6f, 0f, 9.2f), 75f, 0.55f, animals), 6f);
+            Animal(C + "ForestWolf.prefab", new Vector3(17.6f, 0f, 17.5f), 250f, 0.7f, animals);
+            Animal(C + "WildBoar.prefab", new Vector3(13f, 0f, 11.5f), 260f, 0.4f, animals);
+
+            const string V = "Assets/NAV/Prefabs/World/Vegetation/";
+            Place(V + "NSK_bush02.prefab", new Vector3(12.1f, 0f, 10.6f), 210f, 1.1f, animals);
+        }
+
+        private static void Graze(GameObject deer, float offset)
+        {
+            if (deer == null)
+            {
+                return;
+            }
+
+            foreach (var idle in deer.GetComponentsInChildren<NAV.Presentation.Camera.MenuIdleOffset>(true))
+            {
+                var pose = new SerializedObject(idle);
+                pose.FindProperty("_restPose").boolValue = true;
+                pose.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            var bones = deer.GetComponentsInChildren<Transform>(true);
+            string[] names = { "spine.006", "spine.007", "spine.008" };
+            float[] bend = { 48f, 38f, 14f };
+            var so = new SerializedObject(deer.AddComponent<NAV.Presentation.Camera.MenuGraze>());
+            SerializedProperty neck = so.FindProperty("_neck");
+            SerializedProperty angles = so.FindProperty("_bend");
+            neck.arraySize = angles.arraySize = names.Length;
+            for (int i = 0; i < names.Length; i++)
+            {
+                neck.GetArrayElementAtIndex(i).objectReferenceValue = System.Array.Find(bones, t => t.name == names[i]);
+                angles.GetArrayElementAtIndex(i).floatValue = bend[i];
+            }
+
+            so.FindProperty("_offset").floatValue = offset;
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        /// <summary>A creature as scenery: its model and animator (idle), nothing that thinks or moves it.</summary>
+        private static GameObject Animal(string path, Vector3 position, float yaw, float offset, Transform parent)
+        {
+            GameObject go = Place(path, position, yaw, 1f, parent);
+            if (go == null)
+            {
+                return null;
+            }
+
+            StripCreature(go);
+            foreach (Animator animator in go.GetComponentsInChildren<Animator>(true))
+            {
+                animator.applyRootMotion = false;
+                animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                var idle = new SerializedObject(animator.gameObject.AddComponent<NAV.Presentation.Camera.MenuIdleOffset>());
+                idle.FindProperty("_offset").floatValue = offset;
+                idle.FindProperty("_speed").floatValue = 0.8f;
+                idle.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            return go;
+        }
+
+        private static void StripCreature(GameObject go)
+        {
+            foreach (Joint joint in go.GetComponentsInChildren<Joint>(true))
+            {
+                Object.DestroyImmediate(joint);
+            }
+
+            for (int pass = 0; pass < 4; pass++)
+            {
+                foreach (Component component in go.GetComponentsInChildren<Component>(true))
+                {
+                    if (component == null || component is Transform || component is Renderer || component is MeshFilter
+                        || component is Animator || component is LODGroup)
+                    {
+                        continue;
+                    }
+
+                    if (component is MonoBehaviour || component is Rigidbody || component is Collider
+                        || component is UnityEngine.AI.NavMeshAgent || component is AudioSource || component is ParticleSystem)
+                    {
+                        Object.DestroyImmediate(component);
+                    }
+                }
+            }
+        }
+
+        private const float LeshySunk = 1.6f;
+
+        /// <summary>Leshy far off between the trees: the big form, still, half lost in the haze, two faint eyes.</summary>
+        private static void BuildLeshy(Vector3 at, float yaw)
+        {
+            GameObject leshy = Animal("Assets/NAV/Prefabs/Bosses/Leshy.prefab", at, yaw, 0.2f, _root);
+            if (leshy == null)
+            {
+                return;
+            }
+
+            leshy.name = "MenuLeshy";
+            // One held pose of the idle: he stands and looks (no yawning, no sway).
+            foreach (var idle in leshy.GetComponentsInChildren<NAV.Presentation.Camera.MenuIdleOffset>(true))
+            {
+                var so = new SerializedObject(idle);
+                so.FindProperty("_offset").floatValue = 0f;
+                so.FindProperty("_speed").floatValue = 0f;
+                so.FindProperty("_onGround").boolValue = false;
+                so.ApplyModifiedPropertiesWithoutUndo();
+            }
+
+            // Half behind the crest: only his upper body shows over the hill (developer, 2026-12-20).
+            leshy.transform.position += Vector3.down * LeshySunk;
+        }
 
         private static readonly string[] StripNamespaces = { "NAV.Gameplay", "NAV.World", "NAV.Network", "Photon" };
 
@@ -237,16 +405,66 @@ namespace NAV.Editor
             }
         }
 
+        /// <summary>Moves a placed prop so the lowest point of its meshes rests on the terrain (a little sunk) -
+        /// their pivots are not at the bottom, so placed by pivot they hung in the air (developer, 2026-12-20).</summary>
+        private static void SetOnGround(GameObject go, float sink = 0.04f)
+        {
+            if (go == null)
+            {
+                return;
+            }
+
+            bool any = false;
+            Bounds bounds = default;
+            foreach (MeshRenderer renderer in go.GetComponentsInChildren<MeshRenderer>())
+            {
+                if (!any)
+                {
+                    bounds = renderer.bounds;
+                    any = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            if (!any)
+            {
+                return;
+            }
+
+            // The lowest ground under it, so no end is left in the air.
+            Vector3 c = bounds.center;
+            float ground = Mathf.Min(GroundY(c.x, c.z), Mathf.Min(
+                Mathf.Min(GroundY(c.x + bounds.extents.x * 0.6f, c.z), GroundY(c.x - bounds.extents.x * 0.6f, c.z)),
+                Mathf.Min(GroundY(c.x, c.z + bounds.extents.z * 0.6f), GroundY(c.x, c.z - bounds.extents.z * 0.6f))));
+            go.transform.position += Vector3.up * (ground - sink - bounds.min.y);
+        }
+
         private static float R(float a, float b) => a + (float)_rnd.NextDouble() * (b - a);
 
         // ---- The house (the pieces' offsets from a real build, 2 x 2 foundations) ----
 
         private static void BuildHouse(Vector3 centre, float yaw)
         {
-            const string B = "Assets/NAV/Prefabs/Build/";
+            var blueprint = AssetDatabase.FindAssets("t:HouseBlueprint").Select(AssetDatabase.GUIDToAssetPath)
+                .Select(AssetDatabase.LoadAssetAtPath<NAV.Gameplay.Settlements.Housing.HouseBlueprint>).FirstOrDefault();
+            var pieces = AssetDatabase.LoadAssetAtPath<NAV.Core.Save.BuildingPieceDatabase>("Assets/NAV/ScriptableObjects/Core/BuildingPieceDatabase.asset");
+            if (blueprint == null || pieces == null)
+            {
+                Debug.LogWarning("MenuDioramaSetup: no house blueprint - the menu has no house.");
+                return;
+            }
+
             var house = new GameObject("House").transform;
             house.SetParent(_root, false);
-            // Foundations sit on the lowest ground under the house so nothing floats.
+            Vector3 middle = Vector3.zero;
+            foreach (var piece in blueprint.Pieces)
+            {
+                middle += new Vector3(piece.Position.x, 0f, piece.Position.z) / blueprint.Pieces.Count;
+            }
+
             float ground = float.MaxValue;
             for (int i = -1; i <= 1; i += 2)
             {
@@ -257,48 +475,22 @@ namespace NAV.Editor
                 }
             }
 
-            house.position = new Vector3(centre.x, ground + 0.25f, centre.z);
+            house.position = new Vector3(centre.x, ground, centre.z);
             house.rotation = Quaternion.Euler(0f, yaw, 0f);
-
-            void Piece(string name, float x, float y, float z, float pieceYaw)
+            foreach (var piece in blueprint.Pieces)
             {
-                GameObject go = Place(B + name + ".prefab", Vector3.zero, 0f, 1f, house, false);
+                var definition = pieces.Get(piece.PieceId);
+                if (definition == null || definition.Prefab == null)
+                {
+                    continue;
+                }
+
+                GameObject go = Place(AssetDatabase.GetAssetPath(definition.Prefab), Vector3.zero, 0f, 1f, house, false);
                 if (go != null)
                 {
-                    go.transform.localPosition = new Vector3(x, y, z);
-                    go.transform.localRotation = Quaternion.Euler(0f, pieceYaw, 0f);
+                    go.transform.localPosition = piece.Position - middle;
+                    go.transform.localRotation = piece.Rotation;
                 }
-            }
-
-            foreach (float x in new[] { -1f, 1f })
-            {
-                foreach (float z in new[] { -1f, 1f })
-                {
-                    Piece("WoodFoundation", x, 0f, z, 0f);
-                }
-            }
-
-            Piece("WoodWall", -1f, 1.1f, -2f, 0f);
-            Piece("WoodWall", 1f, 1.1f, -2f, 0f);
-            Piece("WoodWall", -1f, 1.1f, 2f, 0f);
-            Piece("WoodDoor", 1f, 1.1f, 2f, 180f);
-            foreach (float x in new[] { -2f, 2f })
-            {
-                Piece("WoodWall", x, 1.1f, -1f, 90f);
-                Piece("WoodWall", x, 1.1f, 1f, 90f);
-                Piece("WoodGable", x, 2.1f, -1f, 90f);
-                Piece("WoodGable", x, 2.1f, 1f, -90f);
-            }
-
-            Piece("WoodRoof", -1f, 2.1f, -2f, 180f);
-            Piece("WoodRoof", 1f, 2.1f, -2f, 180f);
-            Piece("WoodRoof", -1f, 2.1f, 2f, 0f);
-            Piece("WoodRoof", 1f, 2.1f, 2f, 0f);
-
-            // A palisade fence and a woodpile beside the house.
-            for (int i = 0; i < 9; i++)
-            {
-                Piece("WoodPalisade", -4.6f + i * 0.0f, 0.75f, -3.5f + i * 0.9f, 0f);
             }
 
             for (int i = 0; i < 4; i++)
@@ -306,8 +498,9 @@ namespace NAV.Editor
                 GameObject log = Place("Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Props/Logs/Prefabs/UNS_Log.prefab", Vector3.zero, 0f, 0.45f, house, false);
                 if (log != null)
                 {
-                    log.transform.localPosition = new Vector3(-2.9f, 0.05f + (i / 2) * 0.32f, -1.2f + (i % 2) * 0.4f + (i / 2) * 0.2f);
-                    log.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+                    log.transform.localPosition = new Vector3(-2.9f, 0f, -1.2f + (i % 2) * 0.4f + (i / 2) * 0.2f);
+                    SetOnGround(log);
+                    log.transform.position += Vector3.up * ((i / 2) * 0.3f);
                 }
             }
         }
@@ -342,12 +535,14 @@ namespace NAV.Editor
                 }
             }
 
+            SetOnGround(fire);
+
             const string Log = "Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Props/Logs/Prefabs/UNS_Log.prefab";
-            Place(Log, at + new Vector3(-2.2f, 0.05f, -0.6f), 75f, 0.8f);
-            Place(Log, at + new Vector3(2.0f, 0.05f, 0.9f), 100f, 0.8f);
-            Place(Log, at + new Vector3(0.4f, 0.05f, -2.4f), 10f, 0.7f);
-            Place("Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Props/Logs/Prefabs/UNS_Stump.prefab", at + new Vector3(-1.4f, 0f, 2.3f), 30f, 0.9f);
-            Place("Assets/Silver_Cats/Hand_Painted_Nature_Kit_LITE/Prefabs/Stump.prefab", at + new Vector3(4.6f, 0f, -3.6f), 200f, 1.1f);
+            SetOnGround(Place(Log, at + new Vector3(-2.2f, 0.05f, -0.6f), 75f, 0.8f));
+            SetOnGround(Place(Log, at + new Vector3(2.0f, 0.05f, 0.9f), 100f, 0.8f));
+            SetOnGround(Place(Log, at + new Vector3(0.4f, 0.05f, -2.4f), 10f, 0.7f));
+            SetOnGround(Place("Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Props/Logs/Prefabs/UNS_Stump.prefab", at + new Vector3(-1.4f, 0f, 2.3f), 30f, 0.9f));
+            SetOnGround(Place("Assets/Silver_Cats/Hand_Painted_Nature_Kit_LITE/Prefabs/Stump.prefab", at + new Vector3(4.6f, 0f, -3.6f), 200f, 1.1f), 0.45f);
         }
 
         // ---- Trees: framing near, lining the valley, a forest on the far hills ----
@@ -415,7 +610,6 @@ namespace NAV.Editor
         {
             var cover = new GameObject("GroundCover").transform;
             cover.SetParent(_root, false);
-            const string Grass = "Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Vegetation/Grass/Prefabs/UNS_Grass.prefab";
             const string Flower = "Assets/InnerverseInteractive/Ultimate Nature – Starter/Environment/Vegetation/Flowers/Prefabs/UNS_Flower.prefab";
             string[] flowers =
             {
@@ -432,20 +626,6 @@ namespace NAV.Editor
                 "Assets/Silver_Cats/Hand_Painted_Nature_Kit_LITE/Prefabs/Fern.prefab",
             };
 
-            for (int i = 0; i < 170; i++)
-            {
-                var at = new Vector3(R(-16f, 18f), 0f, R(3f, 24f));
-                // Keep the trodden ground round the fire and the path clear.
-                if (Vector2.Distance(new Vector2(at.x, at.z), new Vector2(1.6f, 9.5f)) < 3.2f
-                    || DistanceToSegment(new Vector2(at.x, at.z), new Vector2(2.5f, 10f), new Vector2(7.5f, 12.5f)) < 1.2f
-                    || Vector2.Distance(new Vector2(at.x, at.z), new Vector2(8.5f, 14f)) < 3.6f)
-                {
-                    continue;
-                }
-
-                Place(Grass, at, R(0f, 360f), R(0.6f, 1.0f), cover);
-            }
-
             for (int i = 0; i < 90; i++)
             {
                 var at = new Vector3(R(-14f, 16f), 0f, R(0f, 14f));
@@ -460,7 +640,8 @@ namespace NAV.Editor
             for (int i = 0; i < 26; i++)
             {
                 var at = new Vector3(R(-16f, 18f), 0f, R(2f, 26f));
-                if (Vector2.Distance(new Vector2(at.x, at.z), new Vector2(1.6f, 9.5f)) < 4f || Vector2.Distance(new Vector2(at.x, at.z), new Vector2(8.5f, 14f)) < 4.5f)
+                if (Vector2.Distance(new Vector2(at.x, at.z), new Vector2(1.6f, 9.5f)) < 4f || Vector2.Distance(new Vector2(at.x, at.z), new Vector2(8.5f, 14f)) < 4.5f
+                    || DistanceToSegment(new Vector2(at.x, at.z), new Vector2(-1.5f, -1f), new Vector2(8.5f, 14f)) < 3f)
                 {
                     continue;
                 }
@@ -495,8 +676,8 @@ namespace NAV.Editor
             if (sun != null)
             {
                 // Low sun ahead and a little right (over the valley), light coming towards the camera.
-                sun.transform.rotation = Quaternion.Euler(9f, 192f, 0f);
-                sun.color = new Color(1f, 0.74f, 0.48f);
+                sun.transform.rotation = Quaternion.Euler(24f, 214f, 0f);
+                sun.color = new Color(1f, 0.83f, 0.6f);
                 sun.intensity = 1.6f;
                 sun.shadows = LightShadows.Soft;
                 RenderSettings.sun = sun;

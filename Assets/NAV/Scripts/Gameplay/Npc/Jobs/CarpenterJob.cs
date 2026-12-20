@@ -27,6 +27,7 @@ namespace NAV.Gameplay.Npc.Jobs
         }
 
         private const float WalkTimeout = 60f;
+        private const int AwayPieces = 4;
         private const float StockedRestSeconds = 60f;
 
         private NpcBrain _brain;
@@ -63,6 +64,43 @@ namespace NAV.Gameplay.Npc.Jobs
             _step = Step.Pick;
             _status = "Waiting for work."; // a building site, the evening, fear
             _legs.Stop();
+        }
+
+        /// <summary>With a building site: a few pieces of the house. Without: one thing for the stock at his bench.</summary>
+        public void WorkAway()
+        {
+            ConstructionSystem construction = ConstructionSystem.Instance;
+            if (_trade == null || VillageStorage.ChestCount == 0)
+            {
+                return;
+            }
+
+            if (_brain.WorkPosition.HasValue)
+            {
+                int built = construction != null ? construction.BuildAway(_brain, AwayPieces) : 0;
+                Debug.Log($"[Carpenter] {name} (away) built {built} piece(s).", this);
+                return;
+            }
+
+            if (TradeStation.Nearest(NpcTradeKind.Carpenter, _brain.HomePosition ?? transform.position) == null)
+            {
+                return;
+            }
+
+            Dictionary<ItemDefinition, int> reserve = HouseReserve();
+            foreach (NpcStockTarget target in _trade.Stock)
+            {
+                if (target == null || target.Recipe == null || target.Recipe.OutputItem == null
+                    || VillageStorage.Count(target.Recipe.OutputItem) >= target.Keep
+                    || !Spare(target.Recipe, reserve) || !VillageStorage.TryTake(target.Recipe.Ingredients))
+                {
+                    continue;
+                }
+
+                VillageStorage.Add(target.Recipe.OutputItem, target.Recipe.OutputAmount);
+                Debug.Log($"[Carpenter] {name} (away) made {target.Recipe.OutputAmount} {target.Recipe.OutputItem.DisplayName}.", this);
+                return;
+            }
         }
 
         public void Think()

@@ -42,6 +42,9 @@ namespace NAV.Gameplay.Npc
         /// <summary>Stable id of this resident (NpcManager hands them out, saves keep them).</summary>
         public int NpcId { get; set; }
 
+        /// <summary>Working hours done while switched off far from the player, not yet a full round (NpcManager).</summary>
+        public float AwayWorkHours { get; set; }
+
         public NpcLifeState State { get; private set; }
         public float CurrentHealth { get; private set; }
         public float MaxHealth => _definition != null ? _definition.MaxHealth : 1f;

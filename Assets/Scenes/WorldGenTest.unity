@@ -200,6 +200,7 @@ GameObject:
   - component: {fileID: 91613358}
   - component: {fileID: 91613361}
   - component: {fileID: 91613362}
+  - component: {fileID: 91613363}
   m_Layer: 0
   m_Name: Story UI
   m_TagString: Untagged
@@ -282,6 +283,21 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0d451514c337fa14a804cf3f82c208bf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.VillagePanel
+  _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
+  _style: {fileID: 7433441132597879392, guid: a134f1020e832cb48bc4b98d55b3ebf2, type: 3}
+  _input: {fileID: 1082341846}
+--- !u!114 &91613363
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 91613357}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a981b2a14beb886468f20fe6870b4e68, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.UI.NpcMenuUI
   _panelSettings: {fileID: 11400000, guid: 3f60f9736981a62448553c7082d83e0c, type: 2}
   _style: {fileID: 7433441132597879392, guid: a134f1020e832cb48bc4b98d55b3ebf2, type: 3}
   _input: {fileID: 1082341846}

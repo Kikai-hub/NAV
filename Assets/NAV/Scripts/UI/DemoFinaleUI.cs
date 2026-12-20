@@ -22,6 +22,7 @@ namespace NAV.UI
         private VisualElement _root;
         private bool _shown;
         private bool _open;
+        private Label _villageLine;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         private static void Bootstrap()
@@ -139,6 +140,7 @@ namespace NAV.UI
             divider.AddToClassList("nav-divider");
             panel.Add(divider);
             AddLabel(panel, NAV.Core.Localization.Loc.T("You have reached the end of the NAV demo: the Leshy is defeated and your first copper armour is forged."), "demo-text");
+            _villageLine = AddLabel(panel, string.Empty, "demo-text");
             AddLabel(panel, NAV.Core.Localization.Loc.T("In the full game the road goes on - to the sea islands, the swamp, the mountains and the Black Forest, with new bosses on the way."), "demo-text");
 
             if (!string.IsNullOrWhiteSpace(config.WishlistUrl))
@@ -154,12 +156,26 @@ namespace NAV.UI
             AddButton(panel, NAV.Core.Localization.Loc.T("Keep Playing"), null, Close);
         }
 
-        private static void AddLabel(VisualElement parent, string text, string cssClass)
+        /// <summary>What the player's village came to (VILLAGE_PLAN V10) - hidden without a grown village.</summary>
+        private void ShowVillage()
+        {
+            NAV.Gameplay.Settlements.Settlement village = NAV.Gameplay.Settlements.Settlement.Instance;
+            bool grown = village != null && village.IsFounded && village.Level > 0;
+            _villageLine.style.display = grown ? DisplayStyle.Flex : DisplayStyle.None;
+            if (grown)
+            {
+                int residents = NAV.Gameplay.Npc.NpcManager.Instance != null ? NAV.Gameplay.Npc.NpcManager.Instance.Residents.Count : 0;
+                _villageLine.text = NAV.Core.Localization.Loc.F("Your village has grown too: {0} residents live there, and its fence stands wider.", residents);
+            }
+        }
+
+        private static Label AddLabel(VisualElement parent, string text, string cssClass)
         {
             var label = new Label(text);
             label.AddToClassList(cssClass);
             label.AddToClassList("nav-text");
             parent.Add(label);
+            return label;
         }
 
         private static void AddButton(VisualElement parent, string text, string extraClass, System.Action onClick)
@@ -178,6 +194,7 @@ namespace NAV.UI
         private void Open()
         {
             _open = true;
+            ShowVillage();
             _root.style.display = DisplayStyle.Flex;
             if (_input != null)
             {

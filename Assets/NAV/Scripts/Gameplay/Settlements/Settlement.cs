@@ -270,7 +270,7 @@ namespace NAV.Gameplay.Settlements
             Apply(true, Centre, level, GateYaw, false);
             if (Radius > oldRadius)
             {
-                Message?.Invoke("The village has grown.");
+                Message?.Invoke(NAV.Core.Localization.Loc.F("The village has grown: room for {0} residents, and they work better.", MaxResidents));
             }
 
             LevelChanged?.Invoke(this);

@@ -140,7 +140,7 @@ MonoBehaviour:
   _textShader: {fileID: 4800000, guid: 961733aadfe974c4db17db1914213143, type: 3}
   _color: {r: 1, g: 0.82, b: 0.45, a: 1}
   _shadowColor: {r: 0.08, g: 0.04, b: 0.02, a: 0.9}
-  _letterHeight: 0.22
+  _letterHeight: 0.26
   _heightAboveStone: 0.25
   _visibleDistance: 15
   _fadeDistance: 5

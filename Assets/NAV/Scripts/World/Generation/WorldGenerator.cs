@@ -28,7 +28,7 @@ namespace NAV.World.Generation
     // Before the player's movement: after a teleport the ground there is built (PrimeAround) in
     // the same frame, before PlayerMotor takes its first step on it.
     [DefaultExecutionOrder(-100)]
-    public partial class WorldGenerator : MonoBehaviour
+    public partial class WorldGenerator : MonoBehaviour, Grass.IGrassGround
     {
         /// <summary>World Y of the sea surface.</summary>
         public const float SeaLevel = 0f;

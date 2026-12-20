@@ -271,7 +271,8 @@ namespace NAV.UI
                 _text.text = _fullText.Substring(0, letters);
                 if (letters % 3 == 1)
                 {
-                    NAV.Presentation.Audio.VillageAudio.Blip(); // the speaker's mumble as the line types out
+                    bool female = _npc != null && _npc.Definition != null && (_npc.Definition.Body(_npc.BodyIndex)?.Female ?? false);
+                    NAV.Presentation.Audio.VillageAudio.Blip(female); // the speaker's mumble as the line types out
                 }
             }
 
