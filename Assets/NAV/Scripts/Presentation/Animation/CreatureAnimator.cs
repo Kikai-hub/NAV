@@ -10,11 +10,13 @@ namespace NAV.Presentation.Animation
     /// 0 = walk .. 1 = run) - the movement itself stays the NavMeshAgent's, the model only shows it:
     ///  - Vert/State follow the agent's real speed, and the playback speed is scaled so the feet
     ///    match the ground (Walk/Run Clip Speed = how fast each clip moves at this model's scale);
-    ///  - the pack has no attack clips, so an attack is a procedural lunge of the model toward the
-    ///    target (Creature.AttackPerformed);
+    ///  - the pack has no attack clips, so an attack is procedural: the model draws back and lowers
+    ///    its head while the creature winds up (Creature.AttackWindupStarted), then lunges so that
+    ///    it is farthest forward the moment the attack lands (Creature.AttackPerformed);
+    ///  - thrown off by a parry (Creature.IsReeling), it rears back and sways, again procedurally;
     ///  - death (Creature.Died) hands the body to its Ragdoll (CLAUDE.md "Death Rule"): it keeps
     ///    the speed it had and falls away from the killing blow. Activated a frame later, so the
-    ///    blow's direction (ReactToHit comes after TakeDamage) is known. Without a Ragdoll the
+    ///    blow's direction (ReactToHit comes after TakeHit) is known. Without a Ragdoll the
     ///    old fallback rolls the model onto its side - add the prefab to Build Ragdolls instead.
     /// Presentation only - HitFeedback leaves the death fall of such a creature to this.
     /// </summary>
@@ -22,6 +24,8 @@ namespace NAV.Presentation.Animation
     {
         private static readonly int VertHash = Animator.StringToHash("Vert");
         private static readonly int StateHash = Animator.StringToHash("State");
+        // Share of the lunge spent going out; the rest is coming back.
+        private const float LungeOutShare = 0.35f;
 
         [SerializeField] private Creature _creature;
         [SerializeField] private Animator _animator;
@@ -42,6 +46,21 @@ namespace NAV.Presentation.Animation
         [SerializeField, Min(0.05f)] private float _lungeSeconds = 0.35f;
         [Tooltip("Head-down pitch at the middle of the lunge (degrees).")]
         [SerializeField] private float _lungePitch = 8f;
+
+        [Header("Attack Wind-up")]
+        [Tooltip("How far (m) the body draws back before the lunge.")]
+        [SerializeField, Min(0f)] private float _windupPullBack = 0.35f;
+        [Tooltip("How far (m) it crouches.")]
+        [SerializeField, Min(0f)] private float _windupCrouch = 0.1f;
+        [Tooltip("Head-down pitch (degrees) while it gathers itself.")]
+        [SerializeField] private float _windupPitch = 7f;
+
+        [Header("Reeling (its blow was parried)")]
+        [Tooltip("How far the head is thrown up (degrees).")]
+        [SerializeField] private float _reelPitch = 14f;
+        [Tooltip("How far it sways from side to side (degrees).")]
+        [SerializeField] private float _reelRoll = 7f;
+        [SerializeField, Min(0.1f)] private float _reelSwaysPerSecond = 1.6f;
 
         [Header("Ground Tilt")]
         [Tooltip("Largest pitch/roll (degrees) the body takes from the slope under it.")]
@@ -68,6 +87,11 @@ namespace NAV.Presentation.Animation
         private Vector3 _modelBasePosition;
         private Quaternion _modelBaseRotation;
         private float _lungeStart = -1f;
+        private float _windupStart = -1f;
+        private float _windupSeconds;
+        private float _windup;
+        private float _reel;
+        private float _reelStart;
         private bool _dead;
         private float _deathStart;
         private float _deathRolled;
@@ -179,6 +203,7 @@ namespace NAV.Presentation.Animation
             }
 
             _creature.AttackPerformed += HandleAttack;
+            _creature.AttackWindupStarted += HandleWindup;
             _creature.Died += HandleDied;
         }
 
@@ -190,12 +215,23 @@ namespace NAV.Presentation.Animation
             }
 
             _creature.AttackPerformed -= HandleAttack;
+            _creature.AttackWindupStarted -= HandleWindup;
             _creature.Died -= HandleDied;
         }
 
         private void HandleAttack()
         {
-            _lungeStart = Time.time;
+            // After a wind-up the way out has been shown already (TickWindup): carry on from the
+            // farthest point. Without one (a network copy) the whole lunge plays.
+            _lungeStart = _windupStart >= 0f ? Time.time - LungeOutShare * _lungeSeconds : Time.time;
+            _windupStart = -1f;
+            _windup = 0f;
+        }
+
+        private void HandleWindup(float seconds)
+        {
+            _windupStart = Time.time;
+            _windupSeconds = seconds;
         }
 
         private void HandleDied()
@@ -203,6 +239,7 @@ namespace NAV.Presentation.Animation
             _dead = true;
             _deathStart = Time.time;
             _lungeStart = -1f;
+            _windupStart = -1f;
             if (_ragdoll != null)
             {
                 // The pose of the moment (mid-lunge too) goes into the ragdoll - next frame.
@@ -238,6 +275,57 @@ namespace NAV.Presentation.Animation
             TickLocomotion();
             TickGroundTilt();
             TickLunge();
+            TickWindup();
+            TickReel();
+        }
+
+        /// <summary>Draws back over most of the wind-up, holds a moment, then springs forward to
+        /// arrive as the attack lands. A cancelled wind-up eases back to standing.</summary>
+        private void TickWindup()
+        {
+            float forward = 0f;
+            if (_windupStart >= 0f && _creature.IsWindingUp)
+            {
+                float left = _windupStart + _windupSeconds - Time.time;
+                float spring = Mathf.Min(LungeOutShare * _lungeSeconds, _windupSeconds * 0.4f);
+                float draw = Mathf.Max(0.01f, (_windupSeconds - spring) * 0.7f);
+                forward = spring > 0f ? 1f - Mathf.Clamp01(left / spring) : 0f;
+                _windup = Mathf.SmoothStep(0f, 1f, (Time.time - _windupStart) / draw) * (1f - forward);
+            }
+            else
+            {
+                _windupStart = -1f;
+                _windup = Mathf.MoveTowards(_windup, 0f, Time.deltaTime * 6f);
+            }
+
+            if (_windup <= 0f && forward <= 0f)
+            {
+                return;
+            }
+
+            float along = _lungeDistance * forward - _windupPullBack * _windup;
+            float pitch = _lungePitch * forward + _windupPitch * _windup;
+            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.down * (_windupCrouch * _windup);
+            _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        /// <summary>Eases in fast and out slower, over whatever pose the lunge and the slope left.</summary>
+        private void TickReel()
+        {
+            bool reeling = _creature.IsReeling;
+            if (!reeling && _reel <= 0f)
+            {
+                return;
+            }
+
+            if (_reel <= 0f)
+            {
+                _reelStart = Time.time;
+            }
+
+            _reel = Mathf.MoveTowards(_reel, reeling ? 1f : 0f, Time.deltaTime * (reeling ? 8f : 3f));
+            float sway = Mathf.Sin((Time.time - _reelStart) * _reelSwaysPerSecond * 2f * Mathf.PI);
+            _model.localRotation *= Quaternion.Euler(-_reelPitch * _reel, 0f, _reelRoll * _reel * sway);
         }
 
         /// <summary>
@@ -320,9 +408,7 @@ namespace NAV.Presentation.Animation
 
         private void TickLocomotion()
         {
-            // A network copy has no agent - its owner reports the speed.
-            Vector3 velocity = _creature.IsRemoteCopy ? _creature.RemoteVelocity
-                : _agent != null && _agent.enabled ? _agent.velocity : Vector3.zero;
+            Vector3 velocity = _creature.Velocity;
             velocity.y = 0f;
             _lastVelocity = velocity;
             float speed = velocity.magnitude;
@@ -358,7 +444,7 @@ namespace NAV.Presentation.Animation
             }
 
             // Fast out, slower back.
-            float amount = progress < 0.35f ? progress / 0.35f : 1f - (progress - 0.35f) / 0.65f;
+            float amount = progress < LungeOutShare ? progress / LungeOutShare : 1f - (progress - LungeOutShare) / (1f - LungeOutShare);
             amount = Mathf.SmoothStep(0f, 1f, amount);
             _model.localPosition = GroundedBase + Vector3.forward * (_lungeDistance * amount);
             _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(_lungePitch * amount, 0f, 0f);

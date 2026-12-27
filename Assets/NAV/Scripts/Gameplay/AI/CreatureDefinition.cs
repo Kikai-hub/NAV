@@ -45,17 +45,46 @@ namespace NAV.Gameplay.AI
 
         [Header("Attack")]
         [SerializeField] private float _attackDamage = 10f;
+        [Tooltip("What kind of wound its attack makes: teeth, fangs and tusks pierce, claws slash, hooves and fists crush.")]
+        [SerializeField] private NAV.Gameplay.Stats.DamageType _attackDamageType = NAV.Gameplay.Stats.DamageType.Pierce;
         [SerializeField] private float _attackRange = 2f;
+        [Tooltip("Seconds from the start of one attack to the start of the next (never less than the wind-up and the recovery together).")]
         [SerializeField] private float _attackCooldown = 1.5f;
+        [Tooltip("Seconds it visibly gathers itself before the attack lands - the time to step away, block or parry. Not used by bosses with their own attacks.")]
+        [SerializeField, Min(0f)] private float _attackWindupSeconds = 0.6f;
+        [Tooltip("Share of the wind-up during which it still turns after its target. After that the direction is fixed.")]
+        [SerializeField, Range(0f, 1f)] private float _attackTrackingShare = 0.5f;
+        [Tooltip("How much farther than Attack Range (m) the attack itself reaches when it lands. A target beyond that has got away.")]
+        [SerializeField, Min(0f)] private float _attackExtraReach = 0.15f;
+        [Tooltip("Width (degrees) of the front the attack covers when it lands.")]
+        [SerializeField, Range(10f, 360f)] private float _attackArc = 70f;
+        [Tooltip("Seconds it stands still after the attack, whether it hit or missed.")]
+        [SerializeField, Min(0f)] private float _attackRecoverySeconds = 0.3f;
         [Tooltip("Poison a bite leaves (damage over Poison Seconds, on top of Attack Damage). 0 = not poisonous.")]
         [SerializeField, Min(0f)] private float _poisonDamage;
         [SerializeField, Min(0.5f)] private float _poisonSeconds = 8f;
 
         [Header("Hit Reaction")]
-        [Tooltip("Seconds the creature stops moving and can't attack after taking a melee hit.")]
+        [Tooltip("Seconds the creature flinches (stops, can't attack) after an ordinary hit. Lighter weapons make it shorter, heavier longer. 0 = never flinches.")]
         [SerializeField] private float _staggerSeconds = 0.35f;
-        [Tooltip("Metres the creature is pushed along the swing direction by a melee hit.")]
+        [Tooltip("Metres the creature is pushed along the swing direction by a melee hit (by a sword; lighter weapons less, heavier more).")]
         [SerializeField] private float _knockbackDistance = 0.5f;
+
+        [Header("Stagger")]
+        [Tooltip("Share of its full health that hits must add up to (damage x the weapon's stagger power) to throw it off its feet, even in the middle of an attack. 0 = can't be (a boss).")]
+        [SerializeField, Min(0f)] private float _staggerThreshold = 0.6f;
+        [Tooltip("Seconds in which a full build-up drains away between hits.")]
+        [SerializeField, Min(0.1f)] private float _staggerDrainSeconds = 5f;
+        [Tooltip("Seconds it reels once the build-up is full.")]
+        [SerializeField, Min(0f)] private float _fullStaggerSeconds = 1.2f;
+
+        [Header("Parried")]
+        [Tooltip("Seconds it reels, unable to move or attack, when its blow is parried. 0 = it isn't thrown off (a boss).")]
+        [SerializeField, Min(0f)] private float _parriedStaggerSeconds = 1.5f;
+        [Tooltip("Seconds after a parry during which every hit on it does more damage.")]
+        [SerializeField, Min(0f)] private float _exposedSeconds = 1.5f;
+        [Tooltip("Damage multiplier while it is exposed by a parry.")]
+        [SerializeField, Min(1f)] private float _exposedDamageMultiplier = 1.5f;
 
         [Header("Patrol")]
         [SerializeField] private float _patrolRadius = 6f;
@@ -86,12 +115,24 @@ namespace NAV.Gameplay.AI
         public float EyeHeight => _eyeHeight;
         public float PackAlertRadius => _packAlertRadius;
         public float AttackDamage => _attackDamage;
+        public NAV.Gameplay.Stats.DamageType AttackDamageType => _attackDamageType;
         public float AttackRange => _attackRange;
         public float AttackCooldown => _attackCooldown;
+        public float AttackWindupSeconds => _attackWindupSeconds;
+        public float AttackTrackingShare => _attackTrackingShare;
+        public float AttackExtraReach => _attackExtraReach;
+        public float AttackArc => _attackArc;
+        public float AttackRecoverySeconds => _attackRecoverySeconds;
         public float PoisonDamage => _poisonDamage;
         public float PoisonSeconds => _poisonSeconds;
         public float StaggerSeconds => _staggerSeconds;
         public float KnockbackDistance => _knockbackDistance;
+        public float StaggerThreshold => _staggerThreshold;
+        public float StaggerDrainSeconds => _staggerDrainSeconds;
+        public float FullStaggerSeconds => _fullStaggerSeconds;
+        public float ParriedStaggerSeconds => _parriedStaggerSeconds;
+        public float ExposedSeconds => _exposedSeconds;
+        public float ExposedDamageMultiplier => _exposedDamageMultiplier;
         public float PatrolRadius => _patrolRadius;
         public float PatrolWaitSeconds => _patrolWaitSeconds;
         public float SearchWaitSeconds => _searchWaitSeconds;

@@ -444,6 +444,13 @@ namespace NAV.Presentation.Combat
                         _impacts.Block(point, player.forward);
                         Play(_blockClips, point, _volume);
                         break;
+                    case IncomingHitResult.GuardBroken:
+                        // Both at once: the guard was there, and the blow went through it.
+                        _impacts.Block(point, player.forward);
+                        _impacts.Flesh(point - player.forward * 0.3f, -player.forward, 0.6f);
+                        Play(_blockClips, point, _volume);
+                        Play(HurtClips, point, _volume);
+                        break;
                     default:
                         _impacts.Flesh(point - player.forward * 0.3f, -player.forward, 0.6f);
                         Play(HurtClips, point, _volume);
@@ -463,6 +470,9 @@ namespace NAV.Presentation.Combat
                     Burst(point, player.forward, 5, SurfaceColor(HitSurface.Wood), SurfaceColor(HitSurface.Other), false);
                     Play(_blockClips, point, _volume);
                     break;
+                case IncomingHitResult.GuardBroken:
+                    Play(_blockClips, point, _volume);
+                    goto default;
                 default:
                     Burst(point - player.forward * 0.3f, -player.forward, 6, SurfaceColor(HitSurface.Flesh), new Color(0.35f, 0.02f, 0.02f), true);
                     Play(HurtClips, point, _volume);

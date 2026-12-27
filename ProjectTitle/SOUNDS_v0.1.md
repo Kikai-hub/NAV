@@ -51,6 +51,25 @@
 | `parry` | Точное отражение | 0,3–0,5 с | 2–3 | 3 | sharp metal parry, ringing clash |
 | `tree_fall` | Дерево валится | 2–3 с | 2–3 | 1 | tree falling, long wood creak then heavy crash into ground with leaves |
 
+## Звери: рычание на замахе (2026-12-27, настоящие записи)
+
+Папки `creature_windup/<голос>/`. Голос зверя задан в его префабе, компонент `CreatureAudio`, поле Voice. Добавить вариант: положить файл в
+папку. Моно, 0,4–1,4 с, без тишины в начале.
+
+Все записи CC0 (коммерческое использование разрешено, указывать автора не обязательно). Взяты из файлов прослушивания (OGG), нарезаны,
+немного изменены по высоте и выровнены по громкости. Лицензии проверены на страницах 2026-12-27.
+
+| Файлы | Что это | Автор и источник |
+|---|---|---|
+| `wolf` 1–4 | собака рычит | DaniloSFX, https://freesound.org/s/672732/ |
+| `wolf` 5 | она же | DaniloSFX, https://freesound.org/s/672736/ |
+| `bog_lurker` 1–4 | собака рычит над миской, понижено | coldvet, https://freesound.org/s/404920/ |
+| `leopard` 1 | злая тигрица | eZZin, https://freesound.org/s/811790/ |
+| `leopard` 2–3 | пантера, из архива киноэффектов | craigsmith, https://freesound.org/s/675428/ |
+| `boar` 1–2 | свинья, похоже на рык | TheKingOfGeeks360, https://freesound.org/s/842313/ |
+| `boar` 3–5 | свинья всхрапывает | JarredGibb, https://freesound.org/s/233165/, /233162/, /233184/ |
+| `volkolak` 1–2 | медведь, понижено | U.S. Fish & Wildlife Service, выложил AntumDeluge, https://opengameart.org/content/bear-growls |
+
 ## Погода
 
 | Папка | Что и когда звучит | Длина | Вариантов | Приоритет | Промпт / поиск |
@@ -87,6 +106,7 @@
 
 | Звук | Приоритет | Промпт |
 |---|---|---|
+| Укус зверя (щелчок челюстей), визг от боли, смерть | 2 | wolf jaws snap / wolf yelp of pain / dying whimper |
 | Пила по дереву (плотник за верстаком) | 2 | hand saw cutting wood, two strokes |
 | Посадка ростка, копание | 2 | shovel digging soil, small pat of earth |
 | Кипение горшка у травницы, **петля** | 3 | small clay pot simmering, seamless loop |

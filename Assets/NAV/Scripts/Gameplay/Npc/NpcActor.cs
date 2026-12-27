@@ -119,8 +119,12 @@ namespace NAV.Gameplay.Npc
             }
         }
 
-        public void TakeDamage(float amount)
+        /// <summary>A bare amount (console, scripted damage) - see HitInfo.Untyped.</summary>
+        public void TakeDamage(float amount) => TakeHit(HitInfo.Untyped(amount));
+
+        public void TakeHit(in HitInfo hit)
         {
+            float amount = hit.Amount;
             if (State != NpcLifeState.Alive || amount <= 0f || _definition == null)
             {
                 return;
@@ -131,7 +135,7 @@ namespace NAV.Gameplay.Npc
             Hurt?.Invoke(this, amount);
             if (CurrentHealth <= 0f)
             {
-                // ReactToHit comes right after TakeDamage with the blow's direction - fall then
+                // ReactToHit comes right after TakeHit with the blow's direction - fall then
                 // (or on the next frame if nothing reacts).
                 _pendingDown = true;
             }

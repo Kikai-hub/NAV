@@ -19,7 +19,7 @@ namespace NAV.Gameplay.Equipment
     /// <summary>
     /// Armour stats for an item (ItemDefinition.Armor), Valheim style: a slot and an armour
     /// value. The values of all worn pieces add up and reduce every incoming hit (ArmorMath,
-    /// applied in PlayerCombat.TakeDamage after block/parry). Worn Parts are purely visual
+    /// applied in PlayerCombat.TakeHit after block/parry). Worn Parts are purely visual
     /// (ArmorView).
     /// </summary>
     [CreateAssetMenu(fileName = "ArmorDefinition", menuName = "NAV/Combat/Armor Definition")]

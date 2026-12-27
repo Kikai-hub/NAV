@@ -18,8 +18,8 @@ namespace NAV.Gameplay.Combat
     }
 
     /// <summary>Something that physically reacts to being hit (stagger, knockback) - called by
-    /// PlayerCombat right after TakeDamage, with the swing's direction. Separate from
-    /// IDamageable because IDamageable.TakeDamage carries no direction and is also used by
+    /// PlayerCombat right after TakeHit, with the swing's direction. Separate from
+    /// IDamageable because not everything damageable flinches, and TakeHit is also used by
     /// non-melee damage.</summary>
     public interface IHitReactive
     {

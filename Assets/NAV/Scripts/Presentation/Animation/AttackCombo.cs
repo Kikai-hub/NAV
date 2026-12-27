@@ -14,6 +14,18 @@ namespace NAV.Presentation.Animation
     /// </summary>
     public static class AttackCombo
     {
+        // The mirrored thrust drives the spear, which stays in the right hand, down to the left of
+        // the target - measured 2026-12-27: 0.75 m wide of it at every distance. The plain thrust
+        // plays in its place until that clip is fixed; its state stays in the controller.
+        private static readonly int[] PolearmOrder = { 0, 0, 2 };
+
+        /// <summary>Which variant the step-th attack of a combo plays (steps count up from 0).</summary>
+        public static int VariantAt(WeaponAttackStyle style, int step)
+        {
+            int variant = step % UnityEngine.Mathf.Max(1, VariantCount(style));
+            return style == WeaponAttackStyle.Polearm ? PolearmOrder[variant] : variant;
+        }
+
         public static int VariantCount(WeaponAttackStyle style)
         {
             switch (style)

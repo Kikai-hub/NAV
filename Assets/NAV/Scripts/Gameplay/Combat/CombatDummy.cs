@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using NAV.Gameplay.Items;
+using NAV.Gameplay.Stats;
 
 namespace NAV.Gameplay.Combat
 {
@@ -63,7 +64,8 @@ namespace NAV.Gameplay.Combat
             }
 
             _nextAttackTime = Time.time + _attackInterval;
-            _target.TakeDamage(_attackDamage);
+            Vector3 toTarget = _target is Component target ? target.transform.position - transform.position : transform.forward;
+            _target.TakeHit(new HitInfo(_attackDamage, DamageType.Blunt, transform, transform.position + toTarget, toTarget));
             Debug.Log($"{name} attacked for {_attackDamage}.", this);
         }
 
@@ -84,15 +86,19 @@ namespace NAV.Gameplay.Combat
             }
         }
 
-        public void TakeDamage(float amount)
+        /// <summary>A bare amount (console, scripted damage) - see HitInfo.Untyped.</summary>
+        public void TakeDamage(float amount) => TakeHit(HitInfo.Untyped(amount));
+
+        public void TakeHit(in HitInfo hit)
         {
+            float amount = hit.Amount;
             if (amount <= 0f || !IsAlive)
             {
                 return;
             }
 
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-            Debug.Log($"{name} took {amount} damage ({CurrentHealth}/{_maxHealth} HP left).", this);
+            Debug.Log($"{name} took {hit} ({CurrentHealth}/{_maxHealth} HP left).", this);
 
             if (CurrentHealth <= 0f && !_hasDroppedLoot)
             {

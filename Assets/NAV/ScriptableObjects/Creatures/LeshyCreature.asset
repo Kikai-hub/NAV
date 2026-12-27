@@ -14,6 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.AI.CreatureDefinition
   _displayName: Leshy
   _isHostile: 1
+  _peacefulUntilProvoked: 0
   _isUnclean: 0
   _surface: 2
   _maxHealth: 650
@@ -26,12 +27,24 @@ MonoBehaviour:
   _eyeHeight: 4
   _packAlertRadius: 0
   _attackDamage: 0
+  _attackDamageType: 3
   _attackRange: 3
   _attackCooldown: 1.2
+  _attackWindupSeconds: 0.6
+  _attackTrackingShare: 0.5
+  _attackExtraReach: 0.15
+  _attackArc: 70
+  _attackRecoverySeconds: 0.3
   _poisonDamage: 0
   _poisonSeconds: 8
   _staggerSeconds: 0
   _knockbackDistance: 0
+  _staggerThreshold: 0
+  _staggerDrainSeconds: 5
+  _fullStaggerSeconds: 1.2
+  _parriedStaggerSeconds: 0
+  _exposedSeconds: 1.5
+  _exposedDamageMultiplier: 1.25
   _patrolRadius: 18
   _patrolWaitSeconds: 6
   _searchWaitSeconds: 10

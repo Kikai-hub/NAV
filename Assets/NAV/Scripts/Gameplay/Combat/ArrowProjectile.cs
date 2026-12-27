@@ -24,6 +24,8 @@ namespace NAV.Gameplay.Combat
         private const float StuckArrowSeconds = 180f;
         // How deep the tip goes into what it strikes.
         private const float Penetration = 0.18f;
+        // Same as a bow's.
+        private const float ResidentArrowStagger = 0.5f;
 
         private PlayerCombat _shooter;
         // A village hunter's arrow (VILLAGE_PLAN V8): who loosed it - a creature it kills is "killed by" him
@@ -157,13 +159,17 @@ namespace NAV.Gameplay.Combat
                     float damage = NAV.Gameplay.Stats.PlayerStats.Read(stats, NAV.Gameplay.Stats.StatId.Damage, _damage,
                         NAV.Gameplay.Stats.WeaponStats.QueryFor(_bow, targetIsUnclean: unclean));
                     float dealt = _bow != null ? _bow.DamageAgainst(target, damage) : damage;
+                    // A resident's arrow has no bow definition, but it is an arrow all the same.
+                    var damageType = _bow != null ? NAV.Gameplay.Stats.WeaponStats.DamageTypeOf(_bow) : NAV.Gameplay.Stats.DamageType.Pierce;
+                    var hitInfo = new HitInfo(dealt, damageType, _shooterRoot, hit.point, away,
+                        _bow != null ? NAV.Gameplay.Stats.WeaponStats.StaggerPowerOf(_bow) : ResidentArrowStagger);
                     if (_source != null && target is NAV.Gameplay.AI.Creature creature)
                     {
-                        creature.TakeDamageFrom(dealt, _source);
+                        creature.TakeHitFrom(hitInfo, _source);
                     }
                     else
                     {
-                        target.TakeDamage(dealt);
+                        target.TakeHit(hitInfo);
                     }
                     (target as IHitReactive)?.ReactToHit(away);
                     _shooter?.ReportProjectileHit(new MeleeHitInfo(hit.collider, hit.point, direction, away, _bow, surface, true, true, !target.IsAlive));

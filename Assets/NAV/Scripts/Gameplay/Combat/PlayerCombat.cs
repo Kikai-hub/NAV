@@ -61,6 +61,15 @@ namespace NAV.Gameplay.Combat
         [Tooltip("Upper bound on the aim raycast (crosshair target query and the no-hitbox fallback), separate from the weapon's own Range - the ray starts at the camera, but a hit only counts as in range if it's also within Range of the player's own position. Same split PlayerInteractor uses: in third person the camera sits well behind/above the player.")]
         [SerializeField] private float _maxAimDistance = 15f;
 
+        [Tooltip("How much wider (m) than its shape the weapon is against living targets, so a blade that looks like it touched did. Trees, rocks and walls need real contact.")]
+        [SerializeField, Range(0f, 0.3f)] private float _livingTargetMargin = 0.1f;
+        [Tooltip("Seconds the blade still strikes after the clip's striking part ends: some swings only reach the target as they slow down.")]
+        [SerializeField, Range(0f, 0.2f)] private float _followThroughSeconds = 0.05f;
+
+        [Header("Block")]
+        [Tooltip("Width (degrees) of the front a raised guard covers, centred on where the player looks. Blows from outside it land as if there were no guard.")]
+        [SerializeField, Range(30f, 360f)] private float _blockArcDegrees = 180f;
+
         [Header("Build Mode")]
         [Tooltip("Optional. When assigned, Attack does nothing here while build mode is active - PlayerBuilding owns Attack (placing a piece) in that state instead, matching the existing 'Attack does whatever the current tool/mode says' convention.")]
         [SerializeField] private PlayerBuilding _building;
@@ -70,6 +79,8 @@ namespace NAV.Gameplay.Combat
 
         private float _nextAttackTime;
         private float _blockStartTime = -1f;
+        // A broken guard stays down until the block button is let go.
+        private bool _guardBroken;
 
         private IMeleeHitboxSource _hitbox;
         private PlayerMotor _motor;
@@ -86,6 +97,7 @@ namespace NAV.Gameplay.Combat
         private float _swingExtraReach;
         private float _swingStartTime;
         private bool _swingHasStruck;
+        private float _followThrough;
         private bool _swingAimChecked;
         private bool _hasPreviousCapsules;
         private int _previousCount;
@@ -115,6 +127,9 @@ namespace NAV.Gameplay.Combat
             ? _equipment.MainHandWeapon
             : _unarmedWeapon;
         public bool IsBlocking { get; private set; }
+
+        /// <summary>A melee swing is in flight (from the click until its striking part is over).</summary>
+        public bool IsSwinging => _swingWeapon != null;
 
         /// <summary>Attack-speed multiplier of the swing just started (1 = the weapon's own pace) -
         /// PlayerAnimator and the swing sounds scale the animation by it.</summary>
@@ -190,6 +205,12 @@ namespace NAV.Gameplay.Combat
             // With the hammer in hand RMB toggles build mode instead of blocking.
             bool rmbIsBuilding = _building != null && _building.UsesSecondaryAction;
             bool wantsToBlock = !buildModeActive && !rmbIsBuilding && _inputHandler.BlockHeld;
+            if (!wantsToBlock)
+            {
+                _guardBroken = false;
+            }
+
+            wantsToBlock &= !_guardBroken;
 
             if (wantsToBlock && !IsBlocking)
             {
@@ -215,19 +236,36 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            float elapsed = Time.time - _swingStartTime;
             if (!_health.IsAlive)
             {
                 _swingWeapon = null;
                 return;
             }
 
+            // Every pose the swing went through since the last frame, in order.
+            int samples = _hitbox != null ? _hitbox.SampleCount : 1;
+            for (int sample = 0; sample < samples && _swingWeapon != null; sample++)
+            {
+                TickSwing(sample, Time.deltaTime / samples);
+            }
+        }
+
+        private void TickSwing(int sample, float sampleSeconds)
+        {
+            float elapsed = Time.time - _swingStartTime;
+
             bool striking;
             if (_hitbox != null && _hitbox.HasStrikeTiming)
             {
-                // Animation-timed: strike while the attack clip says so; the swing is over once
-                // its striking part has passed (or it never came).
-                striking = _hitbox.IsStriking;
+                // Animation-timed: strike while the attack clip says so and a moment longer; the
+                // swing is over once its striking part has passed (or it never came).
+                striking = _hitbox.IsStrikingAt(sample);
+                if (!striking && _swingHasStruck)
+                {
+                    _followThrough += sampleSeconds;
+                    striking = _followThrough <= _followThroughSeconds;
+                }
+
                 if (!striking && (_swingHasStruck || elapsed > MaxSwingSeconds))
                 {
                     _swingWeapon = null;
@@ -265,9 +303,9 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            // Track the capsules every frame of the swing, so the first striking frame sweeps the
-            // whole arc travelled since the frame before (a strike can be only a frame or two).
-            int count = _hitbox.GetHitCapsules(_capsules);
+            // Track the capsules through the whole swing, so the first striking pose sweeps the arc
+            // travelled since the one before it.
+            int count = _hitbox.GetHitCapsules(sample, _capsules);
             if (_swingExtraReach > 0f)
             {
                 ExtendCapsules(count, _swingExtraReach);
@@ -390,6 +428,7 @@ namespace NAV.Gameplay.Combat
             _swingExtraReach = Mathf.Max(0f, PlayerStats.Read(_stats, StatId.Range, weapon.Range, query) - weapon.Range);
             _swingStartTime = Time.time;
             _swingHasStruck = false;
+            _followThrough = 0f;
             _swingAimChecked = false;
             _hasPreviousCapsules = false;
             _struckThisSwing.Clear();
@@ -423,17 +462,26 @@ namespace NAV.Gameplay.Combat
                 float t = (float)step / steps;
                 Vector3 a = Vector3.Lerp(fromStart, start, t);
                 Vector3 b = Vector3.Lerp(fromEnd, end, t);
-                int count = Physics.OverlapCapsuleNonAlloc(a, b, radius, _overlapBuffer, _hitLayers, QueryTriggerInteraction.Ignore);
-                for (int i = 0; i < count; i++)
+                StrikeOverlaps(weapon, a, b, radius, direction, false);
+                if (_livingTargetMargin > 0f)
                 {
-                    Collider collider = _overlapBuffer[i];
-                    if (collider.transform.IsChildOf(transform))
-                    {
-                        continue;
-                    }
-
-                    Strike(weapon, collider, ContactPoint(collider, (a + b) * 0.5f), direction);
+                    StrikeOverlaps(weapon, a, b, radius + _livingTargetMargin, direction, true);
                 }
+            }
+        }
+
+        private void StrikeOverlaps(WeaponDefinition weapon, Vector3 a, Vector3 b, float radius, Vector3 direction, bool livingOnly)
+        {
+            int count = Physics.OverlapCapsuleNonAlloc(a, b, radius, _overlapBuffer, _hitLayers, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                Collider collider = _overlapBuffer[i];
+                if (collider.transform.IsChildOf(transform) || (livingOnly && collider.GetComponentInParent<IDamageable>() == null))
+                {
+                    continue;
+                }
+
+                Strike(weapon, collider, ContactPoint(collider, (a + b) * 0.5f), direction);
             }
         }
 
@@ -529,7 +577,8 @@ namespace NAV.Gameplay.Combat
                     StatQuery query = ReferenceEquals(weapon, _swingWeapon) ? _swingQuery : QueryFor(weapon);
                     float baseDamage = PlayerStats.Read(_stats, StatId.Damage, weapon.Damage, query.AgainstUnclean(unclean));
                     float damage = weapon.DamageAgainst(damageable, baseDamage);
-                    damageable.TakeDamage(damage);
+                    damageable.TakeHit(new HitInfo(damage, query.DamageType, transform, point, away,
+                        WeaponStats.StaggerPowerOf(weapon)));
                     (damageable as IHitReactive)?.ReactToHit(away);
                     Debug.Log($"{name} hit {collider.name} for {damage} with {weapon.DisplayName}.", this);
                     HitLanded?.Invoke(new MeleeHitInfo(collider, point, direction, away, weapon, surface, true, true, !damageable.IsAlive));
@@ -555,46 +604,89 @@ namespace NAV.Gameplay.Combat
             HitLanded?.Invoke(hit);
         }
 
+        /// <summary>A bare amount (console, scripted damage) - see HitInfo.Untyped.</summary>
+        public void TakeDamage(float amount) => TakeHit(HitInfo.Untyped(amount));
+
         /// <summary>
         /// Applies block/parry mitigation to an incoming hit, then forwards whatever remains
         /// to PlayerHealth. A hit landing within the equipped weapon's ParryWindowSeconds of
-        /// Block starting to be held is a perfect parry (fully negated, no stamina cost);
-        /// otherwise a held block reduces damage by BlockDamageReduction and costs
-        /// BlockStaminaCostPerHit. Not blocking at all passes the hit through unchanged. Worn
+        /// Block starting to be held is a perfect parry (fully negated, no stamina cost, and the
+        /// attacker is thrown off - IParryable); otherwise a held block reduces damage by
+        /// BlockDamageReduction and costs BlockStaminaCostPerHit. Without that much stamina the
+        /// guard breaks: the hit passes through whole and the block falls. A guard only covers
+        /// the front (Block Arc). Not blocking at all passes the hit through unchanged. Worn
         /// armour then reduces what remains (ArmorMath).
         /// </summary>
-        public void TakeDamage(float amount)
+        public void TakeHit(in HitInfo hit)
         {
+            float amount = hit.Amount;
             if (amount <= 0f || _health == null || !_health.IsAlive)
             {
                 return;
             }
 
             WeaponDefinition weapon = EquippedWeapon;
-            if (IsBlocking && weapon != null)
+            var result = IncomingHitResult.Hit;
+            if (IsBlocking && hit.CanBeBlocked && weapon != null && GuardFaces(hit))
             {
                 StatQuery query = QueryFor(weapon);
                 float parryWindow = PlayerStats.Read(_stats, StatId.ParryWindow, weapon.ParryWindowSeconds, query);
                 bool isParry = Time.time - _blockStartTime <= parryWindow;
                 if (isParry)
                 {
-                    Debug.Log($"{name} parried an attack.", this);
+                    Debug.Log($"{name} parried {hit}.", this);
                     DamageReceived?.Invoke(IncomingHitResult.Parried, 0f);
+                    if (hit.Attacker != null)
+                    {
+                        hit.Attacker.GetComponentInParent<IParryable>()?.OnParried();
+                    }
+
                     return;
                 }
 
-                float reduction = PlayerStats.Read(_stats, StatId.BlockReduction, weapon.BlockDamageReduction, query);
-                amount = ApplyArmor(amount * (1f - reduction));
-                _stamina.Spend(PlayerStats.Read(_stats, StatId.BlockStamina, weapon.BlockStaminaCostPerHit, query));
-                Debug.Log($"{name} blocked, taking {amount:F1} reduced damage.", this);
-                _health.TakeDamage(amount);
-                DamageReceived?.Invoke(IncomingHitResult.Blocked, amount);
-                return;
+                // Checked and spent from the same number, like an attack's cost.
+                float staminaCost = PlayerStats.Read(_stats, StatId.BlockStamina, weapon.BlockStaminaCostPerHit, query);
+                bool held = _stamina.CurrentStamina >= staminaCost;
+                _stamina.Spend(staminaCost);
+                if (held)
+                {
+                    float reduction = PlayerStats.Read(_stats, StatId.BlockReduction, weapon.BlockDamageReduction, query);
+                    amount *= 1f - reduction;
+                    result = IncomingHitResult.Blocked;
+                }
+                else
+                {
+                    result = IncomingHitResult.GuardBroken;
+                    _guardBroken = true;
+                    IsBlocking = false;
+                }
             }
 
             amount = ApplyArmor(amount);
+            Debug.Log($"{name} {result}: {hit}, taking {amount:F1}.", this);
             _health.TakeDamage(amount);
-            DamageReceived?.Invoke(IncomingHitResult.Hit, amount);
+            DamageReceived?.Invoke(result, amount);
+        }
+
+        /// <summary>The blow comes from the front the raised guard covers: where the player looks,
+        /// not where the body stands - the body takes a moment to turn there (FaceAim), and a parry
+        /// raised in that moment has to count. A blow from nowhere in particular
+        /// (HitInfo.Untyped) counts as being in front.</summary>
+        private bool GuardFaces(in HitInfo hit)
+        {
+            if (!hit.HasDirection)
+            {
+                return true;
+            }
+
+            Vector3 look = _cameraTransform.forward;
+            look.y = 0f;
+            if (look.sqrMagnitude < 0.0001f)
+            {
+                look = transform.forward;
+            }
+
+            return Vector3.Angle(look, -hit.Direction) <= _blockArcDegrees * 0.5f;
         }
 
         // Worn armour (PlayerEquipment) plus armour perks reduces whatever got past the block.

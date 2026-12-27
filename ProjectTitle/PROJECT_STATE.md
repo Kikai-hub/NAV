@@ -8835,3 +8835,96 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Known problem:** the game crashes on exit (D3D12Core.dll, 0xc0000005, after the save) in every test run that jumped to
     winter or went on to 23:00, never in those that ended by day. Not only under snow, as first thought. Cause unknown.
 -   **Not checked:** a real old save, felling a young spruce with the axe in hand.
+
+### 2026-12-27 (Combat C1: hit packet, uncommitted)
+
+-   **New `HitInfo`** (Gameplay/Combat): amount, `DamageType`, attacker, point, horizontal direction, `CanBeBlocked`,
+    `CanBeDodged`. `IDamageable.TakeHit(in HitInfo)` is what every attack calls now; `TakeDamage(float)` stays for bare amounts
+    (console, scripted damage) and goes through the same rules with an unknown attacker.
+-   **Receivers:** Creature, PlayerCombat, NpcActor, CombatDummy. **Sources:** melee, arrows (player's and residents'), creature
+    bites, the Leshy's blows, spike traps, the dummy. `CreatureDefinition` has an attack damage type (Pierce by default).
+-   **No balance change.** Block, parry and stagger behave as before: a block still works from every side and a parry does
+    nothing to the attacker (that is C2). Nothing reads `CanBeDodged` yet, and creatures don't take their target from the attacker.
+-   **Network:** `IRemoteProxy.TakeCreatureDamage` and `RemoteDamageRequested` still carry bare numbers, so a hit that crosses
+    machines arrives without attacker or direction. There is no networking code in Assets to change; C2 needs it extended.
+-   **Checked** in Play Mode in an empty scene with a scripted test (removed): open / blocked / parried hits, both as `HitInfo` and
+    as a bare amount, sword, arrow, a resident's kill credit, trap, Leshy slam, a wolf biting on its own. **Not checked:** the
+    real game world, hits on village residents.
+
+### 2026-12-27 (Combat C2: frontal guard, guard break, parry reward, uncommitted)
+
+-   **Guard covers the front only:** `PlayerCombat` Block Arc (180 degrees), centred on the camera's direction, not the body's: the
+    body takes a moment to turn, and a parry raised in that moment has to count. Applies to parries too. A blow without a
+    direction (`HitInfo.Untyped`, anything over the network) counts as frontal.
+-   **Guard break:** a block needs the full stamina cost. With less, the blow comes through whole, stamina goes to 0, the guard
+    falls until the button is released; `IncomingHitResult.GuardBroken` (no block XP, block and hurt sounds together). A parry
+    stays free of stamina.
+-   **Parry reward:** `IParryable` on the attacker. Ordinary creatures reel for 1.5 s (no moving or biting) and take 1.5x damage
+    meanwhile; the Leshy doesn't reel but takes 1.25x for 1.5 s. Data: `CreatureDefinition`, header Parried. No push back: a wolf
+    bites from 1.4 m, which is also a sword's reach. `CreatureAnimator` rears and sways the model.
+-   **Stagger** never shortens a longer one already running; the knockback slide has its own timer. An ordinary flinch is still 0.35 s.
+-   **Leshy** attack damage type set to Blunt in his asset (his blows already were).
+-   **Checked** by scripted tests (removed). Empty scene, 48 checks: every angle, stamina limits, reeling, C1's damage sources.
+    WorldGenTest, live creatures: a wolf blocked, breaking the guard, biting from behind; parry then sword, wolves from six
+    sides: 6 of 6 parried, 5 of 6 counter-blows landed; a resident hit, bitten, downed; the Leshy parried.
+-   **Known:** one aimed sword swing of six missed a reeling wolf at about 30 fps (contact swing, code unchanged, cause not
+    looked into). A blow aimed level passes over a wolf. A poisonous bite still poisons through a block or parry.
+    **Not checked:** multiplayer, how the timing feels by hand.
+
+### 2026-12-27 (Combat C3: creatures wind up before they bite, uncommitted)
+
+-   **An ordinary attack has three parts** (`Creature`, data in `CreatureDefinition`): wind-up, the moment it lands, recovery. It
+    turns after its target for the first half of the wind-up, then the direction is fixed. It lands only on its target, within
+    Attack Range + 0.15 m and 35 degrees to either side; otherwise it misses. The cooldown counts from the start of the wind-up,
+    so the attack rate is as before.
+-   **Wind-up / recovery (s):** wolf 0.6 / 0.3, bog lurker 0.6 / 0.35, snow leopard 0.55 / 0.3, boar 0.75 / 0.45, volkolak
+    0.75 / 0.4. The Leshy keeps his own attacks.
+-   **An ordinary hit doesn't interrupt a wind-up** (damage counts, no flinch): with a flinch on every hit, a fast weapon would
+    keep a creature from ever attacking. Death, a parry's stagger and being made peaceful do cancel it.
+-   **Runners can be bitten now.** Tracing a chase showed that a target running straight at a steady pace never was: the
+    creature stopped to attack, decided a frame later, and the target was out of range again. Now it begins in the same frame,
+    aims the chase 0.3 s ahead, and winds up on the run at the target's pace (capped at its chase speed) if the target was
+    already running away. A sprinting player (8 m/s) still outruns a wolf (6.3 m/s).
+-   **Look:** `CreatureAnimator` draws the model back and lowers it, then lunges so it is farthest forward as the attack lands.
+    `Creature.Velocity` gives the animator the real ground speed.
+-   **Checked** by scripted tests (removed). Empty scene, 36 checks: timing, damage and rate of all five kinds, dodges, runners,
+    cancelling. WorldGenTest with the real player, wolves from six sides: standing bitten 6/6, walking back after 0.25 s safe
+    6/6, sprinting aside safe 6/6, parried in the wind-up 6/6, sword counter 6/6; a fleeing resident bitten; the Leshy strikes.
+-   **Not checked:** multiplayer (a copy shows no wind-up, only the lunge), several beasts at once, how the timing feels by hand.
+
+### 2026-12-27 (Animal growls and combat C4: stagger builds up, uncommitted)
+
+-   **Growls:** `CreatureAudio` on the five hostile animals' prefabs plays a random recording from
+    `Resources/Audio/creature_windup/<voice>` when the wind-up starts, from the animal's mouth, heard to 25 m; a wind-up cut short
+    cuts it. 19 clips, all real recordings under CC0; sources in `SOUNDS_v0.1.md`.
+-   **Stagger build-up** (`Creature`, `HitInfo.StaggerPower`): each hit adds damage x stagger power; the bar is Stagger Threshold x
+    full health (0.6; volkolak 0.5; Leshy 0 = never) and drains in 5 s. Full: it reels 1.2 s and loses a wind-up. No extra
+    damage then - that stays the parry's reward. Nothing adds up while it reels.
+-   **Weapon weight** by class (`WeaponStats.StaggerPowerOf`, override on the weapon asset): dagger and bow 0.5, fists and spear
+    0.8, sword, hand axe and tools 1, greatsword 1.1, battle axe 1.2, mace 1.5, warhammer 1.6, shield bash 2.5. It also scales
+    the flinch (0.35 s) and the push (0.5 m) of an ordinary hit; a sword's are as before.
+-   **With the weakest weapon of each class,** hits to stagger a wolf / boar: sword 2 / 3, mace 2 / 3, battle axe 1 / 2, warhammer
+    1 / 2, shield 3 / 7; dagger, spear, bow and fists kill first.
+-   **Checked** by scripted tests (removed). Empty scene: numbers, drain, flinch and push, all five growls audible and cut.
+    WorldGenTest: a boar fought with a mace was staggered once in each of two fights, with a dagger never; parry works.
+-   **Known:** fast weapons miss at low frame rates (see the roadmap); in the test the dagger landed 7 hits in 28 s at 31 fps, so
+    the boar outlived it. Not caused by C4. A hit that arrives over the network is a bare number and builds up no stagger.
+    **Not checked:** how the growls sound to an ear, several beasts at once, multiplayer.
+
+### 2026-12-27 (Melee hits: three causes of misses, uncommitted)
+
+-   **Between frames.** A strike lasts 0.03-0.1 s, so at 30 fps the blade was tested in one or two poses, joined by a straight
+    line that cuts the arc. Now, while the player swings, `PlayerAnimator` plays the frame's animation in steps of at most 1/120 s
+    (Animator speed 1/steps, then `Animator.Update` for the rest in LateUpdate; at most 10) and `HeldItemView.RecordSample` keeps
+    the blade after each; `PlayerCombat` goes through all of them (`IMeleeHitboxSource`: SampleCount, IsStrikingAt). Outside a swing
+    nothing changes. Anything else that sets the player Animator's speed would be overwritten.
+-   **The strike window closed too early.** Some swings only reach the target as they slow down (the hand axe's second chop 8-16 ms
+    after its HitActive ended, so it never hit). `PlayerCombat` Follow Through 0.05 s keeps the blade live a moment longer.
+-   **Passing within centimetres.** Living Target Margin 0.1 m widens the blade against living targets only; trees, rocks and
+    walls still need real contact.
+-   **Spear:** the mirrored second thrust never hit anything; the plain thrust plays in its place (`AttackCombo.VariantAt`).
+-   **Measured on a boar at 1.4 m,** nine swings each: all ten weapon classes 9/9 at 60, 30 and 20 fps (before, at 1.3 m out of ten
+    at 20 fps: mace 4, battle axe 0, hand axe 0, greatsword 1). A live boar with a dagger at 30 fps: 15 of 15 swings twice, dead in
+    8 s (before: 7 hits in 28 s). A tree takes one chop per swing.
+-   **Consequence:** fights get easier, most of all with light weapons and on slow machines. **Not checked:** other animals, the
+    female body's clips, tree chopping at 20 fps, frame cost of the extra steps.

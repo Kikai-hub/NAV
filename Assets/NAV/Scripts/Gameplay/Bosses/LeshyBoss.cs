@@ -414,20 +414,21 @@ namespace NAV.Gameplay.Bosses
                 }
 
                 _struck.Add(target);
+                Vector3 away = point - transform.position;
+                away.y = 0f;
+                away = away.sqrMagnitude > 0.01f ? away.normalized : transform.forward;
                 if (target is IRemoteProxy remote)
                 {
                     remote.TakeCreatureDamage(blow.Damage, 0f, 0f);
                 }
                 else
                 {
-                    target.TakeDamage(blow.Damage);
+                    target.TakeHit(new HitInfo(blow.Damage, NAV.Gameplay.Stats.DamageType.Blunt, transform, point, away));
                 }
 
                 if (hit.GetComponentInParent<IHitReactive>() is IHitReactive reactive)
                 {
-                    Vector3 away = point - transform.position;
-                    away.y = 0f;
-                    reactive.ReactToHit(away.sqrMagnitude > 0.01f ? away.normalized : transform.forward);
+                    reactive.ReactToHit(away);
                 }
 
                 Debug.Log($"{name}: {action} hit {hit.transform.root.name} for {blow.Damage}.", this);

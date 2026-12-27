@@ -50,6 +50,45 @@ namespace NAV.Gameplay.Stats
             }
         }
 
+        /// <summary>How hard a weapon's hits shake a creature for their damage (HitInfo.StaggerPower):
+        /// the asset's own value, else by class - blunt and heavy more, light and thrusting less. A
+        /// shield bash does little damage, so it needs a lot to be worth using.</summary>
+        public static float StaggerPowerOf(WeaponDefinition weapon)
+        {
+            if (weapon == null)
+            {
+                return 1f;
+            }
+
+            if (weapon.StaggerPowerOverride > 0f)
+            {
+                return weapon.StaggerPowerOverride;
+            }
+
+            switch (weapon.WeaponClass)
+            {
+                case WeaponClass.Dagger:
+                case WeaponClass.Bow:
+                    return 0.5f;
+                case WeaponClass.Unarmed:
+                case WeaponClass.Spear:
+                    return 0.8f;
+                case WeaponClass.Greatsword:
+                    return 1.1f;
+                case WeaponClass.BattleAxe:
+                    return 1.2f;
+                case WeaponClass.Mace:
+                    return 1.5f;
+                case WeaponClass.Warhammer:
+                    return 1.6f;
+                case WeaponClass.Shield:
+                    return 2.5f;
+                default:
+                    // Sword, HandAxe, Tool.
+                    return 1f;
+            }
+        }
+
         public static WeaponTags TagsOf(WeaponDefinition weapon, ToolType itemTool = ToolType.None, bool onResource = false)
         {
             if (weapon == null)

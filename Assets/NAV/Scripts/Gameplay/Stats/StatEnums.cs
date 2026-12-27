@@ -13,7 +13,7 @@ namespace NAV.Gameplay.Stats
 
     /// <summary>
     /// What a hit does - slashing, piercing or crushing (MODIFIER_PIPELINE_PLAN §2). Only the
-    /// attacker uses it, to pick its damage bonuses; IDamageable.TakeDamage stays a plain float.
+    /// attacker uses it, to pick its damage bonuses; the target gets it in HitInfo.
     /// Weapons get it in step P2 (WeaponDefinition, defaulted from WeaponClass).
     /// </summary>
     public enum DamageType

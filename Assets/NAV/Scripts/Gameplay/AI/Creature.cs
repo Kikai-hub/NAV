@@ -30,7 +30,7 @@ namespace NAV.Gameplay.AI
     /// Respawning and night-time numbers are the population manager's job
     /// (World CreaturePopulation), not this class's.
     ///
-    /// IDamageable.TakeDamage carries no attacker reference, so a neutral creature's flee
+    /// The attacker in HitInfo is not used for targeting yet: a neutral creature's flee
     /// direction is read from whatever is currently sitting in its own detection trigger (the
     /// same reference hostile creatures use as their chase target) rather than the true attacker
     /// - correct for the only damage source that exists today (melee player combat, which
@@ -41,7 +41,7 @@ namespace NAV.Gameplay.AI
     /// </summary>
     [RequireComponent(typeof(NavMeshAgent))]
     [RequireComponent(typeof(SphereCollider))]
-    public class Creature : MonoBehaviour, IDamageable, IHitReactive, IHitSurface, IUncleanTarget
+    public class Creature : MonoBehaviour, IDamageable, IHitReactive, IParryable, IHitSurface, IUncleanTarget
     {
         [SerializeField] private CreatureDefinition _definition;
 
@@ -60,10 +60,33 @@ namespace NAV.Gameplay.AI
         private Transform _targetTransform;
         private Vector3 _lastKnownTargetPosition;
         private float _nextAttackTime;
+        // The attack in progress: winding up until _strikeTime, then standing until _recoverUntil.
+        private bool _windingUp;
+        private float _windupStart;
+        private float _strikeTime;
+        private float _recoverUntil;
+        private float _windupPace;
+        private Vector3 _windupVelocity;
+        // How fast the target has been moving lately - see TrackTarget.
+        private Vector3 _targetVelocity;
+        private Vector3 _trackedPosition;
+        private float _trackedAt = -1f;
+        private const float MinWindupPace = 2.5f;
+        private const float WindupGap = 1f;
+        private const float ChaseLeadSeconds = 0.3f;
+        // A little faster than the target, so the gap closes instead of just holding.
+        private const float WindupPaceGain = 1.1f;
         private float _stateTimer;
         private bool _hasDroppedLoot;
         private float _staggerTimer;
         private Vector3 _knockbackVelocity;
+        private float _knockbackTimer;
+        private float _reelingUntil;
+        private float _staggerBuildup;
+        private float _staggerBuildupAt;
+        // The last hit's weight, for the flinch and the push that follow it (ReactToHit).
+        private float _lastHitPower = 1f;
+        private float _exposedUntil;
 
         private const float SightCheckInterval = 0.2f;
         private const float TargetChestHeight = 1.2f;
@@ -182,6 +205,22 @@ namespace NAV.Gameplay.AI
         /// <summary>True for a moment after a melee hit - the creature neither moves on its own
         /// nor attacks (see ReactToHit).</summary>
         public bool IsStaggered => _staggerTimer > 0f;
+
+        /// <summary>How close it is to being thrown off its feet by hits (0..1).</summary>
+        public float StaggerFraction => StaggerLimit > 0f ? Mathf.Clamp01(CurrentStaggerBuildup / StaggerLimit) : 0f;
+
+        private float StaggerLimit => _definition != null ? _definition.MaxHealth * _definition.StaggerThreshold : 0f;
+
+        // Drains evenly, a full one in StaggerDrainSeconds.
+        private float CurrentStaggerBuildup => Mathf.Max(0f,
+            _staggerBuildup - (Time.time - _staggerBuildupAt) * StaggerLimit / _definition.StaggerDrainSeconds);
+
+        /// <summary>Thrown off by a parry or by enough heavy hits: it stands reeling
+        /// (CreatureAnimator shows it).</summary>
+        public bool IsReeling => IsAlive && Time.time < _reelingUntil;
+
+        /// <summary>Open after a parry: hits on it do ExposedDamageMultiplier more damage.</summary>
+        public bool IsExposed => IsAlive && Time.time < _exposedUntil;
         public float MaxHealth => _definition != null ? _definition.MaxHealth : 0f;
         public bool IsAlive => CurrentHealth > 0f;
         public CreatureState State => _state;
@@ -228,10 +267,14 @@ namespace NAV.Gameplay.AI
         }
 
         /// <summary>Damage from another machine's player (the owner side of a copy's hit).</summary>
-        public void TakeDamageFrom(float amount, object source)
+        public void TakeDamageFrom(float amount, object source) => TakeHitFrom(HitInfo.Untyped(amount), source);
+
+        /// <summary>A blow whose kill is credited to source (KilledBy) instead of this machine's
+        /// player - a village hunter's arrow.</summary>
+        public void TakeHitFrom(in HitInfo hit, object source)
         {
             _damageSource = source;
-            TakeDamage(amount);
+            TakeHit(hit);
             _damageSource = null;
         }
 
@@ -262,7 +305,20 @@ namespace NAV.Gameplay.AI
             AttackPerformed?.Invoke();
         }
 
-        /// <summary>Fires when an attack lands its damage - for the attack animation/sound.</summary>
+        /// <summary>An ordinary attack began: it lands this many seconds from now, unless cancelled
+        /// (IsWindingUp turns false). Not raised for a boss's own attacks or on network copies.</summary>
+        public event System.Action<float> AttackWindupStarted;
+
+        /// <summary>How fast it is really moving over the ground - the animator's walk/run.</summary>
+        public Vector3 Velocity => IsRemoteCopy ? RemoteVelocity
+            : _windingUp ? _windupVelocity
+            : _agent != null && _agent.enabled ? _agent.velocity : Vector3.zero;
+
+        /// <summary>Gathering itself for an attack that hasn't landed yet.</summary>
+        public bool IsWindingUp => _windingUp;
+
+        /// <summary>Fires at the moment an attack lands, hit or miss (a boss: when it begins) - for
+        /// the attack animation/sound.</summary>
         public event System.Action AttackPerformed;
 
         /// <summary>Fires once, the moment health reaches 0 - for the death animation.</summary>
@@ -361,6 +417,12 @@ namespace NAV.Gameplay.AI
             }
 
             TickPerception();
+
+            // Whatever took it out of the fight (made peaceful, fleeing) also ends the attack.
+            if (_state != CreatureState.Attack)
+            {
+                CancelAttack();
+            }
 
             switch (_state)
             {
@@ -608,15 +670,27 @@ namespace NAV.Gameplay.AI
             }
 
             _lastKnownTargetPosition = _targetTransform.position;
-            _agent.SetDestination(_lastKnownTargetPosition);
+            TrackTarget();
+            // A little ahead of a running target: the agent brakes near its destination, so aimed at
+            // the target itself it trailed just out of attack range for ever.
+            _agent.SetDestination(_lastKnownTargetPosition + _targetVelocity * ChaseLeadSeconds);
 
-            if (Vector3.Distance(transform.position, _lastKnownTargetPosition) <= _definition.AttackRange)
+            // Not yet ready to attack one who runs: keep after them instead of stopping.
+            if (Vector3.Distance(transform.position, _lastKnownTargetPosition) <= _definition.AttackRange
+                && (Time.time >= _nextAttackTime || FleeingSpeed() <= 0f))
             {
+                // Begin at once: EnterAttack stops it dead, and by the next frame a running target
+                // is out of range again.
                 EnterAttack();
+                TickAttack();
             }
         }
 
-        // ---- Attack: stand and swing on cooldown while the target stays in range. ----
+        // ---- Attack: stand and swing on cooldown while the target stays in range. An ordinary
+        // attack is a wind-up, the moment it lands (only on a target still in reach and in front)
+        // and a short recovery; once begun it is finished, even at empty air. It winds up standing,
+        // unless the target was already running away: then on the run, at the target's pace (no
+        // faster than it chases), or nobody who runs could ever be bitten. ----
 
         private void EnterAttack()
         {
@@ -631,11 +705,24 @@ namespace NAV.Gameplay.AI
         {
             if (TargetGone())
             {
+                CancelAttack();
                 EnterSearch();
                 return;
             }
 
             _lastKnownTargetPosition = _targetTransform.position;
+            TrackTarget();
+            if (_windingUp)
+            {
+                TickWindup();
+                return;
+            }
+
+            if (Time.time < _recoverUntil)
+            {
+                return;
+            }
+
             if (Vector3.Distance(transform.position, _lastKnownTargetPosition) > _definition.AttackRange)
             {
                 EnterChase();
@@ -659,27 +746,110 @@ namespace NAV.Gameplay.AI
 
             if (Time.time >= _nextAttackTime)
             {
-                _nextAttackTime = Time.time + _definition.AttackCooldown;
-                if (_target is IRemoteProxy remotePlayer)
-                {
-                    // Another machine's player: its owner takes the bite (and the poison).
-                    remotePlayer.TakeCreatureDamage(_definition.AttackDamage, _definition.PoisonDamage, _definition.PoisonSeconds);
-                }
-                else
-                {
-                    _target.TakeDamage(_definition.AttackDamage);
-                }
-
-                // A poisonous bite: the poison works whether or not the hit was blocked - a
-                // shield stops teeth, not venom on them (keeps it simple; revisit with real fights).
-                if (!(_target is IRemoteProxy) && _definition.PoisonDamage > 0f && _targetTransform != null && _targetTransform.GetComponentInParent<IPoisonable>() is IPoisonable poisonable)
-                {
-                    poisonable.ApplyPoison(_definition.PoisonDamage, _definition.PoisonSeconds);
-                }
-
-                AttackPerformed?.Invoke();
-                Debug.Log($"{name} attacked for {_definition.AttackDamage}.", this);
+                float committed = _definition.AttackWindupSeconds + _definition.AttackRecoverySeconds;
+                _nextAttackTime = Time.time + Mathf.Max(_definition.AttackCooldown, committed);
+                _windingUp = true;
+                _windupStart = Time.time;
+                _strikeTime = Time.time + _definition.AttackWindupSeconds;
+                float chaseSpeed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
+                _windupPace = Mathf.Min(FleeingSpeed() * WindupPaceGain, chaseSpeed);
+                AttackWindupStarted?.Invoke(_definition.AttackWindupSeconds);
             }
+        }
+
+        private void TickWindup()
+        {
+            if (Time.time < _windupStart + _definition.AttackWindupSeconds * _definition.AttackTrackingShare)
+            {
+                FaceTowards(_lastKnownTargetPosition);
+            }
+
+            // Straight ahead: turning aside once the direction is fixed still gets away.
+            // Agent.Move, not its velocity: without a path the agent brakes, and falls behind.
+            bool closing = _windupPace > 0f && Vector3.Distance(transform.position, _lastKnownTargetPosition) > WindupGap;
+            _windupVelocity = closing ? transform.forward * _windupPace : Vector3.zero;
+            _agent.Move(_windupVelocity * Time.deltaTime);
+
+            if (Time.time >= _strikeTime)
+            {
+                _windingUp = false;
+                _windupVelocity = Vector3.zero;
+                _recoverUntil = Time.time + _definition.AttackRecoverySeconds;
+                Strike();
+                AttackPerformed?.Invoke();
+            }
+        }
+
+        /// <summary>How fast the target runs straight away from it; 0 unless it really runs.</summary>
+        private float FleeingSpeed()
+        {
+            Vector3 toTarget = _lastKnownTargetPosition - transform.position;
+            toTarget.y = 0f;
+            float speed = Vector3.Dot(_targetVelocity, toTarget.normalized);
+            return speed >= MinWindupPace ? speed : 0f;
+        }
+
+        /// <summary>Keeps _targetVelocity up to date (smoothed over about a tenth of a second); a
+        /// break in the tracking or a teleport starts it over.</summary>
+        private void TrackTarget()
+        {
+            float elapsed = Time.time - _trackedAt;
+            Vector3 moved = _lastKnownTargetPosition - _trackedPosition;
+            moved.y = 0f;
+            if (_trackedAt < 0f || elapsed > 0.25f || moved.sqrMagnitude > 4f)
+            {
+                _targetVelocity = Vector3.zero;
+            }
+            else if (elapsed > 0f)
+            {
+                _targetVelocity = Vector3.Lerp(_targetVelocity, moved / elapsed, 1f - Mathf.Exp(-elapsed * 10f));
+            }
+            else
+            {
+                return;
+            }
+
+            _trackedPosition = _lastKnownTargetPosition;
+            _trackedAt = Time.time;
+        }
+
+        private void CancelAttack()
+        {
+            _windingUp = false;
+            _windupVelocity = Vector3.zero;
+            _recoverUntil = 0f;
+        }
+
+        /// <summary>The attack lands: on its target if that is still in reach and in front.</summary>
+        private void Strike()
+        {
+            float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
+            if (distance > _definition.AttackRange + _definition.AttackExtraReach
+                || !IsFacing(_lastKnownTargetPosition, _definition.AttackArc * 0.5f))
+            {
+                Debug.Log($"{name} missed (target {distance:0.0} m away).", this);
+                return;
+            }
+
+            if (_target is IRemoteProxy remotePlayer)
+            {
+                // Another machine's player: its owner takes the bite (and the poison).
+                remotePlayer.TakeCreatureDamage(_definition.AttackDamage, _definition.PoisonDamage, _definition.PoisonSeconds);
+            }
+            else
+            {
+                _target.TakeHit(new HitInfo(_definition.AttackDamage, _definition.AttackDamageType, transform,
+                    _lastKnownTargetPosition + Vector3.up * TargetChestHeight, _lastKnownTargetPosition - transform.position));
+            }
+
+            // A poisonous bite: the poison works whether or not the hit was blocked - a
+            // shield stops teeth, not venom on them (keeps it simple; revisit with real fights).
+            if (!(_target is IRemoteProxy) && _definition.PoisonDamage > 0f && _targetTransform != null && _targetTransform.GetComponentInParent<IPoisonable>() is IPoisonable poisonable)
+            {
+                poisonable.ApplyPoison(_definition.PoisonDamage, _definition.PoisonSeconds);
+            }
+
+            Debug.Log($"{name} attacked for {_definition.AttackDamage}.", this);
         }
 
         // ---- Search: hostile only, move to the target's last known position and wait. ----
@@ -803,8 +973,12 @@ namespace NAV.Gameplay.AI
             return facing.sqrMagnitude <= 0.001f || Vector3.Angle(transform.forward, facing) <= degrees;
         }
 
-        public void TakeDamage(float amount)
+        /// <summary>A bare amount (console, scripted damage) - see HitInfo.Untyped.</summary>
+        public void TakeDamage(float amount) => TakeHit(HitInfo.Untyped(amount));
+
+        public void TakeHit(in HitInfo hit)
         {
+            float amount = hit.Amount;
             if (amount <= 0f || !IsAlive)
             {
                 return;
@@ -817,8 +991,14 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
+            bool exposed = IsExposed;
+            if (exposed)
+            {
+                amount *= _definition.ExposedDamageMultiplier;
+            }
+
             CurrentHealth = Mathf.Max(0f, CurrentHealth - amount);
-            Debug.Log($"{name} took {amount} damage ({CurrentHealth}/{MaxHealth} HP left).", this);
+            Debug.Log($"{name} took {hit}{(exposed ? $", exposed: {amount:0.##}" : "")} ({CurrentHealth}/{MaxHealth} HP left).", this);
 
             if (CurrentHealth <= 0f)
             {
@@ -854,39 +1034,111 @@ namespace NAV.Gameplay.AI
                 Vector3 threatPosition = _targetTransform != null ? _targetTransform.position : transform.position - transform.forward;
                 EnterFlee(threatPosition);
             }
+
+            BuildUpStagger(amount * hit.StaggerPower);
+            _lastHitPower = hit.StaggerPower > 0f ? hit.StaggerPower : 1f;
         }
 
-        /// <summary>Stagger + knockback: the agent stops (its path is kept - TakeDamage has
-        /// already switched to Chase/Flee, which resumes when the stagger ends), the body slides
-        /// KnockbackDistance along the swing, and the next attack waits until it's over.</summary>
-        public void ReactToHit(Vector3 direction)
+        /// <summary>Hits add up until it is thrown off its feet: it reels, and an attack it was
+        /// winding up is lost. While it reels nothing adds up, so it always gets to act between two.</summary>
+        private void BuildUpStagger(float amount)
         {
-            direction.y = 0f;
-            LastHitDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero;
-            if (!IsAlive || _definition.StaggerSeconds <= 0f)
+            if (amount <= 0f || StaggerLimit <= 0f || IsReeling)
             {
                 return;
             }
 
-            _knockbackVelocity = direction.sqrMagnitude > 0.0001f
-                ? direction.normalized * (2f * _definition.KnockbackDistance / _definition.StaggerSeconds)
-                : Vector3.zero;
-            _staggerTimer = _definition.StaggerSeconds;
-            _nextAttackTime = Mathf.Max(_nextAttackTime, Time.time + _definition.StaggerSeconds);
+            _staggerBuildup = CurrentStaggerBuildup + amount;
+            _staggerBuildupAt = Time.time;
+            if (_staggerBuildup >= StaggerLimit)
+            {
+                Debug.Log($"{name} is staggered.", this);
+                Reel(_definition.FullStaggerSeconds);
+            }
+        }
+
+        private void Reel(float seconds)
+        {
+            _staggerBuildup = 0f;
+            _reelingUntil = Time.time + seconds;
+            Stagger(seconds);
+        }
+
+        /// <summary>Stagger + knockback: the agent stops (its path is kept - TakeHit has
+        /// already switched to Chase/Flee, which resumes when the stagger ends), the body slides
+        /// KnockbackDistance along the swing, and the next attack waits until it's over. Both follow
+        /// the weapon's weight. A creature already winding up an attack doesn't flinch: a fast
+        /// weapon would otherwise keep it from ever finishing one (a full stagger does stop it -
+        /// BuildUpStagger).</summary>
+        public void ReactToHit(Vector3 direction)
+        {
+            direction.y = 0f;
+            LastHitDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero;
+            if (!IsAlive || _definition.StaggerSeconds <= 0f || _windingUp)
+            {
+                return;
+            }
+
+            Knock(LastHitDirection * Mathf.Clamp(_lastHitPower, 0.4f, 1.6f));
+            Stagger(_definition.StaggerSeconds * Mathf.Clamp(_lastHitPower, 0.5f, 1.3f));
+        }
+
+        /// <summary>The player met its blow with a perfect parry: it reels for
+        /// ParriedStaggerSeconds and is exposed. A boss with 0 reeling is only exposed. It isn't
+        /// pushed back: a wolf bites from as far as a sword reaches, so any push would put it out
+        /// of reach of the counter-blow.</summary>
+        public void OnParried()
+        {
+            if (!IsAlive || IsRemoteCopy)
+            {
+                return;
+            }
+
+            _exposedUntil = Time.time + _definition.ExposedSeconds;
+            if (_definition.ParriedStaggerSeconds <= 0f)
+            {
+                return;
+            }
+
+            Reel(_definition.ParriedStaggerSeconds);
+        }
+
+        // Never shortens a longer stagger already running (a hit on a creature reeling from a parry).
+        private void Stagger(float seconds)
+        {
+            CancelAttack();
+            _staggerTimer = Mathf.Max(_staggerTimer, seconds);
+            _nextAttackTime = Mathf.Max(_nextAttackTime, Time.time + seconds);
             _agent.isStopped = true;
+        }
+
+        private void Knock(Vector3 direction)
+        {
+            if (_definition.StaggerSeconds <= 0f)
+            {
+                return;
+            }
+
+            _knockbackVelocity = direction * (2f * _definition.KnockbackDistance / _definition.StaggerSeconds);
+            _knockbackTimer = _definition.StaggerSeconds;
         }
 
         private void TickStagger()
         {
-            // Velocity falls linearly to 0 over the stagger, so the slide covers KnockbackDistance
-            // (that's what the 2x in ReactToHit is for). Agent.Move keeps the body on the NavMesh.
-            float fraction = _staggerTimer / _definition.StaggerSeconds;
-            _agent.Move(_knockbackVelocity * (fraction * Time.deltaTime));
+            // Velocity falls linearly to 0 over StaggerSeconds, so the slide covers KnockbackDistance
+            // (that's what the 2x in Knock is for). Agent.Move keeps the body on the NavMesh.
+            if (_knockbackTimer > 0f)
+            {
+                float fraction = _knockbackTimer / _definition.StaggerSeconds;
+                _agent.Move(_knockbackVelocity * (fraction * Time.deltaTime));
+                _knockbackTimer -= Time.deltaTime;
+            }
 
             _staggerTimer -= Time.deltaTime;
             if (_staggerTimer <= 0f)
             {
                 _staggerTimer = 0f;
+                _knockbackTimer = 0f; // what is left of a longer slide must not wait for the next stagger
                 _agent.isStopped = false;
             }
         }
@@ -894,6 +1146,7 @@ namespace NAV.Gameplay.AI
         private void Die()
         {
             _staggerTimer = 0f;
+            CancelAttack();
             _state = CreatureState.Dead;
             _agent.ResetPath();
             _agent.enabled = false;

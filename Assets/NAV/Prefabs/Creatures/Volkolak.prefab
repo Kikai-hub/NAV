@@ -1068,6 +1068,7 @@ GameObject:
   - component: {fileID: 5870104222617920447}
   - component: {fileID: 5061012963466011470}
   - component: {fileID: 332835672946523909}
+  - component: {fileID: 421103052552777315}
   m_Layer: 0
   m_Name: Volkolak
   m_TagString: Untagged
@@ -1173,6 +1174,12 @@ MonoBehaviour:
   _lungeDistance: 0.4
   _lungeSeconds: 0.35
   _lungePitch: 8
+  _windupPullBack: 0.35
+  _windupCrouch: 0.1
+  _windupPitch: 7
+  _reelPitch: 14
+  _reelRoll: 7
+  _reelSwaysPerSecond: 1.6
   _maxTilt: 30
   _rollShare: 0.5
   _tiltRate: 8
@@ -1202,6 +1209,23 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.84, y: 1.4, z: 2.4}
   m_Center: {x: 0, y: 0.84999996, z: 0}
+--- !u!114 &421103052552777315
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7615035062538442650}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: cd95756dd8fc9f6488801f52dd0877c5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Audio.CreatureAudio
+  _voice: volkolak
+  _volume: 0.8
+  _hearingDistance: 25
+  _pitchJitter: 0.06
+  _mouth: {x: 1.2, y: 1}
 --- !u!1 &7633408124820588270
 GameObject:
   m_ObjectHideFlags: 0

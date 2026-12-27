@@ -48,6 +48,9 @@ namespace NAV.Gameplay.Combat
     {
         Hit,
         Blocked,
-        Parried
+        Parried,
+        /// <summary>The guard was up, but there was no stamina left to hold it - the whole blow
+        /// came through and the guard fell.</summary>
+        GuardBroken
     }
 }

@@ -3,6 +3,7 @@ using NAV.Gameplay.Building;
 using NAV.Gameplay.Combat;
 using NAV.Gameplay.Equipment;
 using NAV.Gameplay.Player;
+using NAV.Presentation.Equipment;
 
 namespace NAV.Presentation.Animation
 {
@@ -128,6 +129,7 @@ namespace NAV.Presentation.Animation
         private Transform _upperChest;
         private float _aimBendWeight;
         private float _aimPitch;
+        private HeldItemView _hitboxes;
         private bool _hasTwistParameter;
         private bool _hasFullStanceTwist;
         private int _fullStanceLayer = -1;
@@ -140,6 +142,7 @@ namespace NAV.Presentation.Animation
         private void Awake()
         {
             _animator = GetComponent<Animator>();
+            _hitboxes = GetComponent<HeldItemView>();
             _spine = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Spine) : null;
             _chest = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.Chest) : null;
             _upperChest = _animator.isHuman ? _animator.GetBoneTransform(HumanBodyBones.UpperChest) : null;
@@ -198,6 +201,13 @@ namespace NAV.Presentation.Animation
 
         private void OnDisable()
         {
+            // Not left slowed down in the middle of a swing.
+            _swingSteps = 1;
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+            }
+
             if (_combat != null)
             {
                 _combat.AttackStarted -= HandleAttackStarted;
@@ -235,7 +245,43 @@ namespace NAV.Presentation.Animation
             _animator.SetTrigger(BuildStrikeHash);
         }
 
+        // 2026-12-27: a swing's striking part lasts 0.03-0.1 s, so at 30 fps the blade was seen in one
+        // or two poses, or none, and quick weapons went through their target. While the player
+        // swings, the frame's animation is played in steps of at most this long and the blade is
+        // recorded after each - hits then don't depend on the frame rate.
+        private const float SwingStepSeconds = 1f / 120f;
+        private int _swingSteps = 1;
+
+        /// <summary>Before the Animator moves on this frame: it plays only the first step of it, at
+        /// 1/steps of its speed; LateUpdate plays the others.</summary>
+        private void PrepareSwingSteps()
+        {
+            _swingSteps = _combat != null && _combat.IsSwinging && _hitboxes != null
+                ? Mathf.Clamp(Mathf.CeilToInt(Time.deltaTime / SwingStepSeconds - 0.01f), 1, HeldItemView.MaxSamples)
+                : 1;
+            _animator.speed = 1f / _swingSteps;
+        }
+
         private void LateUpdate()
+        {
+            for (int step = 0; step < _swingSteps; step++)
+            {
+                if (step > 0)
+                {
+                    // Scaled by the Animator's speed, so this is one more step, not a whole frame.
+                    _animator.Update(Time.deltaTime);
+                }
+
+                PoseSpine(Time.deltaTime / _swingSteps);
+                if (_swingSteps > 1)
+                {
+                    _hitboxes.RecordSample();
+                }
+            }
+        }
+
+        /// <summary>What the clips leave to code, on top of the pose the Animator has just set.</summary>
+        private void PoseSpine(float deltaTime)
         {
             if (_spine == null)
             {
@@ -256,7 +302,7 @@ namespace NAV.Presentation.Animation
                 }
             }
 
-            ApplyAimBend();
+            ApplyAimBend(deltaTime);
         }
 
         /// <summary>
@@ -280,10 +326,10 @@ namespace NAV.Presentation.Animation
         /// PlayerCombat's LateUpdate, so the weapon hitbox is swept from the bent pose - hits stay
         /// physical contact. The swing stays in front: the body turns to the aim first.
         /// </summary>
-        private void ApplyAimBend()
+        private void ApplyAimBend(float deltaTime)
         {
             float targetWeight = _motor.IsFacingAim && _aimCamera != null ? 1f : 0f;
-            _aimBendWeight = Mathf.MoveTowards(_aimBendWeight, targetWeight, _aimBendFadeSpeed * Time.deltaTime);
+            _aimBendWeight = Mathf.MoveTowards(_aimBendWeight, targetWeight, _aimBendFadeSpeed * deltaTime);
             if (_aimBendWeight <= 0f)
             {
                 return;
@@ -292,7 +338,7 @@ namespace NAV.Presentation.Animation
             Transform chest = _chest != null ? _chest : _spine;
             float targetPitch = AimPitchFrom(chest.position);
             // Follow the aim quickly but without popping.
-            _aimPitch = Mathf.MoveTowards(_aimPitch, targetPitch, 360f * Time.deltaTime);
+            _aimPitch = Mathf.MoveTowards(_aimPitch, targetPitch, 360f * deltaTime);
             float bend = _aimPitch * _aimBendWeight;
             if (Mathf.Abs(bend) < 0.01f)
             {
@@ -401,7 +447,7 @@ namespace NAV.Presentation.Animation
                 _comboStep = 0;
             }
 
-            int variant = _comboStep % Mathf.Max(1, AttackCombo.VariantCount(weapon.AttackStyle));
+            int variant = AttackCombo.VariantAt(weapon.AttackStyle, _comboStep);
             _comboStep++;
 
             _lastAttackTime = Time.time;
@@ -431,6 +477,8 @@ namespace NAV.Presentation.Animation
 
         private void Update()
         {
+            PrepareSwingSteps();
+
             // The body no longer always faces the camera (PlayerMotor turns it toward the move
             // direction, or the aim), so the blend tree gets the move direction in the body's
             // own space: forward while running where it faces, strafe/back only while it's held

@@ -27,12 +27,24 @@ MonoBehaviour:
   _eyeHeight: 0.8
   _packAlertRadius: 10
   _attackDamage: 16
+  _attackDamageType: 2
   _attackRange: 1.4
   _attackCooldown: 1.6
+  _attackWindupSeconds: 0.75
+  _attackTrackingShare: 0.5
+  _attackExtraReach: 0.15
+  _attackArc: 70
+  _attackRecoverySeconds: 0.45
   _poisonDamage: 0
   _poisonSeconds: 8
   _staggerSeconds: 0.35
   _knockbackDistance: 1.2
+  _staggerThreshold: 0.6
+  _staggerDrainSeconds: 5
+  _fullStaggerSeconds: 1.2
+  _parriedStaggerSeconds: 1.5
+  _exposedSeconds: 1.5
+  _exposedDamageMultiplier: 1.5
   _patrolRadius: 12
   _patrolWaitSeconds: 5
   _searchWaitSeconds: 5

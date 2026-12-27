@@ -14,22 +14,37 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.AI.CreatureDefinition
   _displayName: Bog Lurker
   _isHostile: 1
+  _peacefulUntilProvoked: 0
   _isUnclean: 1
+  _surface: 1
   _maxHealth: 50
   _moveSpeed: 1.4
   _chaseSpeedMultiplier: 3.4
+  _turnSpeed: 0
   _detectionRadius: 10
   _viewAngle: 220
   _alwaysNoticeDistance: 3
   _eyeHeight: 0.8
   _packAlertRadius: 12
   _attackDamage: 8
+  _attackDamageType: 2
   _attackRange: 1.5
   _attackCooldown: 1.7
+  _attackWindupSeconds: 0.6
+  _attackTrackingShare: 0.5
+  _attackExtraReach: 0.15
+  _attackArc: 70
+  _attackRecoverySeconds: 0.35
   _poisonDamage: 24
   _poisonSeconds: 8
   _staggerSeconds: 0.35
   _knockbackDistance: 0.5
+  _staggerThreshold: 0.6
+  _staggerDrainSeconds: 5
+  _fullStaggerSeconds: 1.2
+  _parriedStaggerSeconds: 1.5
+  _exposedSeconds: 1.5
+  _exposedDamageMultiplier: 1.5
   _patrolRadius: 10
   _patrolWaitSeconds: 3
   _searchWaitSeconds: 5

@@ -18,7 +18,8 @@ namespace NAV.Presentation.Equipment
     /// item without a hitbox, e.g. the hammer), the right fist while a shield is in the left
     /// hand (its combo has a right punch). Strike timing comes from the attack animation's
     /// HitActive curve (an Animator float, baked by the combat layer setup), so each attack
-    /// variant hits exactly during its own swing.
+    /// variant hits exactly during its own swing. During a swing PlayerAnimator plays the frame's
+    /// animation in small steps and records a sample after each (RecordSample).
     /// </summary>
     public class HeldItemView : MonoBehaviour, IMeleeHitboxSource
     {
@@ -40,11 +41,61 @@ namespace NAV.Presentation.Equipment
         private Animator _animator;
         private bool _hasHitActive;
 
+        /// <summary>Most samples a frame can hold.</summary>
+        public const int MaxSamples = 10;
+        // The weapon, or both fists.
+        private const int MaxCapsules = 2;
+
+        private readonly MeleeCapsule[][] _samples = new MeleeCapsule[MaxSamples][];
+        private readonly int[] _sampleSizes = new int[MaxSamples];
+        private readonly bool[] _sampleStriking = new bool[MaxSamples];
+        private int _sampleCount;
+        private int _sampleFrame = -1;
+
+        // Nothing recorded this frame (no swing stepping): the pose as it is now is the one sample.
+        private bool HasSamples => _sampleFrame == Time.frameCount && _sampleCount > 0;
+
         public bool HasStrikeTiming => _hasHitActive;
 
-        public bool IsStriking => _hasHitActive && _animator.GetFloat(HitActiveHash) > 0.5f;
+        public int SampleCount => HasSamples ? _sampleCount : 1;
 
-        public int GetHitCapsules(MeleeCapsule[] buffer)
+        public bool IsStrikingAt(int sample) => HasSamples ? _sampleStriking[sample] : IsStrikingNow;
+
+        private bool IsStrikingNow => _hasHitActive && _animator.GetFloat(HitActiveHash) > 0.5f;
+
+        public int GetHitCapsules(int sample, MeleeCapsule[] buffer)
+        {
+            if (!HasSamples)
+            {
+                return ReadCapsules(buffer);
+            }
+
+            int count = Mathf.Min(_sampleSizes[sample], buffer.Length);
+            System.Array.Copy(_samples[sample], buffer, count);
+            return count;
+        }
+
+        /// <summary>Keeps the pose the body is in at this moment as the frame's next sample.</summary>
+        public void RecordSample()
+        {
+            if (_sampleFrame != Time.frameCount)
+            {
+                _sampleFrame = Time.frameCount;
+                _sampleCount = 0;
+            }
+
+            if (_sampleCount >= MaxSamples)
+            {
+                return;
+            }
+
+            MeleeCapsule[] into = _samples[_sampleCount] ??= new MeleeCapsule[MaxCapsules];
+            _sampleSizes[_sampleCount] = ReadCapsules(into);
+            _sampleStriking[_sampleCount] = IsStrikingNow;
+            _sampleCount++;
+        }
+
+        private int ReadCapsules(MeleeCapsule[] buffer)
         {
             int count = 0;
             if (_heldHitbox != null && count < buffer.Length)

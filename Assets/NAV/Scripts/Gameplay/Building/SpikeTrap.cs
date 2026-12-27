@@ -22,6 +22,9 @@ namespace NAV.Gameplay.Building
         [SerializeField, Min(0.05f)] private float _checkInterval = 0.25f;
         [SerializeField, Min(1)] private int _maxHits = 30;
 
+        // Pricks rather than shakes.
+        private const float StaggerPower = 0.5f;
+
         private readonly Collider[] _overlaps = new Collider[16];
         private readonly Dictionary<Creature, float> _nextHit = new();
         private BuildingPiece _piece;
@@ -60,10 +63,11 @@ namespace NAV.Gameplay.Building
                 }
 
                 _nextHit[creature] = Time.time + _hitCooldown;
-                creature.TakeDamage(_damage);
                 Vector3 away = creature.transform.position - transform.position;
                 away.y = 0f;
-                ((IHitReactive)creature).ReactToHit(away.sqrMagnitude > 0.0001f ? away.normalized : transform.forward);
+                away = away.sqrMagnitude > 0.0001f ? away.normalized : transform.forward;
+                creature.TakeHit(new HitInfo(_damage, NAV.Gameplay.Stats.DamageType.Pierce, transform, creature.transform.position, away, StaggerPower));
+                ((IHitReactive)creature).ReactToHit(away);
 
                 if (++_hits >= _maxHits)
                 {

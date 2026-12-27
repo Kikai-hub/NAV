@@ -68,7 +68,8 @@ namespace NAV.Presentation.Animation
                 return;
             }
 
-            float dt = Time.deltaTime;
+            // A swing plays the frame in several slower steps (PlayerAnimator): each its own share.
+            float dt = Time.deltaTime * _animator.speed;
             bool grounded = (_motor == null || _motor.LooksGrounded) && !Paused;
             _weight = Mathf.MoveTowards(_weight, grounded ? 1f : 0f, _weightSmoothing * dt);
 

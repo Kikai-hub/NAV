@@ -28,6 +28,9 @@ namespace NAV.Gameplay.Combat
         [SerializeField] private float _attackCooldown = 0.6f;
         [SerializeField] private float _attackStaminaCost = 10f;
 
+        [Tooltip("How hard its hits shake a creature: damage x this builds up stagger, and scales the push and the flinch. 0 = by Weapon Class (daggers 0.5, swords 1, maces 1.5, ... - WeaponStats).")]
+        [SerializeField, Min(0f)] private float _staggerPower;
+
         [Header("Attack Animation")]
         [Tooltip("Which attack animation set this weapon uses (each style swings differently).")]
         [SerializeField] private WeaponAttackStyle _attackStyle = WeaponAttackStyle.OneHanded;
@@ -62,6 +65,9 @@ namespace NAV.Gameplay.Combat
         public float Damage => _damage;
         public float Range => _range;
         public float AttackCooldown => _attackCooldown;
+        /// <summary>The stagger power set on this asset, or 0 when it follows the class
+        /// (use NAV.Gameplay.Stats.WeaponStats.StaggerPowerOf for the effective one).</summary>
+        public float StaggerPowerOverride => _staggerPower;
         public float AttackStaminaCost => _attackStaminaCost;
         public WeaponAttackStyle AttackStyle => _attackStyle;
         public float AttackAnimationSpeed => _attackAnimationSpeed;
