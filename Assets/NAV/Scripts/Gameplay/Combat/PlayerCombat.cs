@@ -66,6 +66,10 @@ namespace NAV.Gameplay.Combat
         [Tooltip("Seconds the blade still strikes after the clip's striking part ends: some swings only reach the target as they slow down.")]
         [SerializeField, Range(0f, 0.2f)] private float _followThroughSeconds = 0.05f;
 
+        [Header("Attack Input")]
+        [Tooltip("An attack pressed up to this many seconds before the weapon is ready again is remembered and comes out as soon as it is. 0 = such a press is lost.")]
+        [SerializeField, Range(0f, 0.6f)] private float _attackBufferSeconds = 0.35f;
+
         [Header("Block")]
         [Tooltip("Width (degrees) of the front a raised guard covers, centred on where the player looks. Blows from outside it land as if there were no guard.")]
         [SerializeField, Range(30f, 360f)] private float _blockArcDegrees = 180f;
@@ -78,6 +82,9 @@ namespace NAV.Gameplay.Combat
         private NAV.Gameplay.Player.PlayerTreePlanting _planting;
 
         private float _nextAttackTime;
+        // A press that came too early: the weapon it was meant for and until when it counts.
+        private WeaponDefinition _bufferedWeapon;
+        private float _bufferedUntil;
         private float _blockStartTime = -1f;
         // A broken guard stays down until the block button is let go.
         private bool _guardBroken;
@@ -197,6 +204,7 @@ namespace NAV.Gameplay.Combat
             }
 
             _inputHandler.AttackPerformed -= HandleAttack;
+            _bufferedWeapon = null;
         }
 
         private void Update()
@@ -215,6 +223,8 @@ namespace NAV.Gameplay.Combat
             if (wantsToBlock && !IsBlocking)
             {
                 _blockStartTime = Time.time;
+                // Raising the guard after the click is a change of mind.
+                _bufferedWeapon = null;
             }
 
             IsBlocking = wantsToBlock;
@@ -224,7 +234,30 @@ namespace NAV.Gameplay.Combat
                 _motor.FaceAim(0.1f);
             }
 
+            TickBufferedAttack();
             HasTargetInSight = !buildModeActive && FindTargetInSight() != null;
+        }
+
+        /// <summary>Lets out a remembered attack once the weapon is ready - unless it has gone
+        /// stale, or the player has since died, opened a menu or taken another weapon.</summary>
+        private void TickBufferedAttack()
+        {
+            if (_bufferedWeapon == null)
+            {
+                return;
+            }
+
+            if (Time.time > _bufferedUntil || !IsAlive || _inputHandler.MenuOpen || !ReferenceEquals(_bufferedWeapon, EquippedWeapon))
+            {
+                _bufferedWeapon = null;
+                return;
+            }
+
+            if (Time.time >= _nextAttackTime)
+            {
+                _bufferedWeapon = null;
+                HandleAttack();
+            }
         }
 
         // After the Animator has posed the hand this frame, so the capsule is where the
@@ -396,10 +429,19 @@ namespace NAV.Gameplay.Combat
 
             WeaponDefinition weapon = EquippedWeapon;
             // A bow isn't swung - PlayerArchery draws and looses it.
-            if (weapon == null || weapon.IsRanged || Time.time < _nextAttackTime)
+            if (weapon == null || weapon.IsRanged)
             {
                 return;
             }
+
+            if (Time.time < _nextAttackTime)
+            {
+                _bufferedWeapon = weapon;
+                _bufferedUntil = Time.time + _attackBufferSeconds;
+                return;
+            }
+
+            _bufferedWeapon = null;
 
             // Cost computed once, checked and spent from the same number (plan §3 rule 4).
             StatQuery query = QueryFor(weapon);

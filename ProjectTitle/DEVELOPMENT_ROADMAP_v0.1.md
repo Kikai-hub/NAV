@@ -127,7 +127,8 @@ system.
 -   [x] Hit packet (2026-12-27, C1 of `C:\dev\ValheimKnowledge\05_NAV_PLAN.md`): `HitInfo` tells the target who hit it, with what kind of damage and from where; balance unchanged.
 -   [x] Honest block and parry reward (2026-12-27, C2, not playtested by the developer yet): the guard covers the front 180 degrees of where the player looks, breaks without stamina, a parry makes the attacker reel and take more damage.
 -   [x] Creature wind-up (2026-12-27, C3, not playtested by the developer yet): ordinary creatures gather themselves 0.55-0.75 s before a bite; stepping back, sprinting aside, blocking or parrying in that time works.
--   [x] Stagger builds up (2026-12-27, C4, not playtested by the developer yet): damage x the weapon's weight fills a bar that drains in 5 s; full = the creature reels, even out of a wind-up. Next: C5 - remember an attack pressed a moment too early
+-   [x] Stagger builds up (2026-12-27, C4, not playtested by the developer yet): damage x the weapon's weight fills a bar that drains in 5 s; full = the creature reels, even out of a wind-up.
+-   [x] Early attack press remembered (2026-12-27, C5, not playtested by the developer yet): a click up to 0.35 s before the weapon is ready comes out by itself. Next in `C:\dev\ValheimKnowledge\05_NAV_PLAN.md`: A2 - how beasts lose and remember their target
 -   [x] Melee hits no longer depend on the frame rate (2026-12-27): swings are played in 1/120 s steps and the blade is tested at each; 9 of 9 hits for all ten weapon classes at 60, 30 and 20 fps
 -   [ ] Spear combo: the mirrored thrust (`AttackPolearm01_Mirror`) goes 0.75 m wide and is replaced by the plain one (`AttackCombo.PolearmOrder`); needs a proper second thrust. The slam only hits at about 1.4 m, not closer or farther
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)

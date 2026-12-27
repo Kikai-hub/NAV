@@ -8928,3 +8928,12 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     8 s (before: 7 hits in 28 s). A tree takes one chop per swing.
 -   **Consequence:** fights get easier, most of all with light weapons and on slow machines. **Not checked:** other animals, the
     female body's clips, tree chopping at 20 fps, frame cost of the extra steps.
+
+### 2026-12-27 (Combat C5: an early attack press is remembered)
+
+-   `PlayerCombat` Attack Buffer Seconds (0.35): a melee attack pressed that long before the weapon is ready again swings as soon as
+    it is. One press only, never a queue. Forgotten when stale, on death, in a menu, with another weapon in hand, or when the guard
+    is raised after the click. Without stamina at that moment nothing happens, as before.
+-   **Checked** in WorldGenTest by a scripted test (removed), 10 checks. Clicking every 0.5 s with a sword (ready every 0.6 s) gives
+    10 swings in 6 s, was 6. **Not checked:** how it feels by hand.
+-   **Git:** C1-C5 are on the branch `combat/stage1` (local, not pushed, not merged into main).
