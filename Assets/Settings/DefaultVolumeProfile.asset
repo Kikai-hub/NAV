@@ -989,6 +989,21 @@ MonoBehaviour:
   tint:
     m_OverrideState: 1
     m_Value: {r: 1, g: 1, b: 1, a: 1}
+  directional:
+    m_OverrideState: 1
+    m_Value: 0
+  sunTint:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  awayTint:
+    m_OverrideState: 1
+    m_Value: {r: 1, g: 1, b: 1, a: 1}
+  haze:
+    m_OverrideState: 1
+    m_Value: 0
+  hazeOpacity:
+    m_OverrideState: 1
+    m_Value: 0.4
 --- !u!114 &9001657382290151224
 MonoBehaviour:
   m_ObjectHideFlags: 3

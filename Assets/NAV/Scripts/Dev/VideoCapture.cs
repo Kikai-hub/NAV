@@ -33,7 +33,7 @@ namespace NAV.Dev
     /// "key=value;key=value" string (see ProjectTitle/VIDEO_CAPTURE.md for the keys).
     /// </summary>
     [DefaultExecutionOrder(-200)]
-    public class VideoCapture : MonoBehaviour
+    public partial class VideoCapture : MonoBehaviour
     {
         private const BindingFlags Any = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance;
         private const string GameScene = "WorldGenTest";
@@ -152,12 +152,21 @@ namespace NAV.Dev
             {
                 if (_world.PendingTerrainTiles == 0 && Time.realtimeSinceStartup >= _settleUntil)
                 {
+                    if (!_staged)
+                    {
+                        StageScene();
+                        _settleUntil = Time.realtimeSinceStartup + F("warm");
+                        return;
+                    }
+
                     BeginClip();
                 }
 
                 return;
             }
 
+            TickFoes();
+            TickRising();
             Perform();
             TickDecemberKeys();
             AdvanceRecording();
@@ -520,6 +529,7 @@ namespace NAV.Dev
             {
                 _motor.GetComponent<PlayerCombat>().HitLanded += LogHit;            }
 
+            BeginStagedClip();
             _orbitCentre = _motor.transform.position;
             _follow.enabled = S("cam", "orbit") == "follow";
             if (_follow.enabled)
@@ -907,6 +917,11 @@ namespace NAV.Dev
             {
                 centre = _foe.transform.position;
             }
+            if (_hasFocus)
+            {
+                centre = _focusActor != null ? _focusActor.position : _focusPoint;
+            }
+
             Quaternion around = Quaternion.Euler(0f, F("yaw") + F("orbit") * ClipSeconds, 0f);
             Vector3 position = centre + Vector3.up * height - around * Vector3.forward * distance;
 

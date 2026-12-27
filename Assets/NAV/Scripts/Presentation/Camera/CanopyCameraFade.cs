@@ -12,6 +12,8 @@ namespace NAV.Presentation.Camera
     /// what counts as a tree: a renderer taller than <see cref="_minTreeHeight"/> under the collider's
     /// root. Runs after the camera has moved (late execution order). Added by
     /// ThirdPersonCameraController.
+    /// Since 2026-12-27 our own trees (NAV/TreeWind) are never hidden: the shader dissolves only their needles
+    /// between the camera and the player (_NAV_CameraClear, set here), the trunk and the rest of the crown stay.
     /// </summary>
     [DefaultExecutionOrder(1000)]
     public class CanopyCameraFade : MonoBehaviour
@@ -32,6 +34,14 @@ namespace NAV.Presentation.Camera
             public bool Hidden;
         }
 
+        private static readonly int CameraClearId = Shader.PropertyToID("_NAV_CameraClear");
+        // Needles are gone up to this share of the way to the player, and all there at the second one.
+        private const float ClearFrom = 0.6f;
+        private const float ClearTo = 0.9f;
+
+        /// <summary>Who must stay visible (the camera's target).</summary>
+        public Transform Target { get; set; }
+
         private readonly Collider[] _colliders = new Collider[MaxColliders];
         private readonly Dictionary<GameObject, Tree> _trees = new();
         private readonly HashSet<GameObject> _insideNow = new();
@@ -40,6 +50,8 @@ namespace NAV.Presentation.Camera
         private void LateUpdate()
         {
             Vector3 eye = transform.position;
+            float toTarget = Target != null ? Vector3.Distance(eye, Target.position) : 0f;
+            Shader.SetGlobalVector(CameraClearId, new Vector4(toTarget * ClearFrom, toTarget * ClearTo, 0f, toTarget is > 0.1f and < 12f ? 1f : 0f));
             _insideNow.Clear();
             int count = Physics.OverlapSphereNonAlloc(eye, _searchRadius, _colliders, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
@@ -92,6 +104,7 @@ namespace NAV.Presentation.Camera
 
         private void OnDisable()
         {
+            Shader.SetGlobalVector(CameraClearId, Vector4.zero);
             foreach (Tree tree in _trees.Values)
             {
                 if (tree != null && tree.Hidden)
@@ -127,6 +140,12 @@ namespace NAV.Presentation.Camera
             bool tall = false;
             foreach (Renderer renderer in renderers)
             {
+                if (HasDissolvingLeaves(renderer))
+                {
+                    _trees[root] = null;
+                    return null;
+                }
+
                 if (renderer is MeshRenderer && renderer.bounds.size.y >= _minTreeHeight)
                 {
                     tall = true;
@@ -146,6 +165,19 @@ namespace NAV.Presentation.Camera
 
             _trees[root] = tree; // null = looked at, not a tree
             return tree;
+        }
+
+        private static bool HasDissolvingLeaves(Renderer renderer)
+        {
+            foreach (Material material in renderer.sharedMaterials)
+            {
+                if (material != null && material.IsKeywordEnabled("_NAV_LEAVES"))
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private bool Inside(Tree tree, Vector3 point)

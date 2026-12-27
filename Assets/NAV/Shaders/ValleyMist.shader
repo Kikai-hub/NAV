@@ -13,6 +13,10 @@ Shader "Hidden/NAV/ValleyMist"
     float4 _ValleyMistCamera;  // xyz = camera position, w = far plane
     float4 _ValleyMistParams;  // x = density, y = base height (world), z = falloff (m), w = start distance (m)
     float4 _ValleyMistColor;   // rgb = colour, a = max opacity
+    float4 _ValleyMistSun;     // xz = towards the sun on the compass, w = how much the tints below count
+    float4 _ValleyMistWarm;    // tint towards the sun
+    float4 _ValleyMistCool;    // tint away from it
+    float4 _ValleyMistHaze;    // x = 1 / distance of the aerial haze, y = its max opacity
     ENDHLSL
 
     SubShader
@@ -55,10 +59,17 @@ Shader "Hidden/NAV/ValleyMist"
 
                 float start = _ValleyMistParams.w;
                 float travelled = max(0.0, distance - start);
-                if (travelled <= 0.0)
-                {
-                    return 0;
-                }
+
+                // Warm towards the sun, cool away from it.
+                float2 compass = dir.xz / max(length(dir.xz), 0.001);
+                float towards = saturate(dot(compass, _ValleyMistSun.xz) * 0.5 + 0.5);
+                float3 tone = lerp(_ValleyMistCool.rgb, _ValleyMistWarm.rgb, towards * towards * (3.0 - 2.0 * towards));
+                float3 colour = _ValleyMistColor.rgb * lerp(1.0, tone, _ValleyMistSun.w);
+
+                // Aerial haze: far land pales in layers; on the sky only a band above the horizon.
+                float far01 = distance * _ValleyMistHaze.x;
+                float haze = (1.0 - exp(-far01 * far01)) * _ValleyMistHaze.y;
+                haze *= sky ? exp(-max(dir.y, 0.0) * 10.0) : 1.0;
 
                 // Integral of d0 * exp(-(y - base) / h) along the ray from the start distance on.
                 float h = _ValleyMistParams.z;
@@ -68,7 +79,8 @@ Shader "Hidden/NAV/ValleyMist"
                 float along = abs(k) > 0.0001 ? (1.0 - exp(-k)) / k : 1.0;
                 float optical = _ValleyMistParams.x * exp(-y0 / h) * travelled * along;
                 float amount = (1.0 - exp(-max(optical, 0.0))) * _ValleyMistColor.a;
-                return half4(_ValleyMistColor.rgb, saturate(amount));
+                amount = travelled > 0.0 ? saturate(amount) : 0.0;
+                return half4(colour, 1.0 - (1.0 - amount) * (1.0 - haze));
             }
             ENDHLSL
         }

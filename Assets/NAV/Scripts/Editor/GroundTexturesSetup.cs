@@ -203,6 +203,18 @@ namespace NAV.Editor
             Debug.Log($"GroundTexturesSetup: {made} ground variants on {Variants.Length} biomes.");
         }
 
+        /// <summary>Gives a ground added by another setup (UndergrowthSetup's moss) the steps of a main one.</summary>
+        internal static void AddFootsteps(TerrainLayer main, TerrainLayer variant)
+        {
+            var footsteps = AssetDatabase.LoadAssetAtPath<NAV.Presentation.Audio.FootstepProfile>("Assets/NAV/ScriptableObjects/Audio/FootstepProfile.asset");
+            if (footsteps != null)
+            {
+                var profile = new SerializedObject(footsteps);
+                CopyFootsteps(profile, main, variant);
+                profile.ApplyModifiedPropertiesWithoutUndo();
+            }
+        }
+
         // The variant sounds like its biome's main ground.
         private static void CopyFootsteps(SerializedObject profile, TerrainLayer main, TerrainLayer variant)
         {

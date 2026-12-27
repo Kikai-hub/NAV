@@ -215,7 +215,9 @@ namespace NAV.Core.Settings
                         urp.shadowDistance = 50f; urp.mainLightShadowmapResolution = 2048; urp.shadowCascadeCount = 4;
                         break;
                     default:
-                        urp.shadowDistance = 90f; urp.mainLightShadowmapResolution = 4096; urp.shadowCascadeCount = 4;
+                        // 2048, not 4096 (2026-12-27): filling the 4096 map with needle cards took 10-12 ms on a GTX 1660,
+                        // the shadows look nearly the same. Two cascades, not four: another 2-3 ms, far shadows a little coarser.
+                        urp.shadowDistance = 90f; urp.mainLightShadowmapResolution = 2048; urp.shadowCascadeCount = 2;
                         break;
                 }
             }

@@ -32,6 +32,7 @@ namespace NAV.Presentation.Lighting
         private static readonly int ExposureId = Shader.PropertyToID("_Exposure");
         private static readonly int TintId = Shader.PropertyToID("_Tint");
         private static readonly int RotationId = Shader.PropertyToID("_Rotation");
+        private static readonly int PaleId = Shader.PropertyToID("_Pale");
 
         private static readonly int TexId = Shader.PropertyToID("_Tex");
         private static readonly int OvercastId = Shader.PropertyToID("_Overcast");
@@ -177,19 +178,19 @@ namespace NAV.Presentation.Lighting
             float dayProgress = settings.GetDayProgress(hour);
             float moonCycle = settings.GetMoonCycle(settings.GetMoonPhaseIndex(day, hour));
             float progress;
-            float maxElevation;
+            float height;
 
             if (dayProgress >= 0f)
             {
                 progress = dayProgress;
-                maxElevation = settings.MaxSunElevation;
+                height = settings.GetSunElevation(progress);
                 _sun.color = settings.SunColor.Evaluate(progress);
                 _sun.intensity = settings.SunIntensity.Evaluate(progress);
             }
             else
             {
                 progress = Mathf.Max(0f, settings.GetNightProgress(hour));
-                maxElevation = settings.MaxMoonElevation;
+                height = Mathf.Sin(progress * Mathf.PI) * settings.MaxMoonElevation;
                 _sun.color = settings.MoonColor;
                 // Fades in/out near the horizon so the sun<->moon swap happens in darkness.
                 _sun.intensity = settings.MoonIntensity * settings.GetMoonLightFactor(moonCycle)
@@ -209,7 +210,7 @@ namespace NAV.Presentation.Lighting
             _sun.shadowStrength = Mathf.Lerp(1f, OvercastShadowStrength, overcast);
 
             // East -> overhead -> west across the arc, highest at progress 0.5.
-            float elevation = Mathf.Max(MinLightElevation, Mathf.Sin(progress * Mathf.PI) * maxElevation);
+            float elevation = Mathf.Max(MinLightElevation, height);
             float yaw = settings.PathYaw - 90f + progress * 180f;
             _sun.transform.rotation = Quaternion.Euler(elevation, yaw, 0f);
 
@@ -239,6 +240,7 @@ namespace NAV.Presentation.Lighting
                 _skyboxInstance.SetFloat(BlendId, blend);
                 _skyboxInstance.SetColor(TintId, Color.Lerp(a.Tint, b.Tint, blend));
                 _skyboxInstance.SetFloat(ExposureId, Mathf.Lerp(a.Exposure, b.Exposure, blend) * skyMultiplier);
+                _skyboxInstance.SetVector(PaleId, Vector4.Lerp(a.Pale, b.Pale, blend));
                 _skyboxInstance.SetFloat(WeatherBlendId, overcast);
                 // The overcast texture is already painted dark grey - full SkyExposureMultiplier
                 // on top of it turned rainy noon almost black, so it only gets half the dimming.
@@ -265,7 +267,10 @@ namespace NAV.Presentation.Lighting
         /// </summary>
         private void ApplyCelestialDiscs(TimeOfDaySettings settings, float hour, float dayProgress, float moonCycle)
         {
-            Vector3 sunDir = ArcDirection(hour, settings.SunriseHour, settings.SunsetHour, settings.MaxSunElevation, settings.PathYaw);
+            // By day the disc stands where the light comes from (GetSunElevation); below the horizon on the even arc.
+            Vector3 sunDir = dayProgress >= 0f
+                ? Quaternion.Euler(settings.GetSunElevation(dayProgress), settings.PathYaw - 90f + dayProgress * 180f, 0f) * Vector3.back
+                : ArcDirection(hour, settings.SunriseHour, settings.SunsetHour, settings.MaxSunElevation, settings.PathYaw);
             Vector3 moonDir = ArcDirection(hour, settings.SunsetHour, settings.SunriseHour, settings.MaxMoonElevation, settings.PathYaw);
 
             // Linear HDR colours via SetVector - SetColor would gamma-convert intensities above 1.

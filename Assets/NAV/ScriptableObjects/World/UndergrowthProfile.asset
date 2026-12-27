@@ -1,0 +1,317 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a395746bfd8bb384bb8ee26087729a44, type: 3}
+  m_Name: UndergrowthProfile
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.Undergrowth.UndergrowthProfile
+  _layers:
+  - Name: Ferns
+    Meshes:
+    - {fileID: 4300000, guid: 6752d4df1e7b5ee4f8fb8a8d575e866b, type: 2}
+    - {fileID: 4300000, guid: b5bd5ff76d595b2449be8feb90e89951, type: 2}
+    - {fileID: 4300000, guid: c9bd3932f81891b4caab080cd0c822ff, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 570ee3b0d4d9dfd41aa1643d6a7edbb0, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.85
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.75
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.4
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0
+    Spacing: 0.8
+    Scale: {x: 0.9, y: 1.7}
+    ClumpSize: 14
+    ClumpRange: {x: 0.3, y: 0.5}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.6
+    DrawDistance: 40
+    CastShadows: 0
+    HiddenBySnow: 1
+  - Name: Forest grass
+    Meshes:
+    - {fileID: 4300000, guid: ee33f54b87c5cb0429fed0d7799fa3e6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 915103af5e4ae4641bf6a7eb0c929e4f, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.8
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.45
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.4
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0
+    Spacing: 0.45
+    Scale: {x: 1, y: 1.8}
+    ClumpSize: 9
+    ClumpRange: {x: 0.3, y: 0.5}
+    EdgeDensity: 0
+    KeepsPaths: 0
+    FollowSlope: 0.6
+    DrawDistance: 30
+    CastShadows: 0
+    HiddenBySnow: 1
+  - Name: Tall grass
+    Meshes:
+    - {fileID: 4300000, guid: 5960254e47a152047ad38682d39e09bb, type: 2}
+    - {fileID: 4300000, guid: abbd79c59f52cd2419c5e4df5bf94eb5, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: f745d44b48100b449b01f20205a2ee81, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.45
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.15
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.35
+    Spacing: 1.2
+    Scale: {x: 0.8, y: 1.4}
+    ClumpSize: 18
+    ClumpRange: {x: 0.42, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.6
+    DrawDistance: 32
+    CastShadows: 0
+    HiddenBySnow: 0
+  - Name: Dry stalks
+    Meshes:
+    - {fileID: 4300000, guid: ea8ae3de6cbe94143bbcc6def7ad1e71, type: 2}
+    - {fileID: 4300000, guid: ce9caa90943596c4ca5b7db87389df66, type: 2}
+    - {fileID: 4300000, guid: 8762dcd0a880ac44581df8d0fcba69c6, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: f095bdaed01bf1e458b375c6671c3757, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.35
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.25
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.35
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.35
+    Spacing: 1.1
+    Scale: {x: 0.9, y: 1.5}
+    ClumpSize: 11
+    ClumpRange: {x: 0.45, y: 0.62}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.6
+    DrawDistance: 36
+    CastShadows: 0
+    HiddenBySnow: 0
+  - Name: Herbs
+    Meshes:
+    - {fileID: 4300000, guid: 313c7238efc2e904bb45f620d166d609, type: 2}
+    - {fileID: 4300000, guid: 94720af699883cb44ba58032c2e671ee, type: 2}
+    - {fileID: 4300000, guid: 959b3034a31271d4fbe42596cc2a5893, type: 2}
+    - {fileID: 4300000, guid: ed4b2d7ab95c9864a83d506044a00d10, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 858d30d3a2ff15f43988b8bf27727498, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.3
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.3
+    Spacing: 1.1
+    Scale: {x: 0.7, y: 1.2}
+    ClumpSize: 12
+    ClumpRange: {x: 0.38, y: 0.58}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.6
+    DrawDistance: 36
+    CastShadows: 0
+    HiddenBySnow: 1
+  - Name: Heather
+    Meshes:
+    - {fileID: 4300000, guid: c47875f429f68814cb7690986075aa1a, type: 2}
+    - {fileID: 4300000, guid: 7f1d02e11efb8ef4f9b7f66706bf05a1, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 91e2f20f023d9c54590554fbab28b16a, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.7
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.2
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.2
+    Spacing: 0.9
+    Scale: {x: 0.45, y: 0.8}
+    ClumpSize: 26
+    ClumpRange: {x: 0.48, y: 0.62}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.6
+    DrawDistance: 42
+    CastShadows: 0
+    HiddenBySnow: 0
+  - Name: Bushes
+    Meshes:
+    - {fileID: 4300000, guid: 238c39764ef4c394786f916857604148, type: 2}
+    - {fileID: 4300000, guid: 6e5f7fdbc78801d459eb81d1569a2794, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 0d0424a41b6de374fbe2b4f053af95f5, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.6
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.45
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.12
+    Spacing: 1.6
+    Scale: {x: 1, y: 1.8}
+    ClumpSize: 22
+    ClumpRange: {x: 0.42, y: 0.58}
+    EdgeDensity: 0.5
+    KeepsPaths: 1
+    FollowSlope: 0.3
+    DrawDistance: 65
+    CastShadows: 1
+    HiddenBySnow: 0
+  - Name: Dry bushes
+    Meshes:
+    - {fileID: 4300000, guid: 0471975de1885bd4cbe346913493fb47, type: 2}
+    - {fileID: 4300000, guid: 3b4dd28a8bda33a4598e3e92d58dd125, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 2a91a6ba14707f546b596f6aacda09ef, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.25
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.35
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.12
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.08
+    Spacing: 2.6
+    Scale: {x: 0.8, y: 1.3}
+    ClumpSize: 20
+    ClumpRange: {x: 0.4, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.3
+    DrawDistance: 55
+    CastShadows: 1
+    HiddenBySnow: 0
+  - Name: Dead branches
+    Meshes:
+    - {fileID: 4300000, guid: 74a9f09394cc2f440b5dc1ca08f33119, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.6
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.3
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0
+    Spacing: 2.4
+    Scale: {x: 0.7, y: 1.4}
+    ClumpSize: 15
+    ClumpRange: {x: 0.35, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 0
+    FollowSlope: 1
+    DrawDistance: 32
+    CastShadows: 0
+    HiddenBySnow: 1
+  - Name: Fallen logs
+    Meshes:
+    - {fileID: 4300000, guid: fa6eb5a2643b8ab46ab8fd755393829f, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.35
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.55
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.15
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0
+    Spacing: 7
+    Scale: {x: 0.8, y: 1.7}
+    ClumpSize: 35
+    ClumpRange: {x: 0.38, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 1
+    DrawDistance: 60
+    CastShadows: 0
+    HiddenBySnow: 0
+  - Name: Stumps
+    Meshes:
+    - {fileID: 4300000, guid: 912bb7c622d34054196bb9c334682236, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.3
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.4
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.1
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0
+    Spacing: 8
+    Scale: {x: 0.5, y: 0.9}
+    ClumpSize: 30
+    ClumpRange: {x: 0.4, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 0.4
+    DrawDistance: 60
+    CastShadows: 0
+    HiddenBySnow: 0
+  - Name: Mossy stones
+    Meshes:
+    - {fileID: 4300000, guid: a740b6e0c45e1c544aec595beba86cbd, type: 2}
+    - {fileID: 4300000, guid: 1521e79349d249a4690746358aa79c9b, type: 2}
+    Materials:
+    - {fileID: 2100000, guid: 310d9722245a04746b7eb3154f3740e4, type: 2}
+    Biomes:
+    - Biome: {fileID: 11400000, guid: be74a3e007d6b1aba360310cd854e038, type: 2}
+      Density: 0.4
+    - Biome: {fileID: 11400000, guid: 32e5c5f4997700649a3d8abe48948b02, type: 2}
+      Density: 0.5
+    - Biome: {fileID: 11400000, guid: 8ab6cdedf000d4d4a81350dc224aa979, type: 2}
+      Density: 0.2
+    - Biome: {fileID: 11400000, guid: bffd4ed64abf4a170d2710e46336907d, type: 2}
+      Density: 0.05
+    Spacing: 6.5
+    Scale: {x: 0.25, y: 0.6}
+    ClumpSize: 28
+    ClumpRange: {x: 0.42, y: 0.6}
+    EdgeDensity: 0
+    KeepsPaths: 1
+    FollowSlope: 1
+    DrawDistance: 70
+    CastShadows: 0
+    HiddenBySnow: 0
+  _pathScale: 38
+  _pathWidth: 0.035

@@ -27,54 +27,70 @@ MonoBehaviour:
     _scale: {x: 2.2, y: 2.7}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 3.5
+    _late: 0
   - _prefab: {fileID: 4985865531053699991, guid: bb6dde4c049374e428d1ae6219331035, type: 3}
     _density: 0.66
     _minSpacing: 12
     _scale: {x: 2, y: 2.8}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 3.5
+    _late: 0
   - _prefab: {fileID: 5360149251101891355, guid: 454e453c3f41d38448a7b66a2e695ede, type: 3}
     _density: 0.54
     _minSpacing: 12
     _scale: {x: 2.4, y: 3.2}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 3.5
+    _late: 0
   - _prefab: {fileID: 7872121924578471631, guid: 846595641a3acf94d85e3644b5368ebe, type: 3}
     _density: 0.8
     _minSpacing: 5
     _scale: {x: 2.1, y: 2.9}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 3.5
+    _late: 0
   - _prefab: {fileID: 3560497028252483409, guid: 3846406aab19ff84badfbbc0a187aea5, type: 3}
     _density: 0.75
     _minSpacing: 8
     _scale: {x: 0.7, y: 1.25}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 2.5
+    _late: 0
   - _prefab: {fileID: 8050798952632096481, guid: 135fc2301f7dfd14984cd34e11f5463b, type: 3}
     _density: 0.14
     _minSpacing: 16
     _scale: {x: 0.9, y: 1.4}
     _heightAboveWater: {x: 1.5, y: 1000}
     _clearance: 0
+    _late: 0
   - _prefab: {fileID: 5056375507921044682, guid: a28c62f724d2be04b812e4ac5502a361, type: 3}
     _density: 0.12
     _minSpacing: 16
     _scale: {x: 1.4, y: 2.4}
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
+    _late: 0
   - _prefab: {fileID: 6071631904141763935, guid: 633922528696c554693ddfe962197ad1, type: 3}
     _density: 0.12
     _minSpacing: 14
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
+    _late: 0
   - _prefab: {fileID: 7000480892539141789, guid: e14dea2f61bf28549875fb6463133d6a, type: 3}
     _density: 0.05
     _minSpacing: 18
     _scale: {x: 1, y: 1}
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
+    _late: 0
+  - _prefab: {fileID: 778968109485595088, guid: b4fb9e632edc026449e42f855c36a3c7, type: 3}
+    _density: 0.35
+    _minSpacing: 5.5
+    _scale: {x: 0.12, y: 0.33}
+    _heightAboveWater: {x: 0.5, y: 1000}
+    _clearance: 1.6
+    _late: 1
   _decorSpawns:
   - _prefab: {fileID: 7663410815729985492, guid: 10c433e5fed076d47abd0770632e3322, type: 3}
     _density: 0.08

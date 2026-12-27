@@ -4,6 +4,14 @@ using UnityEngine;
 
 namespace NAV.World.Biomes
 {
+    /// <summary>Where in its biome a resource entry is placed (ForestStructureProfile).</summary>
+    public enum SpawnPattern
+    {
+        Anywhere = 0,
+        ForestGroups = 1,
+        ForestEdge = 2,
+    }
+
     /// <summary>
     /// One entry in a biome's resource spawn list: which resource-node/vegetation prefab can
     /// appear in this biome, how likely it is per candidate spawn point (Density), and how far
@@ -16,6 +24,8 @@ namespace NAV.World.Biomes
     [Serializable]
     public class BiomeResourceSpawn
     {
+        [Tooltip("Where in the biome (needs a Forest Structure in the world settings): anywhere, only in the groups of the woods, or only on open land near the woods.")]
+        [SerializeField] private SpawnPattern _pattern;
         [SerializeField] private GameObject _prefab;
         [SerializeField, Range(0f, 1f)] private float _density = 0.1f;
         [SerializeField] private float _minSpacing = 8f;
@@ -25,9 +35,13 @@ namespace NAV.World.Biomes
         [SerializeField] private Vector2 _heightAboveWater = new(-1000f, 1000f);
         [Tooltip("Keep at least this far (m) from other nodes of the same chunk that also have a clearance - trees in a dense forest don't grow through each other. 0 = no check.")]
         [SerializeField, Min(0f)] private float _clearance;
+        [Tooltip("Added after worlds with saves existed: placed after every other entry of every biome, so the saved ids of older nodes stay the same. Set it for each new entry.")]
+        [SerializeField] private bool _late;
 
         public GameObject Prefab => _prefab;
         public float Clearance => _clearance;
+        public bool Late => _late;
+        public SpawnPattern Pattern => _pattern;
         public float MinScale => Mathf.Max(0.05f, _scale.x);
         public float MaxScale => Mathf.Max(MinScale, _scale.y);
         public Vector2 HeightAboveWater => _heightAboveWater;

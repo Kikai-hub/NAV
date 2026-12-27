@@ -52,7 +52,8 @@ namespace NAV.Editor
                 var biome = AssetDatabase.LoadAssetAtPath<BiomeDefinition>(AssetDatabase.GUIDToAssetPath(guid));
                 foreach (BiomeResourceSpawn spawn in biome.ResourceSpawns)
                 {
-                    var node = spawn.Prefab != null ? spawn.Prefab.GetComponent<ResourceNode>() : null;
+                    // Young trees are too small to be seen that far.
+                    var node = spawn.Prefab != null && !spawn.Late ? spawn.Prefab.GetComponent<ResourceNode>() : null;
                     if (node != null && node.Definition != null && node.Definition.RequiredTool == ToolType.Axe && !trees.Contains(spawn.Prefab))
                     {
                         trees.Add(spawn.Prefab);

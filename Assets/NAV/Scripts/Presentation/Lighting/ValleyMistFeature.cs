@@ -66,6 +66,10 @@ namespace NAV.Presentation.Lighting
             private static readonly int CameraId = Shader.PropertyToID("_ValleyMistCamera");
             private static readonly int ParamsId = Shader.PropertyToID("_ValleyMistParams");
             private static readonly int ColorId = Shader.PropertyToID("_ValleyMistColor");
+            private static readonly int SunId = Shader.PropertyToID("_ValleyMistSun");
+            private static readonly int WarmId = Shader.PropertyToID("_ValleyMistWarm");
+            private static readonly int CoolId = Shader.PropertyToID("_ValleyMistCool");
+            private static readonly int HazeId = Shader.PropertyToID("_ValleyMistHaze");
 
             private Material _material;
 
@@ -102,6 +106,16 @@ namespace NAV.Presentation.Lighting
 
                 colour.a = settings.maxOpacity.value;
                 material.SetColor(ColorId, colour);
+
+                // Where the light comes from on the compass, and the tints towards and away from it.
+                Vector3 toSun = sun != null ? -sun.transform.forward : Vector3.forward;
+                toSun.y = 0f;
+                toSun = toSun.sqrMagnitude > 0.0001f ? toSun.normalized : Vector3.forward;
+                float directional = sun != null && sun.isActiveAndEnabled ? settings.directional.value : 0f;
+                material.SetVector(SunId, new Vector4(toSun.x, 0f, toSun.z, directional));
+                material.SetVector(WarmId, settings.sunTint.value);
+                material.SetVector(CoolId, settings.awayTint.value);
+                material.SetVector(HazeId, new Vector4(settings.haze.value * settings.intensity.value, settings.hazeOpacity.value, 0f, 0f));
             }
 
             public override void RecordRenderGraph(RenderGraph renderGraph, ContextContainer frameData)

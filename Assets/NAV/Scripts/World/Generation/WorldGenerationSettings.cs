@@ -79,6 +79,10 @@ namespace NAV.World.Generation
         [SerializeField, Min(10f)] private float _detailDistance = 70f;
         [Tooltip("GPU grass (2026-11-18 pilot): its biomes get the Procedural Grass pack's blades instead of the detail grass above. Empty = detail grass everywhere. Also off on GPUs without compute shaders.")]
         [SerializeField] private Grass.GpuGrassProfile _gpuGrass;
+        [Tooltip("Ferns, bushes, tall grass and young spruces between the grass and the trees (2026-12-27), drawn by instancing. Scenery only. Empty = none.")]
+        [SerializeField] private Undergrowth.UndergrowthProfile _undergrowth;
+        [Tooltip("Groups, passages, glades and a soft edge of the woods (2026-12-27). Saved ids don't depend on it. Empty = an even forest.")]
+        [SerializeField] private ForestStructureProfile _forestStructure;
 
         [Header("Resource Spawning")]
         [Tooltip("Unity Layer WorldGenerator assigns to every spawned resource prefab (trees/rocks/ore). The camera (ThirdPersonCameraController) culls this layer at the Object Draw Distance setting, shorter than the view distance.")]
@@ -118,6 +122,8 @@ namespace NAV.World.Generation
         public GameObject[] FlowerDetailPrefabs => _flowerDetailPrefabs;
         public float DetailDistance => _detailDistance;
         public Grass.GpuGrassProfile GpuGrass => _gpuGrass;
+        public Undergrowth.UndergrowthProfile Undergrowth => _undergrowth;
+        public ForestStructureProfile ForestStructure => _forestStructure;
 
         private void OnValidate()
         {

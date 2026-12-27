@@ -34,6 +34,7 @@ Shader "NAV/Skybox/Panoramic Blend"
         _Tint ("Tint Color", Color) = (.5, .5, .5, .5)
         [Gamma] _Exposure ("Exposure", Range(0, 8)) = 1.0
         _Rotation ("Rotation", Range(0, 360)) = 0
+        _Pale ("Pale Tint (rgb, linear), Amount (a)", Vector) = (1, 1, 1, 0)
         [NoScaleOffset] _TexA ("Sky A (lat-long)", 2D) = "grey" {}
         [NoScaleOffset] _TexB ("Sky B (lat-long)", 2D) = "grey" {}
         _Blend ("Blend A -> B", Range(0, 1)) = 0
@@ -82,6 +83,7 @@ Shader "NAV/Skybox/Panoramic Blend"
             half4 _Tint;
             half _Exposure;
             float _Rotation;
+            half4 _Pale;
             half _Blend;
             half _WeatherBlend;
             half _WeatherExposure;
@@ -264,6 +266,7 @@ Shader "NAV/Skybox/Panoramic Blend"
                 half3 b = tex2D(_TexB, uv).rgb;
                 half3 painted = lerp(a, b, _Blend);
                 half3 timeSky = painted * _Tint.rgb * unity_ColorSpaceDouble.rgb * _Exposure;
+                timeSky = lerp(timeSky, dot(timeSky, half3(0.2126, 0.7152, 0.0722)) * _Pale.rgb, _Pale.a);
 
                 half3 weatherSky = tex2D(_WeatherTex, uv).rgb * _WeatherExposure;
                 half3 c = lerp(timeSky, weatherSky, _WeatherBlend);

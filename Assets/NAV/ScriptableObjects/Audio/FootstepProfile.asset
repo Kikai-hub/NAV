@@ -148,6 +148,15 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 4b0aff07ea8aab141962a8dfe0fbed02, type: 3}
     - {fileID: 8300000, guid: dfc73d508072d2641b53ee44c06a4ba9, type: 3}
     - {fileID: 8300000, guid: 185c08c0472583142a80472b01f2e1ea, type: 3}
+  - Layer: {fileID: 8574412962073106934, guid: ea734537169e9244d990c37bcb7147f7, type: 2}
+    Clips:
+    - {fileID: 8300000, guid: 5290546c19933724bbeb917c0eb1be9d, type: 3}
+    - {fileID: 8300000, guid: b2f7273fd8772294b9674315d227e90d, type: 3}
+    - {fileID: 8300000, guid: 2aa1913daaeb31041bc2665b55bb2605, type: 3}
+    - {fileID: 8300000, guid: ef9f48f729aae224192ab374b5abd35c, type: 3}
+    - {fileID: 8300000, guid: c9a0525d33bc77641955e2390d2c7c82, type: 3}
+    - {fileID: 8300000, guid: 47f305ed5fbfd8349a7e144a0dd71b56, type: 3}
+    - {fileID: 8300000, guid: a9211778926c8b64a9fc30f940634c62, type: 3}
   _wood:
   - {fileID: 8300000, guid: 03d7e27db02c5f64fa03f1b414fa96cb, type: 3}
   - {fileID: 8300000, guid: f0261db310ab74f408b955664cbd3491, type: 3}

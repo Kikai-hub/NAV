@@ -12,6 +12,8 @@ namespace NAV.Presentation.Lighting
         [Tooltip("0.5 grey = texture as painted.")]
         [SerializeField] private Color _tint = new(0.5f, 0.5f, 0.5f, 1f);
         [SerializeField, Min(0f)] private float _exposure = 1f;
+        [Tooltip("Draws the painted colour towards its own brightness in this tint (xyz, linear; above 1 = lighter) by w: paler, warmer skies without the bright turquoise. w 0 = as painted.")]
+        [SerializeField] private Vector4 _pale = new(1f, 1f, 1f, 0f);
         [Tooltip("Moving cloud layer colour on its lit side - pick it from this sky's painted clouds so the two layers match.")]
         [SerializeField] private Color _cloudLit = Color.white;
         [Tooltip("Moving cloud layer colour on its shadowed side.")]
@@ -20,6 +22,7 @@ namespace NAV.Presentation.Lighting
         public Texture2D Texture => _texture;
         public Color Tint => _tint;
         public float Exposure => _exposure;
+        public Vector4 Pale => _pale;
         public Color CloudLit => _cloudLit;
         public Color CloudShadow => _cloudShadow;
     }

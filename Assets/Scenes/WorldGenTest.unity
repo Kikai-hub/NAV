@@ -400,7 +400,7 @@ MonoBehaviour:
   _sun: {fileID: 410087040}
   _weather: {fileID: 582060415}
   _weatherSkyboxShader: {fileID: 4800000, guid: 6b18a05982eaab8468cf9640dc84ebb0, type: 3}
-  _skyboxSet: {fileID: 11400000, guid: b918fd17c3c6af4479c4007597ace4f0, type: 2}
+  _skyboxSet: {fileID: 11400000, guid: cfc1dc1f7183a4748a818f4543a80ef4, type: 2}
   _panoramicBlendShader: {fileID: 4800000, guid: 2d2f2d23208aa1c45bb15009938671d8, type: 3}
 --- !u!114 &125577333
 MonoBehaviour:
@@ -414,7 +414,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 12e0ef7ff044690498c63bb8238a3237, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.TimeOfDay.WorldClock
-  _settings: {fileID: 11400000, guid: ddc87f5e985994b469589ede59920f01, type: 2}
+  _settings: {fileID: 11400000, guid: 71ff0f2a6a36e0044a17bd85fff673ed, type: 2}
   _timeMultiplier: 1
 --- !u!4 &125577334
 Transform:
@@ -1938,7 +1938,7 @@ MonoBehaviour:
   priority: 1
   blendDistance: 0
   weight: 0
-  sharedProfile: {fileID: 11400000, guid: b3cdf8bb8275cf94b8171faa23dd6d40, type: 2}
+  sharedProfile: {fileID: 11400000, guid: 1f0d9f5cbd628f74298dc2eb54c3fa0b, type: 2}
 --- !u!4 &497118596
 Transform:
   m_ObjectHideFlags: 0
@@ -2411,7 +2411,7 @@ MonoBehaviour:
   priority: 3
   blendDistance: 0
   weight: 0
-  sharedProfile: {fileID: 11400000, guid: c87e46c801a326d4daafab69e35daceb, type: 2}
+  sharedProfile: {fileID: 11400000, guid: d84809839131220449cce5bdbec8fb7c, type: 2}
 --- !u!4 &631231717
 Transform:
   m_ObjectHideFlags: 0
@@ -2528,7 +2528,7 @@ MonoBehaviour:
   priority: 2
   blendDistance: 0
   weight: 0
-  sharedProfile: {fileID: 11400000, guid: d547fc21196a55648993dfe2e8f1ab43, type: 2}
+  sharedProfile: {fileID: 11400000, guid: d395af49c7cdfa949bd0280ed46f40b2, type: 2}
 --- !u!4 &685342615
 Transform:
   m_ObjectHideFlags: 0
@@ -2869,7 +2869,7 @@ MonoBehaviour:
   priority: 0
   blendDistance: 0
   weight: 1
-  sharedProfile: {fileID: 11400000, guid: 2ce401b43dcfd5540892d154add548ba, type: 2}
+  sharedProfile: {fileID: 11400000, guid: e9686243ba328d8498455bb0247eba4c, type: 2}
 --- !u!4 &832575519
 Transform:
   m_ObjectHideFlags: 0

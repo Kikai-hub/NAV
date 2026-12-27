@@ -8767,3 +8767,71 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     Succeeded, 0 errors, 59 warnings. Launch check: 45 s windowed, no exceptions, menu music played. EditMode tests 22/22.
     Smoke test of this build NOT run, not played by hand. Committed and pushed at the developer's request; the repository is
     public and now holds the music packs (Asset Store licence - make it private).
+
+### v0.1 --- 2026-12-20 (Shorts S107-S118 drafts)
+
+-   **Shorts S107-S118** (drafts + `S1xx_RU_script.txt` in ProjectTitle/Video, RU only, no voice, no subtitles, no placeholder
+    music), from the 18-20 Dec work: S107 помогите, кто-нибудь, S108 дом-призрак, S109 изба в земле, S110 лесоруб и пеньки, S111 стрелы из головы, S112 три тысячи трав, S113 волк на своих лапах, S114 леший прыгает, S115 двери не для волков, S116 шестой уровень за пять ударов, S117 новое главное меню, S118 у игры появился голос.
+    Captured and rendered 2026-12-20 to D:/Новые_SHORTS_NAV/S107..S118 (edit: F:/Dev/RebonkVideo/src/shorts107). Only S109 has a
+    reconstruction (labelled); S111 and S115 show the fixed behaviour, not the bugs. S101-S106 are not rendered. Before
+    publishing S118: confirm the sound files' licences.
+
+### v0.1 --- 2026-12-20 (Trailer plan "Сказ о богатыре")
+
+-   `ProjectTitle/Video/Trailer_Skazka_Plan.md` (shots, voice-over, captions, sound, capture queue) + `Trailer_Skazka_RU_script.txt`
+    (narrator text). 64 s, variant C of the 18.11 trailer options plus the village. Page: https://claude.ai/artifact/XbZsZ8ooPhL5XnK54j1mw2. Not captured.
+
+-   **Trailer v1 rendered (2026-12-20), a draft to be reworked:** `ProjectTitle/Video/NAV_Trailer_Skazka_v1.mp4` (preview copy, do not
+    commit), full quality `F:/Dev/RebonkVideo/out/trailer/`. 61.5 s, the developer's Zvukogram voice-over, edit in
+    `F:/Dev/RebonkVideo/src/trailer/index.tsx`, footage `t_*` in public/footage/nav. New editor-only staging for capture:
+    `Scripts/Dev/VideoCaptureStage.cs` (keys stage=hut|hearth|village|herbalist, warm, focus, close, nobuild). Music is from the
+    Asset Store packs: check the licence before publishing. Not committed.
+
+-   **Trailer v2 rendered (2026-12-20):** 95 s, structured after an action launch trailer (reference downloaded to
+    `F:/Загрузки/valheim_trailer_ref`, structure only - none of its picture or sound is used). `F:/Dev/RebonkVideo/out/trailer/
+    NAV_Trailer_v2.mp4`, edit `src/trailer2/index.tsx`, new footage `v_*`, `w_*`. Preview copy in ProjectTitle/Video (do not
+    commit). Cards instead of most narration; 4 voice-over fragments kept. Music: Asset Store pack - check the licence.
+
+### 2026-12-27 (Visual rework started: VISUAL_PLAN stage 0, branch visual/stage1, in progress)
+
+-   **New pack from the developer:** the free Unity Asset Store pack "Terrain Asset Pack | Terrain Sample"
+    (`Assets/TerrainSampleAssets`, 1.9 GB) - bushes, dry bushes, ferns, heather, grasses, dry grasses, plants and 16 ground
+    layers (a moss one too). It is the main source of grass and bushes for stage 1. It also added HDRP (removed 2026-12-27 on the developer's request, the build is fine without it), Visual Scripting and
+    Terrain Tools to `Packages/manifest.json`; the game is URP. Committed whole on the developer's decision (2026-12-27).
+-   **Test point and baseline:** `Scripts/Dev/VisualShots.cs` (player build, `-navVisualShots <dir>`), seed 20261227, clearing
+    x -460 z -240 yaw 225 pitch 8, forest point 320 / 0 / 120 / 8. GTX 1660, 1080p: clearing 27.2 ms at 08:00, 16.9 ms at 13:00;
+    forest 32.1 / 30.3 ms. Trees and shadows cost the most. Chosen way for stage 1: lighten spruces and shadows first, then plants
+    in layers drawn by instancing.
+-   **Stage 1, first layer (accepted by the developer 2026-12-27):** `World/Generation/Undergrowth` draws ferns, grass
+    tufts, tall and dry grass, herbs, heather, bushes, dry bushes and young spruces by instancing. Built by NAV > Visual > Set Up
+    Undergrowth (numbers and tints live in `Editor/UndergrowthSetup.cs`), switched off by Remove Undergrowth. Scenery only: no
+    ids, not saved, resources are where they were. Shader `NAV/Undergrowth` = TreeWind cut down to a one-metre plant.
+-   **Changed in existing assets:** High shadows use a 2048 map (was 4096); SSAO in `PC_Renderer` runs after opaque from depth
+    (was depth normals); `ForestBiome` grass density 0.35 (was 1).
+-   **Measured (same points, 1080p, ms at 08:00 / 13:00):** clearing 17.0 / 13.8 (was 27.2 / 16.9), forest 21.7 / 20.4 (was
+    32.1 / 30.3), no frame over 50 ms. The undergrowth itself costs about 1 ms on the clearing and 4 ms in the forest. The forest
+    is still below 60 fps. Two shadow cascades would save about 2-3 ms more.
+-   **Second layer (accepted by the developer 2026-12-27):** moss ground (`ForestMossLayer` in place of `ForestB`),
+    dead branches, mossy logs, stumps and stones; High shadows use 2 cascades. Low plants hide under snow (cover 0.45).
+-   **Young spruces are real trees** (developer's request): `YoungSpruce_WoodNode`, two axe blows, 1-2 wood, pointed top. Spawn
+    entries added after saves exist must be `Late`: placed after all biomes' other entries, so saved node ids don't shift.
+    `YieldToBuildings` hides one that would stand inside a building. The Leshy counts them like grown trees.
+-   **Trees no longer vanish near the camera:** `CanopyCameraFade` used to hide the whole tree; now NAV/TreeWind dissolves only
+    the needles between the camera and the player (`_NAV_CameraClear`).
+-   **Measured (ms at 08:00 / 13:00):** clearing 14.7 / 13.0, forest 17.6 / 16.5. Running through the forest gives two hitches of
+    about 70 ms, with and without the undergrowth.
+-   **1.3, variant B (accepted by the developer 2026-12-27; 1.4 dropped: the developer doesn't want it):** `ForestStructureProfile` (asset
+    `World/ForestStructure`, code `WorldGenerator.Forest.cs`): groups, passages shared with the undergrowth, glades, like heights
+    next to each other, a soft edge. It leaves trees out after their id is taken, so saved ids stay (checked on 289 chunks: 0
+    moved); what is added is `Late` with a `SpawnPattern` (ForestGroups, ForestEdge). Grown trees 8116 -> 8280. In old worlds
+    about a quarter of the old tree places are empty now. Off: NAV > Visual > Remove Forest Structure. The grown spruce's
+    prefab uses NAV copies of its meshes with a pointed top.
+-   **Stage 2, light and fog, variant B (accepted by the developer 2026-12-27):** NAV > Visual > Set Up
+    Warm Light makes copies (`*_Warm`) of the time, sky and grading assets and points WorldGenTest at them (six references);
+    Restore Old Light points it back. Day length and hours now come from `DefaultTimeOfDaySettings_Warm`. New: `_lowSun`
+    (08:00 about 26 degrees; 1.5 put the test clearing into the woods' shadow), sky `Pale`, ValleyMist tints by direction and an
+    aerial haze. Night and overcast unchanged. Clearing 15.5 / 13.7 / 14.4 ms at 08 / 13 / 19 (was 14.7 / 13.1 / 14.1), forest
+    17.4 / 16.5 (was 17.1 / 16.3).
+-   **Known problem:** the game crashes on exit (D3D12Core.dll, 0xc0000005, after the save) in every test run that jumped to
+    winter or went on to 23:00, never in those that ended by day. Not only under snow, as first thought. Cause unknown.
+-   **Not checked:** a real old save, felling a young spruce with the axe in hand.

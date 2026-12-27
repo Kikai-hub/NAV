@@ -16,7 +16,14 @@
 float4 _NAV_Wind;
 
 // The height (m) at which a tree sways by the full amplitude; taller trees sway a bit more above it.
+#if defined(NAV_PLANT)
+// NAV/Undergrowth: a plant about a metre tall, moving by centimetres.
+#define NAV_TREE_WIND_HEIGHT 1.2
+#define NAV_TREE_WIND_SCALE 0.22
+#else
 #define NAV_TREE_WIND_HEIGHT 18.0
+#define NAV_TREE_WIND_SCALE 1.0
+#endif
 
 float3 NAVTreeWindWS(float3 positionWS)
 {
@@ -59,7 +66,7 @@ float3 NAVTreeWindWS(float3 positionWS)
     offset.xz += dir * (max(0.0, bob) * strength * 0.08 * saturate(reach / 3.0) * crown);
 #endif
 
-    return positionWS + offset;
+    return positionWS + offset * NAV_TREE_WIND_SCALE;
 }
 
 float3 NAVTreeWindOS(float3 positionOS)
@@ -184,6 +191,24 @@ half3 NAVSeasonLeafColor(half3 colour)
 #endif
 }
 
+// Needles and leaves between the camera and the player dissolve (2026-12-27, developer: "some trees vanish when
+// you come up to them" - the whole tree used to be hidden once the camera was in its crown). x..y = distance (m)
+// from the camera over which they come back, w = 1 when on; set by CanopyCameraFade. Shadows are not touched.
+float4 _NAV_CameraClear;
+
+void NAVCameraClear(float4 positionCS)
+{
+#if defined(_NAV_LEAVES) && !defined(NAV_PLANT)
+    if (_NAV_CameraClear.w > 0.5)
+    {
+        // SV_Position.w is the distance along the view.
+        float keep = saturate((positionCS.w - _NAV_CameraClear.x) / max(_NAV_CameraClear.y - _NAV_CameraClear.x, 0.01));
+        float noise = frac(52.9829189 * frac(dot(floor(positionCS.xy), float2(0.06711056, 0.00583715))));
+        clip(keep - noise - 0.001);
+    }
+#endif
+}
+
 #if defined(UNIVERSAL_FORWARD_LIT_PASS_INCLUDED) && !defined(NAV_SEASON_FORWARD)
 #define NAV_SEASON_FORWARD
 void NAVLitPassFragment(
@@ -195,6 +220,7 @@ void NAVLitPassFragment(
 )
 {
     UNITY_SETUP_INSTANCE_ID(input);
+    NAVCameraClear(input.positionCS);
     clip(NAVSeasonLeafKeep(input.uv));
     LitPassFragment(input, outColor
 #ifdef _WRITE_RENDERING_LAYERS
@@ -235,6 +261,7 @@ half4 NAVShadowPassFragment(Varyings input) : SV_TARGET
 half NAVDepthOnlyFragment(Varyings input) : SV_TARGET
 {
     UNITY_SETUP_INSTANCE_ID(input);
+    NAVCameraClear(input.positionCS);
 #if defined(_ALPHATEST_ON)
     clip(NAVSeasonLeafKeep(input.uv));
 #endif
@@ -253,6 +280,7 @@ void NAVDepthNormalsFragment(
 )
 {
     UNITY_SETUP_INSTANCE_ID(input);
+    NAVCameraClear(input.positionCS);
 #if defined(REQUIRES_UV_INTERPOLATOR)
     clip(NAVSeasonLeafKeep(input.uv));
 #endif

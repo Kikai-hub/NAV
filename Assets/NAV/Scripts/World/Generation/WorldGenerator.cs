@@ -145,6 +145,45 @@ namespace NAV.World.Generation
             return _tiles != null && _tiles.GroundColorAt(x, z, colourOf, out colour);
         }
 
+        /// <summary>Starts (or restarts) the ferns, bushes and young spruces for this world, or switches them off.</summary>
+        private void SetUpUndergrowth(int seed)
+        {
+            Undergrowth.UndergrowthProfile profile = _settings.Undergrowth;
+            var renderer = GetComponent<Undergrowth.UndergrowthRenderer>();
+            if (profile == null || !Application.isPlaying)
+            {
+                if (renderer != null) renderer.enabled = false;
+                return;
+            }
+
+            if (renderer == null)
+            {
+                renderer = gameObject.AddComponent<Undergrowth.UndergrowthRenderer>();
+            }
+
+            renderer.enabled = true;
+            renderer.Begin(this, profile, seed);
+        }
+
+        /// <summary>Whether undergrowth can stand at a point - dry, not a cliff, not cleared for a place of
+        /// interest - with the ground's height and normal there.</summary>
+        internal bool CanGrowAt(float x, float z, out float ground, out Vector3 normal)
+        {
+            const float d = 0.75f;
+            ground = GroundHeight(x, z);
+            normal = Vector3.up;
+            if (ground < SeaLevel + 0.4f
+                || IsClearedForPoi(new Vector2Int(Mathf.FloorToInt(x / ChunkSize), Mathf.FloorToInt(z / ChunkSize)), x, z))
+            {
+                return false;
+            }
+
+            float dx = (GroundHeight(x + d, z) - GroundHeight(x - d, z)) / (2f * d);
+            float dz = (GroundHeight(x, z + d) - GroundHeight(x, z - d)) / (2f * d);
+            normal = new Vector3(-dx, 1f, -dz).normalized;
+            return dx * dx + dz * dz <= MaxSpawnSlope * MaxSpawnSlope;
+        }
+
         /// <summary>Starts (or restarts) the GPU grass for this world when the settings have a valid
         /// profile and the GPU runs compute shaders; returns its biomes (null = detail grass everywhere).</summary>
         private HashSet<BiomeDefinition> SetUpGpuGrass(int seed)
@@ -264,6 +303,7 @@ namespace NAV.World.Generation
             ClearSpawned(_spawnedCreatures);
             PrepareChunks(seed, depletedResourceIds);
             PlacePointsOfInterest(seed);
+            SetUpUndergrowth(seed);
             PlaceWater();
             DropWholeWorldNavMesh();
             NAV.Core.WorldWater.SeaHeight = SeaLevel;

@@ -116,10 +116,13 @@ namespace NAV.Presentation.Camera
             _motor = _inputHandler.GetComponent<PlayerMotor>();
 
             // Trees the camera ends up inside are drawn as shadow only (2026-11-18).
-            if (GetComponent<CanopyCameraFade>() == null)
+            var canopy = GetComponent<CanopyCameraFade>();
+            if (canopy == null)
             {
-                gameObject.AddComponent<CanopyCameraFade>();
+                canopy = gameObject.AddComponent<CanopyCameraFade>();
             }
+
+            canopy.Target = _target;
         }
 
         private void OnEnable()

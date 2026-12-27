@@ -27,6 +27,8 @@ namespace NAV.World.TimeOfDay
         [Tooltip("Compass direction (degrees) the sun/moon arc is centred on at its highest point.")]
         [SerializeField] private float _pathYaw = 330f;
         [SerializeField, Range(5f, 90f)] private float _maxSunElevation = 65f;
+        [Tooltip("Keeps the sun low for longer after sunrise and before sunset, noon unchanged. 1 = an even arc, 1.12 = about 26 instead of 28 degrees at 08:00.")]
+        [SerializeField, Range(1f, 3f)] private float _lowSun = 1f;
         [SerializeField, Range(5f, 90f)] private float _maxMoonElevation = 50f;
 
         [Header("Sun (over day progress 0 = sunrise .. 1 = sunset)")]
@@ -60,6 +62,10 @@ namespace NAV.World.TimeOfDay
         public float PathYaw => _pathYaw;
         public float MaxSunElevation => _maxSunElevation;
         public float MaxMoonElevation => _maxMoonElevation;
+
+        /// <summary>The sun's height (degrees) at a day progress 0..1.</summary>
+        public float GetSunElevation(float progress) => Mathf.Pow(Mathf.Max(0f, Mathf.Sin(progress * Mathf.PI)), _lowSun) * _maxSunElevation;
+
         public Gradient SunColor => _sunColor;
         public AnimationCurve SunIntensity => _sunIntensity;
         public Color MoonColor => _moonColor;

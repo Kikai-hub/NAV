@@ -106,6 +106,7 @@ namespace NAV.World.Generation
             _loading = null;
             _queuedFrom = new Vector2Int(int.MinValue, int.MinValue);
             _depleted.Clear();
+            _woodsShare.Clear();
             if (depletedIds != null)
             {
                 _depleted.UnionWith(depletedIds);
@@ -436,6 +437,7 @@ namespace NAV.World.Generation
         // Nodes with a clearance already placed in the chunk being laid out: (x, z, clearance).
         // Per chunk only - two trees either side of a chunk border may still stand close (2026-11-30).
         private readonly List<Vector3> _crowd = new();
+        private readonly List<Vector3> _keptCrowd = new();
 
         /// <summary>True if a node with this clearance would stand closer than the larger of the
         /// two clearances to one already placed in this chunk (0 = never crowded).</summary>
@@ -468,12 +470,23 @@ namespace NAV.World.Generation
         {
             results.Clear();
             _crowd.Clear();
+            _keptCrowd.Clear();
             float minX = c.x * ChunkSize;
             float minZ = c.y * ChunkSize;
             int chunkIndex = ChunkIndex(c);
             int localIndex = 0;
-            int biomeIndex = 0;
+            // Late entries (added once saves existed) go last, after all biomes: a chunk on a border has nodes of
+            // several, and ids are saved.
+            PlaceNodes(c, results, false, minX, minZ, chunkIndex, ref localIndex);
+            // They keep clear of the trees that are really there, not of those the structure left out.
+            _crowd.Clear();
+            _crowd.AddRange(_keptCrowd);
+            PlaceNodes(c, results, true, minX, minZ, chunkIndex, ref localIndex);
+        }
 
+        private void PlaceNodes(Vector2Int c, List<NodePlacement> results, bool late, float minX, float minZ, int chunkIndex, ref int localIndex)
+        {
+            int biomeIndex = 0;
             foreach (BiomeDefinition biome in Biomes)
             {
                 biomeIndex++;
@@ -485,7 +498,7 @@ namespace NAV.World.Generation
                 for (int e = 0; e < biome.ResourceSpawns.Count; e++)
                 {
                     BiomeResourceSpawn spawn = biome.ResourceSpawns[e];
-                    if (spawn.Prefab == null || spawn.Density <= 0f || spawn.MinSpacing <= 0f)
+                    if (spawn.Late != late || spawn.Prefab == null || spawn.Density <= 0f || spawn.MinSpacing <= 0f)
                     {
                         continue;
                     }
@@ -525,6 +538,18 @@ namespace NAV.World.Generation
                             // The id is taken before the demo's filter, so the nodes it keeps have the
                             // same ids (and saved depletion) as in the full game.
                             int id = chunkIndex * MaxNodesPerChunk + localIndex++;
+                            // Likewise the structure of the woods: a tree it leaves out still has had its id.
+                            float size = WorldHash.Value(_seed, kind, ix, iz, 4);
+                            if (!FitsStructure(biome, spawn, x, z, WorldHash.Value(_seed, kind, ix, iz, 5), ref size))
+                            {
+                                continue;
+                            }
+
+                            if (spawn.Clearance > 0f)
+                            {
+                                _keptCrowd.Add(new Vector3(x, z, spawn.Clearance));
+                            }
+
                             if (!NAV.Gameplay.Demo.DemoMode.AllowsSpawn(biome, spawn.Prefab))
                             {
                                 continue;
@@ -541,7 +566,7 @@ namespace NAV.World.Generation
                                 Spawn = spawn,
                                 Position = position,
                                 Rotation = rotation,
-                                Scale = Mathf.Lerp(spawn.MinScale, spawn.MaxScale, WorldHash.Value(_seed, kind, ix, iz, 4)),
+                                Scale = Mathf.Lerp(spawn.MinScale, spawn.MaxScale, size),
                                 Id = id,
                             });
                         }
@@ -579,6 +604,11 @@ namespace NAV.World.Generation
 
                 GameObject instance = Instantiate(placement.Spawn.Prefab, placement.Position, placement.Rotation, chunk.Root.transform);
                 instance.transform.localScale *= placement.Scale;
+                if (placement.Spawn.Late && !instance.TryGetComponent(out YieldToBuildings _))
+                {
+                    instance.AddComponent<YieldToBuildings>();
+                }
+
                 SetLayer(instance);
                 chunk.Nodes.Add(new KeyValuePair<int, GameObject>(placement.Id, instance));
                 if (++sinceYield >= NodesPerStep)

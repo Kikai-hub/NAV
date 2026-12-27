@@ -35,6 +35,22 @@ namespace NAV.Presentation.Lighting
         [Tooltip("Colour multiplied over the scene's fog colour; the sun adds its own warmth on top.")]
         public ColorParameter tint = new ColorParameter(Color.white, false, false, true);
 
+        [Header("By direction (stage 2 of the visual rework, 2026-12-27)")]
+        [Tooltip("How far the mist takes the two tints below by where one looks (0 = one colour all round).")]
+        public ClampedFloatParameter directional = new ClampedFloatParameter(0f, 0f, 1f);
+
+        [Tooltip("Multiplied over the mist towards the sun.")]
+        public ColorParameter sunTint = new ColorParameter(Color.white, true, false, true);
+
+        [Tooltip("Multiplied over the mist away from the sun.")]
+        public ColorParameter awayTint = new ColorParameter(Color.white, true, false, true);
+
+        [Tooltip("Aerial haze at any height, 1 / the distance (m) at which it is about two thirds there. Lays far hills in layers. 0 = none.")]
+        public ClampedFloatParameter haze = new ClampedFloatParameter(0f, 0f, 0.02f);
+
+        [Tooltip("The most the haze may cover (0..1).")]
+        public ClampedFloatParameter hazeOpacity = new ClampedFloatParameter(0.4f, 0f, 1f);
+
         public bool IsActive() => intensity.value > 0f && density.value > 0f;
     }
 }

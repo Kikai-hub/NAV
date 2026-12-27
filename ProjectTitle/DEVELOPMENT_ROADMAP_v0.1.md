@@ -574,6 +574,10 @@ single-player.
     buildings under/above ground - versioning only warns about it. Plan: store
     the 513x513 heights (~0.5-0.7 MB per save), keep resources from the seed;
     also the base for terrain flattening under buildings
+-   [ ] Crash on exit after night or winter (deferred by the developer 2026-12-27):
+    D3D12Core.dll 0xc0000005 after the save, every time, snow or not, also without the new
+    undergrowth. Repeat: VisualShots build, `-navVisualCheck -navVisualSkip
+    trees,props,floor,run`, or `-navVisualHours 8,13,19,23`. Cause unknown
 -   [ ] Crash/error reporting
 -   [ ] Final balancing
 -   [ ] QA

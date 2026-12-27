@@ -49,4 +49,6 @@ MonoBehaviour:
   - {fileID: 2131569517048806344, guid: 0c238cff6d806474084179cf2631dacc, type: 3}
   _detailDistance: 70
   _gpuGrass: {fileID: 11400000, guid: bff207f4073869a459ae2c9e1e041c0c, type: 2}
+  _undergrowth: {fileID: 11400000, guid: d500cc7bdafaec24f9f1b91295415ad0, type: 2}
+  _forestStructure: {fileID: 11400000, guid: ab9e6215a985755419278db6bb1e2779, type: 2}
   _resourceLayerName: WorldResource

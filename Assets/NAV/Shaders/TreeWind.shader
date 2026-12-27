@@ -191,7 +191,7 @@ Shader "NAV/TreeWind"
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
 
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local _NAV_LEAVES // both stages: NAVCameraClear
             #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitForwardPass.hlsl"
             #include "TreeWind.hlsl"
@@ -382,7 +382,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local _NAV_LEAVES // both stages: NAVCameraClear
             #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/DepthOnlyPass.hlsl"
             #include "TreeWind.hlsl"
@@ -435,7 +435,7 @@ Shader "NAV/TreeWind"
             // -------------------------------------
             // Includes
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitInput.hlsl"
-            #pragma shader_feature_local_vertex _NAV_LEAVES
+            #pragma shader_feature_local _NAV_LEAVES // both stages: NAVCameraClear
             #pragma shader_feature_local_fragment _NAV_DECIDUOUS
             #include "Packages/com.unity.render-pipelines.universal/Shaders/LitDepthNormalsPass.hlsl"
             #include "TreeWind.hlsl"
