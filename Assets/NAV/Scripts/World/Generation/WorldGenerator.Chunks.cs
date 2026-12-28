@@ -27,6 +27,12 @@ namespace NAV.World.Generation
         private const float MaxStreamRadius = 400f;
         private const float UnloadMargin = ChunkSize;
         private const float LoadBudgetMs = 3f;
+        // After a teleport or a world's start, until everything in range stands: PrimeAround builds only PrimeRadius at once.
+        private const float CatchUpBudgetMs = 8f;
+        // Metres to a chunk's centre. Creatures are placed within CreatureAreaRadius and need the trees there.
+        private const float PrimeRadius = 160f;
+        // A slider being dragged changes the radius every frame - wait until it rests.
+        private const float RadiusSettleSeconds = 0.3f;
         private const int MaxUnloadsPerFrame = 1;
         // Creatures stay within ~115 m of the player (CreaturePopulation's leash) and the player
         // within NavMeshRebuildDistance of the mesh centre, so the half-size must cover both.
@@ -42,6 +48,8 @@ namespace NAV.World.Generation
         private class Chunk
         {
             public GameObject Root;
+            // Every tree stands - only then do the far trees of this chunk go (WorldGenerator.Impostors).
+            public bool Filled;
             public readonly List<KeyValuePair<int, GameObject>> Nodes = new();
         }
 
@@ -60,6 +68,12 @@ namespace NAV.World.Generation
         private Vector3 _streamCentre;
         private bool _primed;
         private Vector2Int _queuedFrom = new(int.MinValue, int.MinValue);
+        // The radii (x = chunks, y = ground) the queue was made for, those last seen, and since when.
+        private Vector2 _queuedRadii;
+        private Vector2 _seenRadii;
+        private float _radiiSince;
+        // Chunks around the last PrimeAround are still being loaded.
+        private bool _catchingUp;
         private LocalNavMesh _localNav;
 
         // RequestNavMeshRebuild: a rebuild where the player is, as soon as no build runs and the
@@ -101,6 +115,9 @@ namespace NAV.World.Generation
         }
 
         public int LoadedChunkCount => _chunks.Count;
+
+        /// <summary>Nothing in range is left to load: ground, chunks and far trees - for captures and measurements.</summary>
+        public bool IsSettled => _primed && !_catchingUp && _loading == null && _loadQueue.Count == 0 && _farQueue.Count == 0 && PendingTerrainTiles == 0;
 
         /// <summary>Drops every loaded chunk and starts a new world's bookkeeping.</summary>
         private void PrepareChunks(int seed, ICollection<int> depletedIds)
@@ -146,6 +163,13 @@ namespace NAV.World.Generation
 
         private int ChunkIndex(Vector2Int c) => (c.y + ChunkOffset) * (ChunkOffset * 2) + (c.x + ChunkOffset);
 
+        private Vector2Int ChunkOfNode(int id)
+        {
+            int index = id / MaxNodesPerChunk;
+            int side = ChunkOffset * 2;
+            return new Vector2Int(index % side - ChunkOffset, index / side - ChunkOffset);
+        }
+
         private static Vector2Int ChunkAt(Vector3 position) => new(Mathf.FloorToInt(position.x / ChunkSize), Mathf.FloorToInt(position.z / ChunkSize));
 
         // Nothing grows past the rim - deep sea.
@@ -179,16 +203,18 @@ namespace NAV.World.Generation
 
         private void EnsureChunk(Vector2Int c)
         {
-            if (IsInWorld(c) && !_chunks.ContainsKey(c))
+            // One still being filled across frames is finished now.
+            if (IsInWorld(c) && (!_chunks.ContainsKey(c) || _loading != null && c == _loadingChunk))
             {
                 LoadChunk(c);
             }
         }
 
-        /// <summary>Loads everything in range of position at once, drops what's out of range,
-        /// builds the NavMesh there and (in Play Mode) places creatures around it - for the start
-        /// of a world and for teleports (load, respawn), so the player never arrives in an empty
-        /// world.</summary>
+        /// <summary>Makes position ready at once - for the start of a world and for teleports (load,
+        /// respawn): the ground and the far trees in full, chunks within PrimeRadius, the NavMesh and
+        /// (in Play Mode) creatures. The other chunks in range follow over the next frames
+        /// (_catchingUp), the far trees stand in for them; what's out of range is unloaded after that.
+        /// 2026-12-28: all chunks at once were a frame of 4-6 s.</summary>
         public void PrimeAround(Vector3 position)
         {
             if (_tiles == null)
@@ -196,10 +222,14 @@ namespace NAV.World.Generation
                 return;
             }
 
+            var watch = System.Diagnostics.Stopwatch.StartNew();
             _streamCentre = position;
             _primed = true;
             _tiles.CompleteAround(position, TileRadius);
-            float radius = StreamRadius;
+            double tilesMs = watch.Elapsed.TotalMilliseconds;
+            // Only Play Mode has the frames to load the rest in.
+            _catchingUp = Application.isPlaying;
+            float radius = _catchingUp ? Mathf.Min(PrimeRadius, StreamRadius) : StreamRadius;
             Vector2Int centre = ChunkAt(position);
             int reach = Mathf.CeilToInt(radius / ChunkSize) + 1;
             for (int dz = -reach; dz <= reach; dz++)
@@ -214,16 +244,21 @@ namespace NAV.World.Generation
                 }
             }
 
-            UnloadFarChunks(position, radius);
-            foreach (Vector2Int c in _unloadQueue)
+            if (!_catchingUp)
             {
-                UnloadChunk(c);
+                UnloadFarChunks(position, radius);
+                foreach (Vector2Int c in _unloadQueue)
+                {
+                    UnloadChunk(c);
+                }
             }
 
             _unloadQueue.Clear();
             _queuedFrom = new Vector2Int(int.MinValue, int.MinValue);
             Physics.SyncTransforms();
+            double chunksMs = watch.Elapsed.TotalMilliseconds;
             _localNav.Build(position, true);
+            double navMs = watch.Elapsed.TotalMilliseconds;
 
             // The far plane at once too (one-off, like the rest of a teleport).
             RefreshFarChunks(position);
@@ -232,14 +267,23 @@ namespace NAV.World.Generation
                 ComputeFarChunks();
             }
 
-            _drawListsDirty = true;
-            _nextDrawListRebuild = 0f;
+            _swapFarTrees = true;
+            double farMs = watch.Elapsed.TotalMilliseconds;
 
             if (Application.isPlaying)
             {
                 SpawnCreaturesAround(position);
             }
+
+            PrimeCount++;
+            LastPrimeReport = $"prime {PrimeCount} at {position.x:0},{position.z:0}: {watch.Elapsed.TotalMilliseconds:0} ms = ground {tilesMs:0} + chunks {chunksMs - tilesMs:0} + navmesh {navMs - chunksMs:0} + far trees {farMs - navMs:0} + creatures {watch.Elapsed.TotalMilliseconds - farMs:0}; {_chunks.Count} chunks, {_tiles.TileCount} tiles, {_farChunks.Count} far";
         }
+
+        /// <summary>What PrimeAround did last and how often it ran - for performance checks.</summary>
+        public string LastPrimeReport { get; private set; } = string.Empty;
+        public int PrimeCount { get; private set; }
+        /// <summary>The longest single layout of a chunk's nodes so far (ms) - it can't be split over frames.</summary>
+        public float WorstPlaceNodesMs { get; set; }
 
         /// <summary>Milliseconds the last frame spent streaming (Update) and drawing the far
         /// plane (LateUpdate) - for performance checks.</summary>
@@ -285,9 +329,10 @@ namespace NAV.World.Generation
 
             _streamCentre = position;
             Vector2Int here = ChunkAt(position);
-            if (here != _queuedFrom)
+            if (here != _queuedFrom || RadiiSettledAnew(radius))
             {
                 _queuedFrom = here;
+                _queuedRadii = new Vector2(radius, TileRadius);
                 RefreshFarChunks(position);
                 RebuildLoadQueue(position, radius);
                 UnloadFarChunks(position, radius);
@@ -302,7 +347,8 @@ namespace NAV.World.Generation
             // Destroy() returns at once and does the work at the end of the frame (~3 ms a
             // chunk), invisible to the time budget - so unloads are counted instead.
             int unloads = 0;
-            while ((Time.realtimeSinceStartup - start) * 1000f < LoadBudgetMs)
+            float budget = _catchingUp ? CatchUpBudgetMs : LoadBudgetMs;
+            while ((Time.realtimeSinceStartup - start) * 1000f < budget)
             {
                 if (_loading != null)
                 {
@@ -339,6 +385,14 @@ namespace NAV.World.Generation
 
             ComputeFarChunks();
 
+            if (_catchingUp && _loading == null && _loadQueue.Count == 0)
+            {
+                // The NavMesh made by PrimeAround doesn't know the trees that came since.
+                _catchingUp = false;
+                _lastRequestedNavRebuild = float.NegativeInfinity;
+                RequestNavMeshRebuild();
+            }
+
             if (!_localNav.IsBuilding && FlatDistance(position, _localNav.Centre) > NavMeshRebuildDistance)
             {
                 _localNav.Build(position, false);
@@ -353,6 +407,20 @@ namespace NAV.World.Generation
                 _lastRequestedNavRebuild = Time.time;
                 _localNav.Build(position, false);
             }
+        }
+
+        /// <summary>True once when a distance setting changed and has rested for RadiusSettleSeconds - the world
+        /// follows it without the player moving to another chunk (2026-12-28). Real time: it works in the pause menu.</summary>
+        private bool RadiiSettledAnew(float radius)
+        {
+            var now = new Vector2(radius, TileRadius);
+            if ((now - _seenRadii).sqrMagnitude > 1f)
+            {
+                _seenRadii = now;
+                _radiiSince = Time.unscaledTime;
+            }
+
+            return (now - _queuedRadii).sqrMagnitude > 1f && Time.unscaledTime - _radiiSince >= RadiusSettleSeconds;
         }
 
         private void RebuildLoadQueue(Vector3 position, float radius)
@@ -401,17 +469,24 @@ namespace NAV.World.Generation
                 _loading = null;
             }
 
+            bool gathered = false;
             foreach (KeyValuePair<int, GameObject> node in chunk.Nodes)
             {
                 if (node.Value == null)
                 {
-                    _depleted.Add(node.Key);
+                    gathered |= _depleted.Add(node.Key);
                 }
             }
 
+            if (gathered)
+            {
+                RecomputeFarChunk(c);
+            }
+
+            // Destroyed at the end of this frame's updates; the far trees are drawn from this frame on.
             DestroyObject(chunk.Root);
             _chunks.Remove(c);
-            _drawListsDirty = true;
+            _swapFarTrees = true;
         }
 
         private void LoadChunk(Vector2Int c)
@@ -480,6 +555,7 @@ namespace NAV.World.Generation
         /// all from WorldHash, so the same every time. Gathered ones are included (Id tells).</summary>
         private void PlaceNodes(Vector2Int c, List<NodePlacement> results)
         {
+            float started = Time.realtimeSinceStartup;
             results.Clear();
             _crowd.Clear();
             _keptCrowd.Clear();
@@ -511,6 +587,8 @@ namespace NAV.World.Generation
             {
                 PlaceNodes(c, results, round, minX, minZ, chunkIndex, ref localIndex);
             }
+
+            WorstPlaceNodesMs = Mathf.Max(WorstPlaceNodesMs, (Time.realtimeSinceStartup - started) * 1000f);
         }
 
         private void PlaceNodes(Vector2Int c, List<NodePlacement> results, int round, float minX, float minZ, int chunkIndex, ref int localIndex)
@@ -614,7 +692,6 @@ namespace NAV.World.Generation
             var chunk = new Chunk { Root = new GameObject($"Chunk {c.x},{c.y}") };
             chunk.Root.transform.SetParent(_resourceContainer, false);
             _chunks[c] = chunk;
-            _drawListsDirty = true;
 
             var placements = new List<NodePlacement>();
             PlaceNodes(c, placements);
@@ -646,6 +723,9 @@ namespace NAV.World.Generation
                     yield return true;
                 }
             }
+
+            chunk.Filled = true;
+            _swapFarTrees = true;
 
             int biomeIndex = 0;
             float minX = c.x * ChunkSize;
@@ -885,14 +965,16 @@ namespace NAV.World.Generation
 
                         Destroy(instance);
                         chunk.Nodes[i] = new KeyValuePair<int, GameObject>(id, null);
-                        _drawListsDirty = true;
                     }
 
                     return;
                 }
             }
 
-            _depleted.Add(id);
+            if (_depleted.Add(id))
+            {
+                RecomputeFarChunk(ChunkOfNode(id));
+            }
         }
 
         /// <summary>A gathered node grows back (PlantRegrowth - the wild herbs): it is no longer gathered; in a loaded
@@ -905,7 +987,11 @@ namespace NAV.World.Generation
                 return true; // the starter items round the spawn point don't come back
             }
 
-            _depleted.Remove(id);
+            if (_depleted.Remove(id) && prefab != null && _impostors != null && _impostors.Find(prefab) != null)
+            {
+                RecomputeFarChunk(ChunkOfNode(id));
+            }
+
             foreach (Chunk chunk in _chunks.Values)
             {
                 for (int i = 0; i < chunk.Nodes.Count; i++)
@@ -921,7 +1007,6 @@ namespace NAV.World.Generation
                         instance.transform.localScale = scale;
                         SetLayer(instance);
                         chunk.Nodes[i] = new KeyValuePair<int, GameObject>(id, instance);
-                        _drawListsDirty = true;
                     }
 
                     return true;

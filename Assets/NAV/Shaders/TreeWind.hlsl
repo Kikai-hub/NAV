@@ -204,7 +204,9 @@ void NAVCameraClear(float4 positionCS)
         // SV_Position.w is the distance along the view.
         float keep = saturate((positionCS.w - _NAV_CameraClear.x) / max(_NAV_CameraClear.y - _NAV_CameraClear.x, 0.01));
         float noise = frac(52.9829189 * frac(dot(floor(positionCS.xy), float2(0.06711056, 0.00583715))));
-        clip(keep - noise - 0.001);
+        // Whole needles (keep = 1) are never cut: noise above 0.999 used to punch single-pixel holes through every layer of
+        // the crown, bright dots with the sky behind them (2026-12-28).
+        clip(keep >= 1.0 ? 1.0 : keep - noise - 0.001);
     }
 #endif
 }

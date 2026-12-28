@@ -249,6 +249,7 @@ namespace NAV.Dev
                     to.y = _world.GroundHeight(to.x, to.z) + 0.3f;
                     _player.Teleport(to, Quaternion.identity);
                     yield return new WaitForSecondsRealtime(4f);
+                    yield return Until(() => _world.IsSettled, 30f);
                 }
             }
 

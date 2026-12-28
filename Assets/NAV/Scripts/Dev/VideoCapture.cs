@@ -150,7 +150,7 @@ namespace NAV.Dev
 
             if (!_clipRunning)
             {
-                if (_world.PendingTerrainTiles == 0 && Time.realtimeSinceStartup >= _settleUntil)
+                if (_world.IsSettled && Time.realtimeSinceStartup >= _settleUntil)
                 {
                     if (!_staged)
                     {

@@ -33,6 +33,8 @@ namespace NAV.World.Generation
         private readonly Dictionary<Material, List<Matrix4x4>> _drawLists = new();
         private Mesh _impostorQuad;
         private bool _drawListsDirty = true;
+        // A chunk filled or went: its far trees go or come back this very frame, not DrawListRebuildSeconds later (2026-12-28).
+        private bool _swapFarTrees;
         private float _nextDrawListRebuild;
 
         /// <summary>How far the camera must draw WorldResource objects so every loaded chunk
@@ -112,28 +114,43 @@ namespace NAV.World.Generation
             {
                 Vector2Int c = _farQueue[0];
                 _farQueue.RemoveAt(0);
-                var far = new FarChunk();
-                PlaceNodes(c, _placements);
-                foreach (NodePlacement placement in _placements)
+                ComputeFarChunk(c);
+            }
+        }
+
+        /// <summary>The trees of a far chunk again, after one was felled or grew back - the list made before still had it
+        /// and showed felled trees on the horizon (2026-12-28).</summary>
+        private void RecomputeFarChunk(Vector2Int c)
+        {
+            if (_impostors != null && _farChunks.ContainsKey(c))
+            {
+                ComputeFarChunk(c);
+            }
+        }
+
+        private void ComputeFarChunk(Vector2Int c)
+        {
+            var far = new FarChunk();
+            PlaceNodes(c, _placements);
+            foreach (NodePlacement placement in _placements)
+            {
+                Material material = _impostors.Find(placement.Spawn.Prefab);
+                if (material == null || _depleted.Contains(placement.Id))
                 {
-                    Material material = _impostors.Find(placement.Spawn.Prefab);
-                    if (material == null || _depleted.Contains(placement.Id))
-                    {
-                        continue;
-                    }
-
-                    if (!far.Instances.TryGetValue(material, out List<Matrix4x4> list))
-                    {
-                        list = new List<Matrix4x4>();
-                        far.Instances[material] = list;
-                    }
-
-                    list.Add(Matrix4x4.TRS(placement.Position, placement.Rotation, Vector3.one * placement.Scale));
+                    continue;
                 }
 
-                _farChunks[c] = far;
-                _drawListsDirty = true;
+                if (!far.Instances.TryGetValue(material, out List<Matrix4x4> list))
+                {
+                    list = new List<Matrix4x4>();
+                    far.Instances[material] = list;
+                }
+
+                list.Add(Matrix4x4.TRS(placement.Position, placement.Rotation, Vector3.one * placement.Scale));
             }
+
+            _farChunks[c] = far;
+            _drawListsDirty = true;
         }
 
         private void LateUpdate()
@@ -150,7 +167,7 @@ namespace NAV.World.Generation
                 return;
             }
 
-            if (_drawListsDirty && Time.unscaledTime >= _nextDrawListRebuild)
+            if (_swapFarTrees || _drawListsDirty && Time.unscaledTime >= _nextDrawListRebuild)
             {
                 RebuildDrawLists();
             }
@@ -178,10 +195,11 @@ namespace NAV.World.Generation
             }
         }
 
-        /// <summary>Joins the far chunks that aren't loaded into one instance list per impostor.</summary>
+        /// <summary>Joins the far chunks whose trees don't all stand yet into one instance list per impostor.</summary>
         private void RebuildDrawLists()
         {
             _drawListsDirty = false;
+            _swapFarTrees = false;
             _nextDrawListRebuild = Time.unscaledTime + DrawListRebuildSeconds;
             foreach (List<Matrix4x4> list in _drawLists.Values)
             {
@@ -190,7 +208,7 @@ namespace NAV.World.Generation
 
             foreach (KeyValuePair<Vector2Int, FarChunk> pair in _farChunks)
             {
-                if (_chunks.ContainsKey(pair.Key))
+                if (_chunks.TryGetValue(pair.Key, out Chunk chunk) && chunk.Filled)
                 {
                     continue;
                 }

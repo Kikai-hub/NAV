@@ -475,6 +475,7 @@ After the vertical slice is proven:
 -   [ ] Add atmospheric content
 -   [ ] Add VFX
 -   [ ] Add final audio (started 2026-10-21: weapon swing whooshes from the Whooshes SFX Pack; hits, footsteps, ambience, UI still placeholder or missing)
+    -   [ ] Claude: find every placeholder sound in the project and replace it with a real recording from the internet, licences checked (2026-12-28) - stage "З" of `WORLD_STREAMING_PLAN_v0.1.md`
 -   [ ] Improve world generation
 
 ------------------------------------------------------------------------
@@ -569,6 +570,7 @@ single-player.
     -   [x] Performance pass, +14-55 % fps on a GTX 1660 (2026-12-28, numbers in PROJECT_STATE)
     -   [ ] First frame after loading: 3.5 s
     -   [x] Copper on the forest hills near the start (it was 5-6 km away), not playtested yet (2026-12-28)
+    -   [ ] World streaming plan (2026-12-28; stages T, 1-3 done): bright dots in tree crowns (TreeWind.hlsl), felled trees returning as impostors, forest edge swap, draw distance applied at once, load/teleport without a long frame, animal ragdolls folding up, fewer deer and wolves - `WORLD_STREAMING_PLAN_v0.1.md`
 -   [ ] UI polish
     -   [x] Minimap (top right) + explored world map on M, Valheim-style fog of war (2026-11-10)
     -   [x] Developer console (` key, Settings > Controls > Developer) (2026-11-10)

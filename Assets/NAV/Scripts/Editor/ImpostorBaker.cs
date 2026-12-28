@@ -26,9 +26,17 @@ namespace NAV.Editor
         private const int Frames = 8;
         private const int FrameHeight = 256;
         private const int BakeLayer = 31;
+        // Birch crowns are closed blobs, the others let the light through (ImpostorCompare, 2026-12-28).
+        private const float BirchSunSide = 0.45f;
 
         [MenuItem("NAV/World/Bake Tree Impostors")]
-        private static void Bake()
+        private static void BakeAll() => Bake(false);
+
+        /// <summary>Only the trees that have an impostor already - after their look changed.</summary>
+        [MenuItem("NAV/World/Re-bake Existing Tree Impostors")]
+        private static void Rebake() => Bake(true);
+
+        private static void Bake(bool existingOnly)
         {
             if (EditorApplication.isPlaying)
             {
@@ -46,6 +54,7 @@ namespace NAV.Editor
             Directory.CreateDirectory(AtlasFolder);
             Directory.CreateDirectory(MaterialFolder);
 
+            var set = AssetDatabase.LoadAssetAtPath<ImpostorSet>(SetPath);
             var trees = new List<GameObject>();
             foreach (string guid in AssetDatabase.FindAssets("t:BiomeDefinition"))
             {
@@ -54,14 +63,14 @@ namespace NAV.Editor
                 {
                     // Young trees are too small to be seen that far.
                     var node = spawn.Prefab != null && !spawn.Late ? spawn.Prefab.GetComponent<ResourceNode>() : null;
-                    if (node != null && node.Definition != null && node.Definition.RequiredTool == ToolType.Axe && !trees.Contains(spawn.Prefab))
+                    if (node != null && node.Definition != null && node.Definition.RequiredTool == ToolType.Axe && !trees.Contains(spawn.Prefab)
+                        && (!existingOnly || set != null && set.Find(spawn.Prefab) != null))
                     {
                         trees.Add(spawn.Prefab);
                     }
                 }
             }
 
-            var set = AssetDatabase.LoadAssetAtPath<ImpostorSet>(SetPath);
             if (set == null)
             {
                 set = ScriptableObject.CreateInstance<ImpostorSet>();
@@ -107,11 +116,32 @@ namespace NAV.Editor
             var keyObject = new GameObject("ImpostorKey");
             var fillObject = new GameObject("ImpostorFill");
             bool fog = RenderSettings.fog;
+            var fogMode = RenderSettings.fogMode;
+            float fogDensity = RenderSettings.fogDensity;
+            Color fogColour = RenderSettings.fogColor;
+            float reflections = RenderSettings.reflectionIntensity;
             var ambientMode = RenderSettings.ambientMode;
             Color ambient = RenderSettings.ambientLight;
+            // The scene's own lights too, or its sun shines on some of the sides: those views were half again as bright and
+            // the far tree lit up as one walked round it (2026-12-28).
+            var sceneLights = new List<Light>();
+            foreach (Light light in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
+            {
+                if (light.enabled && light.gameObject != keyObject && light.gameObject != fillObject)
+                {
+                    light.enabled = false;
+                    sceneLights.Add(light);
+                }
+            }
+
             try
             {
-                RenderSettings.fog = false;
+                // On but empty and black, not off: with it off TreeWind.hlsl mixes 40 % of the fog's blue into the crowns.
+                RenderSettings.fog = true;
+                RenderSettings.fogMode = FogMode.ExponentialSquared;
+                RenderSettings.fogDensity = 0f;
+                RenderSettings.fogColor = Color.black;
+                RenderSettings.reflectionIntensity = 0f; // the sky's blue
                 RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Flat;
                 RenderSettings.ambientLight = new Color(0.45f, 0.45f, 0.45f);
 
@@ -236,13 +266,23 @@ namespace NAV.Editor
                 material.SetFloat("_Frames", Frames);
                 material.SetVector("_Size", new Vector4(radius * 2f, height, 0f, 0f));
                 material.SetFloat("_BaseY", yMin);
+                material.SetFloat("_SunSide", prefab.name.StartsWith("Birch") ? BirchSunSide : 0f);
                 material.enableInstancing = true;
                 EditorUtility.SetDirty(material);
                 return material;
             }
             finally
             {
+                foreach (Light light in sceneLights)
+                {
+                    light.enabled = true;
+                }
+
                 RenderSettings.fog = fog;
+                RenderSettings.fogMode = fogMode;
+                RenderSettings.fogDensity = fogDensity;
+                RenderSettings.fogColor = fogColour;
+                RenderSettings.reflectionIntensity = reflections;
                 RenderSettings.ambientMode = ambientMode;
                 RenderSettings.ambientLight = ambient;
                 Object.DestroyImmediate(instance);

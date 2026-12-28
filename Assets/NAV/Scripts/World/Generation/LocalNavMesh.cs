@@ -30,6 +30,8 @@ namespace NAV.World.Generation
         private NavMeshData _data;
         private NavMeshDataInstance _instance;
         private AsyncOperation _pending;
+        // Data a cancelled background build may still be writing to: destroyed once that build has ended.
+        private readonly List<(NavMeshData data, AsyncOperation build)> _abandoned = new();
         private float _waterHeight = float.NegativeInfinity;
         private float _groundBottom;
 
@@ -66,6 +68,14 @@ namespace NAV.World.Generation
             if (IsBuilding && !immediate)
             {
                 return;
+            }
+
+            DestroyAbandoned();
+            if (IsBuilding)
+            {
+                // Two builds of the same data crash Unity when the background one is taken in (2026-12-28: a teleport while
+                // the mesh was being rebuilt) - this one starts with data of its own.
+                AbandonBuild();
             }
 
             centre.y = 0f;
@@ -109,8 +119,39 @@ namespace NAV.World.Generation
             }
         }
 
+        private void AbandonBuild()
+        {
+            NavMeshBuilder.Cancel(_data);
+            if (_instance.valid)
+            {
+                _instance.Remove();
+            }
+
+            _abandoned.Add((_data, _pending));
+            _data = null;
+            _pending = null;
+        }
+
+        private void DestroyAbandoned()
+        {
+            for (int i = _abandoned.Count - 1; i >= 0; i--)
+            {
+                if (_abandoned[i].build.isDone)
+                {
+                    Object.Destroy(_abandoned[i].data);
+                    _abandoned.RemoveAt(i);
+                }
+            }
+        }
+
         public void Clear()
         {
+            if (IsBuilding)
+            {
+                AbandonBuild();
+                return;
+            }
+
             if (_instance.valid)
             {
                 _instance.Remove();

@@ -474,6 +474,12 @@ namespace NAV.Dev
             _player.Teleport(point, Quaternion.Euler(0f, yaw, 0f));
             Pose(point, yaw, pitch);
             yield return new WaitForSecondsRealtime(8f);
+            // Since 2026-12-28 the chunks beyond 160 m follow after a teleport.
+            for (float end = Time.realtimeSinceStartup + 30f; !_world.IsSettled && Time.realtimeSinceStartup < end;)
+            {
+                yield return null;
+            }
+
             Pose(_player.transform.position, yaw, pitch);
         }
 

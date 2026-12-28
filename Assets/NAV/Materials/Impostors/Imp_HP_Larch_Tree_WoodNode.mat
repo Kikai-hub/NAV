@@ -30,9 +30,11 @@ Material:
     m_Ints: []
     m_Floats:
     - _BaseY: -0.88183594
-    - _Brightness: 1
+    - _Brightness: 2.2560139
     - _Cutoff: 0.4
     - _Frames: 8
+    - _NAVDeciduous: 0
+    - _SunSide: 0
     m_Colors:
     - _Size: {r: 14.100387, g: 12.845703, b: 0, a: 0}
   m_BuildTextureStacks: []

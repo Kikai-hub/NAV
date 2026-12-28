@@ -17,6 +17,7 @@ Shader "NAV/Impostor"
         _BaseY ("Bottom (m below pivot)", Float) = 0
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.4
         _Brightness ("Brightness", Float) = 1
+        _SunSide ("Darker against the sun (closed crowns: birch)", Range(0, 1)) = 0
         [Toggle(_NAV_DECIDUOUS)] _NAVDeciduous ("NAV Deciduous (seasons: leaves fall)", Float) = 0
     }
 
@@ -33,6 +34,7 @@ Shader "NAV/Impostor"
         float _BaseY;
         float _Cutoff;
         float _Brightness;
+        float _SunSide;
         float _NAVDeciduous;
     CBUFFER_END
 
@@ -96,6 +98,15 @@ Shader "NAV/Impostor"
         return frac(p.x * p.y);
     }
 
+    float ImpNoise(float2 p)
+    {
+        float2 i = floor(p);
+        float2 f = frac(p);
+        f = f * f * (3.0 - 2.0 * f);
+        return lerp(lerp(ImpHash(i), ImpHash(i + float2(1, 0)), f.x),
+                    lerp(ImpHash(i + float2(0, 1)), ImpHash(i + float2(1, 1)), f.x), f.y);
+    }
+
     // The atlas texel, clipped by alpha and - deciduous trees - by the season: green (leaf) texels go
     // as the foliage thins; bark and branches stay.
     half4 SampleTree(Varyings input)
@@ -107,7 +118,10 @@ Shader "NAV/Impostor"
         {
             float leaf = saturate((colour.g - max(colour.r, colour.b)) * 8.0);
             float amount = saturate(_NAV_FoliageAmount * 1.15 - 0.05 + (input.tree - 0.5) * 0.25);
-            float n = ImpHash(floor(input.uv * float2(_Frames * 48.0, 48.0)));
+            // Clumps, not squares, and none before a quarter of the leaves is gone: the near crowns look whole until then,
+            // the far ones stood full of holes all summer (2026-12-28).
+            amount = saturate(amount / 0.75);
+            float n = ImpNoise(input.uv * float2(_Frames * 14.0, 14.0) + input.tree * 17.0);
             clip(leaf > 0.3 && amount < 0.999 ? amount - n : 1.0);
             half3 tint = _NAV_FoliageTint.rgb;
             half luminance = dot(colour.rgb, half3(0.3, 0.59, 0.11));
@@ -146,7 +160,11 @@ Shader "NAV/Impostor"
                 // Main light colour carries its intensity (above 1 by day) - capped, or noon
                 // turns the far forest white.
                 Light sun = GetMainLight();
-                half3 light = SampleSH(half3(0, 1, 0)) * 0.5 + min(sun.color, 1.0) * 0.45;
+                // Capped as a whole: channel by channel the warm sun turned white and the far trees blue-green (2026-12-28).
+                half3 sunColour = sun.color / max(1.0, max(sun.color.r, max(sun.color.g, sun.color.b)));
+                // A closed crown shows its lit side with the sun behind the viewer and its shaded one against it.
+                half side = 1.0 + _SunSide * dot(input.normalWS, sun.direction);
+                half3 light = SampleSH(half3(0, 1, 0)) * 0.5 + sunColour * 0.45 * side;
                 colour.rgb *= min(light, 1.0) * _Brightness;
                 colour.rgb = MixFog(colour.rgb, input.fogFactor);
                 return half4(colour.rgb, 1);

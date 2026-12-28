@@ -973,6 +973,8 @@ MonoBehaviour:
   _inputHandler: {fileID: 1082341846}
   _target: {fileID: 638691755}
   _distance: 4.5
+  _zoomLimits: {x: 1.8, y: 7.5}
+  _zoomStep: 0.6
   _minPitch: -60
   _maxPitch: 80
   _sensitivity: 0.12

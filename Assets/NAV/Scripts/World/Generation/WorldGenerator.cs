@@ -272,7 +272,9 @@ namespace NAV.World.Generation
 
         /// <summary>Generates the world for a seed, skipping resource nodes whose id is in
         /// depletedResourceIds (gathered in a previous session - see GetDepletedResourceIds).</summary>
-        public void Generate(int seed, ICollection<int> depletedResourceIds)
+        /// <param name="prime">False when the caller calls PrimeAround itself, where the player will stand (a loaded
+        /// save) - else everything was built around the spawn point first, then again around the player.</param>
+        public void Generate(int seed, ICollection<int> depletedResourceIds, bool prime = true)
         {
             if (_settings == null || _worldShape == null || _terrain == null)
             {
@@ -320,7 +322,10 @@ namespace NAV.World.Generation
             FindSpawnPoint();
             SpawnStarterResources(seed);
             // Ground, trees/rocks around the start, the NavMesh there and the first creatures.
-            PrimeAround(HasSpawnPoint ? SpawnPoint : WorldCentre);
+            if (prime)
+            {
+                PrimeAround(HasSpawnPoint ? SpawnPoint : WorldCentre);
+            }
         }
 
         /// <summary>Spiral search outward from the world centre for the first point that is

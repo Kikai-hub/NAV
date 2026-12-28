@@ -9184,3 +9184,26 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Checked** in the generator, final numbers, three worlds, two of them the poorest in woods: nearest vein 52-319 m, the fourth (enough for the armour) 446-715 m.
     The whole demo by `-navDemoLoop` in a build: 0 failures, copper 44 m from the cabin.
 -   **Not checked:** by hand - how easy the veins are to find and whether the demo's end now comes too soon.
+
+### 2026-12-28 (World streaming: load and teleport, far trees, needle dots)
+
+-   Plan, numbers and what is left: `WORLD_STREAMING_PLAN_v0.1.md`.
+-   `PrimeAround` builds the ground, the far trees and only the chunks within 160 m at once; the others follow at 8 ms a frame
+    (`IsSettled` tells when), then the NavMesh is rebuilt. Editor: entering a world 7.8 -> 1.6-1.8 s, teleport 3.2-4.8 -> 1.2-2.4 s.
+-   A loaded save is built once, around the player (`Generate(prime: false)` + `PrimeAround`), not around the spawn point first.
+-   Far trees: a felled tree no longer comes back as an impostor; they leave only when the chunk is filled and return in the frame it goes.
+-   Distance settings act without moving, 0.3 s after the slider rests.
+-   `LocalNavMesh`: an immediate build during a background one crashed Unity (older bug, any far respawn could hit it) - fixed.
+-   `TreeWind.hlsl`: whole needles are never cut by the camera dissolve (bright dots in the crowns; the developer confirmed they are gone).
+-   **Not checked:** a build, a base with residents after loading, death and the bed, two players.
+
+### 2026-12-28 (Far trees: birches with holes and glowing)
+
+-   Developer's screenshot: far birches full of holes and glowing. Both were the impostor, the model itself is whole.
+-   **Holes:** the season shader cut squares out of the picture already at 85 % foliage (summer). Now clumps, and none before a quarter of the leaves is gone.
+-   **Glow:** the pictures were baked before the birches turned olive, with the scene's sun on some of the sides. The baker switches the scene's
+    lights, fog colour and sky reflections off. All 14 re-baked: NAV > World > Re-bake Existing Tree Impostors.
+-   `NAVImpostor.shader`: the sun keeps its warm colour (it was cut to white), birches are darker against the sun (`_SunSide`).
+-   New tool `Editor/ImpostorCompare`: NAV > Dev > Compare / Calibrate Impostors (Play Mode), mesh against impostor at 100 m, 8, 13, 18 h, four sides.
+    Birches before: up to 1.23 of the mesh's brightness; after: 0.84-1.06, all trees 0.88-0.97 on average.
+-   **Not checked:** autumn and winter, a build. Oak and NSK impostors look fuller than their thin LOD2 crowns (as before).

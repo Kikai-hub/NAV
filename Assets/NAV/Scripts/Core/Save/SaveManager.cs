@@ -308,7 +308,7 @@ namespace NAV.Core.Save
                 Debug.LogWarning($"{nameof(SaveManager)}: save '{data.WorldName}' was made with world generation v{data.WorldGenerationVersion}, current is v{SaveSystem.WorldGenerationVersion} - terrain may differ, gathered resources are reset.", this);
             }
 
-            _worldGenerator.Generate(data.WorldSeed, !outdatedWorld && data.DepletedResourceIds != null ? new HashSet<int>(data.DepletedResourceIds) : null);
+            _worldGenerator.Generate(data.WorldSeed, !outdatedWorld && data.DepletedResourceIds != null ? new HashSet<int>(data.DepletedResourceIds) : null, prime: false);
             ApplyRespawnPoint();
 
             if (_worldClock != null && data.Day > 0)
@@ -331,6 +331,7 @@ namespace NAV.Core.Save
             }
 
             _playerMotor.PlaceAt(playerPosition, playerRotation);
+            _worldGenerator.PrimeAround(playerPosition);
             ApplyBuildings(data.Buildings);
             // The local NavMesh was built with the world, before the loaded buildings stood - without a
             // rebuild creatures and residents walked through loaded houses and missed their doors (V4).
