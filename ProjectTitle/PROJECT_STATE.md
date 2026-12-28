@@ -9133,3 +9133,11 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     (`IncomingHitResult.Dodged`). No attack, block or bow meanwhile. Heard like a jump.
 -   **Checked** in WorldGenTest by a scripted test with real key presses (removed), 13 checks for C6 and C7, and pictures of all three. **Not
     checked:** the female body, rolling with each weapon in hand, slopes and walls, a real fight, multiplayer.
+
+### 2026-12-28 (Camera zoom with the wheel)
+
+-   The mouse wheel (and the gamepad's d-pad left / right) moves the camera between 1.8 and 7.5 m behind the shoulder, 0.6 m a notch
+    (`ThirdPersonCameraController` Zoom Limits, Zoom Step). In build mode and while placing a house the wheel goes through the pieces as
+    before; with a menu open or in a conversation it does nothing. The distance is kept in settings.json (Camera Distance), written when the
+    camera is switched off (leaving the world).
+-   **Checked** in WorldGenTest by a scripted test with real wheel events (removed), 6 checks.

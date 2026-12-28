@@ -144,7 +144,7 @@ system.
 -   [ ] The Leshy's blows moved to the same attack data; the leap shown on network copies
 -   [x] Dodge roll on Left Alt with the developer's three clips (C6), resistances by damage type (C7) (2026-12-28, not playtested yet)
 -   [ ] Gamepad button for the dodge roll
--   [ ] Camera zoom with the mouse wheel (developer, 2026-12-28): nearer and farther from the player between two limits, never too far; in build mode the wheel already goes through the pieces, so only outside it
+-   [x] Camera zoom with the mouse wheel, 1.8-7.5 m, not while building (2026-12-28, not playtested yet)
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death
 -   [x] Hit detection (2026-10-17: contact-based - the weapon/fist capsule is swept during the swing's hit window; trees/rocks take gather-hits on contact too)

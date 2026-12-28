@@ -1,4 +1,5 @@
 using UnityEngine;
+using NAV.Gameplay.Building;
 using NAV.Gameplay.Player;
 using NAV.Gameplay.Environment;
 using NAV.Core.Settings;
@@ -10,6 +11,10 @@ namespace NAV.Presentation.Camera
         [SerializeField] private PlayerInputHandler _inputHandler;
         [SerializeField] private Transform _target;
         [SerializeField] private float _distance = 4.5f;
+        [Tooltip("Nearest and farthest (m) the mouse wheel takes the camera.")]
+        [SerializeField] private Vector2 _zoomLimits = new(1.8f, 7.5f);
+        [Tooltip("Metres per notch of the wheel.")]
+        [SerializeField, Min(0.05f)] private float _zoomStep = 0.6f;
         [SerializeField] private float _minPitch = -60f;
         [SerializeField] private float _maxPitch = 80f;
         [SerializeField] private float _sensitivity = 0.12f;
@@ -65,6 +70,10 @@ namespace NAV.Presentation.Camera
         // A conversation's view (VILLAGE_PLAN V5): turned toward the one spoken to, closer in.
         private Transform _focus;
         private float _viewDistance = -1f;
+        // A conversation's view is left as gently as it was entered; the wheel answers quickly.
+        private bool _easingFocus;
+        private const float ZoomPace = 9f;
+        private PlayerBuilding _building;
         private const float FocusTurnSpeed = 4f;
         private const float FocusPitch = 8f;
         private const float FocusDistance = 2.6f;
@@ -123,6 +132,12 @@ namespace NAV.Presentation.Camera
             // camera ended up below them, looking at the sky.
             _pitch = Mathf.Clamp(PlacedPitch, _minPitch, _maxPitch);
             _motor = _inputHandler.GetComponent<PlayerMotor>();
+            _building = _inputHandler.GetComponent<PlayerBuilding>();
+            if (GameSettings.Current.CameraDistance > 0f)
+            {
+                _distance = Mathf.Clamp(GameSettings.Current.CameraDistance, _zoomLimits.x, _zoomLimits.y);
+            }
+
             _camera = GetComponent<UnityEngine.Camera>();
             if (_camera != null)
             {
@@ -147,6 +162,12 @@ namespace NAV.Presentation.Camera
             {
                 _motor.Placed += ResetView;
             }
+
+            if (_inputHandler != null)
+            {
+                _inputHandler.CyclePreviousPerformed += ZoomIn;
+                _inputHandler.CycleNextPerformed += ZoomOut;
+            }
         }
 
         private void OnDisable()
@@ -156,9 +177,43 @@ namespace NAV.Presentation.Camera
                 _motor.Placed -= ResetView;
             }
 
+            if (_inputHandler != null)
+            {
+                _inputHandler.CyclePreviousPerformed -= ZoomIn;
+                _inputHandler.CycleNextPerformed -= ZoomOut;
+            }
+
+            if (_zoomed)
+            {
+                _zoomed = false;
+                GameSettings.Current.CameraDistance = _distance;
+                GameSettings.Save();
+            }
+
             HideBody(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+        }
+
+        // ---- The wheel (the developer, 2026-12-28): nearer and farther between two limits. While building or placing a
+        // house it goes through the pieces instead; the distance is kept in the player's settings. ----
+
+        private bool _zoomed;
+
+        private void ZoomIn() => Zoom(-_zoomStep);
+
+        private void ZoomOut() => Zoom(_zoomStep);
+
+        private void Zoom(float metres)
+        {
+            if (_inputHandler.MenuOpen || _focus != null || (_building != null && _building.IsBuildModeActive)
+                || NAV.Gameplay.Settlements.Housing.BlueprintPlacer.IsPlacing)
+            {
+                return;
+            }
+
+            _distance = Mathf.Clamp(_distance + metres, _zoomLimits.x, _zoomLimits.y);
+            _zoomed = true;
         }
 
         private void HideBody(bool hide)
@@ -262,7 +317,10 @@ namespace NAV.Presentation.Camera
 
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             // Eases in to the conversation's closer view and back out after it.
-            _viewDistance = _viewDistance < 0f ? distanceLimit : Mathf.MoveTowards(_viewDistance, distanceLimit, _returnSpeed * 0.5f * Time.unscaledDeltaTime);
+            _easingFocus = _focus != null || (_easingFocus && Mathf.Abs(_viewDistance - distanceLimit) > 0.05f);
+            _viewDistance = _viewDistance < 0f ? distanceLimit
+                : _easingFocus ? Mathf.MoveTowards(_viewDistance, distanceLimit, _returnSpeed * 0.5f * Time.unscaledDeltaTime)
+                : Mathf.Lerp(_viewDistance, distanceLimit, 1f - Mathf.Exp(-ZoomPace * Time.unscaledDeltaTime));
             Vector3 pivot = Pivot();
             float reach = Mathf.Min(_viewDistance, CollideDistance(pivot, rotation));
             Vector3 position = pivot - rotation * Vector3.forward * reach;

@@ -55,6 +55,9 @@ namespace NAV.Core.Settings
         [Header("Controls")]
         [Tooltip("Multiplier on the camera's base mouse sensitivity.")]
         public float MouseSensitivity = 1f;
+
+        /// <summary>How far behind the player the camera was last put with the wheel (m); 0 = never.</summary>
+        public float CameraDistance;
         public bool InvertY;
         [Tooltip("The developer console (` key): commands for quick testing - give items, teleport, time, weather, spawn.")]
         public bool DevConsole;
