@@ -67,7 +67,7 @@ namespace NAV.Presentation.Audio
             _creature.AttackPerformed -= HandleLanded;
         }
 
-        private void HandleWindup(float seconds)
+        private void HandleWindup(CreatureAttack attack)
         {
             _growling = true;
             _landed = false;

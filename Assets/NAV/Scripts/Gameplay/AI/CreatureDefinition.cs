@@ -43,7 +43,15 @@ namespace NAV.Gameplay.AI
         [Tooltip("When it notices a target, creatures of the same kind within this distance (m) join in - a pack. 0 = alone.")]
         [SerializeField, Min(0f)] private float _packAlertRadius;
 
-        [Header("Attack")]
+        [Header("Memory")]
+        [Tooltip("How much farther than Detection Radius it still sees a target it is already hunting. Beyond that it loses sight of it.")]
+        [SerializeField, Min(1f)] private float _huntSightMultiplier = 2f;
+        [Tooltip("Seconds it remembers a target it no longer sees or hears: it runs to where it last saw it and looks around there, then gives up.")]
+        [SerializeField, Min(0f)] private float _forgetSeconds = 12f;
+        [Tooltip("How far (m) around the last known place it looks for a lost target.")]
+        [SerializeField, Min(0f)] private float _searchRadius = 6f;
+
+        [Header("Attack (the plain bite)")]
         [SerializeField] private float _attackDamage = 10f;
         [Tooltip("What kind of wound its attack makes: teeth, fangs and tusks pierce, claws slash, hooves and fists crush.")]
         [SerializeField] private NAV.Gameplay.Stats.DamageType _attackDamageType = NAV.Gameplay.Stats.DamageType.Pierce;
@@ -63,6 +71,15 @@ namespace NAV.Gameplay.AI
         [Tooltip("Poison a bite leaves (damage over Poison Seconds, on top of Attack Damage). 0 = not poisonous.")]
         [SerializeField, Min(0f)] private float _poisonDamage;
         [SerializeField, Min(0.5f)] private float _poisonSeconds = 8f;
+
+        [Tooltip("How often the plain attack is chosen, against the weights in More Attacks.")]
+        [SerializeField, Min(0f)] private float _attackWeight = 1f;
+
+        [Header("More Attacks")]
+        [Tooltip("Shortest pause (s) after any attack before the next one, whichever it is - the rhythm of the fight.")]
+        [SerializeField, Min(0f)] private float _attackPauseSeconds = 0.25f;
+        [Tooltip("What else it can do. Not used by bosses with their own attacks.")]
+        [SerializeField] private List<CreatureAttack> _moreAttacks = new();
 
         [Header("Hit Reaction")]
         [Tooltip("Seconds the creature flinches (stops, can't attack) after an ordinary hit. Lighter weapons make it shorter, heavier longer. 0 = never flinches.")]
@@ -114,17 +131,35 @@ namespace NAV.Gameplay.AI
         public float AlwaysNoticeDistance => _alwaysNoticeDistance;
         public float EyeHeight => _eyeHeight;
         public float PackAlertRadius => _packAlertRadius;
-        public float AttackDamage => _attackDamage;
-        public NAV.Gameplay.Stats.DamageType AttackDamageType => _attackDamageType;
+        public float HuntSightMultiplier => _huntSightMultiplier;
+        public float ForgetSeconds => _forgetSeconds;
+        public float SearchRadius => _searchRadius;
         public float AttackRange => _attackRange;
         public float AttackCooldown => _attackCooldown;
-        public float AttackWindupSeconds => _attackWindupSeconds;
-        public float AttackTrackingShare => _attackTrackingShare;
-        public float AttackExtraReach => _attackExtraReach;
-        public float AttackArc => _attackArc;
-        public float AttackRecoverySeconds => _attackRecoverySeconds;
-        public float PoisonDamage => _poisonDamage;
-        public float PoisonSeconds => _poisonSeconds;
+        public float AttackPauseSeconds => _attackPauseSeconds;
+
+        // Put together from the fields above on first use; an edit in the Inspector drops it.
+        [System.NonSerialized] private List<CreatureAttack> _attacks;
+
+        /// <summary>Everything it can do: the plain attack first, then More Attacks.</summary>
+        public IReadOnlyList<CreatureAttack> Attacks
+        {
+            get
+            {
+                if (_attacks == null)
+                {
+                    _attacks = new List<CreatureAttack>
+                    {
+                        CreatureAttack.Plain(_attackRange, _attackCooldown, _attackWeight, _attackWindupSeconds, _attackTrackingShare,
+                            _attackRecoverySeconds, _attackDamage, _attackDamageType, _attackRange + _attackExtraReach, _attackArc,
+                            _poisonDamage, _poisonSeconds),
+                    };
+                    _attacks.AddRange(_moreAttacks);
+                }
+
+                return _attacks;
+            }
+        }
         public float StaggerSeconds => _staggerSeconds;
         public float KnockbackDistance => _knockbackDistance;
         public float StaggerThreshold => _staggerThreshold;
@@ -141,6 +176,7 @@ namespace NAV.Gameplay.AI
 
         private void OnValidate()
         {
+            _attacks = null;
             _maxHealth = Mathf.Max(1f, _maxHealth);
             _moveSpeed = Mathf.Max(0.1f, _moveSpeed);
             _chaseSpeedMultiplier = Mathf.Max(1f, _chaseSpeedMultiplier);

@@ -13,6 +13,8 @@ namespace NAV.Presentation.Animation
     ///  - the pack has no attack clips, so an attack is procedural: the model draws back and lowers
     ///    its head while the creature winds up (Creature.AttackWindupStarted), then lunges so that
     ///    it is farthest forward the moment the attack lands (Creature.AttackPerformed);
+    ///  - a leaping attack (CreatureAttack.IsLeap) crouches deeper, then the body is carried along an
+    ///    arc, nose up at take-off and down at landing, the legs held in a slowed gallop;
     ///  - thrown off by a parry (Creature.IsReeling), it rears back and sways, again procedurally;
     ///  - death (Creature.Died) hands the body to its Ragdoll (CLAUDE.md "Death Rule"): it keeps
     ///    the speed it had and falls away from the killing blow. Activated a frame later, so the
@@ -55,6 +57,12 @@ namespace NAV.Presentation.Animation
         [Tooltip("Head-down pitch (degrees) while it gathers itself.")]
         [SerializeField] private float _windupPitch = 7f;
 
+        [Header("Attack Leap")]
+        [Tooltip("Nose up (degrees) at take-off, and as far down at landing.")]
+        [SerializeField] private float _leapPitch = 16f;
+        [Tooltip("Playback speed of the gallop while it is in the air.")]
+        [SerializeField, Min(0f)] private float _leapPlayback = 0.5f;
+
         [Header("Reeling (its blow was parried)")]
         [Tooltip("How far the head is thrown up (degrees).")]
         [SerializeField] private float _reelPitch = 14f;
@@ -89,6 +97,9 @@ namespace NAV.Presentation.Animation
         private float _lungeStart = -1f;
         private float _windupStart = -1f;
         private float _windupSeconds;
+        private CreatureAttack _attack;
+        // How high the model is off the ground in a leap.
+        private float _leapHeight;
         private float _windup;
         private float _reel;
         private float _reelStart;
@@ -228,10 +239,11 @@ namespace NAV.Presentation.Animation
             _windup = 0f;
         }
 
-        private void HandleWindup(float seconds)
+        private void HandleWindup(CreatureAttack attack)
         {
             _windupStart = Time.time;
-            _windupSeconds = seconds;
+            _attack = attack;
+            _windupSeconds = attack.WindupSeconds;
         }
 
         private void HandleDied()
@@ -284,10 +296,19 @@ namespace NAV.Presentation.Animation
         private void TickWindup()
         {
             float forward = 0f;
+            if (_windupStart >= 0f && _creature.IsLeaping)
+            {
+                TickLeap();
+                return;
+            }
+
+            // Back on the ground, or thrown out of the air: down at once, but not in one frame.
+            _leapHeight = Mathf.MoveTowards(_leapHeight, 0f, Time.deltaTime * 6f);
             if (_windupStart >= 0f && _creature.IsWindingUp)
             {
                 float left = _windupStart + _windupSeconds - Time.time;
-                float spring = Mathf.Min(LungeOutShare * _lungeSeconds, _windupSeconds * 0.4f);
+                // A leap springs as it takes off, not before.
+                float spring = _attack.IsLeap ? 0f : Mathf.Min(LungeOutShare * _lungeSeconds, _windupSeconds * 0.4f);
                 float draw = Mathf.Max(0.01f, (_windupSeconds - spring) * 0.7f);
                 forward = spring > 0f ? 1f - Mathf.Clamp01(left / spring) : 0f;
                 _windup = Mathf.SmoothStep(0f, 1f, (Time.time - _windupStart) / draw) * (1f - forward);
@@ -300,12 +321,31 @@ namespace NAV.Presentation.Animation
 
             if (_windup <= 0f && forward <= 0f)
             {
+                _model.localPosition += Vector3.up * _leapHeight;
                 return;
             }
 
+
             float along = _lungeDistance * forward - _windupPullBack * _windup;
             float pitch = _lungePitch * forward + _windupPitch * _windup;
-            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.down * (_windupCrouch * _windup);
+            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.down * CrouchDrop + Vector3.up * _leapHeight;
+            _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
+        }
+
+        /// <summary>How far (m) the wind-up has lowered the body.</summary>
+        private float CrouchDrop => _attack != null ? _windupCrouch * _attack.WindupDepth * _windup : 0f;
+
+        /// <summary>In the air: along an arc, out of the crouch and into the lunge's farthest point,
+        /// where HandleAttack carries on.</summary>
+        private void TickLeap()
+        {
+            float progress = _creature.LeapProgress;
+            float crouch = 1f - Mathf.Clamp01(progress * 4f);
+            _windup = 0f;
+            _leapHeight = 4f * _attack.LeapHeight * progress * (1f - progress);
+            float along = Mathf.Lerp(-_windupPullBack, _lungeDistance, progress);
+            float pitch = Mathf.Lerp(-_leapPitch, _leapPitch, progress) * (1f - crouch) + _windupPitch * crouch;
+            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.up * _leapHeight + Vector3.down * (_windupCrouch * _attack.WindupDepth * crouch);
             _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
         }
 
@@ -360,12 +400,16 @@ namespace NAV.Presentation.Animation
             // The NavMesh is baked ~0.05-0.3 m above the terrain (measured 2026-11-16, ~0.2 on average), so
             // an agent walked on air. The model is lowered to the ground under its middle instead.
             // With toes: the lowest one is set on the ground under it (the model already sits _groundDrop down).
-            if (_toes != null && LowestSoleGap(out float gap))
+            // Not in a leap: the feet are meant to be off the ground.
+            bool airborne = _creature.IsLeaping || _leapHeight > 0f;
+            if (!airborne && _toes != null && LowestSoleGap(out float gap))
             {
+                // A crouch lowers the toes on purpose - without this the body was lifted straight back up.
+                gap += CrouchDrop;
                 float drop = Mathf.Clamp(_groundDrop + gap, -_maxGroundDrop, _maxGroundDrop);
                 _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));
             }
-            else if (GroundHeight(centre, out float ground))
+            else if (!airborne && GroundHeight(centre, out float ground))
             {
                 float drop = Mathf.Clamp(centre.y - ground, -_maxGroundDrop, _maxGroundDrop);
                 _groundDrop = Mathf.Lerp(_groundDrop, drop, 1f - Mathf.Exp(-_groundRate * Time.deltaTime));
@@ -424,7 +468,7 @@ namespace NAV.Presentation.Animation
 
             // Feet match the ground: play the blended clip at the agent's speed over its own.
             float clipSpeed = Mathf.Lerp(_walkClipSpeed, _runClipSpeed, _state);
-            _animator.speed = moving ? Mathf.Clamp(speed / clipSpeed, _playbackSpeedRange.x, _playbackSpeedRange.y) : 1f;
+            _animator.speed = _creature.IsLeaping ? _leapPlayback : moving ? Mathf.Clamp(speed / clipSpeed, _playbackSpeedRange.x, _playbackSpeedRange.y) : 1f;
         }
 
         private void TickLunge()

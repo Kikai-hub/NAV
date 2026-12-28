@@ -37,6 +37,30 @@ MonoBehaviour:
   _attackRecoverySeconds: 0.3
   _poisonDamage: 0
   _poisonSeconds: 8
+  _attackWeight: 1
+  _attackPauseSeconds: 0.25
+  _moreAttacks:
+  - _name: Leap
+    _minDistance: 3
+    _maxDistance: 6
+    _cooldown: 7
+    _weight: 1
+    _priority: 0
+    _healthShare: {x: 0, y: 1}
+    _windupSeconds: 0.65
+    _trackingShare: 0.8
+    _recoverySeconds: 0.7
+    _leapSeconds: 0.42
+    _leapDistance: 5.5
+    _leapStopShort: 1.2
+    _leapHeight: 0.6
+    _damage: 16
+    _damageType: 2
+    _reach: 1.6
+    _arc: 70
+    _poisonDamage: 0
+    _poisonSeconds: 8
+    _windupDepth: 2.5
   _staggerSeconds: 0.35
   _knockbackDistance: 0.5
   _staggerThreshold: 0.6

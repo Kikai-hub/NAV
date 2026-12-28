@@ -26,6 +26,9 @@ MonoBehaviour:
   _alwaysNoticeDistance: 10
   _eyeHeight: 4
   _packAlertRadius: 0
+  _huntSightMultiplier: 2
+  _forgetSeconds: 90
+  _searchRadius: 15
   _attackDamage: 0
   _attackDamageType: 3
   _attackRange: 3

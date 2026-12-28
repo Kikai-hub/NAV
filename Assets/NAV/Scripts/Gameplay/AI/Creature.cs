@@ -27,14 +27,15 @@ namespace NAV.Gameplay.AI
     /// second (TickPerception). Noticing (or being hit) alerts creatures of the same kind within
     /// PackAlertRadius, so a pack attacks together. Neutral creatures ignore detection and only
     /// react to TakeDamage by fleeing (GDD 17: "Neutral creatures may flee when threatened").
+    /// What it can do in a fight is data (CreatureDefinition.Attacks): it picks among the attacks that
+    /// are ready, by weight, and closes in for one that needs it nearer.
     /// Respawning and night-time numbers are the population manager's job
     /// (World CreaturePopulation), not this class's.
     ///
-    /// The attacker in HitInfo is not used for targeting yet: a neutral creature's flee
-    /// direction is read from whatever is currently sitting in its own detection trigger (the
-    /// same reference hostile creatures use as their chase target) rather than the true attacker
-    /// - correct for the only damage source that exists today (melee player combat, which
-    /// requires standing within a few meters, well inside any reasonable DetectionRadius).
+    /// A hunted target is remembered, not known: the creature keeps checking whether it still sees
+    /// or hears it (TickPerception). Lost, it runs to where it last saw it, looks around there
+    /// (Search) and gives up after ForgetSeconds. Leaving the detection trigger doesn't end a hunt.
+    /// A hit that isn't expected turns it on the attacker (HitInfo.Attacker).
     ///
     /// Still out of scope: ranged attacks, creatures saved with the world (they're regenerated
     /// on load).
@@ -59,11 +60,23 @@ namespace NAV.Gameplay.AI
         private IDamageable _target;
         private Transform _targetTransform;
         private Vector3 _lastKnownTargetPosition;
+        // When it last saw or heard its target, and whether it is already on the way to where that was.
+        private float _lastSensedTime;
+        private bool _runningToLastKnown;
         private float _nextAttackTime;
-        // The attack in progress: winding up until _strikeTime, then standing until _recoverUntil.
+        // The attack in progress: winding up until _leapStart, in the air (if it leaps) until
+        // _strikeTime, then standing until _recoverUntil.
+        private CreatureAttack _attack;
         private bool _windingUp;
+        private bool _leaping;
         private float _windupStart;
+        private float _leapStart;
         private float _strikeTime;
+        // The attack it has settled on - kept for a whole approach: rolled again on the way, the leap would nearly always win.
+        private CreatureAttack _picked;
+        private float _pickedUntil;
+        private float[] _attackReadyAt = System.Array.Empty<float>();
+        private const float PickSeconds = 3f;
         private float _recoverUntil;
         private float _windupPace;
         private Vector3 _windupVelocity;
@@ -89,6 +102,12 @@ namespace NAV.Gameplay.AI
         private float _exposedUntil;
 
         private const float SightCheckInterval = 0.2f;
+        // Out of sight for less than this it still knows where the target is: a tree trunk passing
+        // between them must not break off a chase.
+        private const float BlindTrackingSeconds = 1f;
+        private const float SearchPauseSeconds = 1.5f;
+        // How far back along a blow from nobody it looks for whoever dealt it.
+        private const float InvestigateDistance = 10f;
         private const float TargetChestHeight = 1.2f;
         private const float LootGroundClearance = 0.3f;
         private readonly RaycastHit[] _sightHits = new RaycastHit[8];
@@ -114,8 +133,9 @@ namespace NAV.Gameplay.AI
         /// entry). Opaque to the creature itself.</summary>
         public object SpawnSource { get; set; }
 
-        /// <summary>Chasing or attacking something.</summary>
-        public bool IsEngaged => IsRemoteCopy ? _remoteEngaged : _state == CreatureState.Chase || _state == CreatureState.Attack;
+        /// <summary>Chasing or attacking something, or looking for a target it has just lost.</summary>
+        public bool IsEngaged => IsRemoteCopy ? _remoteEngaged
+            : _state == CreatureState.Chase || _state == CreatureState.Attack || (_state == CreatureState.Search && _target != null);
 
         private bool _remoteEngaged;
 
@@ -225,7 +245,12 @@ namespace NAV.Gameplay.AI
         public bool IsAlive => CurrentHealth > 0f;
         public CreatureState State => _state;
 
-        /// <summary>What it is after now (chasing or attacking) - null when none.</summary>
+        /// <summary>It sees or hears its target, or did a moment ago. False while it only
+        /// remembers where the target was.</summary>
+        public bool KnowsTargetPosition => _target != null && Time.time - _lastSensedTime <= BlindTrackingSeconds;
+
+        /// <summary>What it is after now (chasing, attacking or looking for it) - null when none.
+        /// It may not know where that is: KnowsTargetPosition.</summary>
         public Transform TargetTransform => _target != null ? _targetTransform : null;
         public IDamageable Target => _target;
         public CreatureDefinition Definition => _definition;
@@ -305,17 +330,21 @@ namespace NAV.Gameplay.AI
             AttackPerformed?.Invoke();
         }
 
-        /// <summary>An ordinary attack began: it lands this many seconds from now, unless cancelled
+        /// <summary>An ordinary attack began: it lands after its wind-up and leap, unless cancelled
         /// (IsWindingUp turns false). Not raised for a boss's own attacks or on network copies.</summary>
-        public event System.Action<float> AttackWindupStarted;
+        public event System.Action<CreatureAttack> AttackWindupStarted;
 
         /// <summary>How fast it is really moving over the ground - the animator's walk/run.</summary>
         public Vector3 Velocity => IsRemoteCopy ? RemoteVelocity
             : _windingUp ? _windupVelocity
             : _agent != null && _agent.enabled ? _agent.velocity : Vector3.zero;
 
-        /// <summary>Gathering itself for an attack that hasn't landed yet.</summary>
+        /// <summary>In an attack that hasn't landed yet: gathering itself or leaping.</summary>
         public bool IsWindingUp => _windingUp;
+
+        /// <summary>In the air on a leaping attack; LeapProgress is how far along (0..1).</summary>
+        public bool IsLeaping => _leaping;
+        public float LeapProgress => _leaping ? Mathf.InverseLerp(_leapStart, _strikeTime, Time.time) : 0f;
 
         /// <summary>Fires at the moment an attack lands, hit or miss (a boss: when it begins) - for
         /// the attack animation/sound.</summary>
@@ -483,7 +512,9 @@ namespace NAV.Gameplay.AI
                 _candidateTransform = null;
             }
 
-            if (ReferenceEquals(damageable, _target))
+            // A hunt goes on past the detection radius - it ends when the target is lost
+            // (TickPerception). Only a creature that isn't hunting forgets who was near it.
+            if (!Hostile && ReferenceEquals(damageable, _target))
             {
                 _target = null;
                 _targetTransform = null;
@@ -496,21 +527,41 @@ namespace NAV.Gameplay.AI
 
         private void TickPerception()
         {
-            if (!Hostile || _candidate == null || _target != null || !CanStartChase || Time.time < _nextSightCheck)
+            if (!Hostile || (_candidate == null && _target == null) || Time.time < _nextSightCheck)
             {
                 return;
             }
 
             _nextSightCheck = Time.time + SightCheckInterval;
-            if (_candidateTransform != null && _candidate.IsAlive && CanSee(_candidateTransform))
+            if (IsEngaged && _target != null)
+            {
+                if (_targetTransform != null && _target.IsAlive && CanSee(_targetTransform, true))
+                {
+                    _lastSensedTime = Time.time;
+                    return;
+                }
+
+                // Its own target is out of sight: somebody else in plain view will do.
+                if (KnowsTargetPosition || ReferenceEquals(_candidate, _target))
+                {
+                    return;
+                }
+            }
+            else if (_target != null || !CanStartChase)
+            {
+                return;
+            }
+
+            if (_candidate != null && _candidateTransform != null && _candidate.IsAlive && CanSee(_candidateTransform, false))
             {
                 Notice(_candidate, _candidateTransform, true);
             }
         }
 
         /// <summary>Within AlwaysNoticeDistance: yes (heard). Otherwise the target must be inside
-        /// the field of view and nothing solid between the eyes and its chest.</summary>
-        private bool CanSee(Transform target)
+        /// the field of view and nothing solid between the eyes and its chest. Hunting it looks
+        /// all around and farther (HuntSightMultiplier).</summary>
+        private bool CanSee(Transform target, bool hunting)
         {
             Vector3 eye = transform.position + Vector3.up * _definition.EyeHeight;
             Vector3 aim = target.position + Vector3.up * TargetChestHeight;
@@ -524,24 +575,27 @@ namespace NAV.Gameplay.AI
                 return true;
             }
 
-            if (visibility < 1f && distance > _definition.DetectionRadius * visibility)
+            // Unaware, it only looks at what is inside the detection trigger, so the full radius
+            // needs no check of its own.
+            float range = _definition.DetectionRadius * (hunting ? _definition.HuntSightMultiplier : 1f);
+            if ((hunting || visibility < 1f) && distance > range * visibility)
             {
                 return false;
             }
 
             Vector3 flat = new Vector3(toTarget.x, 0f, toTarget.z);
-            if (flat.sqrMagnitude > 0.0001f && Vector3.Angle(transform.forward, flat) > _definition.ViewAngle * 0.5f)
+            if (!hunting && flat.sqrMagnitude > 0.0001f && Vector3.Angle(transform.forward, flat) > _definition.ViewAngle * 0.5f)
             {
                 return false;
             }
 
             // Anything solid in between (terrain, trees, rocks, walls) blocks the view; its own
-            // colliders and the target's don't count.
+            // colliders, the target's and other creatures' (the rest of the pack) don't count.
             int hits = Physics.RaycastNonAlloc(eye, toTarget / distance, _sightHits, distance, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < hits; i++)
             {
                 Transform hit = _sightHits[i].transform;
-                if (!hit.IsChildOf(transform) && !hit.IsChildOf(target.root))
+                if (!hit.IsChildOf(transform) && !hit.IsChildOf(target.root) && hit.GetComponentInParent<Creature>() == null)
                 {
                     return false;
                 }
@@ -557,6 +611,7 @@ namespace NAV.Gameplay.AI
             _target = target;
             _targetTransform = targetTransform;
             _lastKnownTargetPosition = targetTransform.position;
+            _lastSensedTime = Time.time;
             EnterChase();
 
             if (!alertPack || _definition.PackAlertRadius <= 0f)
@@ -604,9 +659,8 @@ namespace NAV.Gameplay.AI
 
         private void TickPatrol()
         {
-            if (Hostile && _target != null)
+            if (HuntIfTargeted())
             {
-                EnterChase();
                 return;
             }
 
@@ -620,11 +674,25 @@ namespace NAV.Gameplay.AI
             }
         }
 
-        // ---- Chase: hostile only, follows the target until within AttackRange. ----
+        /// <summary>Provoked with someone already beside it (Provoke): it goes for them.</summary>
+        private bool HuntIfTargeted()
+        {
+            if (!Hostile || _target == null || TargetGone())
+            {
+                return false;
+            }
+
+            Notice(_target, _targetTransform, false);
+            return true;
+        }
+
+        // ---- Chase: hostile only, follows the target until within AttackRange. Out of sight: runs
+        // to where it last saw it, then Search. ----
 
         private void EnterChase()
         {
             _state = CreatureState.Chase;
+            _runningToLastKnown = false;
             _agent.speed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
         }
 
@@ -643,6 +711,15 @@ namespace NAV.Gameplay.AI
             _target = null;
             _targetTransform = null;
         }
+
+        /// <summary>Gives up a target it can't find. If that is still near, it can be noticed again.</summary>
+        private void ForgetTarget()
+        {
+            _target = null;
+            _targetTransform = null;
+        }
+
+        private bool HasForgotten => Time.time - _lastSensedTime > _definition.ForgetSeconds;
 
         private bool TargetGone()
         {
@@ -669,15 +746,34 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
+            if (!KnowsTargetPosition)
+            {
+                if (!_runningToLastKnown)
+                {
+                    _runningToLastKnown = true;
+                    _agent.SetDestination(_lastKnownTargetPosition);
+                }
+                else if (HasArrived() || HasForgotten)
+                {
+                    EnterSearch();
+                }
+
+                return;
+            }
+
+            _runningToLastKnown = false;
             _lastKnownTargetPosition = _targetTransform.position;
             TrackTarget();
             // A little ahead of a running target: the agent brakes near its destination, so aimed at
             // the target itself it trailed just out of attack range for ever.
             _agent.SetDestination(_lastKnownTargetPosition + _targetVelocity * ChaseLeadSeconds);
 
-            // Not yet ready to attack one who runs: keep after them instead of stopping.
-            if (Vector3.Distance(transform.position, _lastKnownTargetPosition) <= _definition.AttackRange
-                && (Time.time >= _nextAttackTime || FleeingSpeed() <= 0f))
+            // An attack is ready and reaches: use it. Beside the target with none ready: stop there -
+            // unless they run, then keep after them.
+            float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
+            bool ready = _customAttack != null ? distance <= _definition.AttackRange && Time.time >= _nextAttackTime
+                : AttackInReach(distance) != null;
+            if (ready || (distance <= _definition.AttackRange && FleeingSpeed() <= 0f))
             {
                 // Begin at once: EnterAttack stops it dead, and by the next frame a running target
                 // is out of range again.
@@ -687,8 +783,8 @@ namespace NAV.Gameplay.AI
         }
 
         // ---- Attack: stand and swing on cooldown while the target stays in range. An ordinary
-        // attack is a wind-up, the moment it lands (only on a target still in reach and in front)
-        // and a short recovery; once begun it is finished, even at empty air. It winds up standing,
+        // attack (CreatureAttack) is a wind-up, for some a leap, the moment it lands (only on a target
+        // still in reach and in front) and a short recovery; once begun it is finished, even at empty air. It winds up standing,
         // unless the target was already running away: then on the run, at the target's pace (no
         // faster than it chases), or nobody who runs could ever be bitten. ----
 
@@ -710,7 +806,11 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
-            _lastKnownTargetPosition = _targetTransform.position;
+            if (KnowsTargetPosition)
+            {
+                _lastKnownTargetPosition = _targetTransform.position;
+            }
+
             TrackTarget();
             if (_windingUp)
             {
@@ -723,7 +823,9 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
-            if (Vector3.Distance(transform.position, _lastKnownTargetPosition) > _definition.AttackRange)
+            float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
+            CreatureAttack attack = _customAttack == null ? AttackInReach(distance) : null;
+            if (attack == null && (!KnowsTargetPosition || distance > _definition.AttackRange))
             {
                 EnterChase();
                 return;
@@ -744,37 +846,158 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
-            if (Time.time >= _nextAttackTime)
+            // One that turns slowly has to come round first.
+            if (attack != null && IsFacing(_lastKnownTargetPosition, attack.Arc * 0.5f))
             {
-                float committed = _definition.AttackWindupSeconds + _definition.AttackRecoverySeconds;
-                _nextAttackTime = Time.time + Mathf.Max(_definition.AttackCooldown, committed);
-                _windingUp = true;
-                _windupStart = Time.time;
-                _strikeTime = Time.time + _definition.AttackWindupSeconds;
-                float chaseSpeed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
-                _windupPace = Mathf.Min(FleeingSpeed() * WindupPaceGain, chaseSpeed);
-                AttackWindupStarted?.Invoke(_definition.AttackWindupSeconds);
+                BeginAttack(attack);
             }
+        }
+
+        private void BeginAttack(CreatureAttack attack)
+        {
+            _attack = attack;
+            _picked = null;
+            _attackReadyAt[IndexOf(attack)] = Time.time + attack.Cooldown;
+            _nextAttackTime = Time.time + attack.CommittedSeconds + _definition.AttackPauseSeconds;
+            _windingUp = true;
+            _leaping = false;
+            _windupStart = Time.time;
+            _leapStart = Time.time + attack.WindupSeconds;
+            _strikeTime = _leapStart + attack.LeapSeconds;
+            float chaseSpeed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
+            _windupPace = Mathf.Min(FleeingSpeed() * WindupPaceGain, chaseSpeed);
+            AttackWindupStarted?.Invoke(attack);
+        }
+
+        // ---- Choosing an attack ----
+
+        /// <summary>The attack to begin now, or null: none is ready, or the one it has settled on
+        /// needs the target closer.</summary>
+        private CreatureAttack AttackInReach(float distance)
+        {
+            if (Time.time < _nextAttackTime || !KnowsTargetPosition)
+            {
+                return null;
+            }
+
+            if (_attackReadyAt.Length != _definition.Attacks.Count)
+            {
+                System.Array.Resize(ref _attackReadyAt, _definition.Attacks.Count);
+            }
+
+            if (_picked == null || Time.time >= _pickedUntil || !CanUse(_picked, distance))
+            {
+                _picked = PickAttack(distance);
+                _pickedUntil = Time.time + PickSeconds;
+            }
+
+            return _picked != null && distance <= _picked.MaxDistance ? _picked : null;
+        }
+
+        /// <summary>One in reach marked Priority; otherwise any that is ready, by weight - also one
+        /// that needs the target closer.</summary>
+        private CreatureAttack PickAttack(float distance)
+        {
+            float total = 0f;
+            foreach (CreatureAttack attack in _definition.Attacks)
+            {
+                if (!CanUse(attack, distance))
+                {
+                    continue;
+                }
+
+                if (attack.Priority && distance <= attack.MaxDistance)
+                {
+                    return attack;
+                }
+
+                total += attack.Weight;
+            }
+
+            float roll = Random.value * total;
+            CreatureAttack last = null;
+            foreach (CreatureAttack attack in _definition.Attacks)
+            {
+                if (attack.Weight <= 0f || !CanUse(attack, distance))
+                {
+                    continue;
+                }
+
+                last = attack;
+                roll -= attack.Weight;
+                if (roll <= 0f)
+                {
+                    break;
+                }
+            }
+
+            return last;
+        }
+
+        private bool CanUse(CreatureAttack attack, float distance)
+        {
+            int index = IndexOf(attack);
+            if (index < 0 || Time.time < _attackReadyAt[index] || distance < attack.MinDistance || !attack.FitsHealth(CurrentHealth / MaxHealth))
+            {
+                return false;
+            }
+
+            // A leap needs open ground all the way: no tree, fence or ditch between them.
+            return !attack.IsLeap || distance > attack.MaxDistance
+                || !NavMesh.Raycast(transform.position, _lastKnownTargetPosition, out _, _agent.areaMask);
+        }
+
+        private int IndexOf(CreatureAttack attack)
+        {
+            for (int i = 0; i < _definition.Attacks.Count; i++)
+            {
+                if (ReferenceEquals(_definition.Attacks[i], attack))
+                {
+                    return i;
+                }
+            }
+
+            return -1;
         }
 
         private void TickWindup()
         {
-            if (Time.time < _windupStart + _definition.AttackWindupSeconds * _definition.AttackTrackingShare)
+            if (Time.time < _windupStart + _attack.WindupSeconds * _attack.TrackingShare)
             {
                 FaceTowards(_lastKnownTargetPosition);
             }
 
-            // Straight ahead: turning aside once the direction is fixed still gets away.
-            // Agent.Move, not its velocity: without a path the agent brakes, and falls behind.
-            bool closing = _windupPace > 0f && Vector3.Distance(transform.position, _lastKnownTargetPosition) > WindupGap;
-            _windupVelocity = closing ? transform.forward * _windupPace : Vector3.zero;
-            _agent.Move(_windupVelocity * Time.deltaTime);
+            if (_attack.IsLeap && !_leaping && Time.time >= _leapStart)
+            {
+                // Off the ground: where it comes down is settled now, a step aside gets away.
+                _leaping = true;
+                Vector3 toTarget = _lastKnownTargetPosition - transform.position;
+                toTarget.y = 0f;
+                float length = Mathf.Clamp(toTarget.magnitude - _attack.LeapStopShort, 0f, _attack.LeapDistance);
+                _windupVelocity = transform.forward * (length / _attack.LeapSeconds);
+                _leapStart = Time.time;
+                _strikeTime = Time.time + _attack.LeapSeconds;
+                return; // it moves from the next frame on, or it would fly a frame too far
+            }
+
+            if (!_leaping)
+            {
+                // Straight ahead: turning aside once the direction is fixed still gets away.
+                bool closing = _windupPace > 0f && Vector3.Distance(transform.position, _lastKnownTargetPosition) > WindupGap;
+                _windupVelocity = closing ? transform.forward * _windupPace : Vector3.zero;
+            }
+
+            // Agent.Move, not its velocity: without a path the agent brakes, and falls behind. The
+            // last step of a leap only as long as what is left of it.
+            float step = _leaping ? Mathf.Min(Time.deltaTime, Mathf.Max(0f, _strikeTime - (Time.time - Time.deltaTime))) : Time.deltaTime;
+            _agent.Move(_windupVelocity * step);
 
             if (Time.time >= _strikeTime)
             {
                 _windingUp = false;
+                _leaping = false;
                 _windupVelocity = Vector3.zero;
-                _recoverUntil = Time.time + _definition.AttackRecoverySeconds;
+                _recoverUntil = Time.time + _attack.RecoverySeconds;
                 Strike();
                 AttackPerformed?.Invoke();
             }
@@ -816,6 +1039,7 @@ namespace NAV.Gameplay.AI
         private void CancelAttack()
         {
             _windingUp = false;
+            _leaping = false;
             _windupVelocity = Vector3.zero;
             _recoverUntil = 0f;
         }
@@ -823,36 +1047,38 @@ namespace NAV.Gameplay.AI
         /// <summary>The attack lands: on its target if that is still in reach and in front.</summary>
         private void Strike()
         {
+            // Where the target really is, even if it slipped out of sight during the wind-up.
+            _lastKnownTargetPosition = _targetTransform.position;
             float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
-            if (distance > _definition.AttackRange + _definition.AttackExtraReach
-                || !IsFacing(_lastKnownTargetPosition, _definition.AttackArc * 0.5f))
+            if (distance > _attack.Reach || !IsFacing(_lastKnownTargetPosition, _attack.Arc * 0.5f))
             {
-                Debug.Log($"{name} missed (target {distance:0.0} m away).", this);
+                Debug.Log($"{name} missed with {_attack.Name} (target {distance:0.0} m away).", this);
                 return;
             }
 
             if (_target is IRemoteProxy remotePlayer)
             {
                 // Another machine's player: its owner takes the bite (and the poison).
-                remotePlayer.TakeCreatureDamage(_definition.AttackDamage, _definition.PoisonDamage, _definition.PoisonSeconds);
+                remotePlayer.TakeCreatureDamage(_attack.Damage, _attack.PoisonDamage, _attack.PoisonSeconds);
             }
             else
             {
-                _target.TakeHit(new HitInfo(_definition.AttackDamage, _definition.AttackDamageType, transform,
+                _target.TakeHit(new HitInfo(_attack.Damage, _attack.DamageType, transform,
                     _lastKnownTargetPosition + Vector3.up * TargetChestHeight, _lastKnownTargetPosition - transform.position));
             }
 
             // A poisonous bite: the poison works whether or not the hit was blocked - a
             // shield stops teeth, not venom on them (keeps it simple; revisit with real fights).
-            if (!(_target is IRemoteProxy) && _definition.PoisonDamage > 0f && _targetTransform != null && _targetTransform.GetComponentInParent<IPoisonable>() is IPoisonable poisonable)
+            if (!(_target is IRemoteProxy) && _attack.PoisonDamage > 0f && _targetTransform != null && _targetTransform.GetComponentInParent<IPoisonable>() is IPoisonable poisonable)
             {
-                poisonable.ApplyPoison(_definition.PoisonDamage, _definition.PoisonSeconds);
+                poisonable.ApplyPoison(_attack.PoisonDamage, _attack.PoisonSeconds);
             }
 
-            Debug.Log($"{name} attacked for {_definition.AttackDamage}.", this);
+            Debug.Log($"{name} landed {_attack.Name} for {_attack.Damage}.", this);
         }
 
-        // ---- Search: hostile only, move to the target's last known position and wait. ----
+        // ---- Search: hostile only. A lost target: walks from point to point around where it last
+        // saw it until it sees it again or forgets it. A dead or far gone one: goes there and waits. ----
 
         private void EnterSearch()
         {
@@ -864,9 +1090,28 @@ namespace NAV.Gameplay.AI
 
         private void TickSearch()
         {
-            if (Hostile && _target != null)
+            if (_target != null && !TargetGone())
             {
-                EnterChase();
+                if (KnowsTargetPosition)
+                {
+                    EnterChase();
+                }
+                else if (HasForgotten)
+                {
+                    ForgetTarget();
+                    EnterReturn();
+                }
+                else if (HasArrived())
+                {
+                    _stateTimer += Time.deltaTime;
+                    if (_stateTimer >= SearchPauseSeconds)
+                    {
+                        Vector2 offset = Random.insideUnitCircle * _definition.SearchRadius;
+                        _agent.SetDestination(_lastKnownTargetPosition + new Vector3(offset.x, 0f, offset.y));
+                        _stateTimer = 0f;
+                    }
+                }
+
                 return;
             }
 
@@ -897,9 +1142,8 @@ namespace NAV.Gameplay.AI
 
         private void TickReturn()
         {
-            if (Hostile && _target != null)
+            if (HuntIfTargeted())
             {
-                EnterChase();
                 return;
             }
 
@@ -1015,28 +1259,49 @@ namespace NAV.Gameplay.AI
 
             if (Hostile)
             {
-                if (_state != CreatureState.Chase && _state != CreatureState.Attack)
+                if (!KnowsTargetPosition || (_state != CreatureState.Chase && _state != CreatureState.Attack))
                 {
-                    // Hit by something it hadn't noticed (from behind) - whatever is in its
-                    // detection range is the attacker; it turns on it and calls the pack.
-                    if (_candidate != null && _candidateTransform != null && _candidate.IsAlive)
+                    // Hit by something it hadn't noticed (from behind, from afar): it turns on it
+                    // and calls the pack. Attacker unknown - whoever is in its detection range.
+                    if (AttackerOf(hit, out IDamageable attacker))
+                    {
+                        Notice(attacker, hit.Attacker, true);
+                    }
+                    else if (_candidate != null && _candidateTransform != null && _candidate.IsAlive)
                     {
                         Notice(_candidate, _candidateTransform, true);
                     }
-                    else
+                    else if (_target == null)
                     {
-                        EnterChase();
+                        // Nobody in sight: it goes to look where the blow came from.
+                        _lastKnownTargetPosition = transform.position - hit.Direction * InvestigateDistance;
+                        EnterSearch();
                     }
                 }
             }
             else if (_state != CreatureState.Flee)
             {
-                Vector3 threatPosition = _targetTransform != null ? _targetTransform.position : transform.position - transform.forward;
+                Vector3 threatPosition = AttackerOf(hit, out _) ? hit.Attacker.position
+                    : _targetTransform != null ? _targetTransform.position : transform.position - transform.forward;
                 EnterFlee(threatPosition);
             }
 
             BuildUpStagger(amount * hit.StaggerPower);
             _lastHitPower = hit.StaggerPower > 0f ? hit.StaggerPower : 1f;
+        }
+
+        /// <summary>Whoever dealt the blow, if it is someone a creature can hunt (not a trap, not
+        /// another creature).</summary>
+        private static bool AttackerOf(in HitInfo hit, out IDamageable attacker)
+        {
+            attacker = null;
+            if (hit.Attacker == null)
+            {
+                return false;
+            }
+
+            attacker = hit.Attacker.GetComponentInParent<IDamageable>() ?? hit.Attacker.GetComponentInChildren<IDamageable>();
+            return attacker != null && attacker is not Creature && attacker.IsAlive;
         }
 
         /// <summary>Hits add up until it is thrown off its feet: it reels, and an attack it was
