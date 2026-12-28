@@ -726,6 +726,7 @@ GameObject:
   m_Component:
   - component: {fileID: 431972407794369734}
   - component: {fileID: 8981173909235944542}
+  - component: {fileID: 6936462783606594688}
   m_Layer: 0
   m_Name: Poi_Ruins
   m_TagString: Untagged
@@ -763,6 +764,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25d77fd0074ffa74e8c7badc9c538849, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.PoiVariants
+--- !u!114 &6936462783606594688
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2780983826520650000}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d2a68e33ab767a4db1a4ecd0b126a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.PoiGrounding
+  _standingDepth: 0.12
+  _lyingDepth: 0.06
+  _lyingShare: 0.6
+  _maxLean: 35
 --- !u!1 &3861682287386279233
 GameObject:
   m_ObjectHideFlags: 0

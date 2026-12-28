@@ -9,6 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 8578139773945814362}
+  - component: {fileID: 2943717378826663686}
   m_Layer: 0
   m_Name: Poi_BossArenaSlot
   m_TagString: Untagged
@@ -39,6 +40,22 @@ Transform:
   - {fileID: 3176895394493478880}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &2943717378826663686
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1736998184909746947}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d2a68e33ab767a4db1a4ecd0b126a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.PoiGrounding
+  _standingDepth: 0.12
+  _lyingDepth: 0.06
+  _lyingShare: 0.6
+  _maxLean: 35
 --- !u!1 &1757813346491025921
 GameObject:
   m_ObjectHideFlags: 0

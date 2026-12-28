@@ -232,6 +232,7 @@ player chooses one of two perks. Decisions: GDD §7.3 (permanent choice in the d
 -   [ ] Vegetation distribution
 -   [x] Spawn regions (dry/flat player spawn point per seed + respawn there; creatures per biome, 30 m away from it - 2026-10-15)
 -   [~] Points of interest (2026-10-25: PoiDefinition + PoiPlacer, spawned with their chunk, trees kept clear; kinds and prefabs are placeholders from primitives - Ruins, Shrine, Shipwreck, Boss arena slot (empty, no boss))
+-   [x] Ruins and shrines nearer to the start (developer, 2026-12-28: far away and rarely met) - stage "П" of `WORLD_STREAMING_PLAN_v0.1.md`
 
 ------------------------------------------------------------------------
 
@@ -468,6 +469,12 @@ After the vertical slice is proven:
     -   [ ] Real per-weapon stats (tiers/materials) - currently placeholder stats per class
 -   [ ] Expand armor
 -   [ ] Expand food
+    -   Cooking plan (2026-12-28, no code yet, waits for the developer's decisions): `COOKING_PLAN_v0.1.md`
+    -   [ ] K1: wild strawberries and mushrooms (picked, edible raw, grow back)
+    -   [ ] K2: cauldron - a crafting station that works only over a fire
+    -   [ ] K3: stews and drinks from several ingredients; food bonuses shown in the tooltip and crafting panel
+    -   [ ] K4 (optional): the spit - choose what to cook, 2-3 slots
+    -   [ ] Later: village cook, vegetable garden, seasonal berries, fishing
 -   [ ] Expand creatures
 -   [ ] Expand building pieces
 -   [ ] Expand workbench tiers

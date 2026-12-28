@@ -65,6 +65,16 @@ namespace NAV.World.Generation
                 float yaw = WorldHash.Value(_seed, PoiRotationSalt, PoiPlacer.StableHash(poi.Definition.Id), poi.Index, 0) * 360f;
                 GameObject instance = Instantiate(poi.Definition.Prefab, poi.Position, Quaternion.Euler(0f, yaw, 0f), parent);
                 instance.name = $"{poi.Definition.Prefab.name} ({poi.Definition.Id} {poi.Index})";
+                if (instance.TryGetComponent(out PoiGrounding grounding))
+                {
+                    grounding.Settle(GroundHeight);
+                }
+
+                if (poi.Definition.Late)
+                {
+                    instance.AddComponent<YieldToBuildings>().Watch(poi.Definition.ClearRadius * 0.8f);
+                }
+
                 if (instance.TryGetComponent(out PoiInstance tag))
                 {
                     tag.Configure(poi.Definition.Id, poi.Index);
@@ -74,7 +84,10 @@ namespace NAV.World.Generation
 
         /// <summary>True when (x, z) lies within a POI's Clear Radius (POIs of chunk c and its
         /// neighbours - a clear radius is far less than a chunk).</summary>
-        private bool IsClearedForPoi(Vector2Int c, float x, float z)
+        private bool IsClearedForPoi(Vector2Int c, float x, float z) => IsClearedForPoi(c, x, z, false) || IsClearedForPoi(c, x, z, true);
+
+        /// <summary>The same for the late kinds only, or for the others only.</summary>
+        private bool IsClearedForPoi(Vector2Int c, float x, float z, bool late)
         {
             for (int dz = -1; dz <= 1; dz++)
             {
@@ -87,6 +100,11 @@ namespace NAV.World.Generation
 
                     foreach (PoiPlacement poi in pois)
                     {
+                        if (poi.Definition.Late != late)
+                        {
+                            continue;
+                        }
+
                         float ox = poi.Position.x - x;
                         float oz = poi.Position.z - z;
                         float radius = poi.Definition.ClearRadius;

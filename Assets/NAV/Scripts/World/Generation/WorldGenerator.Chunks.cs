@@ -624,7 +624,7 @@ namespace NAV.World.Generation
                             float z = (iz + WorldHash.Value(_seed, kind, ix, iz, 1)) * cell;
                             if (WorldHash.Value(_seed, kind, ix, iz, 2) > spawn.Density
                                 || !ReferenceEquals(_tiles.BiomeAt(x, z), biome)
-                                || IsClearedForPoi(c, x, z))
+                                || IsClearedForPoi(c, x, z, false))
                             {
                                 continue;
                             }
@@ -655,6 +655,13 @@ namespace NAV.World.Generation
                             if (spawn.Clearance > 0f)
                             {
                                 _keptCrowd.Add(new Vector3(x, z, spawn.Clearance));
+                            }
+
+                            // Likewise a place of interest added to worlds with saves (2026-12-28). After the line above: the
+                            // tree still keeps its room, or a young spruce would take it and shift the ids behind it.
+                            if (IsClearedForPoi(c, x, z, true))
+                            {
+                                continue;
                             }
 
                             if (!NAV.Gameplay.Demo.DemoMode.AllowsSpawn(biome, spawn.Prefab))

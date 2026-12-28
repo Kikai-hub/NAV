@@ -108,6 +108,7 @@ namespace NAV.Dev
             MainMenuUIController menu = null;
             yield return Until(() => (menu = FindAnyObjectByType<MainMenuUIController>()) != null, 30f);
             yield return null;
+            TestCharacter.Use(fresh: true, keep: false);
             menu.LaunchNewGame("DemoLoop", 20261112);
             yield return Until(() => SceneManager.GetActiveScene().name == "WorldGenTest" && (_world = FindAnyObjectByType<WorldGenerator>()) != null
                 && _world.HasCreatureWorld && (_player = FindAnyObjectByType<PlayerMotor>()) != null, 120f);

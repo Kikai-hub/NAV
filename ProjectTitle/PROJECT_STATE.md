@@ -9231,3 +9231,22 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   `SoundVariants`: five more clips out of each blow recording, made when the scene loads; never the same twice in a row.
 -   `UiSounds.Attach(root)`: button sounds of the main menu, pause, settings and death screens; volume follows Effects.
 -   **Checked** in Play Mode: 6-18 variants per kind, equal loudness, the pause button sounds. **Not checked:** by ear, the main menu, the Leshy fight, a build.
+
+### 2026-12-28 (Build checks; ruins and shrines nearer the start)
+
+-   **Build of 3d329c4c** (GTX 1660, 1080p, the developer's settings, view 850): clearing 85, forest 65, running 76 fps, slowest frame of the run
+    26 ms - as before the streaming work (87 / 66 / 76). A coarse far ground is not needed. Teleport home 0.48 s, respawn fine.
+-   **Open:** the first frame after loading is still 3.1 s in the build (3.5 before). What takes it is not known.
+-   Demo loop: hunt, meat, hides, copper armour and the last panel pass with half the beasts. One step failed: a peaceful Leshy had come by chance
+    before the angry one the test waits for; he fell when struck. Not repeated yet.
+-   **The tests played with the developer's own character** and changed it. `Dev/TestCharacter`: they make their own ("AutoTest") and delete it.
+    Written after these runs, not tried yet. The smoke test's 3 failures came from that character's full bag.
+-   **Ruins and shrines nearer the start**: RuinsNear 7, ShrineNear 3, RuinsMid 16, ShrineMid 6
+    (NAV > World > Put Ruins And Shrines Near The Start; Check Places Near The Start). New in `PoiDefinition`: Flat Radius, Late.
+-   Late places come last, so older ones stay: 1203 in 10 worlds compared, 0 moved. Trees they clear keep their id and their room: 18,152 nodes
+    round 32 places, 0 changed. No new WorldGenerationVersion.
+-   30 worlds: within 1.3 km of the centre 8.6 ruins (2.0 before, at least 4) and 3.9 shrines (1.3 before, at least 2). Nearest ruin 303 m (median, 573 before).
+-   **Not checked:** an old save with a house and residents, a house standing where a new place would come, two players.
+-   **Stones seated on the ground** (developer: "the ruins float"): `PoiGrounding` on the ruins, shrine and boss arena prefabs. Lying stones follow the
+    slope, standing ones stay upright, each goes down until its whole foot is hidden. One world, 948 stones: 506 had an open foot before, 6 after (3 cm at most).
+    Old ruins on cliffs sink deep instead of hanging.

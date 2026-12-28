@@ -1179,6 +1179,7 @@ GameObject:
   m_Component:
   - component: {fileID: 8641166353781241838}
   - component: {fileID: 8158158741755007941}
+  - component: {fileID: 4067437702158352441}
   m_Layer: 0
   m_Name: Poi_Shrine
   m_TagString: Untagged
@@ -1216,6 +1217,22 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 25d77fd0074ffa74e8c7badc9c538849, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.PoiVariants
+--- !u!114 &4067437702158352441
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7215303028748228728}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d2a68e33ab767a4db1a4ecd0b126a41, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Generation.PoiGrounding
+  _standingDepth: 0.12
+  _lyingDepth: 0.06
+  _lyingShare: 0.6
+  _maxLean: 35
 --- !u!1 &8748290505883952699
 GameObject:
   m_ObjectHideFlags: 0

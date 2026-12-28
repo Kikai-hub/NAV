@@ -30,6 +30,11 @@ namespace NAV.World.Generation.Hybrid
         [SerializeField] private Vector2 _heightRange = new(0.5f, 10000f);
         [Tooltip("Distance from the centre, fractions of the world radius.")]
         [SerializeField] private Vector2 _radialRange = new(0f, 1f);
+        [Tooltip("The ground may differ by at most Max Height Difference (m) within this many metres. 0 = any slope.")]
+        [SerializeField, Min(0f)] private float _flatRadius;
+        [SerializeField, Min(0f)] private float _maxHeightDifference = 1f;
+        [Tooltip("Added after worlds with saves existed: give it the lowest priorities. The trees it clears away keep their saved ids, and it steps aside for what the player built there.")]
+        [SerializeField] private bool _late;
 
         [Header("Exclusion")]
         [Tooltip("No other POI (of any kind) within this many metres.")]
@@ -49,6 +54,9 @@ namespace NAV.World.Generation.Hybrid
         public bool RequiresLand => _requiresLand;
         public Vector2 HeightRange => _heightRange;
         public Vector2 RadialRange => _radialRange;
+        public float FlatRadius => _flatRadius;
+        public float MaxHeightDifference => _maxHeightDifference;
+        public bool Late => _late;
         public float ExclusionRadius => _exclusionRadius;
         public float SameKindRadius => _sameKindRadius;
         public float ClearRadius => _clearRadius;

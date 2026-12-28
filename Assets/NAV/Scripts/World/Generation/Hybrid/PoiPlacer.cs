@@ -143,7 +143,34 @@ namespace NAV.World.Generation.Hybrid
                 return false;
             }
 
+            if (!IsFlat(definition, spot, point.Height))
+            {
+                return false;
+            }
+
             placement = new PoiPlacement(definition, index, new Vector3(spot.x, Mathf.Max(0f, point.Height), spot.y), point.Biome);
+            return true;
+        }
+
+        /// <summary>The ground on two rings round the spot against its middle.</summary>
+        private bool IsFlat(PoiDefinition definition, Vector2 spot, float height)
+        {
+            if (definition.FlatRadius <= 0f)
+            {
+                return true;
+            }
+
+            for (int i = 0; i < 16; i++)
+            {
+                float angle = i * Mathf.PI / 4f;
+                float radius = i < 8 ? definition.FlatRadius : definition.FlatRadius * 0.5f;
+                WorldPoint point = _shape.Sample(spot.x + Mathf.Cos(angle) * radius, spot.y + Mathf.Sin(angle) * radius);
+                if (Mathf.Abs(point.Height - height) > definition.MaxHeightDifference)
+                {
+                    return false;
+                }
+            }
+
             return true;
         }
 

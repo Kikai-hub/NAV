@@ -173,10 +173,12 @@ namespace NAV.Dev
             float loadStart = Time.realtimeSinceStartup;
             if (loadId == null)
             {
+                TestCharacter.Use(fresh: true, keep: true); // the load run goes on with it
                 menu.LaunchNewGame(WorldName, Seed);
             }
             else
             {
+                TestCharacter.Use(fresh: false, keep: false);
                 SaveSystem.PendingLoadSaveId = loadId;
                 SaveSystem.PendingNewGameName = null;
                 typeof(MainMenuUIController).GetMethod("StartLoadingGameScene", BindingFlags.NonPublic | BindingFlags.Instance).Invoke(menu, null);

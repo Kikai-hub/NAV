@@ -12,10 +12,14 @@ namespace NAV.World.Generation
     {
         private const float WatchSeconds = 12f;
         private const float Reach = 8f;
-        private const float Margin = 0.4f;
+
+        private float _margin = 0.4f;
 
         private int _seen = -1;
         private float _until;
+
+        /// <summary>For something larger than a tree (ruins): how near its middle a building may stand.</summary>
+        public void Watch(float margin) => _margin = margin;
 
         private void Start()
         {
@@ -40,7 +44,7 @@ namespace NAV.World.Generation
             Vector3 here = transform.position;
             foreach (Transform piece in GrassBlockers.All)
             {
-                if (piece == null || (piece.position - here).sqrMagnitude > Reach * Reach)
+                if (piece == null || (piece.position - here).sqrMagnitude > (Reach + _margin) * (Reach + _margin))
                 {
                     continue;
                 }
@@ -48,8 +52,8 @@ namespace NAV.World.Generation
                 foreach (Collider collider in piece.GetComponentsInChildren<Collider>())
                 {
                     Bounds box = collider.bounds;
-                    if (!collider.isTrigger && here.x > box.min.x - Margin && here.x < box.max.x + Margin
-                        && here.z > box.min.z - Margin && here.z < box.max.z + Margin && box.min.y < here.y + 4f && box.max.y > here.y - 1f)
+                    if (!collider.isTrigger && here.x > box.min.x - _margin && here.x < box.max.x + _margin
+                        && here.z > box.min.z - _margin && here.z < box.max.z + _margin && box.min.y < here.y + 4f && box.max.y > here.y - 1f)
                     {
                         CancelInvoke();
                         gameObject.SetActive(false);

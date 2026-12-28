@@ -216,7 +216,11 @@ namespace NAV.Editor
             }
 
             var root = new GameObject("Poi_" + id);
-            if (!BuildModelLayout(root, id))
+            if (BuildModelLayout(root, id))
+            {
+                root.AddComponent<PoiGrounding>(); // every stone on its own bit of ground
+            }
+            else
             {
                 BuildPrimitiveLayout(root, id);
             }

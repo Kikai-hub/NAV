@@ -101,6 +101,7 @@ namespace NAV.Dev
             }
 
             yield return null;
+            TestCharacter.Use(fresh: true, keep: false);
             menu.LaunchNewGame(WorldName, Seed);
 
             for (float deadline = Time.realtimeSinceStartup + 240f; Time.realtimeSinceStartup < deadline;)
