@@ -50,6 +50,7 @@ namespace NAV.UI
                 return;
             }
 
+            NAV.Presentation.Audio.UiSounds.Attach(documentRoot);
             _root = documentRoot.Q<VisualElement>("pause-root");
             var resumeButton = documentRoot.Q<Button>("resume-button");
             var mainMenuButton = documentRoot.Q<Button>("main-menu-button");

@@ -475,7 +475,7 @@ After the vertical slice is proven:
 -   [ ] Add atmospheric content
 -   [ ] Add VFX
 -   [ ] Add final audio (started 2026-10-21: weapon swing whooshes from the Whooshes SFX Pack; hits, footsteps, ambience, UI still placeholder or missing)
-    -   [ ] Claude: find every placeholder sound in the project and replace it with a real recording from the internet, licences checked (2026-12-28) - stage "З" of `WORLD_STREAMING_PLAN_v0.1.md`
+    -   [x] Claude: find every placeholder sound in the project and replace it with a real recording from the internet, licences checked (2026-12-28) - stage "З" of `WORLD_STREAMING_PLAN_v0.1.md`
 -   [ ] Improve world generation
 
 ------------------------------------------------------------------------

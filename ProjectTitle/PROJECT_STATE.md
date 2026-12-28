@@ -9223,3 +9223,11 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     birch grove deer 2/1 (3/1); dense forest wolves 3/6 (5/9).
 -   Same 1.7 km walk by day: a deer or wolf in sight 79 % -> 25 % of the time.
 -   **Not checked:** whether meat and hides come fast enough in the demo (`-navDemoLoop`), night, a build.
+
+### 2026-12-28 (Sounds: the Leshy, varied blows, menu buttons)
+
+-   Accepted by the developer; the synthesised Leshy files are deleted (NAV > Audio > Build Leshy Sounds would make them again). Sources and licences (13 CC0 recordings from freesound.org): `SOUNDS_v0.1.md`.
+-   All 19 synthesised Leshy sounds and the silent `piece_placed` folder replaced by recordings; `hit_dull` (wrong tool) is a wooden thump now, not metal.
+-   `SoundVariants`: five more clips out of each blow recording, made when the scene loads; never the same twice in a row.
+-   `UiSounds.Attach(root)`: button sounds of the main menu, pause, settings and death screens; volume follows Effects.
+-   **Checked** in Play Mode: 6-18 variants per kind, equal loudness, the pause button sounds. **Not checked:** by ear, the main menu, the Leshy fight, a build.

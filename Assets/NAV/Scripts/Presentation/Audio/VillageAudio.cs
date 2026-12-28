@@ -130,8 +130,8 @@ namespace NAV.Presentation.Audio
                 (Mathf.Sin(6.283f * (95f + 45f * t) * p * t + 2.5f * Mathf.Sin(6.283f * 23f * t)) * 0.45f + n * 0.12f) * Mathf.Sin(Mathf.PI * t / 0.9f));
 
             // Recordings put into Resources/Audio/<name> replace these (SoundFiles).
-            _placed = SoundFiles.Or("piece_placed", _knock);
-            _chop = SoundFiles.Or("axe_chop", _knock);
+            _placed = SoundVariants.Expand(SoundFiles.Or("piece_placed", _knock));
+            _chop = SoundVariants.Expand(SoundFiles.Or("axe_chop", _knock));
             _knock = SoundFiles.Or("build_hammer", _knock);
             _rustle = SoundFiles.Or("gather_rustle", _rustle);
             _twang = SoundFiles.Or("bow_shot", _twang);

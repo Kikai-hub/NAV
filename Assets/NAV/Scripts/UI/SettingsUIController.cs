@@ -84,6 +84,7 @@ namespace NAV.UI
                 return;
             }
 
+            NAV.Presentation.Audio.UiSounds.Attach(documentRoot);
             foreach (string tab in new[] { "audio", "controls", "graphics" })
             {
                 string captured = tab;

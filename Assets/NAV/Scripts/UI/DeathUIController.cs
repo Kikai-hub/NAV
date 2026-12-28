@@ -41,6 +41,7 @@ namespace NAV.UI
                 return;
             }
 
+            NAV.Presentation.Audio.UiSounds.Attach(documentRoot);
             _root = documentRoot.Q<VisualElement>("death-root");
             _respawnButton = documentRoot.Q<Button>("respawn-button");
 

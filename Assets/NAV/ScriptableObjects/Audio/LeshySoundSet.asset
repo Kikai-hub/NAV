@@ -14,50 +14,50 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Audio.LeshySoundSet
   Omen:
     Clips:
-    - {fileID: 8300000, guid: fc77cead81c2d2f4fb64aaf34fa2e7bd, type: 3}
-    - {fileID: 8300000, guid: 4153605e596d9844da6614fddd0046fa, type: 3}
+    - {fileID: 8300000, guid: 9d58978b70768684a81ed0c1fff0af01, type: 3}
+    - {fileID: 8300000, guid: c00c9502848696f4b878dd93f1a06a0e, type: 3}
     Volume: 0.8
     Pitch: {x: 0.95, y: 1.05}
     MaxDistance: 120
   PeacefulOmen:
     Clips:
-    - {fileID: 8300000, guid: 2ebc232c98257ed479fb491806acd590, type: 3}
-    - {fileID: 8300000, guid: a0a7c74f15633814c9d6842461df61fc, type: 3}
+    - {fileID: 8300000, guid: 825d03c68f143f14aa03ddc23ba69581, type: 3}
+    - {fileID: 8300000, guid: 5550d4ef7fefb1144ba59113b5816063, type: 3}
     Volume: 0.5
     Pitch: {x: 0.95, y: 1.05}
     MaxDistance: 120
   Presence:
     Clips:
-    - {fileID: 8300000, guid: 424bfa2321b341f4e9cc4eeb39c4fe5e, type: 3}
+    - {fileID: 8300000, guid: d112f2a8ebad4b8458aadea909b3bdc0, type: 3}
     Volume: 0.55
     Pitch: {x: 1, y: 1}
     MaxDistance: 45
   Footstep:
     Clips:
-    - {fileID: 8300000, guid: 47780d85b046dca44952048a9ea54d93, type: 3}
-    - {fileID: 8300000, guid: be7d8f656d56c4f4596c84022753b93b, type: 3}
-    - {fileID: 8300000, guid: cc75f666b48f196469fa044ebcb625b1, type: 3}
+    - {fileID: 8300000, guid: 2a57eabe89b24da43bc49934355c94e8, type: 3}
+    - {fileID: 8300000, guid: 55ac050a364bf3f429c08365366b63a4, type: 3}
+    - {fileID: 8300000, guid: 9d3d7776a92585c46beabaf7a26d3042, type: 3}
     Volume: 0.8
     Pitch: {x: 0.85, y: 1}
     MaxDistance: 55
   Roar:
     Clips:
-    - {fileID: 8300000, guid: 0d85338aa2898e746a2a102b462e9d19, type: 3}
-    - {fileID: 8300000, guid: 2c094c687178152469da1c725c93ce03, type: 3}
+    - {fileID: 8300000, guid: 8dc0225a78449214fb19a0add5f9ee80, type: 3}
+    - {fileID: 8300000, guid: b04c52a7a3f505f4cbfc18a39bd6ce8f, type: 3}
     Volume: 1
     Pitch: {x: 0.92, y: 1.02}
     MaxDistance: 140
   SlamWindup:
     Clips:
-    - {fileID: 8300000, guid: 14907513446fbdf47b8e4ef73b78a907, type: 3}
-    - {fileID: 8300000, guid: 354204121e7665048aa4f07bb01c206a, type: 3}
+    - {fileID: 8300000, guid: 208d3fee00f7a2a4a95881a3b0a9790b, type: 3}
+    - {fileID: 8300000, guid: 67f347a4e42bc78489012afd60a2c34b, type: 3}
     Volume: 0.8
     Pitch: {x: 0.95, y: 1.05}
     MaxDistance: 60
   SlamImpact:
     Clips:
-    - {fileID: 8300000, guid: e45a83bcea8a6a34da1bb674be1880c5, type: 3}
-    - {fileID: 8300000, guid: 33b95bf01e9144b47b809ded15e72107, type: 3}
+    - {fileID: 8300000, guid: df530d53a400b3144bea0db29fc97892, type: 3}
+    - {fileID: 8300000, guid: 0f06410e397f1eb4bae20c5135baae41, type: 3}
     Volume: 1
     Pitch: {x: 0.9, y: 1}
     MaxDistance: 90
@@ -71,21 +71,21 @@ MonoBehaviour:
     MaxDistance: 45
   Hurt:
     Clips:
-    - {fileID: 8300000, guid: 28ed6b8e880b01949ae3c66af99ab5f4, type: 3}
-    - {fileID: 8300000, guid: 6631cdbcad0444546bf1d448f71e3d00, type: 3}
-    - {fileID: 8300000, guid: 1009f420fc04a274fa57abdcc62b86b6, type: 3}
+    - {fileID: 8300000, guid: 5c67dfe8260e1b743b653b1e811fde3f, type: 3}
+    - {fileID: 8300000, guid: 91c125a433a7ad440a9f3a8016ec9172, type: 3}
+    - {fileID: 8300000, guid: 749bc9b766c28c1469c85cc828ea962a, type: 3}
     Volume: 0.7
     Pitch: {x: 0.95, y: 1.05}
     MaxDistance: 50
   DeathCreak:
     Clips:
-    - {fileID: 8300000, guid: 41be73730a3476c4da853786df10a1a8, type: 3}
+    - {fileID: 8300000, guid: a3fbb0281e53ff2469129a23caeffd14, type: 3}
     Volume: 1
     Pitch: {x: 0.95, y: 1}
     MaxDistance: 120
   DeathImpact:
     Clips:
-    - {fileID: 8300000, guid: b371848fe44c5234ba2e266fd0558409, type: 3}
+    - {fileID: 8300000, guid: d47590aa029b53e48b574381ae63aee6, type: 3}
     Volume: 1
     Pitch: {x: 0.9, y: 0.95}
     MaxDistance: 100

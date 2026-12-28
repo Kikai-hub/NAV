@@ -868,17 +868,20 @@ namespace NAV.Presentation.Combat
                 _treeFallClips[i] = PlaceholderCombatAudio.CreateTreeFall(i);
             }
 
-            _fleshClips = NAV.Presentation.Audio.SoundFiles.Or("hit_flesh", _fleshClips);
-            _woodClips = NAV.Presentation.Audio.SoundFiles.Or("hit_wood", _woodClips);
-            _stoneClips = NAV.Presentation.Audio.SoundFiles.Or("hit_stone", _stoneClips);
-            _dullClips = NAV.Presentation.Audio.SoundFiles.Or("hit_dull", _dullClips);
-            _swingClips = NAV.Presentation.Audio.SoundFiles.Or("swing", _swingClips);
+            _fleshClips = Varied("hit_flesh", _fleshClips);
+            _woodClips = Varied("hit_wood", _woodClips);
+            _stoneClips = Varied("hit_stone", _stoneClips);
+            _dullClips = Varied("hit_dull", _dullClips);
+            _swingClips = Varied("swing", _swingClips);
             _hurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt/male", _hurtClips);
             _femaleHurtClips = NAV.Presentation.Audio.SoundFiles.Or("player_hurt/female", _hurtClips);
-            _blockClips = NAV.Presentation.Audio.SoundFiles.Or("block", _blockClips);
-            _parryClips = NAV.Presentation.Audio.SoundFiles.Or("parry", _parryClips);
+            _blockClips = Varied("block", _blockClips);
+            _parryClips = Varied("parry", _parryClips);
             _treeFallClips = NAV.Presentation.Audio.SoundFiles.Or("tree_fall", _treeFallClips);
         }
+
+        private static AudioClip[] Varied(string name, AudioClip[] placeholders) =>
+            NAV.Presentation.Audio.SoundVariants.Expand(NAV.Presentation.Audio.SoundFiles.Or(name, placeholders));
 
         /// <summary>Plays a random variation at a world position on the next voice (round robin -
         /// the oldest sound is cut if all voices are busy).</summary>

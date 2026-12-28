@@ -75,6 +75,7 @@ namespace NAV.UI
                 return;
             }
 
+            NAV.Presentation.Audio.UiSounds.Attach(documentRoot);
             _root = documentRoot.Q<VisualElement>("main-menu-root");
             _mainMenuPanel = documentRoot.Q<VisualElement>("main-menu-panel");
             _createWorldPanel = documentRoot.Q<VisualElement>("create-world-panel");
