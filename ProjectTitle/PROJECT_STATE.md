@@ -9207,3 +9207,19 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   New tool `Editor/ImpostorCompare`: NAV > Dev > Compare / Calibrate Impostors (Play Mode), mesh against impostor at 100 m, 8, 13, 18 h, four sides.
     Birches before: up to 1.23 of the mesh's brightness; after: 0.84-1.06, all trees 0.88-0.97 on average.
 -   **Not checked:** autumn and winter, a build. Oak and NSK impostors look fuller than their thin LOD2 crowns (as before).
+
+### 2026-12-28 (Animal ragdolls, fewer deer and wolves)
+
+-   Not committed, waits for the developer in play.
+-   **Cause of the folded, standing carcass:** the beasts' skin is partly weighted to a root bone above the pelvis. It stayed where the beast died
+    and the skin was stretched for metres to the falling body. `Ragdoll.CarryStrayBones` lets such bones follow the pelvis (all six beasts have one).
+-   Also: no part lighter than a quarter of the one it hangs from (deer spine link 0.5 kg between 19 and 8), overlapping parts don't push each other,
+    joints held by 40 solver iterations instead of projection (it made carcasses twitch), damping after 3 s.
+-   New bench `Editor/RagdollTest`: NAV > Dev > Test Ragdolls (Play Mode), ten deaths of each beast, flat and slope, standing and running.
+    Before: deer 3 of 10 folded and most stretched, leopard 5 of 10 restless. After, 120 deaths: none folded, stretched or torn, 1 on its belly, 2 still sliding.
+    Hero: bones and Animator back after respawn. Residents and the Leshy have no such bone; their falls were not tested with the new settings.
+-   **Fewer deer and wolves:** a beast left behind is replaced after 45 s, not at once (`CreaturePopulation._refillSeconds`); the same beasts of a
+    neighbouring biome count too. Day / night: plains deer 3/1 (6/2), wolves 1/2 (2/4); forest deer 2/1 (3/1), wolves 2/4 (4/7);
+    birch grove deer 2/1 (3/1); dense forest wolves 3/6 (5/9).
+-   Same 1.7 km walk by day: a deer or wolf in sight 79 % -> 25 % of the time.
+-   **Not checked:** whether meat and hides come fast enough in the demo (`-navDemoLoop`), night, a build.

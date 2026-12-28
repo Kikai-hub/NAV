@@ -35,6 +35,8 @@ namespace NAV.World.Generation
         [SerializeField, Min(20f)] private float _leashDistance = 115f;
         [SerializeField, Min(0.5f)] private float _checkInterval = 5f;
         [SerializeField, Min(1)] private int _placementAttempts = 20;
+        [Tooltip("An animal left behind is replaced near the player after this many seconds (or after the entry's own Respawn Seconds, if that is sooner).")]
+        [SerializeField, Min(0f)] private float _refillSeconds = 45f;
 
         private readonly Dictionary<BiomeCreatureSpawn, float> _nextRespawn = new();
         private float _nextCheck;
@@ -131,7 +133,9 @@ namespace NAV.World.Generation
                 return;
             }
 
-            if (alive >= target)
+            // The same beasts of the neighbouring biome count too, or a border has twice as many.
+            int near = CountAliveOf(spawn.Prefab);
+            if (near >= target)
             {
                 return;
             }
@@ -152,7 +156,21 @@ namespace NAV.World.Generation
             }
 
             int size = Random.Range(spawn.MinGroupSize, spawn.MaxGroupSize + 1);
-            _worldGenerator.SpawnCreatureGroup(biome, spawn, point, Mathf.Min(size, target - alive));
+            _worldGenerator.SpawnCreatureGroup(biome, spawn, point, Mathf.Min(size, target - near));
+        }
+
+        private static int CountAliveOf(GameObject prefab)
+        {
+            int alive = 0;
+            foreach (Creature creature in Creature.All)
+            {
+                if (creature.IsAlive && creature.SpawnSource is BiomeCreatureSpawn source && source.Prefab == prefab)
+                {
+                    alive++;
+                }
+            }
+
+            return alive;
         }
 
         private static int CountAlive(BiomeCreatureSpawn spawn)
@@ -187,11 +205,12 @@ namespace NAV.World.Generation
                 offset.y = 0f;
                 if (offset.sqrMagnitude > leashSqr)
                 {
-                    // Left behind, not killed: its place is refilled near the player at the next
-                    // check instead of waiting out the respawn time.
+                    // Left behind, not killed: its place is refilled sooner than after a kill, but not at once - that kept
+                    // deer and wolves in sight all the time however far one ran (developer, 2026-12-28).
                     if (creature.SpawnSource is BiomeCreatureSpawn source)
                     {
-                        _nextRespawn[source] = 0f;
+                        float refill = UnityEngine.Time.time + _refillSeconds;
+                        _nextRespawn[source] = _nextRespawn.TryGetValue(source, out float due) && due > UnityEngine.Time.time ? Mathf.Min(due, refill) : refill;
                     }
 
                     creature.SpawnSource = null;

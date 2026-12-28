@@ -226,12 +226,12 @@ MonoBehaviour:
   _flowerDensity: 0.07
   _creatureSpawns:
   - _prefab: {fileID: 7615035062538442650, guid: 72c4127d0a2e60742800947a9ea68e84, type: 3}
-    _count: 4
-    _nightCount: 7
+    _count: 2
+    _nightCount: 4
     _groupSize: {x: 2, y: 3}
     _respawnSeconds: 120
   - _prefab: {fileID: 3278574604635449654, guid: 629c4ab8949b6ef47936ac8e868c5957, type: 3}
-    _count: 3
+    _count: 2
     _nightCount: 1
     _groupSize: {x: 1, y: 2}
     _respawnSeconds: 150
