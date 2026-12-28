@@ -26,6 +26,10 @@ MonoBehaviour:
   _alwaysNoticeDistance: 3
   _eyeHeight: 0.8
   _packAlertRadius: 12
+  _faction: 4
+  _hunts: 3
+  _huntPauseSeconds: {x: 90, y: 200}
+  _buildingDamage: 0.8
   _hearing: 1
   _fireDistance: 0
   _fireWaitSeconds: {x: 25, y: 40}
@@ -40,6 +44,30 @@ MonoBehaviour:
   _attackRecoverySeconds: 0.35
   _poisonDamage: 24
   _poisonSeconds: 8
+  _attackWeight: 1
+  _attackPauseSeconds: 0.25
+  _moreAttacks:
+  - _name: Death Grip
+    _minDistance: 0
+    _maxDistance: 1.5
+    _cooldown: 9
+    _weight: 1.5
+    _priority: 0
+    _healthShare: {x: 0, y: 0.6}
+    _windupSeconds: 1.1
+    _trackingShare: 0.5
+    _recoverySeconds: 0.9
+    _leapSeconds: 0
+    _leapDistance: 0
+    _leapStopShort: 1.2
+    _leapHeight: 0
+    _damage: 14
+    _damageType: 2
+    _reach: 1.8
+    _arc: 80
+    _poisonDamage: 40
+    _poisonSeconds: 8
+    _windupDepth: 2.2
   _staggerSeconds: 0.35
   _knockbackDistance: 0.5
   _staggerThreshold: 0.6

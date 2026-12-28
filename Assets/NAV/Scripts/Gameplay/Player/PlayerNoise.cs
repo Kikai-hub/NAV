@@ -47,6 +47,7 @@ namespace NAV.Gameplay.Player
             {
                 _combat.AttackStarted += HandleSwing;
                 _combat.HitLanded += HandleHit;
+                _combat.BuildingStruck += HandleStruck;
             }
 
             if (_archery != null)
@@ -71,6 +72,7 @@ namespace NAV.Gameplay.Player
             {
                 _combat.AttackStarted -= HandleSwing;
                 _combat.HitLanded -= HandleHit;
+                _combat.BuildingStruck -= HandleStruck;
             }
 
             if (_archery != null)
@@ -90,6 +92,8 @@ namespace NAV.Gameplay.Player
         private void HandleSwing(WeaponDefinition weapon) => Make(_settings.Swing);
         private void HandleLoosed(WeaponDefinition bow) => Make(_settings.Shot);
         private void HandleBuilt(BuildingPieceDefinition piece) => Make(_settings.Build);
+
+        private void HandleStruck(BuildingPiece piece) => Make(_settings.Chop);
 
         private void HandleHit(MeleeHitInfo hit)
         {

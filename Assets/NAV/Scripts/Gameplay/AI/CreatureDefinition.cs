@@ -52,6 +52,18 @@ namespace NAV.Gameplay.AI
         [Tooltip("Seconds it waits there before it loses interest and goes away (from - to).")]
         [SerializeField] private Vector2 _fireWaitSeconds = new(25f, 40f);
 
+        [Header("Other Creatures")]
+        [Tooltip("What it is to other creatures.")]
+        [SerializeField] private CreatureFaction _faction = CreatureFaction.Beast;
+        [Tooltip("Which kinds it goes for when it sees them and there are no people about. A neutral creature runs from whoever hunts its kind.")]
+        [SerializeField] private CreatureFaction _hunts;
+        [Tooltip("Seconds after a kill before it hunts again (from - to). What it kills leaves no loot.")]
+        [SerializeField] private Vector2 _huntPauseSeconds = new(90f, 200f);
+
+        [Header("Buildings")]
+        [Tooltip("Share of its attack's damage a building piece takes when one stands between it and its target. 0 = it doesn't break anything.")]
+        [SerializeField, Min(0f)] private float _buildingDamage;
+
         [Header("Memory")]
         [Tooltip("How much farther than Detection Radius it still sees a target it is already hunting. Beyond that it loses sight of it.")]
         [SerializeField, Min(1f)] private float _huntSightMultiplier = 2f;
@@ -151,6 +163,10 @@ namespace NAV.Gameplay.AI
         public float EyeHeight => _eyeHeight;
         public float PackAlertRadius => _packAlertRadius;
         public float Hearing => _hearing;
+        public CreatureFaction Faction => _faction;
+        public CreatureFaction Hunts => _hunts;
+        public Vector2 HuntPauseSeconds => _huntPauseSeconds;
+        public float BuildingDamage => _buildingDamage;
         public float FireDistance => _fireDistance;
         public Vector2 FireWaitSeconds => _fireWaitSeconds;
         public float HuntSightMultiplier => _huntSightMultiplier;

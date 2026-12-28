@@ -24,6 +24,7 @@ MonoBehaviour:
     _amount: 6
   _prefab: {fileID: 3848841810129367964, guid: 84f64738dd410bc48bb711e360c6b20f, type: 3}
   _maxHealth: 150
+  _rotsInRain: 0
   _requiresWorkbench: 1
   _requiredStation: {fileID: 0}
   _requiredStationLevel: 0

@@ -115,8 +115,8 @@ namespace NAV.Gameplay.Player
         /// (PlayerCombat doesn't block then). Suppressed while a menu is open.</summary>
         public event Action SecondaryPerformed;
 
-        /// <summary>The old B-key build toggle. No longer used - build mode is entered with the
-        /// hammer (RMB), see PlayerBuilding. Kept only because the action still exists.</summary>
+        /// <summary>The B key, once the build toggle (build mode is entered with the hammer, RMB): goes to the
+        /// held piece's next snap point - PlayerBuilding.</summary>
         public event Action ToggleBuildPerformed;
         public event Action RotatePiecePerformed;
         public event Action CycleNextPerformed;

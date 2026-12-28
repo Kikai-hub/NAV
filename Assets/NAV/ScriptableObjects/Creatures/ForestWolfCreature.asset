@@ -26,6 +26,10 @@ MonoBehaviour:
   _alwaysNoticeDistance: 3
   _eyeHeight: 0.8
   _packAlertRadius: 15
+  _faction: 2
+  _hunts: 1
+  _huntPauseSeconds: {x: 90, y: 200}
+  _buildingDamage: 0.5
   _hearing: 1.2
   _fireDistance: 5
   _fireWaitSeconds: {x: 25, y: 40}

@@ -9074,3 +9074,42 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     (7 times): most likely the fire stood too high above the player on a slope; distance is now measured over the ground, not
     seen again, but the cause wasn't proven. **Not checked:** by hand, multiplayer, residents by a fire.
 -   **Consequence:** chopping wood and building now draw wolves within about 24 m; a campfire keeps them off.
+
+### 2026-12-28 (AI A5 and A7, attacks of the other beasts)
+
+-   **Factions** (`CreatureFaction`; Faction and Hunts in `CreatureDefinition`): wolves and snow leopards hunt deer; volkolak and bog lurker go for
+    deer and beasts; whoever is bitten fights back, deer run (also before the first bite, when they see a hunter). People come
+    first. A hunt ends after 25 s; after a kill 90-200 s of peace. Killed by a creature: no loot, no quest kill.
+-   **Own attacks** (data, More Attacks): boar Charge (4-9 m along the ground, 24, a leap without height), bog lurker Death Grip (below 60%
+    health, slow, 14 + 40 poison), snow leopard Pounce (3.5-7.5 m, 22) and Claw Swipe (quick, 9). The volkolak waits for
+    `CREATURES_LORE_PLAN_v0.1.md`.
+-   **Buildings** (Building Damage: wolf and leopard 0.5, lurker 0.8, boar and volkolak 1, Leshy 0 - he has his own): a beast that knows
+    where its target is but has no way there for 3 s breaks the piece in between (state `Smash`), up to 2 m high; no piece - it gives up after
+    40 s. Hidden and silent behind walls the player is simply lost.
+-   **Bites no longer go through walls** (`Creature.WallBetween`): any building piece between a beast and its target stops the attack.
+-   **NavMesh:** rebuilt 8 s after something was built (was 20 s or not at all), 4 s after an enemy broke a piece; 4 ms on the main thread.
+-   **Checked** by scripted tests (removed): empty scene, 12 checks (one was mistaken: a man on a rock is lost from sight after 14 s, as
+    he should be); WorldGenTest: two wolves broke a wall of a real hut in 27 s and bit the player inside.
+
+### 2026-12-28 (Building B2 second part, B4, B5, the player breaks buildings)
+
+-   **Collapse** (`StructureCollapse`, makes itself): when a piece goes, what its building held up a moment before and no longer does comes
+    down in waves with its materials. Old floating houses stay, nothing is checked on loading, and **inside the village nothing
+    falls**. Counts for the hammer's Demolish too.
+-   **Rain** (`WeatherWear`, Rots In Rain): every 60 s of rain 5% of its health for wood with nothing built above it, never below half. Not:
+    roofs, gables, palisade, gates, bog oak, stations. The carpenter now mends what is below 80%.
+-   **Snap point by hand** (B, "Choose Attachment Point" in the settings): goes through the held piece's own points, the chosen one is marked and
+    is put on the point aimed at; R turns by quarters; after the last one automatic again.
+-   **The player's weapons break buildings** (developer: "они не ломаются вообще"): axes, tools, maces and hammers of war with full damage, other
+    weapons 40% (Weak Building Damage), not fists and not the building hammer. Copper axe: a spruce wall in 6 blows. Village
+    houses too; not the chief's seat, plots and the ladya.
+-   **Checked** in WorldGenTest by scripted tests (removed), 7 checks + the axe, sword, hammer and fists. **Not checked:** a big house built by
+    hand, a real rain from start to end, multiplayer.
+
+### 2026-12-28 (Camera inside buildings: fixed)
+
+-   **Reported by the developer:** the camera left the building and the player was out of sight. It goes round a point over the shoulder, 0.8 m to the
+    side, which was outside when the player stood by a wall; it was also never nearer than 0.6 m, and a wall it touched from the start
+    was ignored. Now that point is drawn in towards the head, the camera may come as close as it must, the near plane shrinks to
+    0.08 m in tight places, thin meshes (gables, tent roofs) stop it from inside. Nearer than 0.65 m to the head the body is drawn as a shadow only.
+-   **Measured** in the village hut, 600 views: behind a wall 28% before, 0 after; 13 with a corner of the picture through a wall (was 90).

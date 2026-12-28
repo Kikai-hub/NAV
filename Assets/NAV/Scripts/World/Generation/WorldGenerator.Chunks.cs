@@ -66,6 +66,16 @@ namespace NAV.World.Generation
         // last requested one is NavRebuildMinInterval seconds ago (a village fence, later houses).
         private const float NavRebuildMinInterval = 20f;
         private bool _navRebuildRequested;
+        // Built or taken down since the last build; a wall an enemy broke opens the way for it soon.
+        private const float BrokenPieceNavInterval = 4f;
+        // New walls keep nobody out before the NavMesh knows them.
+        private const float BuiltNavInterval = 8f;
+        private int _navPieces = -1;
+        private bool _pieceBroken;
+
+        private bool PiecesChanged() => _navPieces != NAV.Gameplay.Building.BuildingPiece.Version;
+
+        private void HandlePieceBroken(NAV.Gameplay.Building.BuildingPiece piece) => _pieceBroken = true;
         private float _lastRequestedNavRebuild = float.NegativeInfinity;
 
         /// <summary>Asks for the local NavMesh to be rebuilt soon (debounced, at most every
@@ -334,10 +344,12 @@ namespace NAV.World.Generation
                 _localNav.Build(position, false);
                 _navRebuildRequested = false;
             }
-            else if (_navRebuildRequested && !_localNav.IsBuilding && _localNav.HasMesh
-                && Time.time - _lastRequestedNavRebuild >= NavRebuildMinInterval)
+            else if ((_navRebuildRequested || PiecesChanged()) && !_localNav.IsBuilding && _localNav.HasMesh
+                && Time.time - _lastRequestedNavRebuild >= (_pieceBroken ? BrokenPieceNavInterval : PiecesChanged() ? BuiltNavInterval : NavRebuildMinInterval))
             {
                 _navRebuildRequested = false;
+                _pieceBroken = false;
+                _navPieces = NAV.Gameplay.Building.BuildingPiece.Version;
                 _lastRequestedNavRebuild = Time.time;
                 _localNav.Build(position, false);
             }

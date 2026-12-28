@@ -15,6 +15,7 @@ namespace NAV.Gameplay.Building
 
         public static void Remove(BuildingPiece piece, float scatterForce = DefaultScatterForce, float upwardForce = DefaultUpwardForce)
         {
+            piece.RaiseRemoving();
             Collider pieceCollider = piece.GetComponentInChildren<Collider>();
             Bounds bounds = pieceCollider != null ? pieceCollider.bounds : new Bounds(piece.transform.position, Vector3.one);
             // Deactivate first: Destroy only happens at the end of the frame, and the drops

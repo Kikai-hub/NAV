@@ -84,7 +84,10 @@ namespace NAV.Gameplay.Npc.Jobs
             }
         }
 
-        private static bool IsVillageDamage(BuildingPiece piece) => piece != null && piece.IsDamaged
+        // A little wear (rain) isn't worth his while.
+        private const float WornShare = 0.8f;
+
+        private static bool IsVillageDamage(BuildingPiece piece) => piece != null && piece.IsDamaged && piece.HealthShare < WornShare
             && Settlement.Instance != null && Settlement.Instance.Contains(piece.transform.position);
 
         public Vector3 Anchor => _station != null ? _station.WorkSpot : NearestChestSpot();

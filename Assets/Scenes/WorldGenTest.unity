@@ -980,8 +980,8 @@ MonoBehaviour:
   _collisionLayers:
     serializedVersion: 2
     m_Bits: 4294967295
-  _collisionRadius: 0.3
-  _minDistance: 0.6
+  _collisionRadius: 0.2
+  _minDistance: 0.05
   _returnSpeed: 6
   _groundClearance: 0.35
 --- !u!1001 &344207611

@@ -239,6 +239,7 @@ namespace NAV.World.Generation
 
         private void Start()
         {
+            NAV.Gameplay.Building.BuildingPiece.AnyBroken += HandlePieceBroken;
             if (_generateOnStart)
             {
                 Generate();
@@ -247,6 +248,7 @@ namespace NAV.World.Generation
 
         private void OnDestroy()
         {
+            NAV.Gameplay.Building.BuildingPiece.AnyBroken -= HandlePieceBroken;
             _tiles?.Clear();
         }
 

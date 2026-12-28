@@ -28,6 +28,9 @@ namespace NAV.Gameplay.Building
         [Tooltip("Damage it takes before it breaks. 0 = can't be damaged (what a village can't lose: the chief's seat, a house plot).")]
         [SerializeField, Min(0f)] private float _maxHealth = 100f;
 
+        [Tooltip("Rain wears it down while nothing is built above it (WeatherWear), to half its health at most.")]
+        [SerializeField] private bool _rotsInRain;
+
         [Header("Structure")]
         [Tooltip("What it is built of: how far from the ground it can reach (StructureSystem). Empty = furniture or a station: stands anywhere and holds nothing up.")]
         [SerializeField] private StructureMaterial _structureMaterial;
@@ -73,6 +76,9 @@ namespace NAV.Gameplay.Building
 
         /// <summary>Damage it takes before it breaks; 0 = can't be damaged.</summary>
         public float MaxHealth => _maxHealth;
+
+        /// <summary>Rain wears it down in the open (WeatherWear).</summary>
+        public bool RotsInRain => _rotsInRain;
 
         /// <summary>What it is built of; null for furniture and stations.</summary>
         public StructureMaterial StructureMaterial => _structureMaterial;

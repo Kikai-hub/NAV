@@ -46,6 +46,7 @@ namespace NAV.UI
             ("Skills", "ToggleSkills", null),
             ("Quest Journal", "ToggleJournal", null),
             ("Rotate Building Piece", "RotatePiece", null),
+            ("Choose Attachment Point", "ToggleBuild", null),
         };
 
         private static readonly string[] DisplayModeNames = { "Fullscreen (Borderless)", "Exclusive Fullscreen", "Windowed" };

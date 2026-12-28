@@ -20,9 +20,13 @@ namespace NAV.Gameplay.Building
     /// the placed piece under the crosshair show how firmly they stand - blue on the ground, then
     /// green to red. Overlaps aren't checked.
     ///
+    /// Snap point by hand (B5, 2026-12-28): the choose-point key (the old build toggle, B) goes through the
+    /// held piece's own snap points; the chosen one, marked, is put on the point under the crosshair
+    /// and R turns the piece about it by quarters. After the last one the piece snaps by itself again.
+    ///
     /// Building needs the hammer (2026-10-18): build mode is only available while a Hammer
     /// tool is held in the main hand (PlayerEquipment). RMB (PlayerInputHandler.Secondary)
-    /// toggles it on and off - the old B toggle is no longer listened to - and putting the
+    /// toggles it on and off, and putting the
     /// hammer away (switching items, dropping it) leaves build mode. In build mode LMB places
     /// the piece (PiecePlaced fires - PlayerAnimator plays a hammer strike) with a short
     /// cooldown matching that strike.
@@ -81,6 +85,13 @@ namespace NAV.Gameplay.Building
         // Snap tie-break: a target point turned 90 degrees across the held ghost counts as this
         // much extra squared distance (~0.17 m) - see TryApplySnap.
         private const float SnapTurnPenalty = 0.03f;
+
+        // The snap point chosen by hand; -1 = the nearest pair, as always.
+        private int _chosenSnap = -1;
+        private GameObject _chosenMarker;
+        private Vector3 _aimPoint;
+        private const float ChosenSnapReach = 1.2f;
+        private const float MarkerSize = 0.18f;
 
         private int _selectedIndex;
         private readonly List<BuildingPieceDefinition> _availablePieces = new();
@@ -269,7 +280,13 @@ namespace NAV.Gameplay.Building
                     return NAV.Core.Localization.Loc.T(_ghostSupport.Attached ? "Too far from the ground - it needs a support" : "Nothing holds it up here");
                 }
 
-                return CanAffordSelected ? null : NAV.Core.Localization.Loc.T("Not enough materials");
+                if (!CanAffordSelected)
+                {
+                    return NAV.Core.Localization.Loc.T("Not enough materials");
+                }
+
+                return _chosenSnap >= 0
+                    ? NAV.Core.Localization.Loc.F("Attach by point {0} of {1}", _chosenSnap + 1, _ghostSnapPoints.Count) : null;
             }
         }
 
@@ -362,6 +379,7 @@ namespace NAV.Gameplay.Building
             _inputHandler.SecondaryPerformed += HandleToggleBuild;
             _inputHandler.AttackPerformed += HandlePlace;
             _inputHandler.RotatePiecePerformed += HandleRotate;
+            _inputHandler.ToggleBuildPerformed += HandleChooseSnap;
             _inputHandler.CycleNextPerformed += HandleCycleNext;
             _inputHandler.CyclePreviousPerformed += HandleCyclePrevious;
             _equipment.Changed += HandleEquipmentChanged;
@@ -377,6 +395,7 @@ namespace NAV.Gameplay.Building
             _inputHandler.SecondaryPerformed -= HandleToggleBuild;
             _inputHandler.AttackPerformed -= HandlePlace;
             _inputHandler.RotatePiecePerformed -= HandleRotate;
+            _inputHandler.ToggleBuildPerformed -= HandleChooseSnap;
             _inputHandler.CycleNextPerformed -= HandleCycleNext;
             _inputHandler.CyclePreviousPerformed -= HandleCyclePrevious;
             _equipment.Changed -= HandleEquipmentChanged;
@@ -511,6 +530,40 @@ namespace NAV.Gameplay.Building
             }
 
             SelectPiece(ToolSelected ? _selectedIndex : (_selectedIndex - 1 + _availablePieces.Count) % _availablePieces.Count);
+        }
+
+        /// <summary>The held piece's next snap point; after the last, back to snapping by itself.</summary>
+        private void HandleChooseSnap()
+        {
+            if (!IsBuildModeActive || ToolSelected || _ghostInstance == null || _ghostSnapPoints.Count == 0)
+            {
+                return;
+            }
+
+            _chosenSnap = _chosenSnap + 1 < _ghostSnapPoints.Count ? _chosenSnap + 1 : -1;
+            ShowChosenMarker();
+        }
+
+        private void ShowChosenMarker()
+        {
+            if (_chosenMarker != null)
+            {
+                Destroy(_chosenMarker);
+            }
+
+            if (_chosenSnap < 0)
+            {
+                return;
+            }
+
+            _chosenMarker = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            Destroy(_chosenMarker.GetComponent<Collider>());
+            _chosenMarker.transform.SetParent(_ghostSnapPoints[_chosenSnap].transform, false);
+            Vector3 scale = _chosenMarker.transform.lossyScale;
+            _chosenMarker.transform.localScale = new Vector3(MarkerSize / scale.x, MarkerSize / scale.y, MarkerSize / scale.z);
+            var renderer = _chosenMarker.GetComponent<Renderer>();
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            _ghostAppliedValid = null; // gets the ghost's material with the rest
         }
 
         private void HandleRotate()
@@ -713,6 +766,7 @@ namespace NAV.Gameplay.Building
                 }
             }
 
+            _chosenSnap = -1;
             _ghostSnapPoints.Clear();
             _ghostSnapPoints.AddRange(_ghostInstance.GetComponentsInChildren<BuildingSnapPoint>());
 
@@ -820,6 +874,7 @@ namespace NAV.Gameplay.Building
             _ghostInstance.SetActive(true);
             _ghostInstance.transform.SetPositionAndRotation(anchoredPosition, GhostRotation());
 
+            _aimPoint = hit.point;
             TryApplySnap();
             _occupied = IsSnapped && SameAlreadyHere();
             _ghostSupport = StructureSystem.ReadAt(SelectedPiece, _ghostInstance.transform.position, _ghostInstance.transform.rotation);
@@ -884,6 +939,12 @@ namespace NAV.Gameplay.Building
 
             if (_ghostSnapPoints.Count == 0)
             {
+                return;
+            }
+
+            if (_chosenSnap >= 0)
+            {
+                ApplyChosenSnap(_ghostSnapPoints[_chosenSnap]);
                 return;
             }
 
@@ -985,6 +1046,54 @@ namespace NAV.Gameplay.Building
             }
 
             _ghostInstance.transform.position += bestTargetPoint.transform.position - bestGhostPoint.transform.position;
+            IsSnapped = true;
+        }
+
+        /// <summary>The chosen point goes onto the placed snap point nearest to where the player aims, the piece
+        /// turned about it by the quarter turn nearest to how it is held.</summary>
+        private void ApplyChosenSnap(BuildingSnapPoint chosen)
+        {
+            BuildingSnapPoint target = null;
+            float best = ChosenSnapReach * ChosenSnapReach;
+            foreach (BuildingPiece placed in BuildingPiece.AllPieces)
+            {
+                if (placed == null || (placed.transform.position - _aimPoint).sqrMagnitude > _snapSearchRadius * _snapSearchRadius)
+                {
+                    continue;
+                }
+
+                foreach (BuildingSnapPoint point in placed.SnapPoints)
+                {
+                    float distance = point != null ? (point.transform.position - _aimPoint).sqrMagnitude : float.MaxValue;
+                    if (distance < best)
+                    {
+                        best = distance;
+                        target = point;
+                    }
+                }
+            }
+
+            if (target == null)
+            {
+                return;
+            }
+
+            Quaternion held = GhostRotation();
+            Quaternion rotation = held;
+            float least = float.MaxValue;
+            for (int quarter = 0; quarter < 4; quarter++)
+            {
+                Quaternion turned = Quaternion.Euler(0f, target.transform.eulerAngles.y + quarter * 90f, 0f);
+                float angle = Quaternion.Angle(turned, held);
+                if (angle < least)
+                {
+                    least = angle;
+                    rotation = turned;
+                }
+            }
+
+            _ghostInstance.transform.rotation = rotation;
+            _ghostInstance.transform.position += target.transform.position - chosen.transform.position;
             IsSnapped = true;
         }
 

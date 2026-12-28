@@ -41,6 +41,9 @@ namespace NAV.Gameplay.Building
         /// <summary>A piece is about to break (still standing).</summary>
         public static event System.Action<BuildingPiece> AnyBroken;
 
+        /// <summary>A piece is about to go, demolished or broken (still standing) - StructureCollapse.</summary>
+        public static event System.Action<BuildingPiece> AnyRemoving;
+
         /// <summary>A damaged piece was mended.</summary>
         public static event System.Action<BuildingPiece> AnyRepaired;
 
@@ -49,6 +52,7 @@ namespace NAV.Gameplay.Building
         {
             AnyDamaged = null;
             AnyBroken = null;
+            AnyRemoving = null;
             AnyRepaired = null;
         }
 
@@ -90,6 +94,30 @@ namespace NAV.Gameplay.Building
                 return;
             }
 
+            PieceTint.Apply(this);
+        }
+
+        internal void RaiseRemoving() => AnyRemoving?.Invoke(this);
+
+        /// <summary>Nothing holds it up any more: it comes down, whatever its health.</summary>
+        public void Collapse()
+        {
+            if (IsPlaced)
+            {
+                AnyBroken?.Invoke(this);
+                PieceRemoval.Remove(this);
+            }
+        }
+
+        /// <summary>Rain: loses this share of its full health, but not below leastShare. No blow - nobody hears it.</summary>
+        public void Wear(float share, float leastShare)
+        {
+            if (!IsPlaced || !CanBeDamaged || HealthShare <= leastShare)
+            {
+                return;
+            }
+
+            _damage = Mathf.Min(_damage + MaxHealth * share, MaxHealth * (1f - leastShare));
             PieceTint.Apply(this);
         }
 

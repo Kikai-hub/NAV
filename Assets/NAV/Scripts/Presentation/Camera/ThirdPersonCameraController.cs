@@ -20,16 +20,25 @@ namespace NAV.Presentation.Camera
         [Tooltip("What the camera can't pass through (terrain, trees, rocks, buildings). Characters, creatures, items and triggers are always ignored.")]
         [SerializeField] private LayerMask _collisionLayers = ~0;
         [Tooltip("Radius of the camera's collision sphere (m) - keeps the near plane out of walls.")]
-        [SerializeField, Min(0.05f)] private float _collisionRadius = 0.3f;
+        [SerializeField, Min(0.05f)] private float _collisionRadius = 0.2f;
         [Tooltip("Closest the camera comes to the target when pushed in (m).")]
-        [SerializeField, Min(0.1f)] private float _minDistance = 0.6f;
+        [SerializeField, Min(0f)] private float _minDistance = 0.05f;
         [Tooltip("How fast (m/s) the camera eases back out once nothing is in the way.")]
         [SerializeField, Min(0.1f)] private float _returnSpeed = 6f;
         [Tooltip("Height (m) the camera keeps above the ground under it.")]
         [SerializeField, Min(0f)] private float _groundClearance = 0.35f;
 
         private const float WaterClearance = 0.25f;
-        private readonly RaycastHit[] _hits = new RaycastHit[16];
+        private const float TouchGap = 0.12f;
+        private const float CloseNearPlane = 0.08f;
+        // Nearer to the head than this the body would fill the picture: only its shadow is drawn.
+        private const float HideBodyDistance = 0.65f;
+        private const float ShowBodyDistance = 0.8f;
+        private readonly RaycastHit[] _hits = new RaycastHit[64];
+        private UnityEngine.Camera _camera;
+        private float _nearPlane = 0.3f;
+        private bool _bodyHidden;
+        private readonly System.Collections.Generic.Dictionary<Renderer, UnityEngine.Rendering.ShadowCastingMode> _bodyShadows = new();
         private float _currentDistance = -1f;
 
         public float Yaw => _yaw;
@@ -114,6 +123,11 @@ namespace NAV.Presentation.Camera
             // camera ended up below them, looking at the sky.
             _pitch = Mathf.Clamp(PlacedPitch, _minPitch, _maxPitch);
             _motor = _inputHandler.GetComponent<PlayerMotor>();
+            _camera = GetComponent<UnityEngine.Camera>();
+            if (_camera != null)
+            {
+                _nearPlane = _camera.nearClipPlane;
+            }
 
             // Trees the camera ends up inside are drawn as shadow only (2026-11-18).
             var canopy = GetComponent<CanopyCameraFade>();
@@ -142,8 +156,38 @@ namespace NAV.Presentation.Camera
                 _motor.Placed -= ResetView;
             }
 
+            HideBody(false);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
+        }
+
+        private void HideBody(bool hide)
+        {
+            if (hide == _bodyHidden || _motor == null)
+            {
+                return;
+            }
+
+            _bodyHidden = hide;
+            if (!hide)
+            {
+                foreach (var entry in _bodyShadows)
+                {
+                    if (entry.Key != null)
+                    {
+                        entry.Key.shadowCastingMode = entry.Value;
+                    }
+                }
+
+                _bodyShadows.Clear();
+                return;
+            }
+
+            foreach (Renderer part in _motor.GetComponentsInChildren<Renderer>())
+            {
+                _bodyShadows[part] = part.shadowCastingMode;
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
+            }
         }
 
         private void Start()
@@ -219,7 +263,17 @@ namespace NAV.Presentation.Camera
             Quaternion rotation = Quaternion.Euler(_pitch, _yaw, 0f);
             // Eases in to the conversation's closer view and back out after it.
             _viewDistance = _viewDistance < 0f ? distanceLimit : Mathf.MoveTowards(_viewDistance, distanceLimit, _returnSpeed * 0.5f * Time.unscaledDeltaTime);
-            Vector3 position = _target.position - rotation * Vector3.forward * Mathf.Min(_viewDistance, CollideDistance(rotation));
+            Vector3 pivot = Pivot();
+            float reach = Mathf.Min(_viewDistance, CollideDistance(pivot, rotation));
+            Vector3 position = pivot - rotation * Vector3.forward * reach;
+            if (_camera != null)
+            {
+                // With something close behind it the picture's corners would poke through the wall.
+                _camera.nearClipPlane = reach < _viewDistance - 0.05f || (pivot - _target.position).sqrMagnitude > 0.0025f ? CloseNearPlane : _nearPlane;
+            }
+
+            float fromHead = Vector3.Distance(position, Head);
+            HideBody(fromHead < (_bodyHidden ? ShowBodyDistance : HideBodyDistance));
 
             float shake = CurrentShake();
             if (shake > 0f)
@@ -242,25 +296,71 @@ namespace NAV.Presentation.Camera
             transform.rotation = rotation;
         }
 
-        /// <summary>How far behind the target the camera can be: pulled in at once in front of
-        /// the ground or anything solid between it and the target (a sphere cast), eased back
-        /// out when the way is clear. Never under the terrain either.</summary>
-        private float CollideDistance(Quaternion rotation)
+        /// <summary>The point the camera goes round: over the shoulder, but not on the other side of a wall the
+        /// player stands beside - drawn in towards the head as far as that takes.</summary>
+        private Vector3 Pivot()
         {
-            Vector3 origin = _target.position;
-            Vector3 back = -(rotation * Vector3.forward);
-            float allowed = _distance;
-            int count = Physics.SphereCastNonAlloc(origin, _collisionRadius, back, _hits, _distance, _collisionLayers, QueryTriggerInteraction.Ignore);
+            Vector3 shoulder = _target.position;
+            Vector3 head = Head;
+            Vector3 offset = shoulder - head;
+            float length = offset.magnitude;
+            return length < 0.01f ? shoulder : head + offset / length * ClearDistance(head, offset / length, length);
+        }
+
+        private Vector3 Head
+        {
+            get
+            {
+                Vector3 body = _motor != null ? _motor.transform.position : _target.position;
+                return new Vector3(body.x, _target.position.y, body.z);
+            }
+        }
+
+        /// <summary>How far from origin along direction there is room for the camera, up to distance.</summary>
+        private float ClearDistance(Vector3 origin, Vector3 direction, float distance)
+        {
+            float allowed = distance;
+            int count = Physics.SphereCastNonAlloc(origin, _collisionRadius, direction, _hits, distance, _collisionLayers, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)
             {
                 RaycastHit hit = _hits[i];
-                if (hit.distance <= 0f || Ignored(hit.collider))
+                if (Ignored(hit.collider))
                 {
-                    continue; // starting inside a collider (hugging a wall) - judged by the others
+                    continue;
                 }
 
-                allowed = Mathf.Min(allowed, hit.distance);
+                if (hit.distance > 0f)
+                {
+                    allowed = Mathf.Min(allowed, hit.distance);
+                }
+                else if (hit.collider.Raycast(new Ray(origin, direction), out RaycastHit ahead, distance))
+                {
+                    // Touching it from the start (hugging a wall): only what lies straight ahead counts.
+                    allowed = Mathf.Min(allowed, Mathf.Max(0f, ahead.distance - TouchGap));
+                }
             }
+
+            // A thin shell (a gable, a tent roof) isn't met from its inner side - look back from outside.
+            count = Physics.RaycastNonAlloc(origin + direction * allowed, -direction, _hits, allowed, _collisionLayers, QueryTriggerInteraction.Ignore);
+            float back = 0f;
+            for (int i = 0; i < count; i++)
+            {
+                if (_hits[i].collider is MeshCollider { convex: false } && !Ignored(_hits[i].collider))
+                {
+                    back = Mathf.Max(back, _hits[i].distance + TouchGap);
+                }
+            }
+
+            return Mathf.Max(0f, allowed - back);
+        }
+
+        /// <summary>How far behind the pivot the camera can be: pulled in at once in front of
+        /// the ground or anything solid between them, eased back
+        /// out when the way is clear. Never under the terrain either.</summary>
+        private float CollideDistance(Vector3 origin, Quaternion rotation)
+        {
+            Vector3 back = -(rotation * Vector3.forward);
+            float allowed = ClearDistance(origin, back, _distance);
 
             // The terrain under the camera point (a sphere cast can slip through a terrain seam).
             for (float d = allowed; d > _minDistance; d -= 0.25f)

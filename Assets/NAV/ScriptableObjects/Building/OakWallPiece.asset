@@ -20,6 +20,7 @@ MonoBehaviour:
     _amount: 3
   _prefab: {fileID: 2804753830593886493, guid: 62949d1d71a54964fb0b315c9dde08dc, type: 3}
   _maxHealth: 200
+  _rotsInRain: 1
   _structureMaterial: {fileID: 11400000, guid: 00f290691e21aea4ab76b7d2e8934cb2, type: 2}
   _comfortGroup: 0
   _comfort: 0

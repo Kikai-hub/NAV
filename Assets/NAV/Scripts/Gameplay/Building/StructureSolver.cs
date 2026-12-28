@@ -41,6 +41,8 @@ namespace NAV.Gameplay.Building
         public bool Grounded;
         public float Support;
         public readonly List<StructureNode> Neighbours = new();
+        /// <summary>The list it was solved with: the same one for every piece of a building.</summary>
+        public object Building;
         internal bool Queued;
     }
 

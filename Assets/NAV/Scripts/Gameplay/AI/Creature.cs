@@ -15,7 +15,9 @@ namespace NAV.Gameplay.AI
         Flee,
         Dead,
         /// <summary>In a fight, going round its target until it may attack again.</summary>
-        Circle
+        Circle,
+        /// <summary>Breaking through a building to a target it can't get at.</summary>
+        Smash
     }
 
     /// <summary>
@@ -36,6 +38,8 @@ namespace NAV.Gameplay.AI
     /// It also hears (TickHearing): a noise from someone it hasn't noticed brings it to look. Beasts that
     /// fear fire don't go near one - they circle at the edge of the light, until they are shot at from
     /// there or lose interest.
+    /// Beasts hunt deer and the unclean go for both (Faction, Hunts), but people come first. One that can't
+    /// get at its target breaks what stands in the way (Building Damage), or gives up after a while.
     /// Respawning and night-time numbers are the population manager's job
     /// (World CreaturePopulation), not this class's.
     ///
@@ -101,6 +105,27 @@ namespace NAV.Gameplay.AI
         private float _runsAwaySince = -1f;
         // Kept off its target by a fire (HeldByFire).
         private bool _held;
+        // Hunting other creatures.
+        private float _nextHunt;
+        private float _huntStarted;
+        private const float HuntCheckSeconds = 3f;
+        // A chase longer than this isn't worth it.
+        private const float HuntSeconds = 25f;
+        private const float LostHuntPauseSeconds = 30f;
+        // Can't get at its target: since when, and the building piece it breaks through.
+        private float _stuckSince = -1f;
+        private NAV.Gameplay.Building.BuildingPiece _smash;
+        private Vector3 _smashPoint;
+        private float _smashStarted;
+        private float _smashCheckAt;
+        private const float StuckSeconds = 3f;
+        private const float GiveUpSeconds = 40f;
+        private const float BreachSeconds = 4f;
+        private const float SmashReach = 0.7f;
+        private const float SmashSearchRadius = 6f;
+        private const float SmashWalkSeconds = 6f;
+        private static readonly RaycastHit[] ObstacleHits = new RaycastHit[24];
+        private static readonly Collider[] ObstacleOverlaps = new Collider[48];
         private Vector3 _fire;
         private float _heldSince;
         private float _heldFor;
@@ -202,7 +227,8 @@ namespace NAV.Gameplay.AI
         public bool IsEngaged => IsRemoteCopy ? _remoteEngaged
             : InFight || (_state == CreatureState.Search && _target != null);
 
-        private bool InFight => _state == CreatureState.Chase || _state == CreatureState.Attack || _state == CreatureState.Circle;
+        private bool InFight => _state == CreatureState.Chase || _state == CreatureState.Attack || _state == CreatureState.Circle
+            || _state == CreatureState.Smash;
 
         private bool _remoteEngaged;
 
@@ -445,6 +471,7 @@ namespace NAV.Gameplay.AI
 
             CurrentHealth = _definition.MaxHealth;
             _spawnPosition = transform.position;
+            _nextHunt = Time.time + Random.Range(10f, 60f);
             if (CreatingRemoteCopy)
             {
                 // A network copy: no AI, and its agent never touches this machine's NavMesh.
@@ -516,7 +543,7 @@ namespace NAV.Gameplay.AI
             TickPerception();
 
             // Whatever took it out of the fight (made peaceful, fleeing) also ends the attack.
-            if (_state != CreatureState.Attack)
+            if (_state != CreatureState.Attack && _state != CreatureState.Smash)
             {
                 CancelAttack();
             }
@@ -531,6 +558,7 @@ namespace NAV.Gameplay.AI
                 case CreatureState.Chase: TickChase(); break;
                 case CreatureState.Attack: TickAttack(); break;
                 case CreatureState.Circle: TickCircle(); break;
+                case CreatureState.Smash: TickSmash(); break;
                 case CreatureState.Search: TickSearch(); break;
                 case CreatureState.Return: TickReturn(); break;
                 case CreatureState.Flee: TickFlee(); break;
@@ -600,14 +628,32 @@ namespace NAV.Gameplay.AI
 
         private void TickPerception()
         {
-            if (!Hostile || Time.time < _nextSightCheck)
+            if (Time.time < _nextSightCheck)
             {
                 return;
             }
 
             _nextSightCheck = Time.time + SightCheckInterval;
+            if (!Hostile)
+            {
+                if (!_definition.IsHostile && _state != CreatureState.Flee && NearestHunter(false) is Creature hunter)
+                {
+                    EnterFlee(hunter.transform.position);
+                }
+
+                return;
+            }
+
             if (IsEngaged && _target != null)
             {
+                // People before game.
+                if (_target is Creature && _candidate != null && _candidateTransform != null && _candidate.IsAlive
+                    && !Ignores(_candidateTransform) && CanSee(_candidateTransform, false))
+                {
+                    Notice(_candidate, _candidateTransform, true);
+                    return;
+                }
+
                 if (_targetTransform != null && _target.IsAlive && (CanSee(_targetTransform, true) || Hears(_targetTransform)))
                 {
                     _lastSensedTime = Time.time;
@@ -632,7 +678,70 @@ namespace NAV.Gameplay.AI
             else if (_target == null && Time.time >= _ignoreUntil)
             {
                 TickHearing();
+                if (CanStartChase && _state != CreatureState.Search)
+                {
+                    LookForGame();
+                }
             }
+        }
+
+        // ---- Other creatures: hunting and being hunted. ----
+
+        private bool Hunts(Creature other) => other != this && other != null && other.IsAlive && other._definition != null
+            && (_definition.Hunts & other._definition.Faction) != 0;
+
+        private void LookForGame()
+        {
+            if (_definition.Hunts == CreatureFaction.None || Time.time < _nextHunt)
+            {
+                return;
+            }
+
+            _nextHunt = Time.time + HuntCheckSeconds;
+            Creature nearest = null;
+            float best = float.MaxValue;
+            foreach (Creature other in All)
+            {
+                float distance = Vector3.Distance(transform.position, other.transform.position);
+                if (distance < best && Hunts(other) && CanSee(other.transform, true))
+                {
+                    best = distance;
+                    nearest = other;
+                }
+            }
+
+            if (nearest != null)
+            {
+                Notice(nearest, nearest.transform, true);
+            }
+        }
+
+        /// <summary>The nearest creature after its kind: one it sees or hears coming, or - far - any within twice the
+        /// distance it runs.</summary>
+        private Creature NearestHunter(bool far)
+        {
+            Creature nearest = null;
+            float best = far ? _definition.FleeDistance : _definition.DetectionRadius * 1.5f;
+            foreach (Creature other in All)
+            {
+                float distance = Vector3.Distance(transform.position, other.transform.position);
+                if (distance < best && other.Hostile && other.Hunts(this) && (far || distance <= _definition.AlwaysNoticeDistance || SeesAt(other.transform)))
+                {
+                    best = distance;
+                    nearest = other;
+                }
+            }
+
+            return nearest;
+        }
+
+        private bool SeesAt(Transform other) => CanSee(other, false);
+
+        /// <summary>The game got away, or it has been fed.</summary>
+        private void EndHunt(float pause)
+        {
+            _nextHunt = Time.time + pause;
+            ForgetTarget();
         }
 
         // It lost interest a while ago (a fire) - unless they come right up to it.
@@ -734,6 +843,8 @@ namespace NAV.Gameplay.AI
             _targetTransform = targetTransform;
             _lastKnownTargetPosition = targetTransform.position;
             _lastSensedTime = Time.time;
+            _huntStarted = Time.time;
+            _stuckSince = -1f;
             EnterChase();
 
             if (!alertPack || _definition.PackAlertRadius <= 0f)
@@ -847,7 +958,18 @@ namespace NAV.Gameplay.AI
         {
             if (_target == null || _targetTransform == null || !_target.IsAlive)
             {
+                if (_target is Creature)
+                {
+                    _nextHunt = Time.time + Random.Range(_definition.HuntPauseSeconds.x, _definition.HuntPauseSeconds.y);
+                }
+
                 DropTarget();
+                return true;
+            }
+
+            if (_target is Creature && Time.time - _huntStarted > HuntSeconds && !_windingUp)
+            {
+                EndHunt(LostHuntPauseSeconds);
                 return true;
             }
 
@@ -886,11 +1008,16 @@ namespace NAV.Gameplay.AI
             _runningToLastKnown = false;
             _lastKnownTargetPosition = _targetTransform.position;
             TrackTarget();
+            if (CantGetThere() && BreakThroughOrGiveUp())
+            {
+                return;
+            }
+
             // A little ahead of a running target: the agent brakes near its destination, so aimed at
             // the target itself it trailed just out of attack range for ever.
             _agent.SetDestination(_lastKnownTargetPosition + _targetVelocity * ChaseLeadSeconds);
 
-            if (!MayAttack())
+            if (!MayAttack() || WallBetween())
             {
                 return;
             }
@@ -907,6 +1034,233 @@ namespace NAV.Gameplay.AI
                 EnterAttack();
                 TickAttack();
             }
+        }
+
+        // ---- Can't get at the target: through the building in the way, or give up. ----
+
+        /// <summary>For a while now there has been no way to the target, or it stands as near as it gets
+        /// and that isn't near enough (a roof).</summary>
+        private bool CantGetThere()
+        {
+            if (_customAttack != null || _held || _agent.pathPending)
+            {
+                return false;
+            }
+
+            bool stopped = _agent.velocity.sqrMagnitude < 0.05f
+                && (Vector3.Distance(transform.position, _lastKnownTargetPosition) > _definition.AttackRange + 0.5f || WallBetween());
+            if (_agent.pathStatus == NavMeshPathStatus.PathComplete && !stopped)
+            {
+                _stuckSince = -1f;
+                return false;
+            }
+
+            if (_stuckSince < 0f)
+            {
+                _stuckSince = Time.time;
+            }
+
+            return Time.time - _stuckSince > StuckSeconds;
+        }
+
+        /// <summary>A building piece stands between it and its target: teeth don't go through walls. Only looked
+        /// up close by; the Leshy's blows are his own affair.</summary>
+        private bool WallBetween()
+        {
+            return _customAttack == null && WallBetween(transform.position + Vector3.up * _definition.EyeHeight);
+        }
+
+        private bool WallBetween(Vector3 eye)
+        {
+            Vector3 toTarget = _lastKnownTargetPosition + Vector3.up * TargetChestHeight - eye;
+            float distance = toTarget.magnitude;
+            if (distance > WallCheckDistance || distance < 0.01f)
+            {
+                return false;
+            }
+
+            int count = Physics.RaycastNonAlloc(eye, toTarget / distance, ObstacleHits, distance, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                if (ObstacleHits[i].collider.GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>() is { IsPlaced: true })
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private const float WallCheckDistance = 9f;
+
+        private bool BreakThroughOrGiveUp()
+        {
+            if (_target is Creature)
+            {
+                EndHunt(LostHuntPauseSeconds);
+                EnterReturn();
+                return true;
+            }
+
+            if (_definition.BuildingDamage > 0f && FindObstacle(out NAV.Gameplay.Building.BuildingPiece piece, out Vector3 point))
+            {
+                EndTurn(); // the others may come too
+                _smash = piece;
+                _smashPoint = point;
+                _smashStarted = Time.time;
+                _smashCheckAt = Time.time + 1f;
+                _state = CreatureState.Smash;
+                _agent.SetDestination(point);
+                return true;
+            }
+
+            if (Time.time - _stuckSince > GiveUpSeconds)
+            {
+                LoseInterest();
+                return true;
+            }
+
+            return false;
+        }
+
+        /// <summary>The building piece to break: the first on the straight line to the target, else the one
+        /// nearest to it of those within reach.</summary>
+        private bool FindObstacle(out NAV.Gameplay.Building.BuildingPiece piece, out Vector3 point)
+        {
+            piece = null;
+            point = default;
+            Vector3 eye = transform.position + Vector3.up * _definition.EyeHeight;
+            Vector3 toTarget = _lastKnownTargetPosition + Vector3.up * 0.6f - eye;
+            float best = float.MaxValue;
+            int count = Physics.RaycastNonAlloc(eye, toTarget.normalized, ObstacleHits, toTarget.magnitude, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var hit = ObstacleHits[i].collider.GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>();
+                if (hit != null && hit.IsPlaced && hit.CanBeDamaged && ObstacleHits[i].distance < best && ObstacleHits[i].point.y - transform.position.y < SmashHeight)
+                {
+                    best = ObstacleHits[i].distance;
+                    piece = hit;
+                    point = ObstacleHits[i].point;
+                }
+            }
+
+            if (piece != null)
+            {
+                return true;
+            }
+
+            count = Physics.OverlapSphereNonAlloc(transform.position, SmashSearchRadius, ObstacleOverlaps, ~0, QueryTriggerInteraction.Ignore);
+            for (int i = 0; i < count; i++)
+            {
+                var near = ObstacleOverlaps[i].GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>();
+                if (near == null || !near.IsPlaced || !near.CanBeDamaged)
+                {
+                    continue;
+                }
+
+                Vector3 at = ObstacleOverlaps[i].ClosestPointOnBounds(eye);
+                float distance = Vector3.Distance(at, _lastKnownTargetPosition);
+                if (at.y - transform.position.y < SmashHeight && distance < best)
+                {
+                    best = distance;
+                    piece = near;
+                    point = at;
+                }
+            }
+
+            return piece != null;
+        }
+
+        // Nothing higher than this (m) above its feet can be bitten.
+        private const float SmashHeight = 2f;
+
+        private void TickSmash()
+        {
+            if (TargetGone() || HasForgotten)
+            {
+                CancelAttack();
+                _smash = null;
+                EnterSearch();
+                return;
+            }
+
+            if (KnowsTargetPosition)
+            {
+                _lastKnownTargetPosition = _targetTransform.position;
+            }
+
+            if (_windingUp)
+            {
+                FaceTowards(_smashPoint);
+                if (Time.time < _strikeTime)
+                {
+                    return;
+                }
+
+                _windingUp = false;
+                _recoverUntil = Time.time + _attack.RecoverySeconds;
+                if (_smash != null)
+                {
+                    _smash.TakeBlow(_attack.Damage * _definition.BuildingDamage, _smashPoint);
+                }
+
+                AttackPerformed?.Invoke();
+                return;
+            }
+
+            if (Time.time < _recoverUntil)
+            {
+                return;
+            }
+
+            bool reachable = false;
+            if (Time.time >= _smashCheckAt)
+            {
+                _smashCheckAt = Time.time + 1f;
+                reachable = IsReachable(_lastKnownTargetPosition);
+            }
+
+            Vector3 flat = _smashPoint - transform.position;
+            flat.y = 0f;
+            bool there = flat.magnitude <= _definition.AttackRange + SmashReach;
+            if (_smash == null || !_smash.IsPlaced || reachable || (!there && Time.time - _smashStarted > SmashWalkSeconds))
+            {
+                // Through: the way shows on the NavMesh a few seconds later - don't start on the next piece at once.
+                bool through = _smash == null || !_smash.IsPlaced;
+                _smash = null;
+                EnterChase();
+                _stuckSince = through ? Time.time + BreachSeconds : -1f;
+                return;
+            }
+
+            if (!there)
+            {
+                return; // on its way
+            }
+
+            _agent.ResetPath();
+            FaceTowards(_smashPoint);
+            if (Time.time >= _nextAttackTime && IsFacing(_smashPoint, 35f))
+            {
+                _attack = _definition.Attacks[0];
+                _windingUp = true;
+                _windupStart = Time.time;
+                _strikeTime = Time.time + _attack.WindupSeconds;
+                _nextAttackTime = Time.time + Mathf.Max(_attack.Cooldown, _attack.CommittedSeconds);
+                AttackWindupStarted?.Invoke(_attack);
+            }
+        }
+
+        private NavMeshPath _reachPath;
+
+        private bool IsReachable(Vector3 position)
+        {
+            _reachPath ??= new NavMeshPath();
+            // The nearest ground to someone by a wall may be on the wrong side of it.
+            return NavMesh.SamplePosition(position, out NavMeshHit hit, 1f, _agent.areaMask)
+                && !WallBetween(hit.position + Vector3.up * _definition.EyeHeight)
+                && NavMesh.CalculatePath(transform.position, hit.position, _agent.areaMask, _reachPath)
+                && _reachPath.status == NavMeshPathStatus.PathComplete;
         }
 
         // ---- Attack: stand and swing on cooldown while the target stays in range. An ordinary
@@ -962,6 +1316,12 @@ namespace NAV.Gameplay.AI
 
             if (KnowsTargetPosition && !MayAttack())
             {
+                return;
+            }
+
+            if (WallBetween())
+            {
+                EnterChase();
                 return;
             }
 
@@ -1549,7 +1909,7 @@ namespace NAV.Gameplay.AI
             // Where the target really is, even if it slipped out of sight during the wind-up.
             _lastKnownTargetPosition = _targetTransform.position;
             float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
-            if (distance > _attack.Reach || !IsFacing(_lastKnownTargetPosition, _attack.Arc * 0.5f))
+            if (distance > _attack.Reach || !IsFacing(_lastKnownTargetPosition, _attack.Arc * 0.5f) || WallBetween())
             {
                 Debug.Log($"{name} missed with {_attack.Name} (target {distance:0.0} m away).", this);
                 return;
@@ -1559,6 +1919,13 @@ namespace NAV.Gameplay.AI
             {
                 // Another machine's player: its owner takes the bite (and the poison).
                 remotePlayer.TakeCreatureDamage(_attack.Damage, _attack.PoisonDamage, _attack.PoisonSeconds);
+            }
+            else if (_target is Creature game)
+            {
+                // Killed by it: no loot and no quest kill for the player (KilledBy).
+                Vector3 push = _lastKnownTargetPosition - transform.position;
+                game.TakeHitFrom(new HitInfo(_attack.Damage, _attack.DamageType, transform, _lastKnownTargetPosition + Vector3.up * 0.6f, push), this);
+                game.ReactToHit(push);
             }
             else
             {
@@ -1683,6 +2050,12 @@ namespace NAV.Gameplay.AI
         {
             if (HasArrived())
             {
+                if (NearestHunter(true) is Creature hunter)
+                {
+                    EnterFlee(hunter.transform.position); // still after it
+                    return;
+                }
+
                 EnterReturn();
             }
         }
@@ -1766,7 +2139,8 @@ namespace NAV.Gameplay.AI
 
             if (Hostile)
             {
-                if (!KnowsTargetPosition || !InFight)
+                bool byPerson = AttackerOf(hit, out IDamageable who) && who is not Creature;
+                if (!KnowsTargetPosition || !InFight || (_target is Creature && byPerson))
                 {
                     // Hit by something it hadn't noticed (from behind, from afar): it turns on it
                     // and calls the pack. Attacker unknown - whoever is in its detection range.
@@ -1797,8 +2171,7 @@ namespace NAV.Gameplay.AI
             _lastHitPower = hit.StaggerPower > 0f ? hit.StaggerPower : 1f;
         }
 
-        /// <summary>Whoever dealt the blow, if it is someone a creature can hunt (not a trap, not
-        /// another creature).</summary>
+        /// <summary>Whoever dealt the blow, if it is someone a creature can turn on (not a trap).</summary>
         private static bool AttackerOf(in HitInfo hit, out IDamageable attacker)
         {
             attacker = null;
@@ -1808,7 +2181,7 @@ namespace NAV.Gameplay.AI
             }
 
             attacker = hit.Attacker.GetComponentInParent<IDamageable>() ?? hit.Attacker.GetComponentInChildren<IDamageable>();
-            return attacker != null && attacker is not Creature && attacker.IsAlive;
+            return attacker != null && attacker.IsAlive;
         }
 
         /// <summary>Hits add up until it is thrown off its feet: it reels, and an attack it was

@@ -296,7 +296,7 @@ namespace NAV.Presentation.Animation
         private void TickWindup()
         {
             float forward = 0f;
-            if (_windupStart >= 0f && _creature.IsLeaping)
+            if (_windupStart >= 0f && Airborne)
             {
                 TickLeap();
                 return;
@@ -331,6 +331,9 @@ namespace NAV.Presentation.Animation
             _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.down * CrouchDrop + Vector3.up * _leapHeight;
             _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
         }
+
+        // A leap without height is a charge along the ground: it gallops, head down.
+        private bool Airborne => _creature.IsLeaping && _attack != null && _attack.LeapHeight > 0.05f;
 
         /// <summary>How far (m) the wind-up has lowered the body.</summary>
         private float CrouchDrop => _attack != null ? _windupCrouch * _attack.WindupDepth * _windup : 0f;
@@ -401,7 +404,7 @@ namespace NAV.Presentation.Animation
             // an agent walked on air. The model is lowered to the ground under its middle instead.
             // With toes: the lowest one is set on the ground under it (the model already sits _groundDrop down).
             // Not in a leap: the feet are meant to be off the ground.
-            bool airborne = _creature.IsLeaping || _leapHeight > 0f;
+            bool airborne = Airborne || _leapHeight > 0f;
             if (!airborne && _toes != null && LowestSoleGap(out float gap))
             {
                 // A crouch lowers the toes on purpose - without this the body was lifted straight back up.
@@ -470,7 +473,7 @@ namespace NAV.Presentation.Animation
 
             // Feet match the ground: play the blended clip at the agent's speed over its own.
             float clipSpeed = Mathf.Lerp(_walkClipSpeed, _runClipSpeed, _state);
-            _animator.speed = _creature.IsLeaping ? _leapPlayback : moving ? Mathf.Clamp(speed / clipSpeed, _playbackSpeedRange.x, _playbackSpeedRange.y) : 1f;
+            _animator.speed = Airborne ? _leapPlayback : moving ? Mathf.Clamp(speed / clipSpeed, _playbackSpeedRange.x, _playbackSpeedRange.y) : 1f;
         }
 
         private void TickLunge()

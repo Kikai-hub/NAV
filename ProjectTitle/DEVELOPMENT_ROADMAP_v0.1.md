@@ -101,7 +101,8 @@ system.
 -   [x] Workbench build area + roof (2026-10-18): pieces need a placed workbench within 20 m (workbench/campfire go anywhere); crafting at a workbench needs a roof over it
 -   [x] Show the workbench build radius while building - dashed circle on the ground (2026-10-18)
 -   [x] Basic structural validation (2026-12-28, B2 first part, not playtested by the developer yet): a piece nothing holds up can't be placed, colours show the support
--   [ ] Collapse of what nothing holds up (B2, second part) - after the developer has tried the first; careful with old saves and the village's houses
+-   [x] Collapse of what nothing holds up (2026-12-28, B2 second part, not playtested by the developer yet); not inside the village, not old floating houses
+-   [x] Rain wears down uncovered wood (B4), snap point chosen by hand with B (B5), the player's weapons break buildings (2026-12-28, not playtested yet)
 -   [x] Comfort and rest (2026-12-28, B3, not playtested by the developer yet): furniture makes the rested bonus last longer
 -   [x] Health and repair of building pieces (2026-12-28, B1, not playtested by the developer yet): the Leshy breaks them, the hammer repairs them for free near a workbench
 -   [x] The carpenter (NPC) repairs the houses and other buildings of the village (2026-12-28, not playtested by the developer yet); what the player builds elsewhere he leaves alone
@@ -139,7 +140,10 @@ system.
 -   [x] Several attacks per beast as data (2026-12-28, A1, not playtested by the developer yet): More Attacks in `CreatureDefinition`; the wolf leaps from 3-6 m
 -   [x] Packs take turns and circle between attacks (2026-12-28, A4, not playtested by the developer yet)
 -   [x] Beasts hear the player and fear fire (2026-12-28, A3 and A6, not playtested by the developer yet)
--   [ ] A second attack for the other beasts (data only), the Leshy's blows moved to the same data, the leap shown on network copies
+-   [x] Own attacks for boar, bog lurker and snow leopard; wolves hunt deer (A5); beasts break into buildings (A7) (2026-12-28, not playtested yet)
+-   [ ] The Leshy's blows moved to the same attack data; the leap shown on network copies
+-   [ ] **Next:** C6 dodge roll (the developer is making the animation), C7 resistances by damage type
+-   [ ] Camera zoom with the mouse wheel (developer, 2026-12-28): nearer and farther from the player between two limits, never too far; in build mode the wheel already goes through the pieces, so only outside it
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death
 -   [x] Hit detection (2026-10-17: contact-based - the weapon/fist capsule is swept during the swing's hit window; trees/rocks take gather-hits on contact too)

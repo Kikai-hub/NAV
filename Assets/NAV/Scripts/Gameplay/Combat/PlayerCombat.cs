@@ -111,6 +111,10 @@ namespace NAV.Gameplay.Combat
         private readonly MeleeCapsule[] _capsules = new MeleeCapsule[MaxCapsules];
         private readonly MeleeCapsule[] _previousCapsules = new MeleeCapsule[MaxCapsules];
         private readonly HashSet<object> _struckThisSwing = new();
+
+        [Header("Buildings")]
+        [Tooltip("Share of its damage a weapon that isn't made for it (blade, spear, fist) does to a building piece.")]
+        [SerializeField, Range(0f, 1f)] private float _weakBuildingDamage = 0.4f;
         private readonly Collider[] _overlapBuffer = new Collider[16];
 
         /// <summary>Fires when an attack starts (input accepted, before anything is hit) with
@@ -124,6 +128,9 @@ namespace NAV.Gameplay.Combat
         /// <summary>Fires for every new contact a swing makes (once per target per swing) -
         /// for hit particles, sounds and the target's flinch.</summary>
         public event System.Action<MeleeHitInfo> HitLanded;
+
+        /// <summary>A swing landed on a building piece (BuildingPiece.AnyDamaged has the effects).</summary>
+        public event System.Action<NAV.Gameplay.Building.BuildingPiece> BuildingStruck;
 
         /// <summary>Fires for every incoming hit after block/parry was decided, with the damage
         /// that actually reached PlayerHealth (0 for a parry).</summary>
@@ -552,11 +559,22 @@ namespace NAV.Gameplay.Combat
             int count = Physics.RaycastNonAlloc(_cameraTransform.position, _cameraTransform.forward, _aimHits, _maxAimDistance, _hitLayers, QueryTriggerInteraction.Ignore);
             RaycastHit nearest = default;
             float best = float.MaxValue;
+            float body = float.MaxValue;
             for (int i = 0; i < count; i++)
             {
                 RaycastHit candidate = _aimHits[i];
-                if (candidate.distance >= best || candidate.collider.transform.IsChildOf(transform)
-                    || candidate.collider.GetComponentInParent<IDamageable>() != null)
+                if (candidate.collider.transform.IsChildOf(transform))
+                {
+                    continue;
+                }
+
+                if (candidate.collider.GetComponentInParent<IDamageable>() != null)
+                {
+                    body = Mathf.Min(body, candidate.distance);
+                    continue;
+                }
+
+                if (candidate.distance >= best)
                 {
                     continue;
                 }
@@ -570,7 +588,9 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            if (nearest.collider.GetComponentInParent<IMeleeHitReceiver>() != null)
+            // A building the same way - but not the wall behind someone being fought.
+            if (nearest.collider.GetComponentInParent<IMeleeHitReceiver>() != null
+                || (best < body && nearest.collider.GetComponentInParent<BuildingPiece>() != null))
             {
                 Strike(weapon, nearest.collider, nearest.point, _cameraTransform.forward);
             }
@@ -635,7 +655,33 @@ namespace NAV.Gameplay.Combat
                 bool counted = receiver.ReceiveMeleeHit(gameObject, weapon);
                 Debug.Log($"{name} struck {collider.name} with {weapon.DisplayName}.", this);
                 HitLanded?.Invoke(new MeleeHitInfo(collider, point, direction, away, weapon, surface, counted, false, false));
+                return;
             }
+
+            if (receiver == null)
+            {
+                StrikeBuilding(weapon, collider, point);
+            }
+        }
+
+        /// <summary>Weapons break buildings too (the developer, 2026-12-28), the player's own as well: axes, tools and
+        /// blunt weapons with their whole damage, blades, spears and fists with Weak Building Damage of it. Not
+        /// the hammer - that one builds.</summary>
+        private void StrikeBuilding(WeaponDefinition weapon, Collider collider, Vector3 point)
+        {
+            var piece = collider.GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>();
+            if (piece == null || !piece.IsPlaced || !piece.CanBeDamaged || (_equipment != null && _equipment.HasTool(ToolType.Hammer))
+                || !_struckThisSwing.Add(piece))
+            {
+                return;
+            }
+
+            bool breaks = weapon.WeaponClass is WeaponClass.Tool or WeaponClass.HandAxe or WeaponClass.BattleAxe
+                or WeaponClass.Mace or WeaponClass.Warhammer;
+            float damage = weapon.Damage * (breaks ? 1f : _weakBuildingDamage);
+            piece.TakeBlow(damage, point);
+            Debug.Log($"{name} struck {piece.Definition.Id} for {damage} with {weapon.DisplayName}.", this);
+            BuildingStruck?.Invoke(piece);
         }
 
         /// <summary>An arrow the player loosed hit something (ArrowProjectile) - raised as

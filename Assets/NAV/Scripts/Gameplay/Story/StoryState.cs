@@ -205,7 +205,7 @@ namespace NAV.Gameplay.Story
         private void HandleCreatureDied(Creature creature)
         {
             // A village hunter's kill (VILLAGE_PLAN V8) is not the player's.
-            if (creature != null && creature.Definition != null && creature.KilledBy is not NAV.Gameplay.Npc.Jobs.INpcJob)
+            if (creature != null && creature.Definition != null && creature.KilledBy is not NAV.Gameplay.Npc.Jobs.INpcJob and not Creature)
             {
                 Quests.Handle(new QuestEvent(QuestEventType.Killed, creature.Definition.name), Context);
             }

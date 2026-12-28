@@ -33,8 +33,8 @@ namespace NAV.Gameplay.Building
     /// <summary>
     /// Finds what the placed pieces touch and asks StructureSolver how well they are held (B2, 2026-12-28).
     /// Worked out only when somebody asks (the hammer), for the building asked about, and kept until a piece
-    /// is built or removed anywhere. So far it only tells: PlayerBuilding won't place a piece nothing holds
-    /// up and colours the rest. Nothing falls down - not old houses, nor what stood on a broken wall.
+    /// is built or removed anywhere. PlayerBuilding won't place a piece nothing holds up and colours the
+    /// rest; StructureCollapse brings down what loses its hold.
     /// </summary>
     public static class StructureSystem
     {
@@ -87,6 +87,24 @@ namespace NAV.Gameplay.Building
 
             StructureNode node = Solved(piece);
             return new StructureReading(node.Grounded, node.Neighbours.Count > 0, node.Support, node.Strength);
+        }
+
+        /// <summary>Adds every piece of this one's building that stands as things are now.</summary>
+        public static void CollectStanding(BuildingPiece piece, HashSet<BuildingPiece> standing)
+        {
+            if (piece == null || !piece.IsPlaced || piece.Definition.StructureMaterial == null)
+            {
+                return;
+            }
+
+            StructureNode first = Solved(piece);
+            foreach (KeyValuePair<BuildingPiece, StructureNode> entry in Nodes)
+            {
+                if (entry.Value.Building == first.Building && entry.Value.Support >= entry.Value.Strength.Min)
+                {
+                    standing.Add(entry.Key);
+                }
+            }
         }
 
         /// <summary>How a piece would be held if it were built here.</summary>
@@ -174,6 +192,11 @@ namespace NAV.Gameplay.Building
                         neighbour.Neighbours.Add(node);
                     }
                 }
+            }
+
+            foreach (StructureNode node in building)
+            {
+                node.Building = building;
             }
 
             StructureSolver.Solve(building);
