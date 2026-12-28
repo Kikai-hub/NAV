@@ -29,6 +29,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 3065945620809371928, guid: ac6a66155fcfd074ebcd32e29196214f, type: 3}
     _density: 0.33
@@ -37,6 +38,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 4041049821367213156, guid: 1859d0135e4e46742abce55ab850d2be, type: 3}
     _density: 0.27
@@ -45,6 +47,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 181314623598288619, guid: 4e539f019b7bd5e4db9c83e69bbd701b, type: 3}
     _density: 0.18
@@ -53,6 +56,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 7677283788080100289, guid: d748b26c80e26a84bafcb3f6f8482148, type: 3}
     _density: 0.18
@@ -61,6 +65,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 685565626768099529, guid: aeef85aef78d26546b65e73f4e1f3f66, type: 3}
     _density: 0.18
@@ -69,6 +74,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 1412940346990303026, guid: c5330c98b76acd84d90f2d76e092e288, type: 3}
     _density: 0.18
@@ -77,6 +83,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 2.5
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 6071631904141763935, guid: 633922528696c554693ddfe962197ad1, type: 3}
     _density: 0.12
@@ -85,6 +92,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 7000480892539141789, guid: e14dea2f61bf28549875fb6463133d6a, type: 3}
     _density: 0.04
@@ -93,6 +101,7 @@ MonoBehaviour:
     _heightAboveWater: {x: -1000, y: 1000}
     _clearance: 0
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 4964364548141286740, guid: ddbc7ef1677f0154e82ce6f34c847ac7, type: 3}
     _density: 0.030000001
@@ -101,6 +110,7 @@ MonoBehaviour:
     _heightAboveWater: {x: 0.5, y: 400}
     _clearance: 0
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 8267963586320121316, guid: e74d8937e959be64e9d77bb0541b27fb, type: 3}
     _density: 0.05
@@ -109,6 +119,7 @@ MonoBehaviour:
     _heightAboveWater: {x: 0.5, y: 400}
     _clearance: 0
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 1177294563685216654, guid: 6dedb23f10cc17a429169ba347e61547, type: 3}
     _density: 0.020000001
@@ -117,6 +128,7 @@ MonoBehaviour:
     _heightAboveWater: {x: 0.5, y: 400}
     _clearance: 0
     _late: 0
+    _lateRound: 0
   - _pattern: 0
     _prefab: {fileID: 778968109485595088, guid: b4fb9e632edc026449e42f855c36a3c7, type: 3}
     _density: 0.5
@@ -125,6 +137,7 @@ MonoBehaviour:
     _heightAboveWater: {x: 0.5, y: 1000}
     _clearance: 1.6
     _late: 1
+    _lateRound: 0
   - _pattern: 1
     _prefab: {fileID: 3560497028252483409, guid: 3846406aab19ff84badfbbc0a187aea5, type: 3}
     _density: 0.9
@@ -133,6 +146,16 @@ MonoBehaviour:
     _heightAboveWater: {x: 0.5, y: 1000}
     _clearance: 2.2
     _late: 1
+    _lateRound: 0
+  - _pattern: 0
+    _prefab: {fileID: 8050798952632096481, guid: 135fc2301f7dfd14984cd34e11f5463b, type: 3}
+    _density: 0.11
+    _minSpacing: 40
+    _scale: {x: 0.9, y: 1.4}
+    _heightAboveWater: {x: 15, y: 1000}
+    _clearance: 2.5
+    _late: 1
+    _lateRound: 1
   _decorSpawns:
   - _prefab: {fileID: 7663410815729985492, guid: 10c433e5fed076d47abd0770632e3322, type: 3}
     _density: 0.08

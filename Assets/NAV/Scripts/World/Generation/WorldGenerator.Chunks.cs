@@ -487,16 +487,33 @@ namespace NAV.World.Generation
             float minZ = c.y * ChunkSize;
             int chunkIndex = ChunkIndex(c);
             int localIndex = 0;
-            // Late entries (added once saves existed) go last, after all biomes: a chunk on a border has nodes of
-            // several, and ids are saved.
-            PlaceNodes(c, results, false, minX, minZ, chunkIndex, ref localIndex);
+            // Late entries (added once saves existed) go last, after all biomes, round by round: a chunk on a border has nodes
+            // of several, and ids are saved.
+            PlaceNodes(c, results, 0, minX, minZ, chunkIndex, ref localIndex);
             // They keep clear of the trees that are really there, not of those the structure left out.
             _crowd.Clear();
             _crowd.AddRange(_keptCrowd);
-            PlaceNodes(c, results, true, minX, minZ, chunkIndex, ref localIndex);
+            int rounds = 1;
+            foreach (BiomeDefinition biome in Biomes)
+            {
+                if (biome == null)
+                {
+                    continue;
+                }
+
+                foreach (BiomeResourceSpawn spawn in biome.ResourceSpawns)
+                {
+                    rounds = Mathf.Max(rounds, spawn.Round);
+                }
+            }
+
+            for (int round = 1; round <= rounds; round++)
+            {
+                PlaceNodes(c, results, round, minX, minZ, chunkIndex, ref localIndex);
+            }
         }
 
-        private void PlaceNodes(Vector2Int c, List<NodePlacement> results, bool late, float minX, float minZ, int chunkIndex, ref int localIndex)
+        private void PlaceNodes(Vector2Int c, List<NodePlacement> results, int round, float minX, float minZ, int chunkIndex, ref int localIndex)
         {
             int biomeIndex = 0;
             foreach (BiomeDefinition biome in Biomes)
@@ -510,7 +527,7 @@ namespace NAV.World.Generation
                 for (int e = 0; e < biome.ResourceSpawns.Count; e++)
                 {
                     BiomeResourceSpawn spawn = biome.ResourceSpawns[e];
-                    if (spawn.Late != late || spawn.Prefab == null || spawn.Density <= 0f || spawn.MinSpacing <= 0f)
+                    if (spawn.Round != round || spawn.Prefab == null || spawn.Density <= 0f || spawn.MinSpacing <= 0f)
                     {
                         continue;
                     }

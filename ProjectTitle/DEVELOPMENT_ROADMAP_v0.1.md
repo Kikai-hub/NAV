@@ -568,7 +568,7 @@ single-player.
     -   [x] The 36-90 ms spikes while running: the NavMesh build took every thread (2026-12-28)
     -   [x] Performance pass, +14-55 % fps on a GTX 1660 (2026-12-28, numbers in PROJECT_STATE)
     -   [ ] First frame after loading: 3.5 s
-    -   [ ] Decide: copper is 5-6 km from the start (7-8 km on foot) - too far for the demo?
+    -   [x] Copper on the forest hills near the start (it was 5-6 km away), not playtested yet (2026-12-28)
 -   [ ] UI polish
     -   [x] Minimap (top right) + explored world map on M, Valheim-style fog of war (2026-11-10)
     -   [x] Developer console (` key, Settings > Controls > Developer) (2026-11-10)

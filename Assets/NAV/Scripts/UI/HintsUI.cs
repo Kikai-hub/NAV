@@ -198,7 +198,7 @@ namespace NAV.UI
                     ? Loc.T("The Leshy sleeps until spring: in winter the master of the forest can't be found or angered. Get ready for him - a stone pickaxe needs his heartwood.")
                     : Loc.T("Felling trees angers the forest, and its master, the Leshy, will come. Defeat him before mid-autumn, when he falls asleep until spring: a stone pickaxe needs his heartwood."),
                 () => Has("LeshyHeartwood"));
-            Add("copper", () => Loc.T("Craft a Stone Pickaxe and mine copper ore on the rocks of the dense forest."),
+            Add("copper", () => Loc.T("Craft a Stone Pickaxe and look for copper ore: rocks with copper veins on the hills of the forest. The dense forest far away has more."),
                 () => Has("CopperOre"));
             Add("smelt", () => Loc.T("Build a Charcoal Kiln and a Bloomery: burn wood into charcoal, then smelt copper ore into bars."),
                 () => Has("CopperBar"));

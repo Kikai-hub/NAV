@@ -37,10 +37,15 @@ namespace NAV.World.Biomes
         [SerializeField, Min(0f)] private float _clearance;
         [Tooltip("Added after worlds with saves existed: placed after every other entry of every biome, so the saved ids of older nodes stay the same. Set it for each new entry.")]
         [SerializeField] private bool _late;
+        [Tooltip("Late entries are placed round by round: one added after worlds with late nodes were saved gets the next round (0 = 2026-12-27, 1 = copper on the forest hills, 2026-12-28).")]
+        [SerializeField, Min(0)] private int _lateRound;
 
         public GameObject Prefab => _prefab;
         public float Clearance => _clearance;
         public bool Late => _late;
+
+        /// <summary>When it is placed: 0 = with the first ones, 1 and on = the late rounds.</summary>
+        public int Round => _late ? 1 + _lateRound : 0;
         public SpawnPattern Pattern => _pattern;
         public float MinScale => Mathf.Max(0.05f, _scale.x);
         public float MaxScale => Mathf.Max(MinScale, _scale.y);

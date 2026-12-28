@@ -9173,3 +9173,14 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Known:** a release build made right after a development one in the same go had a corrupted globalgamemanagers.assets and
     crashed at start; PerfBuild cleans the build cache. The crash on exit after winter did not appear in any of these runs.
 -   **Not checked:** other graphics cards, the picture by the developer's eye, a large real base, rain and swamp, multiplayer.
+
+### 2026-12-28 (Copper near the start)
+
+-   The developer's decision after the demo run: copper veins grow on the hills of the ordinary forest too (15 m above the water and higher, a
+    vein about every 2 ha; NAV > World > Put Copper On Forest Hills). The dense forest keeps some ten times more.
+-   **Saved worlds stay as they are:** the veins are a late entry of a second round (`BiomeResourceSpawn._lateRound`), placed after all other nodes.
+    45,500 older nodes in six worlds and 42,900 in three with the final numbers: none moved, none changed its id. Old worlds get the veins too.
+-   The hint of the copper step names the forest hills (en, ru).
+-   **Checked** in the generator, final numbers, three worlds, two of them the poorest in woods: nearest vein 52-319 m, the fourth (enough for the armour) 446-715 m.
+    The whole demo by `-navDemoLoop` in a build: 0 failures, copper 44 m from the cabin.
+-   **Not checked:** by hand - how easy the veins are to find and whether the demo's end now comes too soon.

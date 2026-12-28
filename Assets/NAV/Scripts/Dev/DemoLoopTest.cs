@@ -245,7 +245,7 @@ namespace NAV.Dev
                 if (node == null)
                 {
                     // To the biome that has it, a little further each time.
-                    Vector3 to = Nearest(tree ? "ForestBiome" : "DenseForestBiome", 40f + ring * 70f);
+                    Vector3 to = Nearest("ForestBiome", 200f + ring * 250f);
                     to.y = _world.GroundHeight(to.x, to.z) + 0.3f;
                     _player.Teleport(to, Quaternion.identity);
                     yield return new WaitForSecondsRealtime(4f);
