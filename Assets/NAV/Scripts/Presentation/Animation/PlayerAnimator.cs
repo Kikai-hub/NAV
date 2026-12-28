@@ -117,6 +117,13 @@ namespace NAV.Presentation.Animation
         private static readonly int CrouchingHash = Animator.StringToHash("Crouching");
         private static readonly int SwimmingHash = Animator.StringToHash("Swimming");
         private static readonly int BlockingHash = Animator.StringToHash("Blocking");
+        private static readonly int RollHash = Animator.StringToHash("Roll");
+        private static readonly int RollStyleHash = Animator.StringToHash("RollStyle");
+        private static readonly int RollSpeedHash = Animator.StringToHash("RollSpeed");
+        // The whole body rolls: weapon stances and foot IK let go this quickly, and come back.
+        private const float RollFadeSpeed = 14f;
+        private NAV.Gameplay.Player.PlayerDodge _dodge;
+        private FootGrounding _feet;
         private const string UpperBodyLayer = "Upper Body";
         private bool _hasBowParameters;
         private bool _hasMovementParameters;
@@ -176,6 +183,13 @@ namespace NAV.Presentation.Animation
 
         private void OnEnable()
         {
+            _dodge = _motor != null ? _motor.GetComponent<NAV.Gameplay.Player.PlayerDodge>() : null;
+            _feet = GetComponent<FootGrounding>();
+            if (_dodge != null)
+            {
+                _dodge.Rolled += HandleRolled;
+            }
+
             if (_combat != null)
             {
                 _combat.AttackStarted += HandleAttackStarted;
@@ -202,6 +216,11 @@ namespace NAV.Presentation.Animation
 
         private void OnDisable()
         {
+            if (_dodge != null)
+            {
+                _dodge.Rolled -= HandleRolled;
+            }
+
             // Not left slowed down in the middle of a swing.
             _swingSteps = 1;
             if (_animator != null)
@@ -431,13 +450,21 @@ namespace NAV.Presentation.Animation
         /// Needs IK Pass on the Base Layer (already on for FootGrounding).</summary>
         private void OnAnimatorIK(int layerIndex)
         {
-            if (layerIndex != 0 || !_animator.isHuman || _aimCamera == null || _lookWeight <= 0f)
+            if (layerIndex != 0 || !_animator.isHuman || _aimCamera == null || _lookWeight <= 0f || _motor.IsRolling)
             {
                 return;
             }
 
             _animator.SetLookAtPosition(_aimCamera.position + _aimCamera.forward * 20f);
             _animator.SetLookAtWeight(_lookWeight, _lookBodyWeight, _lookHeadWeight, 0f, _lookClampWeight);
+        }
+
+        private void HandleRolled(NAV.Gameplay.Player.RollStyle style)
+        {
+            NAV.Gameplay.Player.DodgeSettings.Roll roll = _dodge.Settings.Get(style);
+            _animator.SetInteger(RollStyleHash, (int)style);
+            _animator.SetFloat(RollSpeedHash, roll.ClipSeconds / Mathf.Max(0.05f, roll.Seconds));
+            _animator.SetTrigger(RollHash);
         }
 
         private void HandleAttackStarted(WeaponDefinition weapon)
@@ -480,6 +507,10 @@ namespace NAV.Presentation.Animation
         private void Update()
         {
             PrepareSwingSteps();
+            if (_feet != null)
+            {
+                _feet.Paused = _motor.IsRolling;
+            }
 
             // The body no longer always faces the camera (PlayerMotor turns it toward the move
             // direction, or the aim), so the blend tree gets the move direction in the body's
@@ -502,7 +533,7 @@ namespace NAV.Presentation.Animation
             if (_upperBodyLayer >= 0)
             {
                 // Swimming takes the whole body: the weapon stances fade out of the arms.
-                _upperBodyWeight = Mathf.MoveTowards(_upperBodyWeight, _motor.IsSwimming ? 0f : 1f, 4f * Time.deltaTime);
+                _upperBodyWeight = Mathf.MoveTowards(_upperBodyWeight, _motor.IsSwimming || _motor.IsRolling ? 0f : 1f, (_motor.IsRolling ? RollFadeSpeed : 4f) * Time.deltaTime);
                 _animator.SetLayerWeight(_upperBodyLayer, _upperBodyWeight);
             }
 
@@ -522,8 +553,8 @@ namespace NAV.Presentation.Animation
             {
                 // Full-body stance only when standing still on the ground with a weapon;
                 // walking keeps the locomotion legs (the upper-body stance stays).
-                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.LooksGrounded && !_motor.IsCrouching && !_motor.IsSwimming;
-                _fullStanceWeight = Mathf.MoveTowards(_fullStanceWeight, standing ? 1f : 0f, _fullStanceFadeSpeed * Time.deltaTime);
+                bool standing = _holdStyle != 0 && move.sqrMagnitude < 0.01f && _motor.LooksGrounded && !_motor.IsCrouching && !_motor.IsSwimming && !_motor.IsRolling;
+                _fullStanceWeight = Mathf.MoveTowards(_fullStanceWeight, standing ? 1f : 0f, (_motor.IsRolling ? RollFadeSpeed : _fullStanceFadeSpeed) * Time.deltaTime);
                 _animator.SetLayerWeight(_fullStanceLayer, _fullStanceWeight);
             }
         }

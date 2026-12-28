@@ -100,7 +100,7 @@ namespace NAV.Gameplay.Combat
         {
             WeaponDefinition bow = Bow;
             RefreshAmmo(bow);
-            bool busy = bow == null || !_combat.IsAlive || (_building != null && _building.IsBuildModeActive);
+            bool busy = bow == null || !_combat.IsAlive || (_motor != null && _motor.IsRolling) || (_building != null && _building.IsBuildModeActive);
             if (busy)
             {
                 CancelDraw();

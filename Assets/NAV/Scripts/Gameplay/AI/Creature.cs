@@ -349,6 +349,10 @@ namespace NAV.Gameplay.AI
         public CreatureDefinition Definition => _definition;
         public bool IsUnclean => _definition != null && _definition.IsUnclean;
 
+        /// <summary>How the last blow's kind suited it: above 1 it is weak to it, below 1 it resists
+        /// (CreatureDefinition Resistances) - HitFeedback shows it.</summary>
+        public float LastHitFactor { get; private set; } = 1f;
+
         /// <summary>Horizontal direction of the last hit that reached ReactToHit (zero if none) -
         /// the death ragdoll falls away from the killing blow.</summary>
         public Vector3 LastHitDirection { get; private set; }
@@ -2109,6 +2113,10 @@ namespace NAV.Gameplay.AI
                 RemoteDamageRequested?.Invoke(this, amount);
                 return;
             }
+
+            // Before everything else: what kind of blow it is (the stagger it builds up follows).
+            LastHitFactor = _definition.DamageTaken(hit.DamageType);
+            amount *= LastHitFactor;
 
             bool exposed = IsExposed;
             if (exposed)

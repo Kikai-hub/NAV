@@ -119,6 +119,9 @@ namespace NAV.Gameplay.Player
         /// held piece's next snap point - PlayerBuilding.</summary>
         public event Action ToggleBuildPerformed;
         public event Action RotatePiecePerformed;
+
+        /// <summary>The dodge roll key (PlayerDodge).</summary>
+        public event Action DodgePerformed;
         public event Action CycleNextPerformed;
         public event Action CyclePreviousPerformed;
 
@@ -143,6 +146,7 @@ namespace NAV.Gameplay.Player
         private InputAction _previousAction;
         private InputAction _blockAction;
         private InputAction _crouchAction;
+        private InputAction _dodgeAction;
         private InputAction _hotbarSlotAction;
         private InputActionAsset _actions;
 
@@ -185,6 +189,7 @@ namespace NAV.Gameplay.Player
             _blockAction = playerInput.actions["Player/Block"];
             // Optional: an old actions asset without Crouch just has no crouching.
             _crouchAction = playerInput.actions.FindAction("Player/Crouch");
+            _dodgeAction = playerInput.actions.FindAction("Player/Dodge");
             // Optional too (added 2026-12-11 for the Skills tab).
             _toggleSkillsAction = playerInput.actions.FindAction("Player/ToggleSkills");
             _hotbarSlotAction = playerInput.actions["Player/HotbarSlot"];
@@ -254,6 +259,11 @@ namespace NAV.Gameplay.Player
                 _rotatePieceAction.performed += HandleRotatePiecePerformed;
             }
 
+            if (_dodgeAction != null)
+            {
+                _dodgeAction.performed += HandleDodgePerformed;
+            }
+
             if (_nextAction != null)
             {
                 _nextAction.performed += HandleCycleNextPerformed;
@@ -320,6 +330,11 @@ namespace NAV.Gameplay.Player
             if (_rotatePieceAction != null)
             {
                 _rotatePieceAction.performed -= HandleRotatePiecePerformed;
+            }
+
+            if (_dodgeAction != null)
+            {
+                _dodgeAction.performed -= HandleDodgePerformed;
             }
 
             if (_nextAction != null)
@@ -411,6 +426,14 @@ namespace NAV.Gameplay.Player
         private void HandleToggleBuildPerformed(InputAction.CallbackContext context)
         {
             ToggleBuildPerformed?.Invoke();
+        }
+
+        private void HandleDodgePerformed(InputAction.CallbackContext context)
+        {
+            if (!MenuOpen)
+            {
+                DodgePerformed?.Invoke();
+            }
         }
 
         private void HandleRotatePiecePerformed(InputAction.CallbackContext context)

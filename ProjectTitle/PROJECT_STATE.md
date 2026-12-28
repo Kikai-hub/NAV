@@ -9113,3 +9113,23 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     was ignored. Now that point is drawn in towards the head, the camera may come as close as it must, the near plane shrinks to
     0.08 m in tight places, thin meshes (gables, tent roofs) stop it from inside. Nearer than 0.65 m to the head the body is drawn as a shadow only.
 -   **Measured** in the village hut, 600 views: behind a wall 28% before, 0 after; 13 with a corner of the picture through a wall (was 90).
+
+### 2026-12-28 (Combat C7: resistances)
+
+-   `CreatureDefinition` Resistances: Slash / Pierce / Blunt Taken multiply a blow by its kind, before the parry bonus and the stagger it
+    builds up; silver against the unclean multiplies on top. Wolf 1 / 1.25 / 0.9, boar 0.8 / 1.3 / 0.8, bog lurker 1.3 / 0.7 / 1, snow leopard
+    1.2 / 1 / 0.9, volkolak 1 / 0.8 / 1.3, Leshy 1.25 / 0.6 / 0.8 (axes, not arrows), deer 1 / 1.25 / 1.
+-   **Shown:** a resisted blow lands with a dull thud and little blood, a fitting one with more (`HitFeedback`, `Creature.LastHitFactor`); the
+    weapon's tooltip names its kind. No damage numbers.
+
+### 2026-12-28 (Combat C6: dodge roll)
+
+-   **Left Alt** ("Dodge Roll" in the settings, new action Dodge; no gamepad button yet). `PlayerDodge` + `DodgeSettings`: 12 stamina, on the ground, not in
+    a swing (the key is remembered 0.35 s), not overloaded, not swimming. Goes where the player moves, else where the body faces.
+-   **The developer's three Mixamo clips,** by pace: standing or crouched `RollStand` (2.8 m, 0.8 s), walking `RollRun` (3.8 m, 0.85 s), sprinting
+    `RollSprint` (6 m, 0.8 s). Cut to the roll itself and played faster; `PlayerMotor.BeginRoll` does the travelling. Set up by NAV > Animation >
+    Set Up Dodge Rolls (changed the player's animator controller and WorldGenTest).
+-   **Untouchable** for the first 55%: blows with a direction and `CanBeDodged` pass by, poison with them
+    (`IncomingHitResult.Dodged`). No attack, block or bow meanwhile. Heard like a jump.
+-   **Checked** in WorldGenTest by a scripted test with real key presses (removed), 13 checks for C6 and C7, and pictures of all three. **Not
+    checked:** the female body, rolling with each weapon in hand, slopes and walls, a real fight, multiplayer.

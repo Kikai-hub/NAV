@@ -68,6 +68,9 @@ MonoBehaviour:
     _poisonDamage: 40
     _poisonSeconds: 8
     _windupDepth: 2.2
+  _slashTaken: 1.3
+  _pierceTaken: 0.7
+  _bluntTaken: 1
   _staggerSeconds: 0.35
   _knockbackDistance: 0.5
   _staggerThreshold: 0.6

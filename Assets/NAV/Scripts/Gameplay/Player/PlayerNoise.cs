@@ -19,6 +19,7 @@ namespace NAV.Gameplay.Player
         private PlayerMotor _motor;
         private PlayerHealth _health;
         private PlayerCombat _combat;
+        private PlayerDodge _dodge;
         private PlayerArchery _archery;
         private PlayerBuilding _building;
 
@@ -30,6 +31,7 @@ namespace NAV.Gameplay.Player
             _motor = GetComponent<PlayerMotor>();
             _health = GetComponent<PlayerHealth>();
             _combat = GetComponent<PlayerCombat>();
+            _dodge = GetComponent<PlayerDodge>();
             _archery = GetComponent<PlayerArchery>();
             _building = GetComponent<PlayerBuilding>();
             if (_settings == null)
@@ -43,6 +45,11 @@ namespace NAV.Gameplay.Player
         {
             NoiseSources.All.Add(this);
             _motor.Jumped += HandleJumped;
+            if (_dodge != null)
+            {
+                _dodge.Rolled += HandleRolled;
+            }
+
             if (_combat != null)
             {
                 _combat.AttackStarted += HandleSwing;
@@ -68,6 +75,11 @@ namespace NAV.Gameplay.Player
             NoiseSources.All.Remove(this);
             NoiseRadius = 0f;
             _motor.Jumped -= HandleJumped;
+            if (_dodge != null)
+            {
+                _dodge.Rolled -= HandleRolled;
+            }
+
             if (_combat != null)
             {
                 _combat.AttackStarted -= HandleSwing;
@@ -88,6 +100,7 @@ namespace NAV.Gameplay.Player
             }
         }
 
+        private void HandleRolled(RollStyle style) => Make(_settings.Jump);
         private void HandleJumped() => Make(_settings.Jump);
         private void HandleSwing(WeaponDefinition weapon) => Make(_settings.Swing);
         private void HandleLoosed(WeaponDefinition bow) => Make(_settings.Shot);

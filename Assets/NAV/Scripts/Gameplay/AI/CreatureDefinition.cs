@@ -112,6 +112,12 @@ namespace NAV.Gameplay.AI
         [Tooltip("How many of its kind go for one target at a time while the rest circle.")]
         [SerializeField, Min(1)] private int _packAttackers = 1;
 
+        [Header("Resistances")]
+        [Tooltip("What a blow of each kind does to it: 1 = its damage, 1.3 = weak to it, 0.7 = resists. Silver against the unclean is separate and multiplies on top.")]
+        [SerializeField, Min(0f)] private float _slashTaken = 1f;
+        [SerializeField, Min(0f)] private float _pierceTaken = 1f;
+        [SerializeField, Min(0f)] private float _bluntTaken = 1f;
+
         [Header("Hit Reaction")]
         [Tooltip("Seconds the creature flinches (stops, can't attack) after an ordinary hit. Lighter weapons make it shorter, heavier longer. 0 = never flinches.")]
         [SerializeField] private float _staggerSeconds = 0.35f;
@@ -163,6 +169,16 @@ namespace NAV.Gameplay.AI
         public float EyeHeight => _eyeHeight;
         public float PackAlertRadius => _packAlertRadius;
         public float Hearing => _hearing;
+
+        /// <summary>Multiplier of a blow of this kind; 1 when the kind isn't known.</summary>
+        public float DamageTaken(NAV.Gameplay.Stats.DamageType type) => type switch
+        {
+            NAV.Gameplay.Stats.DamageType.Slash => _slashTaken,
+            NAV.Gameplay.Stats.DamageType.Pierce => _pierceTaken,
+            NAV.Gameplay.Stats.DamageType.Blunt => _bluntTaken,
+            _ => 1f,
+        };
+
         public CreatureFaction Faction => _faction;
         public CreatureFaction Hunts => _hunts;
         public Vector2 HuntPauseSeconds => _huntPauseSeconds;

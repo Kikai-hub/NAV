@@ -142,7 +142,8 @@ system.
 -   [x] Beasts hear the player and fear fire (2026-12-28, A3 and A6, not playtested by the developer yet)
 -   [x] Own attacks for boar, bog lurker and snow leopard; wolves hunt deer (A5); beasts break into buildings (A7) (2026-12-28, not playtested yet)
 -   [ ] The Leshy's blows moved to the same attack data; the leap shown on network copies
--   [ ] **Next:** C6 dodge roll (the developer is making the animation), C7 resistances by damage type
+-   [x] Dodge roll on Left Alt with the developer's three clips (C6), resistances by damage type (C7) (2026-12-28, not playtested yet)
+-   [ ] Gamepad button for the dodge roll
 -   [ ] Camera zoom with the mouse wheel (developer, 2026-12-28): nearer and farther from the player between two limits, never too far; in build mode the wheel already goes through the pieces, so only outside it
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death

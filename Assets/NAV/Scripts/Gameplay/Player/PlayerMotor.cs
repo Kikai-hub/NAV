@@ -92,6 +92,28 @@ namespace NAV.Gameplay.Player
         public bool IsSprinting { get; private set; }
         public bool IsOverloaded { get; private set; }
 
+        /// <summary>In a dodge roll (PlayerDodge): the way it goes is settled, input waits.</summary>
+        public bool IsRolling { get; private set; }
+
+        private Vector3 _rollDirection;
+        private float _rollDistance;
+        private float _rollSeconds;
+        private float _rollTime;
+        // Quicker at first than at the end, when the body gets up: 1.3 of its mean speed down to 0.7.
+        private const float RollStartPace = 1.3f;
+        private const float RollEndPace = 0.7f;
+        private const float RollTurnSmoothTime = 0.03f;
+
+        /// <summary>Carries the body this far in this direction, whatever is pressed meanwhile.</summary>
+        public void BeginRoll(Vector3 direction, float distance, float seconds)
+        {
+            IsRolling = true;
+            _rollDirection = direction;
+            _rollDistance = distance;
+            _rollSeconds = Mathf.Max(0.05f, seconds);
+            _rollTime = 0f;
+        }
+
         /// <summary>World-space move direction this frame (camera-relative input, length 0..1) -
         /// what the locomotion animation reads in the body's own space.</summary>
         public Vector3 MoveDirection { get; private set; }
@@ -201,6 +223,20 @@ namespace NAV.Gameplay.Player
                 moveDirection.Normalize();
             }
 
+            if (IsRolling)
+            {
+                _rollTime += Time.deltaTime;
+                if (_rollTime >= _rollSeconds || IsSwimming)
+                {
+                    IsRolling = false;
+                }
+                else
+                {
+                    moveDirection = _rollDirection;
+                    _jumpQueued = false;
+                }
+            }
+
             bool hasMoveInput = moveDirection.sqrMagnitude > 0.0001f;
             IsOverloaded = _inventory.Inventory != null && _inventory.Inventory.IsOverloaded;
 
@@ -218,9 +254,9 @@ namespace NAV.Gameplay.Player
             else
             {
                 // Crouched only while Ctrl is held (the developer, 2026-11-14); sprinting stands up.
-                IsCrouching = _inputHandler.CrouchHeld && !(_inputHandler.SprintHeld && hasMoveInput);
+                IsCrouching = _inputHandler.CrouchHeld && !(_inputHandler.SprintHeld && hasMoveInput) && !IsRolling;
 
-                IsSprinting = _stamina.TickSprint(_inputHandler.SprintHeld && !IsCrouching, hasMoveInput, IsOverloaded, Time.deltaTime);
+                IsSprinting = _stamina.TickSprint(_inputHandler.SprintHeld && !IsCrouching && !IsRolling, hasMoveInput, IsOverloaded, Time.deltaTime);
             }
 
             float speedMultiplier = IsSprinting ? PlayerStats.Read(_playerStats, StatId.SprintSpeed, _stats.SprintSpeedMultiplier) : 1f;
@@ -244,6 +280,10 @@ namespace NAV.Gameplay.Player
             }
 
             float targetSpeed = _stats.WalkSpeed * speedMultiplier;
+            if (IsRolling)
+            {
+                targetSpeed = _rollDistance / _rollSeconds * Mathf.Lerp(RollStartPace, RollEndPace, _rollTime / _rollSeconds);
+            }
 
             MoveDirection = moveDirection;
 
@@ -255,7 +295,12 @@ namespace NAV.Gameplay.Player
             bool hasTarget = true;
             float targetYaw = 0f;
             float smoothTime = _stats.RotationSmoothTime;
-            if (IsFacingAim)
+            if (IsRolling)
+            {
+                targetYaw = Mathf.Atan2(_rollDirection.x, _rollDirection.z) * Mathf.Rad2Deg;
+                smoothTime = RollTurnSmoothTime;
+            }
+            else if (IsFacingAim)
             {
                 targetYaw = _cameraTransform.eulerAngles.y;
                 smoothTime = _aimTurnSmoothTime;

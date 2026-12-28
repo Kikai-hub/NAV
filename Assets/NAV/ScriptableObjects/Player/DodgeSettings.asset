@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5ef73e866a7009f4da8ab6ee9ed459d6, type: 3}
+  m_Name: DodgeSettings
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.DodgeSettings
+  _stand:
+    Seconds: 0.8
+    Distance: 2.8
+    ClipSeconds: 1.3666668
+  _run:
+    Seconds: 0.85
+    Distance: 3.8
+    ClipSeconds: 1.6000001
+  _sprint:
+    Seconds: 0.8
+    Distance: 6
+    ClipSeconds: 1.1666667
+  _staminaCost: 12
+  _untouchableShare: 0.55
+  _pauseSeconds: 0.2
+  _bufferSeconds: 0.35

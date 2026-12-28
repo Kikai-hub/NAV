@@ -46,6 +46,7 @@ namespace NAV.UI
             ("Skills", "ToggleSkills", null),
             ("Quest Journal", "ToggleJournal", null),
             ("Rotate Building Piece", "RotatePiece", null),
+            ("Dodge Roll", "Dodge", null),
             ("Choose Attachment Point", "ToggleBuild", null),
         };
 

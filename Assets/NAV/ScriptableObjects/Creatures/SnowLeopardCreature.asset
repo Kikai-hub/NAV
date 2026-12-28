@@ -93,6 +93,9 @@ MonoBehaviour:
   _circleSeconds: {x: 1.8, y: 3.5}
   _circleChance: 0.7
   _packAttackers: 1
+  _slashTaken: 1.2
+  _pierceTaken: 1
+  _bluntTaken: 0.9
   _staggerSeconds: 0.35
   _knockbackDistance: 0.5
   _staggerThreshold: 0.6

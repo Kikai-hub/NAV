@@ -394,9 +394,23 @@ namespace NAV.Presentation.Combat
 
         /// <summary>The ImpactEffects version of a landed hit: what flies off depends on the
         /// material; a killing blow throws more.</summary>
+        private const float ResistedFactor = 0.85f;
+
         private void PlayImpact(MeleeHitInfo hit)
         {
             float strength = hit.Killed ? 1.6f : 1f;
+            // The wrong weapon glances off with a dull thud, the right one bites deep.
+            var creature = hit.IsCombatant ? hit.Collider.GetComponentInParent<NAV.Gameplay.AI.Creature>(true) : null;
+            if (creature != null)
+            {
+                strength *= Mathf.Clamp(creature.LastHitFactor * creature.LastHitFactor, 0.35f, 1.8f);
+                if (creature.LastHitFactor < ResistedFactor && !hit.Killed)
+                {
+                    _impacts.Dull(hit.Point, -hit.Away);
+                    Play(_dullClips, hit.Point, _volume);
+                }
+            }
+
             switch (hit.Surface)
             {
                 case HitSurface.Flesh:
@@ -429,6 +443,11 @@ namespace NAV.Presentation.Combat
 
         private void HandleDamageReceived(IncomingHitResult result, float amount)
         {
+            if (result == IncomingHitResult.Dodged)
+            {
+                return; // nothing touched them
+            }
+
             Transform player = _playerCombat.transform;
             Vector3 point = player.position + Vector3.up * _playerHitHeight + player.forward * 0.3f;
 

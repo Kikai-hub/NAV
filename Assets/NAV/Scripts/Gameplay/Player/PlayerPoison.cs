@@ -38,7 +38,9 @@ namespace NAV.Gameplay.Player
 
         public void ApplyPoison(float totalDamage, float seconds)
         {
-            if (totalDamage <= 0f || seconds <= 0f || !_health.IsAlive || IsImmune)
+            // The bite it came with went past (PlayerDodge).
+            bool dodged = TryGetComponent(out PlayerDodge dodge) && dodge.IsUntouchable;
+            if (totalDamage <= 0f || seconds <= 0f || !_health.IsAlive || IsImmune || dodged)
             {
                 return;
             }

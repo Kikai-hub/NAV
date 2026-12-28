@@ -68,10 +68,23 @@ namespace NAV.UI
             }
             else if (item.Weapon != null)
             {
-                stats += "\n" + NAV.Core.Localization.Loc.F("Damage: {0:0.#}", item.Weapon.Damage);
+                stats += "\n" + NAV.Core.Localization.Loc.F("Damage: {0:0.#}", item.Weapon.Damage) + DamageKind(item);
             }
 
             ShowText(item.Icon, item.DisplayName, item.Description, stats, hint, slot);
+        }
+
+        // "(slashing)" - what a creature may be weak to or resist (CreatureDefinition Resistances).
+        private static string DamageKind(ItemDefinition item)
+        {
+            string kind = NAV.Gameplay.Stats.WeaponStats.DamageTypeOf(item.Weapon, item.ToolType) switch
+            {
+                NAV.Gameplay.Stats.DamageType.Slash => "slashing",
+                NAV.Gameplay.Stats.DamageType.Pierce => "piercing",
+                NAV.Gameplay.Stats.DamageType.Blunt => "crushing",
+                _ => null,
+            };
+            return kind != null ? $" ({NAV.Core.Localization.Loc.T(kind)})" : string.Empty;
         }
 
         /// <summary>The same card for anything that isn't an item (a skill, a perk): icon (may be

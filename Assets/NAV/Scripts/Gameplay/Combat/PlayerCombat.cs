@@ -145,6 +145,9 @@ namespace NAV.Gameplay.Combat
         /// <summary>A melee swing is in flight (from the click until its striking part is over).</summary>
         public bool IsSwinging => _swingWeapon != null;
 
+        private PlayerDodge _dodge;
+        private bool IsRolling => _dodge != null && _dodge.IsRolling;
+
         /// <summary>Attack-speed multiplier of the swing just started (1 = the weapon's own pace) -
         /// PlayerAnimator and the swing sounds scale the animation by it.</summary>
         public float SwingSpeed => _swingSpeed;
@@ -170,6 +173,7 @@ namespace NAV.Gameplay.Combat
 
         private void Awake()
         {
+            _dodge = GetComponent<PlayerDodge>();
             if (_inputHandler == null || _health == null || _stamina == null || _cameraTransform == null || _unarmedWeapon == null)
             {
                 Debug.LogError($"{nameof(PlayerCombat)} on '{name}' is missing a required reference (InputHandler/Health/Stamina/CameraTransform/UnarmedWeapon).", this);
@@ -234,6 +238,7 @@ namespace NAV.Gameplay.Combat
                 _bufferedWeapon = null;
             }
 
+            wantsToBlock &= !IsRolling;
             IsBlocking = wantsToBlock;
             if (IsBlocking && _motor != null)
             {
@@ -441,7 +446,7 @@ namespace NAV.Gameplay.Combat
                 return;
             }
 
-            if (Time.time < _nextAttackTime)
+            if (Time.time < _nextAttackTime || IsRolling)
             {
                 _bufferedWeapon = weapon;
                 _bufferedUntil = Time.time + _attackBufferSeconds;
@@ -710,6 +715,13 @@ namespace NAV.Gameplay.Combat
             float amount = hit.Amount;
             if (amount <= 0f || _health == null || !_health.IsAlive)
             {
+                return;
+            }
+
+            if (hit.CanBeDodged && hit.HasDirection && _dodge != null && _dodge.IsUntouchable)
+            {
+                Debug.Log($"{name} dodged {hit}.", this);
+                DamageReceived?.Invoke(IncomingHitResult.Dodged, 0f);
                 return;
             }
 

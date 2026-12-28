@@ -5823,6 +5823,10 @@
         {
             "en": "Choose Attachment Point",
             "ru": "Выбрать точку крепления"
+        },
+        {
+            "en": "Dodge Roll",
+            "ru": "Перекат"
         }
     ]
 }

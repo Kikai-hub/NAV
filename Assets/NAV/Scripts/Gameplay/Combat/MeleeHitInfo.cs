@@ -51,6 +51,8 @@ namespace NAV.Gameplay.Combat
         Parried,
         /// <summary>The guard was up, but there was no stamina left to hold it - the whole blow
         /// came through and the guard fell.</summary>
-        GuardBroken
+        GuardBroken,
+        /// <summary>It passed by: the player was in the first part of a dodge roll.</summary>
+        Dodged
     }
 }
