@@ -29,6 +29,9 @@ MonoBehaviour:
   _huntSightMultiplier: 2
   _forgetSeconds: 90
   _searchRadius: 15
+  _hearing: 2
+  _fireDistance: 0
+  _fireWaitSeconds: {x: 25, y: 40}
   _attackDamage: 0
   _attackDamageType: 3
   _attackRange: 3

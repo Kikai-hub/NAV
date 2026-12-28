@@ -43,6 +43,15 @@ namespace NAV.Gameplay.AI
         [Tooltip("When it notices a target, creatures of the same kind within this distance (m) join in - a pack. 0 = alone.")]
         [SerializeField, Min(0f)] private float _packAlertRadius;
 
+        [Tooltip("Multiplies how far it hears a noise (PlayerNoise): 1 = as far as the noise says. It goes to look where a noise came from.")]
+        [SerializeField, Min(0f)] private float _hearing = 1f;
+
+        [Header("Fire")]
+        [Tooltip("Stays this far (m) from a fire, and off a target sitting by one, circling at the edge of the light. 0 = isn't afraid (the unclean, the Leshy).")]
+        [SerializeField, Min(0f)] private float _fireDistance;
+        [Tooltip("Seconds it waits there before it loses interest and goes away (from - to).")]
+        [SerializeField] private Vector2 _fireWaitSeconds = new(25f, 40f);
+
         [Header("Memory")]
         [Tooltip("How much farther than Detection Radius it still sees a target it is already hunting. Beyond that it loses sight of it.")]
         [SerializeField, Min(1f)] private float _huntSightMultiplier = 2f;
@@ -141,6 +150,9 @@ namespace NAV.Gameplay.AI
         public float AlwaysNoticeDistance => _alwaysNoticeDistance;
         public float EyeHeight => _eyeHeight;
         public float PackAlertRadius => _packAlertRadius;
+        public float Hearing => _hearing;
+        public float FireDistance => _fireDistance;
+        public Vector2 FireWaitSeconds => _fireWaitSeconds;
         public float HuntSightMultiplier => _huntSightMultiplier;
         public float ForgetSeconds => _forgetSeconds;
         public float SearchRadius => _searchRadius;

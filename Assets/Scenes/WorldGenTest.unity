@@ -3562,6 +3562,7 @@ GameObject:
   - component: {fileID: 1082341867}
   - component: {fileID: 1082341869}
   - component: {fileID: 1082341870}
+  - component: {fileID: 1082341871}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -4193,6 +4194,19 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerRest
   _settings: {fileID: 11400000, guid: 118546f0bb6a162488decdf1dcc49d5e, type: 2}
+--- !u!114 &1082341871
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1082341843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4a42fbfe4ea76444786fbcf531870c99, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerNoise
+  _settings: {fileID: 11400000, guid: 1b6b9693915a6704290e1e04c1c2a96c, type: 2}
 --- !u!1 &1091647343
 GameObject:
   m_ObjectHideFlags: 0

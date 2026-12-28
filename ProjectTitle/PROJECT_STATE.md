@@ -9049,3 +9049,28 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Fights are calmer:** a wolf alone attacks 10 times in 30 s (was 25), three wolves together about 19. **Checked** by scripted tests (removed):
     empty scene, 11 checks; WorldGenTest, three wolves on the standing player: 15 attacks in 25 s, never two at once, 65% of the time circling.
     **Known:** a man who walks sideways past them is rarely hit (3 of 13), as since C3. **Not checked:** how it looks and feels by hand.
+
+### 2026-12-28 (Wolves climbing on each other: fixed)
+
+-   **Reported by the developer:** circling wolves hopped up as if standing on one another. `CreatureAnimator.GroundHeight` took the back of
+    the wolf next to it for ground and lifted the model by up to 0.6 m. Now nobody (`IDamageable`) counts as ground, for the Leshy's
+    feet (`LegGrounding`) too, and `LocalNavMesh` leaves creatures and residents out when it is built. Circling beasts
+    move apart when nearer than 2.2 m to another of the pack.
+-   **Checked** (scripted, removed): four packs of four wolves, 30 s: 18 hops up to 0.68 m before, none after.
+
+### 2026-12-28 (AI A3 and A6: hearing, fear of fire)
+
+-   **Noise** (`PlayerNoise` on the scene's player, numbers in `ScriptableObjects/Player/NoiseSettings`): how far the player is heard now -
+    walk 4 m, sprint 9, crouch 2 (less with sneaking), jump 7, swing 6, a hit on a body 12, chopping and mining 20, bow 5, hammer 18; dies
+    down by 8 m/s. Walls don't stop it. Set up by NAV > Player > Set Up Noise (changed WorldGenTest).
+-   **Hearing** (`Creature.TickHearing`, Hearing in `CreatureDefinition`): a hostile creature that hasn't noticed anyone goes to where the
+    noise came from (roughly, 15% off), looks about for 5 s and goes home. While hunting, hearing the target counts as seeing it.
+    Hearing: wolf and leopard 1.2, volkolak 1.3, Leshy 2 (an angry one hears the axe from 40 m), others 1. Peaceful ones and deer don't react.
+-   **Fire** (Fire Distance): wolf and snow leopard 5 m, boar 4 m; the unclean (volkolak, bog lurker) and the Leshy aren't afraid. While
+    the target sits within 3/4 of that of any `HeatSource` (campfire, forge, furnaces) they circle outside and don't attack. Hurt
+    there, a beast forgets its fear for 10 s. After 25-40 s it loses interest and leaves everyone alone for 25 s.
+-   **Checked** by scripted tests (removed): empty scene, 13 checks; WorldGenTest: noise of real walking, sprinting and crouching, a chop
+    bringing a wolf from 20 m, three wolves held off by a real campfire in three runs. In the very first run they did attack
+    (7 times): most likely the fire stood too high above the player on a slope; distance is now measured over the ground, not
+    seen again, but the cause wasn't proven. **Not checked:** by hand, multiplayer, residents by a fire.
+-   **Consequence:** chopping wood and building now draw wolves within about 24 m; a campfire keeps them off.

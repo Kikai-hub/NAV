@@ -117,6 +117,9 @@ namespace NAV.World.Generation
             _pending = null;
         }
 
+        private void Ignore(Transform root) =>
+            _markups.Add(new NavMeshBuildMarkup { root = root, ignoreFromBuild = true, applyToChildren = true });
+
         private void CollectSources(Bounds bounds)
         {
             _markups.Clear();
@@ -130,6 +133,23 @@ namespace NAV.World.Generation
                     ignoreFromBuild = modifier.ignoreFromBuild,
                     applyToChildren = modifier.applyToChildren,
                 });
+            }
+
+            // Whoever stands about while it is built is neither ground nor a wall.
+            foreach (NAV.Gameplay.AI.Creature creature in NAV.Gameplay.AI.Creature.All)
+            {
+                Ignore(creature.transform);
+            }
+
+            if (NAV.Gameplay.Npc.NpcManager.Instance != null)
+            {
+                foreach (NAV.Gameplay.Npc.NpcActor resident in NAV.Gameplay.Npc.NpcManager.Instance.Residents)
+                {
+                    if (resident != null)
+                    {
+                        Ignore(resident.transform);
+                    }
+                }
             }
 
             NavMeshBuilder.CollectSources(bounds, _layers, NavMeshCollectGeometry.PhysicsColliders, 0, _markups, _sources);

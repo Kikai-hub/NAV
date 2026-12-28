@@ -350,7 +350,8 @@ namespace NAV.Presentation.Animation
             {
                 Collider collider = _hits[i].collider;
                 if (_hits[i].distance >= best || collider.transform.IsChildOf(_owner) || collider is CharacterController
-                    || (collider.attachedRigidbody != null && !collider.attachedRigidbody.isKinematic))
+                    || (collider.attachedRigidbody != null && !collider.attachedRigidbody.isKinematic)
+                    || (collider is not TerrainCollider && collider.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null))
                 {
                     continue;
                 }

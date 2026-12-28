@@ -26,6 +26,9 @@ MonoBehaviour:
   _alwaysNoticeDistance: 3
   _eyeHeight: 0.8
   _packAlertRadius: 15
+  _hearing: 1.2
+  _fireDistance: 5
+  _fireWaitSeconds: {x: 25, y: 40}
   _attackDamage: 12
   _attackDamageType: 2
   _attackRange: 1.4

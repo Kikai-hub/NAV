@@ -33,6 +33,9 @@ namespace NAV.Gameplay.AI
     /// are ready, by weight, and closes in for one that needs it nearer.
     /// Between attacks some kinds circle their target (CreatureDefinition, Between Attacks), and a pack
     /// takes turns: a few go in, the rest go round. After one who runs away they all give chase.
+    /// It also hears (TickHearing): a noise from someone it hasn't noticed brings it to look. Beasts that
+    /// fear fire don't go near one - they circle at the edge of the light, until they are shot at from
+    /// there or lose interest.
     /// Respawning and night-time numbers are the population manager's job
     /// (World CreaturePopulation), not this class's.
     ///
@@ -96,6 +99,25 @@ namespace NAV.Gameplay.AI
         private float _nextCircleStep;
         private float _agentAcceleration;
         private float _runsAwaySince = -1f;
+        // Kept off its target by a fire (HeldByFire).
+        private bool _held;
+        private Vector3 _fire;
+        private float _heldSince;
+        private float _heldFor;
+        private float _braveUntil;
+        private float _ignoreUntil;
+        // The target counts as sitting by the fire within this share of Fire Distance; nearer the edge
+        // it can be bitten from outside.
+        private const float FireShelterShare = 0.75f;
+        // Hurt while it waits at a fire, it forgets its fear this long.
+        private const float BraveSeconds = 10f;
+        // Bored of waiting, it leaves everyone alone this long.
+        private const float IgnoreSeconds = 25f;
+        // It places a noise only roughly: off by up to this share of the distance.
+        private const float HearingError = 0.15f;
+        private const float InvestigatePace = 1.5f;
+        // A noise this near (m) to where it is already going changes nothing.
+        private const float SameNoiseDistance = 2f;
         // Farther out than it circles by this much (m) it is still closing in, not waiting.
         private const float CircleMargin = 2.5f;
         // A turn not used in this long passes to the next.
@@ -105,6 +127,8 @@ namespace NAV.Gameplay.AI
         // Going round it walks and turns softly; the chase keeps the prefab's acceleration.
         private const float CircleAcceleration = 5f;
         private const float WatchTurnSpeed = 160f;
+        // Nearer than this (m) to another of the pack it moves apart.
+        private const float CrowdDistance = 2.2f;
         // A step or two back isn't running away.
         private const float RunAwaySeconds = 0.6f;
 
@@ -497,7 +521,9 @@ namespace NAV.Gameplay.AI
                 CancelAttack();
             }
 
-            _agent.acceleration = _state == CreatureState.Circle ? CircleAcceleration : _agentAcceleration;
+            // Softly only once it has slowed down: out of a chase it would coast on for metres.
+            _agent.acceleration = _state == CreatureState.Circle && _agent.velocity.magnitude <= _agent.speed + 0.5f
+                ? CircleAcceleration : _agentAcceleration;
 
             switch (_state)
             {
@@ -574,7 +600,7 @@ namespace NAV.Gameplay.AI
 
         private void TickPerception()
         {
-            if (!Hostile || (_candidate == null && _target == null) || Time.time < _nextSightCheck)
+            if (!Hostile || Time.time < _nextSightCheck)
             {
                 return;
             }
@@ -582,7 +608,7 @@ namespace NAV.Gameplay.AI
             _nextSightCheck = Time.time + SightCheckInterval;
             if (IsEngaged && _target != null)
             {
-                if (_targetTransform != null && _target.IsAlive && CanSee(_targetTransform, true))
+                if (_targetTransform != null && _target.IsAlive && (CanSee(_targetTransform, true) || Hears(_targetTransform)))
                 {
                     _lastSensedTime = Time.time;
                     return;
@@ -599,9 +625,58 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
-            if (_candidate != null && _candidateTransform != null && _candidate.IsAlive && CanSee(_candidateTransform, false))
+            if (_candidate != null && _candidateTransform != null && _candidate.IsAlive && !Ignores(_candidateTransform) && CanSee(_candidateTransform, false))
             {
                 Notice(_candidate, _candidateTransform, true);
+            }
+            else if (_target == null && Time.time >= _ignoreUntil)
+            {
+                TickHearing();
+            }
+        }
+
+        // It lost interest a while ago (a fire) - unless they come right up to it.
+        private bool Ignores(Transform target) => Time.time < _ignoreUntil
+            && Vector3.Distance(transform.position, target.position) > _definition.AlwaysNoticeDistance;
+
+        // ---- Hearing: a noise tells where somebody is, not who - it goes there to look. ----
+
+        private float HearingDistance(INoiseSource source) => source.NoiseRadius * _definition.Hearing;
+
+        private bool Hears(Transform target)
+        {
+            foreach (INoiseSource source in NoiseSources.All)
+            {
+                if (target.IsChildOf(source.Transform) && Vector3.Distance(transform.position, source.Transform.position) <= HearingDistance(source))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private void TickHearing()
+        {
+            foreach (INoiseSource source in NoiseSources.All)
+            {
+                float distance = Vector3.Distance(transform.position, source.Transform.position);
+                if (distance > HearingDistance(source))
+                {
+                    continue;
+                }
+
+                if (_state == CreatureState.Search && (source.Transform.position - _lastKnownTargetPosition).sqrMagnitude
+                    <= Mathf.Pow(SameNoiseDistance + distance * HearingError, 2f))
+                {
+                    return; // on its way there already
+                }
+
+                Vector2 error = Random.insideUnitCircle * (distance * HearingError);
+                _lastKnownTargetPosition = source.Transform.position + new Vector3(error.x, 0f, error.y);
+                EnterSearch();
+                _agent.speed *= InvestigatePace;
+                return;
             }
         }
 
@@ -679,7 +754,7 @@ namespace NAV.Gameplay.AI
         /// <summary>A packmate spotted something: join the hunt if not busy already.</summary>
         public void Alert(IDamageable target, Transform targetTransform)
         {
-            if (!IsAlive || !Hostile || !CanStartChase || target == null || !target.IsAlive)
+            if (!IsAlive || !Hostile || !CanStartChase || Time.time < _ignoreUntil || target == null || !target.IsAlive)
             {
                 return;
             }
@@ -944,6 +1019,21 @@ namespace NAV.Gameplay.AI
         /// <summary>It may go for its target now. If others are at it, it starts to circle instead.</summary>
         private bool MayAttack()
         {
+            if (HeldByFire())
+            {
+                EndTurn();
+                if (Vector3.Distance(transform.position, CircleCentre) <= CircleBase + CircleMargin)
+                {
+                    EnterCircle(0f);
+                }
+                else if (_state == CreatureState.Attack)
+                {
+                    EnterChase();
+                }
+
+                return false;
+            }
+
             if (!Circles)
             {
                 return true;
@@ -972,6 +1062,33 @@ namespace NAV.Gameplay.AI
 
             EnterCircle(0f);
             return false;
+        }
+
+        // What it goes round, and at about what distance: its target, or the fire that one sits by.
+        private Vector3 CircleCentre => _held ? _fire : _lastKnownTargetPosition;
+        private float CircleBase => _held ? _definition.FireDistance : _definition.CircleDistance;
+
+        /// <summary>Its target is by a fire it is afraid of.</summary>
+        private bool HeldByFire()
+        {
+            bool held = _definition.FireDistance > 0f && Time.time >= _braveUntil
+                && NAV.Gameplay.Environment.HeatSource.TryNearest(_lastKnownTargetPosition, _definition.FireDistance * FireShelterShare, out _fire);
+            if (held && !_held)
+            {
+                _heldSince = Time.time;
+                _heldFor = Random.Range(_definition.FireWaitSeconds.x, _definition.FireWaitSeconds.y);
+            }
+
+            _held = held;
+            return held;
+        }
+
+        private void LoseInterest()
+        {
+            _held = false;
+            _ignoreUntil = Time.time + IgnoreSeconds;
+            ForgetTarget();
+            EnterReturn();
         }
 
         private bool TryTakeTurn()
@@ -1047,11 +1164,25 @@ namespace NAV.Gameplay.AI
             GoRound();
         }
 
+        // Another of the pack is right beside it.
+        private bool Crowded()
+        {
+            foreach (Creature other in All)
+            {
+                if (SharesTarget(other) && (other.transform.position - transform.position).sqrMagnitude < CrowdDistance * CrowdDistance)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         /// <summary>The way round that leads away from the nearest of the pack, so they spread out
         /// about the target; alone, either.</summary>
         private float SideAwayFromPack()
         {
-            Vector3 mine = transform.position - _lastKnownTargetPosition;
+            Vector3 mine = transform.position - CircleCentre;
             float nearest = 180f;
             float side = Random.value < 0.5f ? -1f : 1f;
             foreach (Creature other in All)
@@ -1062,7 +1193,7 @@ namespace NAV.Gameplay.AI
                 }
 
                 // How far round the ring from me to it, + clockwise.
-                Vector3 theirs = other.transform.position - _lastKnownTargetPosition;
+                Vector3 theirs = other.transform.position - CircleCentre;
                 float angle = Vector3.SignedAngle(new Vector3(mine.x, 0f, mine.z), new Vector3(theirs.x, 0f, theirs.z), Vector3.up);
                 if (Mathf.Abs(angle) < nearest)
                 {
@@ -1079,7 +1210,7 @@ namespace NAV.Gameplay.AI
         {
             _circleMove = CircleMove.Round;
             _circleMoveUntil = Time.time + Random.Range(1.2f, 3.2f);
-            _circleRadius = _definition.CircleDistance * Random.Range(0.8f, 1.35f);
+            _circleRadius = CircleBase * Random.Range(_held ? 1.05f : 0.8f, 1.35f);
             _circlePace = Random.Range(0.75f, 1.35f);
             _nextCircleStep = 0f;
         }
@@ -1108,7 +1239,7 @@ namespace NAV.Gameplay.AI
                 case CircleMove.Round when roll < 0.55f:
                     Watch(0.7f, 1.8f);
                     break;
-                case CircleMove.Round when roll < 0.75f && distance > _definition.CircleDistance * 0.8f:
+                case CircleMove.Round when roll < 0.75f && !_held && distance > _definition.CircleDistance * 0.8f:
                     Feint();
                     break;
                 case CircleMove.Feint:
@@ -1141,8 +1272,23 @@ namespace NAV.Gameplay.AI
 
             _lastKnownTargetPosition = _targetTransform.position;
             TrackTarget();
-            float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
-            if (RunsAway || distance > _definition.CircleDistance + CircleMargin + 1f)
+            bool wasHeld = _held;
+            if (HeldByFire())
+            {
+                if (Time.time - _heldSince > _heldFor)
+                {
+                    LoseInterest();
+                    return;
+                }
+            }
+            else if (wasHeld || !Circles)
+            {
+                EnterChase(); // out of the firelight, or it has got over its fear
+                return;
+            }
+
+            float distance = Vector3.Distance(transform.position, CircleCentre);
+            if ((RunsAway && !_held) || distance > CircleBase + CircleMargin + 1f)
             {
                 EnterChase();
                 return;
@@ -1151,7 +1297,7 @@ namespace NAV.Gameplay.AI
             // Walked up to: it doesn't wait for its turn to defend itself.
             // (Not while it is still backing off from its own attack.)
             bool pressed = distance <= _definition.AttackRange && Time.time >= _circleUntil && Time.time - _circleStart > BackOffSeconds;
-            if (pressed || (Time.time >= _circleUntil && TryTakeTurn()))
+            if (!_held && (pressed || (Time.time >= _circleUntil && TryTakeTurn())))
             {
                 if (!_hasTurn)
                 {
@@ -1164,8 +1310,8 @@ namespace NAV.Gameplay.AI
             }
 
             // Standing still is no good with the target right on it or walking off.
-            bool outOfPlace = distance < _definition.CircleDistance * 0.5f || distance > _circleRadius * 1.4f;
-            if (_circleMove == CircleMove.Watch && outOfPlace)
+            bool outOfPlace = distance < CircleBase * (_held ? 0.9f : 0.5f) || distance > _circleRadius * 1.4f;
+            if (_circleMove == CircleMove.Watch && (outOfPlace || Crowded()))
             {
                 GoRound();
             }
@@ -1182,7 +1328,7 @@ namespace NAV.Gameplay.AI
             {
                 _nextCircleStep = Time.time + CircleStepSeconds;
                 // Brisker while it gets out of the target's reach.
-                _agent.speed = _definition.MoveSpeed * (distance < _circleRadius * 0.6f ? 1.9f : _circlePace) * SpeedMultiplier;
+                _agent.speed = _definition.MoveSpeed * (distance < _circleRadius * (_held ? 0.8f : 0.6f) ? 1.9f : _circlePace) * SpeedMultiplier;
                 StepRound();
             }
         }
@@ -1190,7 +1336,12 @@ namespace NAV.Gameplay.AI
         /// <summary>Walks on along the ring round its target; turns back where the ground ends.</summary>
         private void StepRound()
         {
-            Vector3 outward = transform.position - _lastKnownTargetPosition;
+            if (Crowded())
+            {
+                _circleSide = SideAwayFromPack();
+            }
+
+            Vector3 outward = transform.position - CircleCentre;
             outward.y = 0f;
             outward = outward.sqrMagnitude > 0.01f ? outward.normalized : -transform.forward;
             // Aimed at the ring itself it would cut the corner and end up well inside; aimed this far out, it
@@ -1198,7 +1349,7 @@ namespace NAV.Gameplay.AI
             float radius = _circleRadius / Mathf.Cos(CircleStepDegrees * Mathf.Deg2Rad);
             for (int attempt = 0; attempt < 2; attempt++)
             {
-                Vector3 point = _lastKnownTargetPosition
+                Vector3 point = CircleCentre
                     + Quaternion.Euler(0f, CircleStepDegrees * _circleSide, 0f) * outward * radius;
                 if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 1.5f, _agent.areaMask)
                     || NavMesh.Raycast(transform.position, hit.position, out _, _agent.areaMask))
@@ -1606,6 +1757,11 @@ namespace NAV.Gameplay.AI
             {
                 IsPeaceful = false;
                 Provoked?.Invoke();
+            }
+
+            if (_held)
+            {
+                _braveUntil = Time.time + BraveSeconds; // no shooting it at leisure from the fireside
             }
 
             if (Hostile)

@@ -115,7 +115,7 @@ namespace NAV.Presentation.Animation
         private Quaternion _groundTilt = Quaternion.identity;
         // How far the root (on the NavMesh) is above the real ground under the body - the model is lowered by it.
         private float _groundDrop;
-        private readonly RaycastHit[] _groundHits = new RaycastHit[6];
+        private readonly RaycastHit[] _groundHits = new RaycastHit[12];
 
         // 2026-12-18 ("животные ... ровно по земле"): lowering the model by the ground under its middle left the
         // deer 0.1-0.25 m in the air (their walk clips only rotate bones, so legs bent = hooves up) and sank
@@ -435,7 +435,9 @@ namespace NAV.Presentation.Animation
             for (int i = 0; i < count; i++)
             {
                 Collider hit = _groundHits[i].collider;
-                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(_creature.transform))
+                // Nobody is ground: a wolf beside another used to be lifted onto its back.
+                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(_creature.transform)
+                    || (hit is not TerrainCollider && hit.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null))
                 {
                     continue;
                 }

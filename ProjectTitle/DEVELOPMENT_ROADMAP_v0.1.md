@@ -138,6 +138,7 @@ system.
 -   [x] Beasts lose and remember their target (2026-12-28, A2, not playtested by the developer yet): they hunt by sight, run to the last known place, look around and give up
 -   [x] Several attacks per beast as data (2026-12-28, A1, not playtested by the developer yet): More Attacks in `CreatureDefinition`; the wolf leaps from 3-6 m
 -   [x] Packs take turns and circle between attacks (2026-12-28, A4, not playtested by the developer yet)
+-   [x] Beasts hear the player and fear fire (2026-12-28, A3 and A6, not playtested by the developer yet)
 -   [ ] A second attack for the other beasts (data only), the Leshy's blows moved to the same data, the leap shown on network copies
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death
@@ -327,6 +328,9 @@ Wolf).
     them - Stage C)
 -   [ ] A couple of new creatures from the Slavic setting (Phase 13
     "Expand creatures")
+    -   [ ] **Volkolak remade and the upyr (developer, 2026-12-28; plan: `CREATURES_LORE_PLAN_v0.1.md`, steps L1-L8):**
+        the volkolak becomes a werewolf - on all fours, fights on its hind legs - and lives in the Dense Forest;
+        the upyr is the ordinary night-only enemy; more folklore creatures and places are ideas there, not approved
 
 **Early visuals - in parallel with Stages A--B** (what makes the slice
 *feel like NAV*):
