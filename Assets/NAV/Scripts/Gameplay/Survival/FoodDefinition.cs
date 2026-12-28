@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using NAV.Gameplay.Stats;
 using UnityEngine;
 
 namespace NAV.Gameplay.Survival
@@ -24,10 +26,14 @@ namespace NAV.Gameplay.Survival
 
         [SerializeField] private float _durationSeconds = 600f;
 
+        [Tooltip("What else it does while active - what tells one meat from another (boar: armour, wolf: damage).")]
+        [SerializeField] private List<StatModifier> _modifiers = new();
+
         public float HealthBonus => _healthBonus;
         public float StaminaBonus => _staminaBonus;
         public float HealthRegenPerSecond => _healthRegenPerSecond;
         public float DurationSeconds => _durationSeconds;
+        public IReadOnlyList<StatModifier> Modifiers => _modifiers;
 
         private void OnValidate()
         {

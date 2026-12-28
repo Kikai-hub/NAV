@@ -274,8 +274,7 @@ namespace NAV.Gameplay.Npc.Jobs
             }
 
             _treatedDay = day;
-            SeasonSystem seasons = SeasonSystem.Instance;
-            if (seasons != null && seasons.IsReady && seasons.CurrentSeason == Season.Winter)
+            if (!SeasonSystem.PlantsGrow)
             {
                 if (_carried.Count > 0)
                 {
@@ -283,7 +282,7 @@ namespace NAV.Gameplay.Npc.Jobs
                 }
                 else
                 {
-                    Rest("The herbs sleep under the snow.", _trade.RestSeconds * 2f);
+                    Rest(SeasonSystem.Instance.CurrentSeason == Season.Winter ? "The herbs sleep under the snow." : "The herbs have died down until spring.", _trade.RestSeconds * 2f);
                 }
 
                 return;
@@ -576,9 +575,8 @@ namespace NAV.Gameplay.Npc.Jobs
                 return;
             }
 
-            SeasonSystem seasons = SeasonSystem.Instance;
             int picked = 0;
-            if (seasons == null || !seasons.IsReady || seasons.CurrentSeason != Season.Winter)
+            if (SeasonSystem.PlantsGrow)
             {
                 picked = _trade.RollTargetsPerTrip();
                 for (int i = 0; i < picked; i++)

@@ -187,8 +187,8 @@ namespace NAV.UI
                 () => AnyWorkbench(true));
             Add("axe", () => Loc.F("Use the workbench ({0}) and craft a Stone Axe - it fells trees for logs.", Key("Interact")),
                 () => Has("StoneAxe"));
-            Add("food", () => Loc.T("Hunt a deer, cook its meat on a Campfire and eat it: right-click the meat in the inventory. Food raises your health."),
-                () => (_food != null && _food.ActiveFoods.Count > 0) || Has("CookedMeat"));
+            Add("food", () => Loc.T("Hunt a deer, build a Campfire and a Cooking Rack over it, hang the meat there and eat the roast: right-click it in the inventory. Different meat gives different strength."),
+                () => Has("CookedMeat") || Has("RoastBoarMeat") || Has("RoastWolfMeat")); // not any food: berries are eaten raw
             Add("bed", () => Loc.T("Build a Bed under a roof and sleep in it at night: the night passes, and from then on you come back to this bed when you die."),
                 () => _sleep != null && _sleep.HasBed);
             Add("tanning", () => Loc.T("Build a Tanning Rack by the workbench: it raises the workbench to level 2 and turns hides into leather for armour."),
@@ -202,6 +202,14 @@ namespace NAV.UI
                 () => Has("CopperOre"));
             Add("smelt", () => Loc.T("Build a Charcoal Kiln and a Bloomery: burn wood into charcoal, then smelt copper ore into bars."),
                 () => Has("CopperBar"));
+            // Not in the way of the armour: whoever forges it first is done with this one too.
+            // The demo has no cauldron (developer, 2026-12-28).
+            if (!NAV.Gameplay.Demo.DemoMode.IsActive)
+            {
+                Add("cauldron", () => Loc.T("Build a Forge, then a Cauldron over a campfire: stews of meat, mushrooms and herbs are stronger than roast meat and last longer."),
+                    () => AnyStation("Cauldron") || Has("CopperHelm") || Has("CopperScaleShirt") || Has("CopperGreaves"));
+            }
+
             Add("armour", () => Loc.T("Build a Forge and forge copper armour: a helm, a scale shirt and greaves."),
                 () => Has("CopperHelm") && Has("CopperScaleShirt") && Has("CopperGreaves"));
         }
@@ -242,11 +250,13 @@ namespace NAV.UI
             return ConstructionSystem.Instance != null && ConstructionSystem.Instance.Sites.Count > 0;
         }
 
-        private static bool AnyWorkbench(bool sheltered)
+        private static bool AnyWorkbench(bool sheltered) => AnyStation("BasicWorkbench", sheltered);
+
+        private static bool AnyStation(string kind, bool sheltered = false)
         {
             foreach (Workbench bench in Workbench.AllWorkbenches)
             {
-                if (bench != null && bench.Definition != null && bench.Definition.name == "BasicWorkbench" && (!sheltered || bench.IsSheltered))
+                if (bench != null && bench.Definition != null && bench.Definition.name == kind && (!sheltered || bench.IsSheltered))
                 {
                     return true;
                 }

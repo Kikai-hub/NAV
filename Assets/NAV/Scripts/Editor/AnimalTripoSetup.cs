@@ -68,7 +68,7 @@ namespace NAV.Editor
             so.FindProperty("_patrolWaitSeconds").floatValue = 5f;
             SerializedProperty loot = so.FindProperty("_lootDrops");
             loot.ClearArray();
-            AddLoot(loot, "Assets/NAV/ScriptableObjects/Items/RawMeat.asset", 2, 1f);
+            AddLoot(loot, "Assets/NAV/ScriptableObjects/Items/RawBoarMeat.asset", 2, 1f);
             AddLoot(loot, "Assets/NAV/ScriptableObjects/Items/Hide.asset", 1, 1f);
             AddLoot(loot, "Assets/NAV/ScriptableObjects/Items/Fang.asset", 1, 0.5f);
             AddLoot(loot, "Assets/NAV/ScriptableObjects/Items/Bone.asset", 2, 0.5f);

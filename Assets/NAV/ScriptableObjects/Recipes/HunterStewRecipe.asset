@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a03c65689563f32a86fba83b1bfea7e4, type: 3}
+  m_Name: HunterStewRecipe
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Crafting.RecipeDefinition
+  _displayName: 
+  _ingredients:
+  - _item: {fileID: 11400000, guid: 7d45b4f27efad0338397de2ad5bc9f0c, type: 2}
+    _amount: 2
+  - _item: {fileID: 11400000, guid: 8cd4c3aa27378f44698c826a58b2abf1, type: 2}
+    _amount: 2
+  - _item: {fileID: 11400000, guid: bab6f1c0bb16ce14b9405052261d1d74, type: 2}
+    _amount: 1
+  _outputItem: {fileID: 11400000, guid: d60c91405b207dd40992a14bd1ea1277, type: 2}
+  _outputAmount: 1
+  _station: {fileID: 11400000, guid: 1cdf004c6c100d14fb544f30a1d72f34, type: 2}
+  _requiredWorkbenchTier: 1

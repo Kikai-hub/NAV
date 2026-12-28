@@ -620,69 +620,89 @@ namespace NAV.World.Generation
                     {
                         for (int ix = ix0; ix < ix1; ix++)
                         {
-                            float x = (ix + WorldHash.Value(_seed, kind, ix, iz, 0)) * cell;
-                            float z = (iz + WorldHash.Value(_seed, kind, ix, iz, 1)) * cell;
-                            if (WorldHash.Value(_seed, kind, ix, iz, 2) > spawn.Density
-                                || !ReferenceEquals(_tiles.BiomeAt(x, z), biome)
-                                || IsClearedForPoi(c, x, z, false))
+                            float middleX = (ix + WorldHash.Value(_seed, kind, ix, iz, 0)) * cell;
+                            float middleZ = (iz + WorldHash.Value(_seed, kind, ix, iz, 1)) * cell;
+                            if (WorldHash.Value(_seed, kind, ix, iz, 2) > spawn.Density)
                             {
                                 continue;
                             }
 
-                            var position = new Vector3(x, GroundHeight(x, z), z);
-                            float aboveWater = position.y - SeaLevel;
-                            if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y || TooSteep(x, z)
-                                || TooCrowded(x, z, spawn.Clearance))
+                            int group = spawn.GroupSize(WorldHash.Value(_seed, kind, ix, iz, 6));
+                            for (int member = 0; member < group; member++)
                             {
-                                continue;
-                            }
+                                // The first stands in the middle and rolls as a single one always has; the others in a ring round it.
+                                int salt = member * 10;
+                                float x = middleX;
+                                float z = middleZ;
+                                if (member > 0)
+                                {
+                                    float angle = (member + 0.6f * WorldHash.Value(_seed, kind, ix, iz, salt)) * Mathf.PI * 2f / (group - 1);
+                                    float fromMiddle = spawn.GroupRadius * Mathf.Lerp(0.55f, 1f, WorldHash.Value(_seed, kind, ix, iz, salt + 1));
+                                    x += Mathf.Cos(angle) * fromMiddle;
+                                    z += Mathf.Sin(angle) * fromMiddle;
+                                }
 
-                            if (spawn.Clearance > 0f)
-                            {
-                                _crowd.Add(new Vector3(x, z, spawn.Clearance));
-                            }
+                                if (!ReferenceEquals(_tiles.BiomeAt(x, z), biome)
+                                    || IsClearedForPoi(c, x, z, false))
+                                {
+                                    continue;
+                                }
 
-                            // The id is taken before the demo's filter, so the nodes it keeps have the
-                            // same ids (and saved depletion) as in the full game.
-                            int id = chunkIndex * MaxNodesPerChunk + localIndex++;
-                            // Likewise the structure of the woods: a tree it leaves out still has had its id.
-                            float size = WorldHash.Value(_seed, kind, ix, iz, 4);
-                            if (!FitsStructure(biome, spawn, x, z, WorldHash.Value(_seed, kind, ix, iz, 5), ref size))
-                            {
-                                continue;
-                            }
+                                var position = new Vector3(x, GroundHeight(x, z), z);
+                                float aboveWater = position.y - SeaLevel;
+                                if (aboveWater < spawn.HeightAboveWater.x || aboveWater > spawn.HeightAboveWater.y || TooSteep(x, z)
+                                    || TooCrowded(x, z, spawn.Clearance))
+                                {
+                                    continue;
+                                }
 
-                            if (spawn.Clearance > 0f)
-                            {
-                                _keptCrowd.Add(new Vector3(x, z, spawn.Clearance));
-                            }
+                                if (spawn.Clearance > 0f)
+                                {
+                                    _crowd.Add(new Vector3(x, z, spawn.Clearance));
+                                }
 
-                            // Likewise a place of interest added to worlds with saves (2026-12-28). After the line above: the
-                            // tree still keeps its room, or a young spruce would take it and shift the ids behind it.
-                            if (IsClearedForPoi(c, x, z, true))
-                            {
-                                continue;
-                            }
+                                // The id is taken before the demo's filter, so the nodes it keeps have the
+                                // same ids (and saved depletion) as in the full game.
+                                int id = chunkIndex * MaxNodesPerChunk + localIndex++;
+                                // Likewise the structure of the woods: a tree it leaves out still has had its id.
+                                float size = WorldHash.Value(_seed, kind, ix, iz, salt + 4);
+                                if (!FitsStructure(biome, spawn, x, z, WorldHash.Value(_seed, kind, ix, iz, salt + 5), ref size))
+                                {
+                                    continue;
+                                }
 
-                            if (!NAV.Gameplay.Demo.DemoMode.AllowsSpawn(biome, spawn.Prefab))
-                            {
-                                continue;
-                            }
+                                if (spawn.Clearance > 0f)
+                                {
+                                    _keptCrowd.Add(new Vector3(x, z, spawn.Clearance));
+                                }
 
-                            Quaternion rotation = Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, 3) * 360f, 0f);
-                            if (LiesOnGround(spawn.Prefab))
-                            {
-                                SettleOnSlope(ref position, ref rotation, x, z);
-                            }
+                                // Likewise a place of interest added to worlds with saves (2026-12-28). After the line above: the
+                                // tree still keeps its room, or a young spruce would take it and shift the ids behind it.
+                                if (IsClearedForPoi(c, x, z, true))
+                                {
+                                    continue;
+                                }
 
-                            results.Add(new NodePlacement
-                            {
-                                Spawn = spawn,
-                                Position = position,
-                                Rotation = rotation,
-                                Scale = Mathf.Lerp(spawn.MinScale, spawn.MaxScale, size),
-                                Id = id,
-                            });
+                                if (!NAV.Gameplay.Demo.DemoMode.AllowsSpawn(biome, spawn.Prefab))
+                                {
+                                    continue;
+                                }
+
+                                Quaternion rotation = Quaternion.Euler(0f, WorldHash.Value(_seed, kind, ix, iz, salt + 3) * 360f, 0f);
+                                if (LiesOnGround(spawn.Prefab))
+                                {
+                                    SettleOnSlope(ref position, ref rotation, x, z);
+                                }
+
+                                results.Add(new NodePlacement
+                                {
+                                    Spawn = spawn,
+                                    Position = position,
+                                    Rotation = rotation,
+                                    Scale = Mathf.Lerp(spawn.MinScale, spawn.MaxScale, size),
+                                    Id = id,
+                                });
+                            }
                         }
                     }
                 }
@@ -848,6 +868,11 @@ namespace NAV.World.Generation
                             // the same frame would still see it.
                             collider.enabled = false;
                         }
+                    }
+
+                    if (spawn.DiesInAutumn)
+                    {
+                        instance.AddComponent<NAV.World.Plants.SeasonalPlant>();
                     }
 
                     SetLayer(instance);

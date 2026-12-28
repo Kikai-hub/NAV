@@ -281,13 +281,13 @@ namespace NAV.Gameplay.Crafting
         }
 
         /// <summary>Highest level among nearby stations of this kind that can't be used for lack
-        /// of a roof - for the "needs a roof" hint.</summary>
-        public int GetUnshelteredStationLevel(WorkbenchDefinition station)
+        /// of a roof or a fire - for the "it needs ..." hint.</summary>
+        public int GetIdleStationLevel(WorkbenchDefinition station)
         {
             int highest = 0;
             foreach (Workbench workbench in _nearbyWorkbenches)
             {
-                if (workbench != null && !workbench.IsSheltered && (station == null || workbench.Definition == station) && workbench.Tier > highest)
+                if (workbench != null && workbench.UsableTier == 0 && (station == null || workbench.Definition == station) && workbench.Tier > highest)
                 {
                     highest = workbench.Tier;
                 }

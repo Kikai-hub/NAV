@@ -32,12 +32,22 @@ namespace NAV.Gameplay.Crafting
         [Tooltip("Crafting at it only works while it stands under a roof (a placed building piece overhead).")]
         [SerializeField] private bool _requiresRoof = true;
 
+        [Header("Fire")]
+        [Tooltip("Crafting at it only works over an open fire (a campfire right under it) - the cauldron.")]
+        [SerializeField] private bool _requiresFire;
+
+        [Header("Building")]
+        [Tooltip("Pieces that need \"a workbench nearby\" can be built around it. Off for the cauldron.")]
+        [SerializeField] private bool _givesBuildArea = true;
+
         public string DisplayName => NAV.Core.Localization.Loc.T(_displayName);
         public int Tier => _tier;
         public float Range => _range;
         public float BuildRadius => _buildRadius;
         public float ExtensionRadius => _extensionRadius;
         public bool RequiresRoof => _requiresRoof;
+        public bool RequiresFire => _requiresFire;
+        public bool GivesBuildArea => _givesBuildArea;
 
         private void OnValidate()
         {

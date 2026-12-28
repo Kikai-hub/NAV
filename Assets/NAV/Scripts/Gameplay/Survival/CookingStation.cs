@@ -1,6 +1,10 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using UnityEngine;
+using NAV.Core.Localization;
+using NAV.Gameplay.Building;
+using NAV.Gameplay.Environment;
 using NAV.Gameplay.Interaction;
 using NAV.Gameplay.Inventory;
 using NAV.Gameplay.Items;
@@ -21,156 +25,236 @@ namespace NAV.Gameplay.Survival
     }
 
     /// <summary>
-    /// A single-slot cooking spit (Valheim's cooking station, simplified): E with a cookable
-    /// item in the inventory puts one on the spit, it cooks for the recipe's CookSeconds, then E
-    /// again takes the result (dropped next to the station if the inventory is full). Raycast
-    /// IInteractable like ItemPickup/ResourceNode. Lives on a child collider of the Campfire
-    /// building piece, so aiming at the spit cooks while aiming at the fire's base still reaches
-    /// BuildingPiece's Demolish - PlayerInteractor resolves the nearest IInteractable upward
-    /// from the collider it hit. Out of scope for now: burning food left too long, more than
-    /// one slot, fuel. Whatever is on the spit is lost if the campfire is demolished.
+    /// The cooking rack (таганок): a bar on crossed branches, built over a campfire (developer, 2026-12-28: meat put on
+    /// the fire floated above it - this used to be a part of the campfire with one place). Each of its places cooks by
+    /// itself: E hangs one thing from the bag, E on something done takes it (dropped beside it when the bag is full).
+    /// Nothing cooks without an open fire under it; what hangs there waits. With several kinds in the bag the first in
+    /// slot order goes on, food before anything else (bones for glue), and the prompt names it. A roast forgotten on it
+    /// burns to charcoal (developer: "as in Valheim"). CookingRackView shows what hangs; what hangs is saved with the piece (IPieceState).
     /// </summary>
-    public class CookingStation : MonoBehaviour, IInteractable
+    public class CookingStation : MonoBehaviour, IInteractable, IPieceState
     {
-        private enum State { Idle, Cooking, Ready }
+        private const float FireCheckSeconds = 0.5f;
+        // How far (m) the fire may be from its middle, along the ground.
+        private const float FireReach = 0.6f;
+
+        private sealed class Place
+        {
+            public CookingRecipe Recipe;
+            // Seconds until it is done; below zero - how long it has hung there done.
+            public float Left;
+            public bool Ready => Recipe != null && Left <= 0f;
+        }
 
         [SerializeField] private List<CookingRecipe> _recipes = new();
-
-        [Tooltip("Optional. Shown while something is cooking.")]
-        [SerializeField] private GameObject _cookingVisual;
-
-        [Tooltip("Optional. Shown when the food is ready to take.")]
-        [SerializeField] private GameObject _readyVisual;
-
+        [SerializeField, Min(1)] private int _placeCount = 3;
+        [Tooltip("What a forgotten roast turns into (charcoal).")]
+        [SerializeField] private ItemDefinition _burnt;
+        [Tooltip("Seconds over the fire after it is done before food burns. 0 = never.")]
+        [SerializeField, Min(0f)] private float _burnSeconds = 40f;
         [SerializeField] private float _dropDistance = 0.8f;
 
-        private State _state;
-        private CookingRecipe _current;
-        private float _timer;
+        private Place[] _places;
+        private float _nextFireCheck;
+        // Whoever aims at it, for the prompt.
+        private PlayerInventory _cook;
 
-        public string InteractionPrompt => _state switch
+        public int PlaceCount => _placeCount;
+        public bool HasFire { get; private set; }
+        public bool AnyReady => FirstReady() != null;
+
+        /// <summary>Something was hung, taken or got done.</summary>
+        public event Action Changed;
+
+        /// <summary>What hangs at a place now: the raw thing, the cooked one once it is done, null when empty.</summary>
+        public ItemDefinition ItemAt(int place)
         {
-            State.Cooking => NAV.Core.Localization.Loc.F("Cooking {0}... {1}s", _current.Output.DisplayName, Mathf.CeilToInt(_timer)),
-            State.Ready => NAV.Core.Localization.Loc.F("Take {0}", _current.Output.DisplayName),
-            _ => _recipes.Count > 0 && _recipes[0].Input != null ? NAV.Core.Localization.Loc.F("Cook ({0})", _recipes[0].Input.DisplayName) : NAV.Core.Localization.Loc.T("Cook"),
-        };
+            Place at = _places[place];
+            return at.Recipe == null ? null : at.Ready ? ResultOf(at) : at.Recipe.Input;
+        }
+
+        private bool Burnt(Place place) => _burnt != null && _burnSeconds > 0f && place.Recipe != null && place.Recipe.Output.IsEdible && place.Left <= -_burnSeconds;
+
+        private ItemDefinition ResultOf(Place place) => Burnt(place) ? _burnt : place.Recipe.Output;
+
+        public string InteractionPrompt
+        {
+            get
+            {
+                Place ready = FirstReady();
+                if (ready != null)
+                {
+                    return Loc.F("Take {0}", ResultOf(ready).DisplayName);
+                }
+
+                if (!HasFire)
+                {
+                    return Loc.T("It needs a campfire under it");
+                }
+
+                CookingRecipe next = FirstEmpty() != null && _cook != null ? Choose(_cook) : null;
+                if (next != null)
+                {
+                    return Loc.F("Cook ({0})", next.Input.DisplayName);
+                }
+
+                Place soonest = null;
+                foreach (Place place in _places)
+                {
+                    if (place.Recipe != null && (soonest == null || place.Left < soonest.Left))
+                    {
+                        soonest = place;
+                    }
+                }
+
+                return soonest != null ? Loc.F("Cooking {0}... {1}s", soonest.Recipe.Output.DisplayName, Mathf.CeilToInt(soonest.Left)) : Loc.T("Nothing to cook");
+            }
+        }
 
         private void Awake()
         {
+            _places = new Place[_placeCount];
+            for (int i = 0; i < _placeCount; i++)
+            {
+                _places[i] = new Place();
+            }
+
             _recipes.RemoveAll(r => r == null || r.Input == null || r.Output == null);
             if (_recipes.Count == 0)
             {
                 Debug.LogError($"{nameof(CookingStation)} on '{name}' has no valid recipes (each needs Input and Output).", this);
                 enabled = false;
             }
-
-            RefreshVisuals();
         }
 
         private void Update()
         {
-            if (_state != State.Cooking)
+            if (Time.time >= _nextFireCheck)
+            {
+                _nextFireCheck = Time.time + FireCheckSeconds;
+                HasFire = HeatSource.TryNearestOpen(transform.position, FireReach, out _);
+            }
+
+            if (!HasFire)
             {
                 return;
             }
 
-            _timer -= Time.deltaTime;
-            if (_timer <= 0f)
+            bool turned = false;
+            foreach (Place place in _places)
             {
-                _state = State.Ready;
-                RefreshVisuals();
+                if (place.Recipe != null)
+                {
+                    bool wasReady = place.Ready;
+                    bool wasBurnt = Burnt(place);
+                    place.Left -= Time.deltaTime;
+                    turned |= place.Ready != wasReady || Burnt(place) != wasBurnt;
+                }
+            }
+
+            if (turned)
+            {
+                Changed?.Invoke();
             }
         }
 
-        public bool CanInteract(GameObject interactor) => enabled;
+        private Place FirstReady() => Array.Find(_places, p => p.Ready);
+
+        private Place FirstEmpty() => Array.Find(_places, p => p.Recipe == null);
+
+        /// <summary>What goes on next from this bag, or null.</summary>
+        private CookingRecipe Choose(PlayerInventory inventory)
+        {
+            CookingRecipe other = null;
+            foreach (ItemStack stack in inventory.Inventory.Slots)
+            {
+                CookingRecipe recipe = stack.IsEmpty ? null : _recipes.Find(r => r.Input == stack.Definition);
+                if (recipe != null && recipe.Output.IsEdible)
+                {
+                    return recipe;
+                }
+
+                other ??= recipe;
+            }
+
+            return other;
+        }
+
+        public bool CanInteract(GameObject interactor)
+        {
+            if (_cook == null || _cook.gameObject != interactor)
+            {
+                _cook = interactor.GetComponent<PlayerInventory>();
+            }
+
+            return enabled;
+        }
 
         public void Interact(GameObject interactor)
         {
-            var inventory = interactor.GetComponent<PlayerInventory>();
-            if (inventory == null)
+            if (!interactor.TryGetComponent(out PlayerInventory inventory))
             {
                 return;
             }
 
-            switch (_state)
+            Place ready = FirstReady();
+            if (ready != null)
             {
-                case State.Idle:
-                    TryStartCooking(inventory);
-                    break;
-                case State.Ready:
-                    TakeResult(inventory);
-                    break;
-            }
-        }
-
-        private void TryStartCooking(PlayerInventory inventory)
-        {
-            foreach (CookingRecipe recipe in _recipes)
-            {
-                if (inventory.Inventory.GetTotalQuantity(recipe.Input) <= 0)
-                {
-                    continue;
-                }
-
-                inventory.Inventory.RemoveItem(recipe.Input, 1);
-                _current = recipe;
-                _timer = recipe.CookSeconds;
-                _state = State.Cooking;
-                RefreshVisuals();
-                Debug.Log($"{name}: cooking {recipe.Input.DisplayName} -> {recipe.Output.DisplayName} ({recipe.CookSeconds}s).", this);
+                Take(ready, inventory);
                 return;
             }
 
-            Debug.Log($"{name}: nothing cookable in {inventory.name}'s inventory.", this);
+            Place empty = FirstEmpty();
+            CookingRecipe recipe = empty != null && HasFire ? Choose(inventory) : null;
+            if (recipe == null)
+            {
+                return; // the prompt says why
+            }
+
+            inventory.Inventory.RemoveItem(recipe.Input, 1);
+            empty.Recipe = recipe;
+            empty.Left = recipe.CookSeconds;
+            Debug.Log($"{name}: cooking {recipe.Input.DisplayName} -> {recipe.Output.DisplayName} ({recipe.CookSeconds}s).", this);
+            Changed?.Invoke();
         }
 
-        private void TakeResult(PlayerInventory inventory)
+        private void Take(Place place, PlayerInventory inventory)
         {
-            int leftover = inventory.Inventory.AddItem(_current.Output, 1);
+            ItemDefinition output = ResultOf(place);
+            place.Recipe = null;
+            int leftover = inventory.Inventory.AddItem(output, 1);
             if (leftover > 0)
             {
-                Vector3 dropPosition = transform.position + transform.forward * _dropDistance;
-                ItemPickup.SpawnInWorld(_current.Output, leftover, dropPosition, Quaternion.identity, Vector3.zero);
+                ItemPickup.SpawnInWorld(output, leftover, transform.position + transform.forward * _dropDistance + Vector3.up * 0.5f, Quaternion.identity, Vector3.zero);
             }
 
-            _current = null;
-            _state = State.Idle;
-            RefreshVisuals();
+            Changed?.Invoke();
         }
 
-        /// <summary>For the save: the item on the spit (null = empty), seconds left, done.</summary>
-        public string SavedInputId => _state == State.Idle || _current == null ? null : _current.Input.Id;
-        public float SavedSeconds => _state == State.Cooking ? Mathf.Max(0f, _timer) : 0f;
-        public bool SavedReady => _state == State.Ready;
+        // ---- The save: "RawMeat:7.5" per place, empty ones too, joined with "|" ----
 
-        /// <summary>Puts a saved spit back: the recipe for that input, cooking or done.</summary>
-        public void RestoreState(string inputId, float seconds, bool ready)
+        public string SaveState()
         {
-            _current = string.IsNullOrEmpty(inputId) ? null : _recipes.Find(r => r.Input != null && r.Input.Id == inputId);
-            if (_current == null)
+            if (Array.TrueForAll(_places, p => p.Recipe == null))
             {
-                _state = State.Idle;
-            }
-            else
-            {
-                _state = ready ? State.Ready : State.Cooking;
-                _timer = ready ? 0f : Mathf.Max(0.1f, seconds);
+                return null;
             }
 
-            RefreshVisuals();
+            return string.Join("|", Array.ConvertAll(_places, p => p.Recipe == null ? string.Empty
+                : $"{p.Recipe.Input.Id}:{p.Left.ToString("0.##", CultureInfo.InvariantCulture)}"));
         }
 
-        private void RefreshVisuals()
+        public void RestoreState(string state)
         {
-            if (_cookingVisual != null)
+            string[] saved = (state ?? string.Empty).Split('|');
+            for (int i = 0; i < _places.Length; i++)
             {
-                _cookingVisual.SetActive(_state == State.Cooking);
+                string[] parts = i < saved.Length ? saved[i].Split(':') : Array.Empty<string>();
+                _places[i].Recipe = parts.Length == 2 ? _recipes.Find(r => r.Input.Id == parts[0]) : null;
+                _places[i].Left = parts.Length == 2 && float.TryParse(parts[1], NumberStyles.Float, CultureInfo.InvariantCulture, out float left) ? left : 0f;
             }
 
-            if (_readyVisual != null)
-            {
-                _readyVisual.SetActive(_state == State.Ready);
-            }
+            Changed?.Invoke();
         }
     }
 }

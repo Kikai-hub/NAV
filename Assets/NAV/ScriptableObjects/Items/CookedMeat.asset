@@ -13,12 +13,23 @@ MonoBehaviour:
   m_Name: CookedMeat
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
   _id: CookedMeat
-  _displayName: Cooked Meat
-  _description: Meat roasted over a campfire. Raises max health and stamina and restores
-    health for a while.
+  _displayName: Roast Venison
+  _description: Light and lean. You run longer on it.
   _icon: {fileID: 21300000, guid: 24d76ceea012a01429541e498955f2d9, type: 3}
   _category: 4
   _maxStackSize: 10
   _weight: 1
+  _density: 2
   _worldPrefab: {fileID: 6016196955646940093, guid: 9fdaa59047f53cf4cb56c54eca41aac5, type: 3}
   _food: {fileID: 11400000, guid: 3cd14692e56ae9149935184b65b1fa90, type: 2}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 0}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _healAmount: 0
+  _ammo: {fileID: 0}
+  _plantable: 0

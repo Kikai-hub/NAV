@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 1a53c7fe8c3c44e4abd76ee86748e693, type: 3}
+  m_Name: RoastBoarMeatFood
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Survival.FoodDefinition
+  _healthBonus: 45
+  _staminaBonus: 5
+  _healthRegenPerSecond: 2
+  _durationSeconds: 720
+  _modifiers:
+  - _stat: 7
+    _operation: 0
+    _value: 3
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0

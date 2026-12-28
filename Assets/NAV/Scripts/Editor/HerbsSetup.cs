@@ -30,7 +30,7 @@ namespace NAV.Editor
         private const string PieceDatabasePath = "Assets/NAV/ScriptableObjects/Core/BuildingPieceDatabase.asset";
         private const string PlankMaterialPath = "Assets/NAV/Materials/Building/Plank_material.mat";
         private const string LogMaterialPath = "Assets/NAV/Materials/Building/PineLog_material.mat";
-        private const int RegrowDays = 3;
+        internal const int RegrowDays = 3;
 
         // Where each herb grows (biome assets) and how thickly.
         // 2026-12-19: 0.15 laid out ~3500 herbs in the loaded chunks (37 000 renderers, 3500 physics bodies -
@@ -205,7 +205,7 @@ namespace NAV.Editor
                     regrowth = trees.gameObject.AddComponent<PlantRegrowth>();
                 }
 
-                regrowth.EditorSetItems(new List<ItemDefinition> { plantain, wort, chamomile, yarrow }, RegrowDays);
+                regrowth.EditorAddItems(new List<ItemDefinition> { plantain, wort, chamomile, yarrow }, RegrowDays);
                 EditorUtility.SetDirty(regrowth);
             }
             else
@@ -235,7 +235,7 @@ namespace NAV.Editor
             Debug.Log("HerbsSetup: plantain, St John's wort, chamomile, yarrow (forests, plains, birch groves; grow back in 3 days); bandage, decoction, herbal tea at the workbench; the Herbalist's Table piece.");
         }
 
-        private static ItemDefinition Herb(string id, string name, string description, SerializedObject database, System.Action<Transform> model)
+        internal static ItemDefinition Herb(string id, string name, string description, SerializedObject database, System.Action<Transform> model)
         {
             ItemDefinition herb = CreatureLootSetup.BuildItem(id, name, description, 50, 0.05f, model, Quaternion.Euler(-25f, 20f, 0f));
             LightenHerb(id, herb.WorldPrefab);
@@ -339,6 +339,7 @@ namespace NAV.Editor
                     body.collisionDetectionMode = CollisionDetectionMode.Discrete;
                 }
 
+                DyingPlantsSetup.Mark(root);
                 PrefabUtility.SaveAsPrefabAsset(root, path);
             }
             finally
@@ -365,7 +366,7 @@ namespace NAV.Editor
             return remedy;
         }
 
-        private static FoodDefinition Food(string name, float health, float stamina, float regen, float seconds)
+        internal static FoodDefinition Food(string name, float health, float stamina, float regen, float seconds)
         {
             string path = FoodFolder + name + ".asset";
             var food = AssetDatabase.LoadAssetAtPath<FoodDefinition>(path);
@@ -385,11 +386,12 @@ namespace NAV.Editor
             return food;
         }
 
-        private static RecipeDefinition Recipe(string name, ItemDefinition output, int amount, WorkbenchDefinition station, params (ItemDefinition item, int amount)[] ingredients)
+        internal static RecipeDefinition Recipe(string name, ItemDefinition output, int amount, WorkbenchDefinition station, params (ItemDefinition item, int amount)[] ingredients)
         {
             RecipeDefinition recipe = SmithingSetup.BuildRecipe(name, output, station, 1, ingredients);
             var serialized = new SerializedObject(recipe);
-            serialized.FindProperty("_displayName").stringValue = amount > 1 ? $"{output.DisplayName} x{amount}" : output.DisplayName;
+            // The English name as stored: DisplayName is already in the editor's language. Empty = the item's own name.
+            serialized.FindProperty("_displayName").stringValue = amount > 1 ? $"{new SerializedObject(output).FindProperty("_displayName").stringValue} x{amount}" : string.Empty;
             serialized.FindProperty("_outputAmount").intValue = amount;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(recipe);

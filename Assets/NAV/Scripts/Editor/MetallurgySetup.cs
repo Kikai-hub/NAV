@@ -41,7 +41,6 @@ namespace NAV.Editor
         private const string FlintRockPath = "Assets/NAV/Prefabs/World/Flint_Ore_Rock_01.prefab";
         private const string FlintDepositPath = "Assets/NAV/Scripts/Gameplay/Items/FlintDeposit.asset";
         private const string ShardMeshPath = "Assets/NAV/Art/Models/ImpactShard.asset";
-        private const string CampfirePrefabPath = "Assets/NAV/Prefabs/Build/Campfire.prefab";
 
         private static Mesh _shard;
 
@@ -612,34 +611,6 @@ namespace NAV.Editor
 
         // ---- Campfire ----
 
-        private static void AddBoneGlueToCampfire(ItemDefinition bone, ItemDefinition boneGlue)
-        {
-            GameObject campfire = PrefabUtility.LoadPrefabContents(CampfirePrefabPath);
-            try
-            {
-                CookingStation station = campfire.GetComponentInChildren<CookingStation>(true);
-                var serialized = new SerializedObject(station);
-                SerializedProperty recipes = serialized.FindProperty("_recipes");
-                for (int i = 0; i < recipes.arraySize; i++)
-                {
-                    if (recipes.GetArrayElementAtIndex(i).FindPropertyRelative("_input").objectReferenceValue == bone)
-                    {
-                        return;
-                    }
-                }
-
-                recipes.arraySize++;
-                SerializedProperty entry = recipes.GetArrayElementAtIndex(recipes.arraySize - 1);
-                entry.FindPropertyRelative("_input").objectReferenceValue = bone;
-                entry.FindPropertyRelative("_output").objectReferenceValue = boneGlue;
-                entry.FindPropertyRelative("_cookSeconds").floatValue = 20f;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(campfire, CampfirePrefabPath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(campfire);
-            }
-        }
+        private static void AddBoneGlueToCampfire(ItemDefinition bone, ItemDefinition boneGlue) => CookingRackSetup.AddRecipe(bone, boneGlue, 20f);
     }
 }

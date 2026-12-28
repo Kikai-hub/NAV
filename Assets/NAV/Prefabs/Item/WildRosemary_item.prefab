@@ -102,6 +102,7 @@ GameObject:
   - component: {fileID: 8799311060584575644}
   - component: {fileID: 5586097745258527333}
   - component: {fileID: 1964949176719830267}
+  - component: {fileID: 5773777810512812433}
   m_Layer: 0
   m_Name: WildRosemary_item
   m_TagString: Untagged
@@ -187,3 +188,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemPickup
   _definition: {fileID: 11400000, guid: 9638906b1f5a1154585499f187916879, type: 2}
   _quantity: 1
+--- !u!114 &5773777810512812433
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6646299073640296863}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab9c939c38fa88a4c8c1e103ffc282c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Plants.SeasonalPlant

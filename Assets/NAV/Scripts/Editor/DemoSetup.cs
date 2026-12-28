@@ -42,6 +42,12 @@ namespace NAV.Editor
             "WildRosemary", "Antidote",
             // The Hunting Bow is made of Bog Wood (tier 4), so its arrows would be useless here.
             "HuntingBow", "WoodArrow", "FlintArrow",
+            // Shellfish live on the sea islands (tier 3); any one ingredient opens a recipe, so a mushroom would show it.
+            "Shellfish", "CookedShellfish", "ShellfishStew",
+            // The demo cooks on the campfire only (developer, 2026-12-28): no cauldron, no stews.
+            "HunterStew", "MushroomStew", "StrawberryVzvar",
+            // Beasts of the swamp and the mountains.
+            "RawLurkerMeat", "RoastLurkerMeat", "RawLeopardMeat", "RoastLeopardMeat",
         };
 
         // Past the demo but made only of allowed materials.
@@ -49,6 +55,7 @@ namespace NAV.Editor
         {
             "LadyaPiece",        // the boat - tier 3 (sea islands)
             "CastingMouldPiece", // forge upgrade for bronze casting - tier 3
+            "CauldronPiece",     // stews - the full game
         };
 
         // Biomes of tiers 3-6 (and the unused desert/permafrost): no resource nodes, no creatures.

@@ -678,10 +678,11 @@ namespace NAV.Core.Save
                     ApplySlots(storage.Contents, saved.ContainerSlots);
                 }
 
-                var spit = instance.GetComponentInChildren<CookingStation>(true);
-                if (spit != null && !string.IsNullOrEmpty(saved.CookingInputId))
+                // Before the cooking rack (2026-12-28) the campfire itself held one piece of food: it lies beside the fire now.
+                ItemDefinition cooking = string.IsNullOrEmpty(saved.CookingInputId) ? null : _itemDatabase.Get(saved.CookingInputId);
+                if (cooking != null)
                 {
-                    spit.RestoreState(saved.CookingInputId, saved.CookingSeconds, saved.CookingReady);
+                    ItemPickup.Restore(cooking, 1, saved.Position + instance.transform.right * 0.9f + Vector3.up * 0.4f, Quaternion.identity);
                 }
 
                 var pieceState = instance.GetComponentInChildren<IPieceState>(true);
@@ -1013,7 +1014,6 @@ namespace NAV.Core.Save
                 }
 
                 var storage = piece.GetComponentInChildren<IStoredContents>(true);
-                var spit = piece.GetComponentInChildren<CookingStation>(true);
                 var pieceState = piece.GetComponentInChildren<IPieceState>(true);
                 buildings.Add(new BuildingSaveData
                 {
@@ -1022,9 +1022,6 @@ namespace NAV.Core.Save
                     Rotation = piece.transform.rotation,
                     Damage = piece.DamageTaken,
                     ContainerSlots = storage != null ? BuildSlotsData(storage.Contents) : new List<InventorySlotSaveData>(),
-                    CookingInputId = spit != null ? spit.SavedInputId : null,
-                    CookingSeconds = spit != null ? spit.SavedSeconds : 0f,
-                    CookingReady = spit != null && spit.SavedReady,
                     State = pieceState != null ? pieceState.SaveState() : null
                 });
             }

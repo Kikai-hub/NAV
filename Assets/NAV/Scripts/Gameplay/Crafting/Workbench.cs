@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using NAV.Gameplay.Building;
+using NAV.Gameplay.Environment;
 
 namespace NAV.Gameplay.Crafting
 {
@@ -20,6 +21,8 @@ namespace NAV.Gameplay.Crafting
     ///     building piece (not the bench itself, terrain or trees). Re-checked twice a second;
     ///     when it changes, players in range are told so the crafting panel updates.
     ///     UsableTier is 0 while unsheltered.
+    ///   - Fire (2026-12-28, the cauldron): if the definition RequiresFire, there must be an open fire right
+    ///     under it - checked with the roof.
     /// </summary>
     [RequireComponent(typeof(SphereCollider))]
     public class Workbench : MonoBehaviour
@@ -46,8 +49,14 @@ namespace NAV.Gameplay.Crafting
         /// <summary>Under a roof (or the definition doesn't require one).</summary>
         public bool IsSheltered { get; private set; }
 
-        /// <summary>The level crafting can use here: Tier when sheltered, else 0.</summary>
-        public int UsableTier => IsSheltered ? Tier : 0;
+        /// <summary>Over an open fire (or the definition doesn't require one).</summary>
+        public bool HasFire { get; private set; }
+
+        /// <summary>The level crafting can use here: Tier when it has the roof and the fire it needs, else 0.</summary>
+        public int UsableTier => IsSheltered && HasFire ? Tier : 0;
+
+        // How far (m) the fire under it may be from its middle, along the ground.
+        private const float FireReach = 0.6f;
 
         private int _extensionLevels;
         private readonly HashSet<string> _extensionIds = new();
@@ -66,6 +75,7 @@ namespace NAV.Gameplay.Crafting
             range.radius = _definition.Range;
             _ownPiece = GetComponentInParent<BuildingPiece>();
             IsSheltered = !_definition.RequiresRoof;
+            HasFire = !_definition.RequiresFire;
         }
 
         private void OnEnable()
@@ -97,10 +107,12 @@ namespace NAV.Gameplay.Crafting
 
             _nextShelterCheck = Time.time + ShelterCheckInterval;
             bool sheltered = !_definition.RequiresRoof || HasRoof();
+            bool fire = !_definition.RequiresFire || HeatSource.TryNearestOpen(transform.position, FireReach, out _);
             int extensions = CountExtensions();
-            if (sheltered != IsSheltered || extensions != _extensionLevels)
+            if (sheltered != IsSheltered || fire != HasFire || extensions != _extensionLevels)
             {
                 IsSheltered = sheltered;
+                HasFire = fire;
                 _extensionLevels = extensions;
                 foreach (PlayerCrafting crafting in _playersInRange)
                 {
@@ -134,14 +146,15 @@ namespace NAV.Gameplay.Crafting
             return (position - transform.position).sqrMagnitude <= BuildRadius * BuildRadius;
         }
 
-        /// <summary>True if any real workbench's build area contains position. With a kind, only
+        /// <summary>True if any real workbench's build area contains position (a station without one, the
+        /// cauldron, doesn't count). With a kind, only
         /// stations of that kind at minLevel or higher count (oak pieces need the workbench at
         /// level 3); the level is the station's Tier - building doesn't need a roof.</summary>
         public static bool AnyBuildAreaContains(Vector3 position, WorkbenchDefinition kind = null, int minLevel = 0)
         {
             foreach (Workbench workbench in AllWorkbenches)
             {
-                if (workbench != null && workbench.IsInBuildArea(position)
+                if (workbench != null && workbench.Definition.GivesBuildArea && workbench.IsInBuildArea(position)
                     && (kind == null || (workbench.Definition == kind && workbench.Tier >= minLevel)))
                 {
                     return true;

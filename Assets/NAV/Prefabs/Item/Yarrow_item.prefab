@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 661563583507633040}
   - component: {fileID: 8399038894810685270}
   - component: {fileID: 3930055670650056559}
+  - component: {fileID: 7792613009710313493}
   m_Layer: 0
   m_Name: Yarrow_item
   m_TagString: Untagged
@@ -118,6 +119,18 @@ LODGroup:
     - renderer: {fileID: 2446918385721926431}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &7792613009710313493
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1177294563685216654}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab9c939c38fa88a4c8c1e103ffc282c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Plants.SeasonalPlant
 --- !u!1 &7893442016791584713
 GameObject:
   m_ObjectHideFlags: 0

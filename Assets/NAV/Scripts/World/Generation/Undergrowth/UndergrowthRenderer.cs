@@ -466,6 +466,7 @@ namespace NAV.World.Generation.Undergrowth
 
             Weather.SnowCover snow = Weather.SnowCover.Instance;
             bool snowy = snow != null && snow.Cover >= SnowHidesAt;
+            bool dead = !Seasons.SeasonSystem.PlantsGrow;
             GeometryUtility.CalculateFrustumPlanes(camera, _frustum);
             // Nearest first: what they hide further back is not shaded.
             _byDistance.Clear();
@@ -486,7 +487,7 @@ namespace NAV.World.Generation.Undergrowth
                 for (int i = 0; i < _slots.Count; i++)
                 {
                     Slot slot = _slots[i];
-                    if ((!visible && !slot.Layer.CastShadows) || (snowy && slot.Layer.HiddenBySnow))
+                    if ((!visible && !slot.Layer.CastShadows) || (snowy && slot.Layer.HiddenBySnow) || (dead && slot.Layer.DiesInAutumn))
                     {
                         continue;
                     }

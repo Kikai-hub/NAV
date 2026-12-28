@@ -1,0 +1,36 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64578e61d1b974eb8b29e6a87e5400, type: 3}
+  m_Name: WildStrawberry
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
+  _id: WildStrawberry
+  _displayName: Wild Strawberries
+  _description: "Small sweet berries from a sunny glade (\u0437\u0435\u043C\u043B\u044F\u043D\u0438\u043A\u0430).
+    Eaten as they are, or brewed."
+  _icon: {fileID: 21300000, guid: 682cf8038a34bed499e7bce077bcf666, type: 3}
+  _category: 4
+  _maxStackSize: 50
+  _weight: 0.05
+  _density: 2
+  _worldPrefab: {fileID: 3032988072083103791, guid: 1445ccfb851905f4fbf9546e61f288b5, type: 3}
+  _food: {fileID: 11400000, guid: 4b51e8f289b35ae4a8aca6075b6544c1, type: 2}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 0}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _healAmount: 0
+  _ammo: {fileID: 0}
+  _plantable: 0

@@ -421,6 +421,18 @@
             "ru": "+8% урона двуручным оружием."
         },
         {
+            "en": "+{0:0.#} health",
+            "ru": "+{0:0.#} здоровья"
+        },
+        {
+            "en": "+{0:0.#} health per second",
+            "ru": "+{0:0.#} здоровья в секунду"
+        },
+        {
+            "en": "+{0:0.#} stamina",
+            "ru": "+{0:0.#} выносливости"
+        },
+        {
             "en": "-10% stamina for chopping.",
             "ru": "-10% стамины на рубку."
         },
@@ -537,6 +549,10 @@
             "ru": "Зверь! Бежим!"
         },
         {
+            "en": "A bitter amber brew. Health comes back steadily for a minute.",
+            "ru": "Горький янтарный отвар. Здоровье понемногу возвращается целую минуту."
+        },
+        {
             "en": "A black steel axe - the only edge a bog oak gives way to.",
             "ru": "Топор из чёрной стали - лишь перед ним поддаётся морёный дуб."
         },
@@ -559,6 +575,10 @@
         {
             "en": "A broad black steel axe - for battle, and it bites the bog oaks.",
             "ru": "Широкий топор из чёрной стали - для боя, и морёный дуб он берёт."
+        },
+        {
+            "en": "A broad-leaved wayside herb (подорожник). Laid on a wound it stops the blood.",
+            "ru": "Широколистная придорожная трава. Приложишь к ране - остановит кровь."
         },
         {
             "en": "A bronze axe - keeps its edge longer than copper.",
@@ -597,6 +617,10 @@
             "ru": "Плащ из чёрной шкуры волколака. Тёплый, и лесная нечисть чует в нём своего."
         },
         {
+            "en": "A community chest inside the fence.",
+            "ru": "Общинный сундук внутри забора."
+        },
+        {
             "en": "A copper pickaxe - hard enough for tin.",
             "ru": "Медная кирка - достаточно тверда для олова."
         },
@@ -633,8 +657,16 @@
             "ru": "Обоюдоострый серебряный ручной топор - и для боя, и для деревьев."
         },
         {
+            "en": "A feathery herb with flat white flower heads (тысячелистник). Bitter, but it lifts the strength.",
+            "ru": "Перистая трава с плоскими белыми соцветиями. Горька, но придаёт сил."
+        },
+        {
             "en": "A fire-hardened wooden point. Cheap, light, breaks often.",
             "ru": "Деревянный наконечник, закалённый огнём. Дешёвый, лёгкий, часто ломается."
+        },
+        {
+            "en": "A firm brown-capped mushroom (боровик). Not to be mistaken for the red toadstools.",
+            "ru": "Крепкий гриб с коричневой шляпкой. Не путать с красными мухоморами."
         },
         {
             "en": "A flanged iron mace.",
@@ -679,6 +711,10 @@
         {
             "en": "A house is already being built here.",
             "ru": "Здесь уже строится дом."
+        },
+        {
+            "en": "A house with a bed.",
+            "ru": "Дом с кроватью."
         },
         {
             "en": "A hunter needs a hearth to come back to. Build a village first.",
@@ -733,8 +769,20 @@
             "ru": "Булава с серебряным навершием - крушит нечисть."
         },
         {
+            "en": "A meadow daisy with a sweet smell (ромашка). Makes a calming tea.",
+            "ru": "Луговой цветок со сладким запахом. Из неё выходит успокаивающий чай."
+        },
+        {
+            "en": "A new tree will grow here.",
+            "ru": "Здесь вырастет новое дерево."
+        },
+        {
             "en": "A one-handed copper sword.",
             "ru": "Одноручный медный меч."
+        },
+        {
+            "en": "A rest would do me good.",
+            "ru": "Отдохнуть не помешает."
         },
         {
             "en": "A rolled animal hide. Tanned into leather for armour and grips.",
@@ -825,6 +873,10 @@
             "ru": "Высокий шелом из чёрной стали с личиной."
         },
         {
+            "en": "A tall herb with small yellow flowers (зверобой). Brewed, it heals from within.",
+            "ru": "Высокая трава с мелкими жёлтыми цветками. В отваре лечит изнутри."
+        },
+        {
             "en": "A tall pointed iron helmet, as the old warriors wore.",
             "ru": "Высокий островерхий железный шлем, как у древних воинов."
         },
@@ -839,6 +891,10 @@
         {
             "en": "A thick leather tunic, stitched and glued in layers.",
             "ru": "Толстая кожаная рубаха, сшитая и проклеенная в несколько слоёв."
+        },
+        {
+            "en": "A thick mushroom broth. Good for a long day's work.",
+            "ru": "Густая грибная похлёбка. Хороша для долгого дня работы."
         },
         {
             "en": "A thick snow-leopard pelt. Woven into hoods and cloaks on the loom, it keeps the mountain cold off.",
@@ -877,6 +933,10 @@
             "ru": "Деревня, которую строить надо? Мечта плотника. Приду."
         },
         {
+            "en": "A village: build the Chief's Seat.",
+            "ru": "Деревня: построй кресло старосты."
+        },
+        {
             "en": "A well-balanced iron sword.",
             "ru": "Хорошо сбалансированный железный меч."
         },
@@ -913,12 +973,20 @@
             "ru": "Добавить в желаемое"
         },
         {
+            "en": "Aim at a building piece",
+            "ru": "Наведите на деталь постройки"
+        },
+        {
             "en": "Aim at the ground",
             "ru": "Наведите на землю"
         },
         {
             "en": "Aim at the ground.",
             "ru": "Наведись на землю."
+        },
+        {
+            "en": "All stocked up.",
+            "ru": "Всё в запасе."
         },
         {
             "en": "Already built here",
@@ -977,6 +1045,10 @@
             "ru": "Я, как видишь, никуда не денусь."
         },
         {
+            "en": "Attach by point {0} of {1}",
+            "ru": "Крепить за точку {0} из {1}"
+        },
+        {
             "en": "Attack",
             "ru": "Атака"
         },
@@ -1003,6 +1075,22 @@
         {
             "en": "Back",
             "ru": "Назад"
+        },
+        {
+            "en": "Back from the forest.",
+            "ru": "Вернулся из леса."
+        },
+        {
+            "en": "Back from the hunt.",
+            "ru": "Вернулся с охоты."
+        },
+        {
+            "en": "Back from the meadows.",
+            "ru": "Вернулась с лугов."
+        },
+        {
+            "en": "Back to it, then.",
+            "ru": "Ну, за дело."
         },
         {
             "en": "Bald",
@@ -1269,6 +1357,10 @@
             "ru": "Богатырь"
         },
         {
+            "en": "Boletus",
+            "ru": "Боровик"
+        },
+        {
             "en": "Bone",
             "ru": "Кость"
         },
@@ -1283,6 +1375,10 @@
         {
             "en": "Bones boiled down to a strong glue. Binds bows and layered armour.",
             "ru": "Кости, вываренные в крепкий клей. Скрепляет луки и слоёную броню."
+        },
+        {
+            "en": "Bonus",
+            "ru": "Бонус"
         },
         {
             "en": "Bonus now:",
@@ -1319,6 +1415,10 @@
         {
             "en": "Breaker",
             "ru": "Разрушитель"
+        },
+        {
+            "en": "Brewing remedies.",
+            "ru": "Варит снадобья."
         },
         {
             "en": "Bring wood",
@@ -1393,8 +1493,16 @@
             "ru": "Постройте углежогную печь и сыродутный горн: пережгите дерево на уголь, затем выплавьте из руды медные слитки."
         },
         {
+            "en": "Build a Community Chest inside the fence: residents bring their goods there and build from it.",
+            "ru": "Поставь общинный сундук внутри забора: жители носят туда добро и строят из него."
+        },
+        {
             "en": "Build a Forge and forge copper armour: a helm, a scale shirt and greaves.",
             "ru": "Постройте кузню и выкуйте медную броню: шлем, чешуйчатую рубаху и поножи."
+        },
+        {
+            "en": "Build a Forge, then a Cauldron over a campfire: stews of meat, mushrooms and herbs are stronger than roast meat and last longer.",
+            "ru": "Постройте кузню, а затем котёл над костром: похлёбки из мяса, грибов и трав сильнее жареного мяса и действуют дольше."
         },
         {
             "en": "Build a Tanning Rack by the workbench: it raises the workbench to level 2 and turns hides into leather for armour.",
@@ -1409,12 +1517,20 @@
             "ru": "Построй нам дом."
         },
         {
+            "en": "Building a house.",
+            "ru": "Строит дом."
+        },
+        {
             "en": "Building started: {0}.",
             "ru": "Стройка началась: {0}."
         },
         {
             "en": "Bush",
             "ru": "Куст"
+        },
+        {
+            "en": "Butchering the kill.",
+            "ru": "Разделывает добычу."
         },
         {
             "en": "Campfire",
@@ -1437,6 +1553,22 @@
             "ru": "Телега плотника"
         },
         {
+            "en": "Carpenter's Workbench",
+            "ru": "Верстак плотника"
+        },
+        {
+            "en": "Carrying herbs home.",
+            "ru": "Несёт травы домой."
+        },
+        {
+            "en": "Carrying the game home.",
+            "ru": "Несёт добычу домой."
+        },
+        {
+            "en": "Carrying wood home.",
+            "ru": "Несёт дрова домой."
+        },
+        {
             "en": "Carved Arch",
             "ru": "Резная арка"
         },
@@ -1455,6 +1587,18 @@
         {
             "en": "Casting Mould",
             "ru": "Литейная форма"
+        },
+        {
+            "en": "Cauldron",
+            "ru": "Котёл"
+        },
+        {
+            "en": "Chamomile",
+            "ru": "Ромашка"
+        },
+        {
+            "en": "Chamomile and yarrow, steeped. Breath and strength last longer.",
+            "ru": "Настой ромашки и тысячелистника. Дыхания и сил хватает дольше."
         },
         {
             "en": "Character {0} of {1}",
@@ -1487,6 +1631,10 @@
         {
             "en": "Choose \"{0}\"?\nThe choice can't be changed.",
             "ru": "Выбрать «{0}»?\nВыбор нельзя изменить."
+        },
+        {
+            "en": "Choose Attachment Point",
+            "ru": "Выбрать точку крепления"
         },
         {
             "en": "Choose a World",
@@ -1549,8 +1697,20 @@
             "ru": "Холодная вода студит на 15% медленнее. (Пока нет в игре.)"
         },
         {
+            "en": "Comfort +{0} ({1})",
+            "ru": "Уют +{0} ({1})"
+        },
+        {
+            "en": "Comfort {0}",
+            "ru": "Уют {0}"
+        },
+        {
             "en": "Community Chest",
             "ru": "Общинный сундук"
+        },
+        {
+            "en": "Community chests ({0})",
+            "ru": "Общинные сундуки ({0})"
         },
         {
             "en": "Confirm",
@@ -1579,6 +1739,14 @@
         {
             "en": "Cooked Shellfish",
             "ru": "Печёные мидии"
+        },
+        {
+            "en": "Cooking Rack",
+            "ru": "Таганок"
+        },
+        {
+            "en": "Cooking the meat.",
+            "ru": "Готовит мясо."
         },
         {
             "en": "Cooking {0}... {1}s",
@@ -1777,6 +1945,10 @@
             "ru": "Тёмный оловянный камень в светлой породе. Выплавьте из него олово - напарника меди в бронзе."
         },
         {
+            "en": "Dark, stringy meat of a wolf. Roast it over a campfire before eating.",
+            "ru": "Тёмное жилистое мясо волка. Перед едой пожарьте на таганке."
+        },
+        {
             "en": "Dash",
             "ru": "Рывок"
         },
@@ -1861,6 +2033,10 @@
             "ru": "Режим экрана и разрешение работают только в собранной игре, не в редакторе."
         },
         {
+            "en": "Dodge Roll",
+            "ru": "Перекат"
+        },
+        {
             "en": "Done - return to the one who asked.",
             "ru": "Готово - вернись к тому, кто просил."
         },
@@ -1873,6 +2049,10 @@
             "ru": "Готово!"
         },
         {
+            "en": "Down - needs help!",
+            "ru": "Лежит - нужна помощь!"
+        },
+        {
             "en": "Drag to turn the character",
             "ru": "Потяните мышью, чтобы повернуть персонажа"
         },
@@ -1881,12 +2061,32 @@
             "ru": "Перетащите в инвентарь"
         },
         {
+            "en": "Dried Meat",
+            "ru": "Вяленое мясо"
+        },
+        {
+            "en": "Dried Meat x2",
+            "ru": "Вяленое мясо x2"
+        },
+        {
+            "en": "Dried Meat x2 (boar)",
+            "ru": "Вяленое мясо x2 (кабанина)"
+        },
+        {
+            "en": "Dried Meat x2 (wolf)",
+            "ru": "Вяленое мясо x2 (волчатина)"
+        },
+        {
             "en": "Driftwood",
             "ru": "Плавник"
         },
         {
             "en": "Drowning! Get out of the water",
             "ru": "Вы тонете! Выбирайтесь из воды"
+        },
+        {
+            "en": "Drying Rack",
+            "ru": "Вешала для мяса"
         },
         {
             "en": "Easy Hand",
@@ -1953,6 +2153,18 @@
             "ru": "Быстрее в воде"
         },
         {
+            "en": "Fat and filling. You stand firmer after it.",
+            "ru": "Жирная и сытная. После неё крепче стоишь на ногах."
+        },
+        {
+            "en": "Fat, heavy meat of a wild boar. Roast it over a campfire before eating.",
+            "ru": "Жирное, тяжёлое мясо дикого кабана. Перед едой пожарьте на таганке."
+        },
+        {
+            "en": "Felling a tree.",
+            "ru": "Рубит дерево."
+        },
+        {
             "en": "Felling trees angers the forest, and its master, the Leshy, will come. Defeat him before mid-autumn, when he falls asleep until spring: a stone pickaxe needs his heartwood.",
             "ru": "Рубка деревьев гневит лес, и придёт его хозяин - Леший. Победите его до середины осени - потом он уснёт до весны. Для каменной кирки нужна его сердцевина."
         },
@@ -2017,6 +2229,14 @@
             "ru": "Серия уколов"
         },
         {
+            "en": "Follow me",
+            "ru": "Иди за мной"
+        },
+        {
+            "en": "Food's ready, in the chest.",
+            "ru": "Еда готова, в сундуке."
+        },
+        {
             "en": "Forest",
             "ru": "Лес"
         },
@@ -2041,6 +2261,10 @@
             "ru": "Кузня"
         },
         {
+            "en": "Found a village: build the Chief's Seat under a roof. A ring on the ground shows its border while you place it.",
+            "ru": "Основай деревню: построй кресло вождя под крышей. Пока ставишь его, круг на земле показывает границу."
+        },
+        {
             "en": "Found the village",
             "ru": "Основать деревню"
         },
@@ -2051,6 +2275,10 @@
         {
             "en": "Freezing! Find a fire or a warm cloak",
             "ru": "Вы замерзаете! Найдите огонь или тёплый плащ"
+        },
+        {
+            "en": "Fresh remedies in the chest.",
+            "ru": "В сундуке свежие снадобья."
         },
         {
             "en": "From the Shadow",
@@ -2077,8 +2305,16 @@
             "ru": "Меховой капюшон"
         },
         {
+            "en": "Gathering herbs.",
+            "ru": "Собирает травы."
+        },
+        {
             "en": "Generous Felling",
             "ru": "Щедрая рубка"
+        },
+        {
+            "en": "Get back to work",
+            "ru": "Иди работать"
         },
         {
             "en": "Ghost",
@@ -2087,6 +2323,38 @@
         {
             "en": "Give your character a name.",
             "ru": "Дайте персонажу имя."
+        },
+        {
+            "en": "Go back to your business",
+            "ru": "Вернись к делам"
+        },
+        {
+            "en": "Going about their day.",
+            "ru": "Занят своими делами."
+        },
+        {
+            "en": "Going to the drying rack.",
+            "ru": "Идёт к вешалам."
+        },
+        {
+            "en": "Going to the forest.",
+            "ru": "Идёт в лес."
+        },
+        {
+            "en": "Going to the herb table.",
+            "ru": "Идёт к столу трав."
+        },
+        {
+            "en": "Going to the kill.",
+            "ru": "Идёт за добычей."
+        },
+        {
+            "en": "Going to the next tree.",
+            "ru": "Идёт к следующему дереву."
+        },
+        {
+            "en": "Going to treat {0}.",
+            "ru": "Идёт лечить: {0}."
         },
         {
             "en": "Good day to you.",
@@ -2111,6 +2379,10 @@
         {
             "en": "Good to see you, {player}. The village air does my leg good.",
             "ru": "Рада тебя видеть, {player}. От деревенского воздуха и нога заживает."
+        },
+        {
+            "en": "Got it!",
+            "ru": "Попал!"
         },
         {
             "en": "Graphics",
@@ -2357,6 +2629,14 @@
             "ru": "Голова"
         },
         {
+            "en": "Health",
+            "ru": "Здоровье"
+        },
+        {
+            "en": "Health per second",
+            "ru": "Здоровье в секунду"
+        },
+        {
             "en": "Heavy Armour",
             "ru": "Тяжёлая броня"
         },
@@ -2405,12 +2685,24 @@
             "ru": "Помогите! Кабан!"
         },
         {
+            "en": "Herbal Tea",
+            "ru": "Травяной чай"
+        },
+        {
+            "en": "Herbal Tea x2",
+            "ru": "Травяной чай x2"
+        },
+        {
             "en": "Herbalist",
             "ru": "Травница"
         },
         {
             "en": "Herbalist's Camp",
             "ru": "Стоянка травницы"
+        },
+        {
+            "en": "Herbalist's Table",
+            "ru": "Стол травницы"
         },
         {
             "en": "Here, take it.",
@@ -2443,6 +2735,10 @@
         {
             "en": "Hint",
             "ru": "Подсказка"
+        },
+        {
+            "en": "Hold on, I'm coming!",
+            "ru": "Держись, я иду!"
         },
         {
             "en": "Hold the mouse button and drag - move  ·  Mouse wheel - zoom  ·  M - close",
@@ -2485,6 +2781,10 @@
             "ru": "Как работа?"
         },
         {
+            "en": "Hunt a deer, build a Campfire and a Cooking Rack over it, hang the meat there and eat the roast: right-click it in the inventory. Different meat gives different strength.",
+            "ru": "Добудьте оленя, поставьте костёр, а над ним таганок. Повесьте на него мясо и съешьте жаркое: правый клик по нему в инвентаре. Разное мясо даёт разную силу."
+        },
+        {
             "en": "Hunt a deer, cook its meat on a Campfire and eat it: right-click the meat in the inventory. Food raises your health.",
             "ru": "Добудьте оленя, приготовьте мясо на костре и съешьте его: ПКМ по мясу в инвентаре. Еда повышает здоровье."
         },
@@ -2517,6 +2817,10 @@
             "ru": "Охотничий шаг"
         },
         {
+            "en": "Hunter's Stew",
+            "ru": "Охотничья похлёбка"
+        },
+        {
             "en": "Hunter's Stride",
             "ru": "Охотничий шаг"
         },
@@ -2533,8 +2837,56 @@
             "ru": "Идти могу, хоть и медленно. Что скажешь, {player}?"
         },
         {
+            "en": "I can't get to my rack.",
+            "ru": "Не могу добраться до вешал."
+        },
+        {
+            "en": "I can't get to my table.",
+            "ru": "Не могу добраться до своего стола."
+        },
+        {
+            "en": "I can't get to my workbench.",
+            "ru": "Не могу добраться до верстака."
+        },
+        {
+            "en": "I can't get to the chest.",
+            "ru": "Не могу добраться до сундука."
+        },
+        {
+            "en": "I can't get to them.",
+            "ru": "Не могу до них добраться."
+        },
+        {
+            "en": "I couldn't get there to plant.",
+            "ru": "Не смог дойти, чтобы посадить."
+        },
+        {
             "en": "I have a village. Come and live with us.",
             "ru": "У меня есть деревня. Иди к нам жить."
+        },
+        {
+            "en": "I have all I need.",
+            "ru": "У меня всё есть."
+        },
+        {
+            "en": "I have no arrows to hunt with.",
+            "ru": "Мне нечем охотиться - нет стрел."
+        },
+        {
+            "en": "I have no trade to follow.",
+            "ru": "Мне нечем заняться по ремеслу."
+        },
+        {
+            "en": "I need a drying rack for the meat - build me one.",
+            "ru": "Мне нужны вешала для мяса - построй мне их."
+        },
+        {
+            "en": "I need a herbalist's table to brew remedies - build me one.",
+            "ru": "Мне нужен стол травницы, чтобы варить снадобья - построй мне его."
+        },
+        {
+            "en": "I need my workbench - build me one.",
+            "ru": "Мне нужен верстак - построй мне его."
         },
         {
             "en": "I'll bind my wound and wait.",
@@ -2563,6 +2915,10 @@
         {
             "en": "I'll sit here a while. The leg needs rest.",
             "ru": "Посижу пока тут. Ноге отдых нужен."
+        },
+        {
+            "en": "I'll wait here.",
+            "ru": "Подожду тут."
         },
         {
             "en": "I'll wait here. My leg won't carry me far anyway.",
@@ -2693,6 +3049,10 @@
             "ru": "Никак дрова несёшь? Пять поленьев, как я и просил!"
         },
         {
+            "en": "It needs a campfire under it",
+            "ru": "Под ним нужен костёр"
+        },
+        {
             "en": "It runs again!",
             "ru": "Снова на ходу!"
         },
@@ -2765,8 +3125,28 @@
             "ru": "Language / Язык"
         },
         {
+            "en": "Lasts",
+            "ru": "Действует"
+        },
+        {
+            "en": "Lasts {0:0.#} min",
+            "ru": "Действует {0:0.#} мин"
+        },
+        {
             "en": "Later.",
             "ru": "Потом."
+        },
+        {
+            "en": "Lead the way.",
+            "ru": "Веди."
+        },
+        {
+            "en": "Lean deer meat. Roast it over a campfire before eating.",
+            "ru": "Постное мясо оленя. Перед едой пожарьте на таганке."
+        },
+        {
+            "en": "Lean mountain meat. It is light on the feet.",
+            "ru": "Постное горное мясо. С ним легче ноги."
         },
         {
             "en": "Leather",
@@ -2783,6 +3163,10 @@
         {
             "en": "Leather Tunic",
             "ru": "Кожаная рубаха"
+        },
+        {
+            "en": "Leave",
+            "ru": "Уйти"
         },
         {
             "en": "Leave to Main Menu",
@@ -2813,8 +3197,16 @@
             "ru": "Меньше усталости"
         },
         {
+            "en": "Let me see that wound.",
+            "ru": "Дай-ка посмотрю рану."
+        },
+        {
             "en": "Level {0}",
             "ru": "Уровень {0}"
+        },
+        {
+            "en": "Level {0} - radius {1} m - residents {2}/{3}",
+            "ru": "Уровень {0} - радиус {1} м - жителей {2}/{3}"
         },
         {
             "en": "Light Feet",
@@ -2839,6 +3231,14 @@
         {
             "en": "Light Thrust",
             "ru": "Лёгкий укол"
+        },
+        {
+            "en": "Light and lean. You run longer on it.",
+            "ru": "Лёгкое и постное. С ним дольше бежится."
+        },
+        {
+            "en": "Linen wrapped round crushed plantain leaves. Use it from the inventory: heals 35 at once.",
+            "ru": "Льняная повязка с толчёными листьями подорожника. Используй из инвентаря: сразу лечит на 35."
         },
         {
             "en": "Living wood from the Leshy's heart - it still beats with green sap. Ordinary wood splits on stone; only a haft of heartwood holds a stone pickaxe head.",
@@ -2931,6 +3331,10 @@
         {
             "en": "Mace from the LowPoly Weapons Pack. Placeholder stats - no materials, tier or recipe yet.",
             "ru": "Булава из набора LowPoly Weapons. Временные характеристики - пока без материалов, тира и рецепта."
+        },
+        {
+            "en": "Making {0}.",
+            "ru": "Делает: {0}."
         },
         {
             "en": "Male",
@@ -3029,6 +3433,10 @@
             "ru": "Макс."
         },
         {
+            "en": "Meat and mushrooms simmered with yarrow. Food for a hard fight.",
+            "ru": "Мясо и грибы, томлённые с тысячелистником. Еда перед тяжёлым боем."
+        },
+        {
             "en": "Meat roasted over a campfire. Raises max health and stamina and restores health for a while.",
             "ru": "Мясо, зажаренное на костре. На время повышает здоровье и выносливость и восстанавливает здоровье."
         },
@@ -3037,8 +3445,16 @@
             "ru": "Среднее"
         },
         {
+            "en": "Mending: {0}.",
+            "ru": "Чинит: {0}."
+        },
+        {
             "en": "Mighty Swing",
             "ru": "Могучий замах"
+        },
+        {
+            "en": "Mind that wound now.",
+            "ru": "Береги эту рану."
         },
         {
             "en": "Mind the wolves past the fence.",
@@ -3105,6 +3521,14 @@
             "ru": "Мультиплеер"
         },
         {
+            "en": "Mushroom Stew",
+            "ru": "Грибная похлёбка"
+        },
+        {
+            "en": "Mushrooms browned on a stick over the fire.",
+            "ru": "Грибы, подрумяненные на палочке над огнём."
+        },
+        {
             "en": "Music",
             "ru": "Музыка"
         },
@@ -3123,6 +3547,10 @@
         {
             "en": "My leg is bitten, I won't get far alone. What now, {player}?",
             "ru": "Ногу мне погрызли, одна далеко не уйду. Что теперь, {player}?"
+        },
+        {
+            "en": "My own station: {0}.",
+            "ru": "Моё рабочее место: {0}."
         },
         {
             "en": "My wheel... what do I do now?",
@@ -3185,6 +3613,26 @@
             "ru": "Бонуса пока нет - используйте навык, чтобы он рос."
         },
         {
+            "en": "No community chest inside the fence.",
+            "ru": "Внутри забора нет общинного сундука."
+        },
+        {
+            "en": "No game near the village.",
+            "ru": "Возле деревни нет дичи."
+        },
+        {
+            "en": "No grown trees in the forest near the village.",
+            "ru": "В лесу возле деревни нет взрослых деревьев."
+        },
+        {
+            "en": "No grown trees near the village.",
+            "ru": "Возле деревни нет взрослых деревьев."
+        },
+        {
+            "en": "No herbs left near the village.",
+            "ru": "Возле деревни не осталось трав."
+        },
+        {
             "en": "No house blueprints.",
             "ru": "Нет чертежей домов."
         },
@@ -3205,6 +3653,14 @@
             "ru": "Места пока нет? Отстрой - я подожду."
         },
         {
+            "en": "No room to plant a sapling there.",
+            "ru": "Там негде посадить росток."
+        },
+        {
+            "en": "No saplings left in the chests.",
+            "ru": "В сундуках не осталось ростков."
+        },
+        {
             "en": "No saves yet",
             "ru": "Сохранений пока нет"
         },
@@ -3213,12 +3669,24 @@
             "ru": "В этом мире нет заданий."
         },
         {
+            "en": "Nobody lives here yet - meet people in the world and invite them.",
+            "ru": "Здесь пока никто не живёт - встречай людей в мире и приглашай."
+        },
+        {
             "en": "Nobody to build it - the village has no carpenter.",
             "ru": "Строить некому - в деревне нет плотника."
         },
         {
+            "en": "Not enough in the chests for {0}.",
+            "ru": "В сундуках не хватает на: {0}."
+        },
+        {
             "en": "Not enough materials",
             "ru": "Не хватает материалов"
+        },
+        {
+            "en": "Not enough to spare for {0} - I keep a house's worth.",
+            "ru": "На «{0}» лишнего нет - запас на дом не трогаю."
         },
         {
             "en": "Not in the water.",
@@ -3233,8 +3701,16 @@
             "ru": "Пока нет, уже ищу."
         },
         {
+            "en": "Nothing holds it up here",
+            "ru": "Здесь её ничто не держит"
+        },
+        {
             "en": "Nothing to build there yet? Raise a chief's seat and a fence - then I'll come with my tools.",
             "ru": "Строить-то пока нечего? Поставь кресло старосты да тын - тогда приду с инструментом."
+        },
+        {
+            "en": "Nothing to cook",
+            "ru": "Нечего жарить"
         },
         {
             "en": "Nothing to craft by hand. Use a workbench (E) for more.",
@@ -3353,12 +3829,20 @@
             "ru": "Ай! За что?"
         },
         {
+            "en": "Pale meat of a snow leopard. Roast it over a campfire before eating.",
+            "ru": "Светлое мясо снежного барса. Перед едой пожарьте на таганке."
+        },
+        {
             "en": "Password",
             "ru": "Пароль"
         },
         {
             "en": "Paused",
             "ru": "Пауза"
+        },
+        {
+            "en": "People wait out in the world - help them and invite them to live in your village.",
+            "ru": "Люди ждут в мире - помоги им и позови жить в свою деревню."
         },
         {
             "en": "Perk {0}",
@@ -3385,6 +3869,10 @@
             "ru": "Подобрать: {0}"
         },
         {
+            "en": "Picking herbs.",
+            "ru": "Срывает траву."
+        },
+        {
             "en": "Piercer",
             "ru": "Колющий"
         },
@@ -3405,6 +3893,18 @@
             "ru": "Сажайте в землю."
         },
         {
+            "en": "Plantain",
+            "ru": "Подорожник"
+        },
+        {
+            "en": "Plantain Bandage",
+            "ru": "Подорожниковая повязка"
+        },
+        {
+            "en": "Planting a sapling.",
+            "ru": "Сажает росток."
+        },
+        {
             "en": "Play",
             "ru": "Играть"
         },
@@ -3419,6 +3919,10 @@
         {
             "en": "Press a key...",
             "ru": "Нажмите клавишу..."
+        },
+        {
+            "en": "Press {0} to see your village: who lives there, what they do and what is in the chests.",
+            "ru": "Нажми {0}, чтобы посмотреть деревню: кто живёт, чем занят и что в сундуках."
         },
         {
             "en": "Put the chief's seat inside your village's fence.",
@@ -3501,8 +4005,28 @@
             "ru": "Скорострел"
         },
         {
+            "en": "Raw Boar Meat",
+            "ru": "Сырая кабанина"
+        },
+        {
+            "en": "Raw Leopard Meat",
+            "ru": "Сырое мясо барса"
+        },
+        {
+            "en": "Raw Lurker Meat",
+            "ru": "Сырое мясо болотника"
+        },
+        {
             "en": "Raw Meat",
             "ru": "Сырое мясо"
+        },
+        {
+            "en": "Raw Venison",
+            "ru": "Сырая оленина"
+        },
+        {
+            "en": "Raw Wolf Meat",
+            "ru": "Сырая волчатина"
         },
         {
             "en": "Raw meat from a hunted animal. Cook it on a campfire before eating.",
@@ -3521,6 +4045,14 @@
             "ru": "Масштаб рендера"
         },
         {
+            "en": "Repair",
+            "ru": "Починка"
+        },
+        {
+            "en": "Repair - LMB mends the piece you aim at, for free; it needs the same workbench nearby as building it.",
+            "ru": "Починка - ЛКМ бесплатно чинит деталь под прицелом; рядом нужен тот же верстак, что и для постройки."
+        },
+        {
             "en": "Requires",
             "ru": "Требуется"
         },
@@ -3529,12 +4061,24 @@
             "ru": "Требуется {0}{1}"
         },
         {
+            "en": "Requires {0}{1} - it needs a campfire under it",
+            "ru": "Нужно: {0}{1} — под ним должен гореть костёр"
+        },
+        {
             "en": "Requires {0}{1} - it needs a roof",
             "ru": "Требуется {0}{1} - нужна крыша над ним"
         },
         {
             "en": "Reset to Defaults",
             "ru": "Сбросить"
+        },
+        {
+            "en": "Residents",
+            "ru": "Жители"
+        },
+        {
+            "en": "Residents need a house each: talk to the carpenter, or build one yourself by a house plot post.",
+            "ru": "Каждому жителю нужен дом: поговори с плотником или построй сам у столба участка."
         },
         {
             "en": "Resin",
@@ -3551,6 +4095,14 @@
         {
             "en": "Rest. I'll be back.",
             "ru": "Отдохни. Я вернусь."
+        },
+        {
+            "en": "Resting (comfort {0})",
+            "ru": "Отдых (уют {0})"
+        },
+        {
+            "en": "Resting.",
+            "ru": "Отдыхает."
         },
         {
             "en": "Resume",
@@ -3577,8 +4129,36 @@
             "ru": "ПКМ - надеть"
         },
         {
+            "en": "Right-click to use - heals {0}",
+            "ru": "ПКМ - использовать, лечит {0}"
+        },
+        {
             "en": "Riposte",
             "ru": "Ответный удар"
+        },
+        {
+            "en": "Roast Boar",
+            "ru": "Жареная кабанина"
+        },
+        {
+            "en": "Roast Boletus",
+            "ru": "Жареные боровики"
+        },
+        {
+            "en": "Roast Leopard",
+            "ru": "Жареное мясо барса"
+        },
+        {
+            "en": "Roast Lurker",
+            "ru": "Жареное мясо болотника"
+        },
+        {
+            "en": "Roast Venison",
+            "ru": "Жареная оленина"
+        },
+        {
+            "en": "Roast Wolf",
+            "ru": "Жареная волчатина"
         },
         {
             "en": "Rock",
@@ -3611,6 +4191,10 @@
         {
             "en": "Running Woodsman",
             "ru": "Дровосек-бегун"
+        },
+        {
+            "en": "Running from a beast.",
+            "ru": "Убегает от зверя."
         },
         {
             "en": "Rusty lumps dug from wet shores - iron for the bloomery.",
@@ -3671,6 +4255,14 @@
         {
             "en": "Shellfish",
             "ru": "Мидии"
+        },
+        {
+            "en": "Shellfish Stew",
+            "ru": "Похлёбка из ракушек"
+        },
+        {
+            "en": "Shellfish and a mushroom in their own broth. Strength for rowing and diving.",
+            "ru": "Ракушки с грибом в собственном соку. Придаёт сил грести и нырять."
         },
         {
             "en": "Shield 10",
@@ -3825,6 +4417,10 @@
             "ru": "Показывать подсказки"
         },
         {
+            "en": "Shrine",
+            "ru": "Капище"
+        },
+        {
             "en": "Shrine (kapishche)",
             "ru": "Капище"
         },
@@ -3917,8 +4513,16 @@
             "ru": "Спать"
         },
         {
+            "en": "Sleeping.",
+            "ru": "Спит."
+        },
+        {
             "en": "Slip Away",
             "ru": "Ускользнуть"
+        },
+        {
+            "en": "Slippery meat that smells of the bog. Roast it over a campfire before eating.",
+            "ru": "Скользкое мясо с запахом болота. Перед едой пожарьте на таганке."
         },
         {
             "en": "Slot",
@@ -3931,6 +4535,14 @@
         {
             "en": "Small hut",
             "ru": "Малая изба"
+        },
+        {
+            "en": "Small sweet berries from a sunny glade (земляника). Eaten as they are, or brewed.",
+            "ru": "Мелкие сладкие ягоды с солнечной поляны. Едят так или варят взвар."
+        },
+        {
+            "en": "Smells of mud, but wounds close quickly after it.",
+            "ru": "Пахнет тиной, зато раны после него быстро затягиваются."
         },
         {
             "en": "Smelted copper, ready for the smith.",
@@ -4017,6 +4629,10 @@
             "ru": "Весна"
         },
         {
+            "en": "Spring - the herbs sleep under the snow.",
+            "ru": "Весна: травы спят под снегом."
+        },
+        {
             "en": "Spring has come, and the master of the forest has woken.",
             "ru": "Пришла весна, и хозяин леса проснулся."
         },
@@ -4045,6 +4661,14 @@
             "ru": "Росток ели"
         },
         {
+            "en": "St John's Wort",
+            "ru": "Зверобой"
+        },
+        {
+            "en": "St John's Wort Decoction",
+            "ru": "Отвар зверобоя"
+        },
+        {
             "en": "Stake Trap",
             "ru": "Ловушка с кольями"
         },
@@ -4053,8 +4677,20 @@
             "ru": "Стрелок-скрытник"
         },
         {
+            "en": "Stalking game.",
+            "ru": "Выслеживает дичь."
+        },
+        {
+            "en": "Stamina",
+            "ru": "Выносливость"
+        },
+        {
             "en": "Start",
             "ru": "Начать"
+        },
+        {
+            "en": "Stay here",
+            "ru": "Стой здесь"
         },
         {
             "en": "Steadfast",
@@ -4101,8 +4737,16 @@
             "ru": "Каменный меч"
         },
         {
+            "en": "Strawberry Vzvar",
+            "ru": "Земляничный взвар"
+        },
+        {
             "en": "Strike from the Shadow",
             "ru": "Удар из тени"
+        },
+        {
+            "en": "Strips of meat dried over smoke. Lighter fare than a roast, but it lasts much longer.",
+            "ru": "Полоски мяса, вяленные на дыму. Не так сытно, как жаркое, зато надолго."
         },
         {
             "en": "Strong Arms",
@@ -4241,6 +4885,10 @@
             "ru": "Забрать всё"
         },
         {
+            "en": "Take a rest",
+            "ru": "Отдыхай"
+        },
+        {
             "en": "Take care.",
             "ru": "Береги себя."
         },
@@ -4255,6 +4903,14 @@
         {
             "en": "Take {0}",
             "ru": "Забрать: {0}"
+        },
+        {
+            "en": "Taking aim.",
+            "ru": "Целится."
+        },
+        {
+            "en": "Talk",
+            "ru": "Поговорить"
         },
         {
             "en": "Talk: {0}",
@@ -4357,12 +5013,28 @@
             "ru": "Инструмент строителя: с ним в руке можно строить и разбирать."
         },
         {
+            "en": "The carpenter has set up {0} in {1}'s house.",
+            "ru": "Плотник поставил «{0}» в доме: {1}."
+        },
+        {
             "en": "The cart is whole - and where to now? Where do you live, {player}?",
             "ru": "Телега цела - а дальше куда? Ты-то, {player}, где живёшь?"
         },
         {
+            "en": "The chests are empty.",
+            "ru": "Сундуки пусты."
+        },
+        {
+            "en": "The chests are full!",
+            "ru": "Сундуки полны!"
+        },
+        {
             "en": "The chief's house needs a door.",
             "ru": "В доме вождя нужна дверь."
+        },
+        {
+            "en": "The chief's seat is gone - the village sleeps.",
+            "ru": "Кресла вождя нет - деревня спит."
         },
         {
             "en": "The chief's seat is gone. The village sleeps until a new one stands in your house inside the fence.",
@@ -4397,12 +5069,24 @@
             "ru": "Лес следит за тобой."
         },
         {
+            "en": "The ground is frozen - the saplings wait for spring.",
+            "ru": "Земля промёрзла - ростки подождут весны."
+        },
+        {
             "en": "The ground is frozen. Plant it in spring.",
             "ru": "Земля промёрзла. Сажайте весной."
         },
         {
             "en": "The ground is too uneven here - a house needs flat ground.",
             "ru": "Здесь слишком неровно - дому нужна ровная земля."
+        },
+        {
+            "en": "The herbs have died down until spring.",
+            "ru": "Травы увяли до весны."
+        },
+        {
+            "en": "The herbs sleep under the snow.",
+            "ru": "Травы спят под снегом."
         },
         {
             "en": "The house is built: {0}.",
@@ -4431,6 +5115,10 @@
         {
             "en": "The village has grown.",
             "ru": "Деревня выросла."
+        },
+        {
+            "en": "The village has grown: room for {0} residents, and they work better.",
+            "ru": "Деревня выросла: мест для жителей теперь {0}, и работают они лучше."
         },
         {
             "en": "The village is already founded.",
@@ -4467,6 +5155,18 @@
         {
             "en": "There is no village to build in.",
             "ru": "Нет деревни, где строить."
+        },
+        {
+            "en": "There is no village to work for.",
+            "ru": "Нет деревни, на которую работать."
+        },
+        {
+            "en": "There is no village yet. Build the chief's seat under a roof to found one.",
+            "ru": "Деревни ещё нет. Построй кресло вождя под крышей, чтобы основать её."
+        },
+        {
+            "en": "There, there - you'll live.",
+            "ru": "Ну-ну, будешь жить."
         },
         {
             "en": "These lands will open in the full game.",
@@ -4513,6 +5213,10 @@
             "ru": "Гроза"
         },
         {
+            "en": "Timber!",
+            "ru": "Берегись, падает!"
+        },
+        {
             "en": "Time to sleep.",
             "ru": "Пора спать."
         },
@@ -4541,6 +5245,10 @@
             "ru": "Слишком близко к другому дереву."
         },
         {
+            "en": "Too far from the ground - it needs a support",
+            "ru": "Слишком далеко от земли - нужна опора"
+        },
+        {
             "en": "Too steep here.",
             "ru": "Здесь слишком круто."
         },
@@ -4549,8 +5257,20 @@
             "ru": "Крепкая кожа"
         },
         {
+            "en": "Tough and bitter. It wakes the hunter in you.",
+            "ru": "Жёсткая и горькая. Будит в человеке охотника."
+        },
+        {
             "en": "Traveller",
             "ru": "Путник"
+        },
+        {
+            "en": "Treating {0}.",
+            "ru": "Лечит: {0}."
+        },
+        {
+            "en": "Tree",
+            "ru": "Дерево"
         },
         {
             "en": "Trees fall, logs pile up. Soon I'll plant saplings where they stood.",
@@ -4599,6 +5319,10 @@
         {
             "en": "Untiring",
             "ru": "Бегун без устали"
+        },
+        {
+            "en": "Uprooting the stump.",
+            "ru": "Корчует пень."
         },
         {
             "en": "Use",
@@ -4653,8 +5377,20 @@
             "ru": "З"
         },
         {
+            "en": "Waiting for work.",
+            "ru": "Ждёт работы."
+        },
+        {
+            "en": "Waiting where you told them.",
+            "ru": "Ждёт, где велено."
+        },
+        {
             "en": "Walk with {0} {1} {2} {3} and look around with the mouse. {4} - sprint, {5} - jump.",
             "ru": "Ходите на {0} {1} {2} {3} и осматривайтесь мышью. {4} - бег, {5} - прыжок."
+        },
+        {
+            "en": "Walking with you.",
+            "ru": "Идёт с тобой."
         },
         {
             "en": "Wanderer",
@@ -4721,8 +5457,24 @@
             "ru": "Что умеешь строить?"
         },
         {
+            "en": "What do you need for your work?",
+            "ru": "Что нужно для работы?"
+        },
+        {
             "en": "What's in it for me?",
             "ru": "А мне с того что?"
+        },
+        {
+            "en": "Where do I keep the herbs? We need a community chest.",
+            "ru": "Куда мне складывать травы? Нужен общинный сундук."
+        },
+        {
+            "en": "Where do I put the meat? We need a community chest.",
+            "ru": "Куда мне класть мясо? Нужен общинный сундук."
+        },
+        {
+            "en": "Where do I put the wood? We need a community chest.",
+            "ru": "Куда мне складывать дрова? Нужен общинный сундук."
         },
         {
             "en": "Where to - the open field? Raise a seat for your chief and a fence round it, then I'll come.",
@@ -4753,6 +5505,14 @@
             "ru": "Багульник"
         },
         {
+            "en": "Wild Strawberries",
+            "ru": "Земляника"
+        },
+        {
+            "en": "Wild strawberries and chamomile, brewed hot and sweet. The road feels shorter.",
+            "ru": "Земляника с ромашкой, горячая и сладкая. С ней и дорога короче."
+        },
+        {
             "en": "Will you come with me?",
             "ru": "Пойдёшь со мной?"
         },
@@ -4771,6 +5531,10 @@
         {
             "en": "Winters here are long, and the villager's woodpile is thin. Bring five logs of wood.",
             "ru": "Зимы здесь долгие, а у жителя поленница тощая. Принеси ему пять поленьев."
+        },
+        {
+            "en": "Without a community chest I have nothing to work from.",
+            "ru": "Без общинного сундука мне не из чего работать."
         },
         {
             "en": "Wolves! Don't talk - drive them off, I beg you!",
@@ -4861,8 +5625,16 @@
             "ru": "Верстак"
         },
         {
+            "en": "Working.",
+            "ru": "Работает."
+        },
+        {
             "en": "World Name",
             "ru": "Название мира"
+        },
+        {
+            "en": "Yarrow",
+            "ru": "Тысячелистник"
         },
         {
             "en": "You Died",
@@ -4937,6 +5709,10 @@
             "ru": "Навыки немного снизились."
         },
         {
+            "en": "Your village has grown too: {0} residents live there, and its fence stands wider.",
+            "ru": "Выросла и ваша деревня: жителей в ней {0}, а забор отодвинулся дальше."
+        },
+        {
             "en": "Your village has no room for one more yet. Build it up a little, then come back for me.",
             "ru": "В твоей деревне пока нет места ещё для одной. Отстрой её немного - и возвращайся за мной."
         },
@@ -4989,6 +5765,10 @@
             "ru": "боевые топоры"
         },
         {
+            "en": "bed",
+            "ru": "кровать"
+        },
+        {
             "en": "block stamina",
             "ru": "стамины на блок"
         },
@@ -5017,6 +5797,10 @@
             "ru": "выбрано"
         },
         {
+            "en": "craft",
+            "ru": "ремесло"
+        },
+        {
             "en": "crouched speed",
             "ru": "скорости в приседе"
         },
@@ -5029,8 +5813,16 @@
             "ru": "урона"
         },
         {
+            "en": "decor",
+            "ru": "резьба"
+        },
+        {
             "en": "door",
             "ru": "дверь"
+        },
+        {
+            "en": "fire",
+            "ru": "огонь"
         },
         {
             "en": "fists",
@@ -5047,6 +5839,18 @@
         {
             "en": "greatswords",
             "ru": "двуручные мечи"
+        },
+        {
+            "en": "has a home",
+            "ru": "есть дом"
+        },
+        {
+            "en": "health regeneration",
+            "ru": "восстановления здоровья"
+        },
+        {
+            "en": "health {0}/{1}",
+            "ru": "здоровье {0}/{1}"
         },
         {
             "en": "how far creatures notice you",
@@ -5075,6 +5879,10 @@
         {
             "en": "max stamina",
             "ru": "к максимуму стамины"
+        },
+        {
+            "en": "no home",
+            "ru": "без дома"
         },
         {
             "en": "one-handed",
@@ -5113,6 +5921,10 @@
             "ru": "дальности удара"
         },
         {
+            "en": "seat",
+            "ru": "сиденье"
+        },
+        {
             "en": "shields",
             "ru": "щиты"
         },
@@ -5137,6 +5949,10 @@
             "ru": "восстановления стамины"
         },
         {
+            "en": "storage",
+            "ru": "сундук"
+        },
+        {
             "en": "swim speed",
             "ru": "скорости плавания"
         },
@@ -5147,6 +5963,10 @@
         {
             "en": "swords",
             "ru": "мечи"
+        },
+        {
+            "en": "table",
+            "ru": "стол"
         },
         {
             "en": "tools",
@@ -5167,6 +5987,10 @@
         {
             "en": "{0:0.#} kg",
             "ru": "{0:0.#} кг"
+        },
+        {
+            "en": "{0:0.#} min",
+            "ru": "{0:0.#} мин"
         },
         {
             "en": "{0} - done. Return to the one who asked.",
@@ -5221,612 +6045,12 @@
             "ru": "Дом: {0}"
         },
         {
-            "en": "I have no trade to follow.",
-            "ru": "Мне нечем заняться по ремеслу."
-        },
-        {
-            "en": "There is no village to work for.",
-            "ru": "Нет деревни, на которую работать."
-        },
-        {
-            "en": "Where do I put the wood? We need a community chest.",
-            "ru": "Куда мне складывать дрова? Нужен общинный сундук."
-        },
-        {
-            "en": "No grown trees near the village.",
-            "ru": "Возле деревни нет взрослых деревьев."
-        },
-        {
-            "en": "Timber!",
-            "ru": "Берегись, падает!"
-        },
-        {
-            "en": "The chests are full!",
-            "ru": "Сундуки полны!"
-        },
-        {
-            "en": "The ground is frozen - the saplings wait for spring.",
-            "ru": "Земля промёрзла - ростки подождут весны."
-        },
-        {
-            "en": "No saplings left in the chests.",
-            "ru": "В сундуках не осталось ростков."
-        },
-        {
-            "en": "No room to plant a sapling there.",
-            "ru": "Там негде посадить росток."
-        },
-        {
-            "en": "I can't get to the chest.",
-            "ru": "Не могу добраться до сундука."
-        },
-        {
-            "en": "I couldn't get there to plant.",
-            "ru": "Не смог дойти, чтобы посадить."
-        },
-        {
-            "en": "A new tree will grow here.",
-            "ru": "Здесь вырастет новое дерево."
-        },
-        {
-            "en": "No grown trees in the forest near the village.",
-            "ru": "В лесу возле деревни нет взрослых деревьев."
-        },
-        {
-            "en": "I have no arrows to hunt with.",
-            "ru": "Мне нечем охотиться - нет стрел."
-        },
-        {
-            "en": "Where do I put the meat? We need a community chest.",
-            "ru": "Куда мне класть мясо? Нужен общинный сундук."
-        },
-        {
-            "en": "No game near the village.",
-            "ru": "Возле деревни нет дичи."
-        },
-        {
-            "en": "Got it!",
-            "ru": "Попал!"
-        },
-        {
-            "en": "Plantain",
-            "ru": "Подорожник"
-        },
-        {
-            "en": "A broad-leaved wayside herb (подорожник). Laid on a wound it stops the blood.",
-            "ru": "Широколистная придорожная трава. Приложишь к ране - остановит кровь."
-        },
-        {
-            "en": "St John's Wort",
-            "ru": "Зверобой"
-        },
-        {
-            "en": "A tall herb with small yellow flowers (зверобой). Brewed, it heals from within.",
-            "ru": "Высокая трава с мелкими жёлтыми цветками. В отваре лечит изнутри."
-        },
-        {
-            "en": "Chamomile",
-            "ru": "Ромашка"
-        },
-        {
-            "en": "A meadow daisy with a sweet smell (ромашка). Makes a calming tea.",
-            "ru": "Луговой цветок со сладким запахом. Из неё выходит успокаивающий чай."
-        },
-        {
-            "en": "Yarrow",
-            "ru": "Тысячелистник"
-        },
-        {
-            "en": "A feathery herb with flat white flower heads (тысячелистник). Bitter, but it lifts the strength.",
-            "ru": "Перистая трава с плоскими белыми соцветиями. Горька, но придаёт сил."
-        },
-        {
-            "en": "Plantain Bandage",
-            "ru": "Подорожниковая повязка"
-        },
-        {
-            "en": "Linen wrapped round crushed plantain leaves. Use it from the inventory: heals 35 at once.",
-            "ru": "Льняная повязка с толчёными листьями подорожника. Используй из инвентаря: сразу лечит на 35."
-        },
-        {
-            "en": "St John's Wort Decoction",
-            "ru": "Отвар зверобоя"
-        },
-        {
-            "en": "A bitter amber brew. Health comes back steadily for a minute.",
-            "ru": "Горький янтарный отвар. Здоровье понемногу возвращается целую минуту."
-        },
-        {
-            "en": "Herbal Tea",
-            "ru": "Травяной чай"
-        },
-        {
-            "en": "Herbal Tea x2",
-            "ru": "Травяной чай x2"
-        },
-        {
-            "en": "Chamomile and yarrow, steeped. Breath and strength last longer.",
-            "ru": "Настой ромашки и тысячелистника. Дыхания и сил хватает дольше."
-        },
-        {
-            "en": "Right-click to use - heals {0}",
-            "ru": "ПКМ - использовать, лечит {0}"
-        },
-        {
-            "en": "Hold on, I'm coming!",
-            "ru": "Держись, я иду!"
-        },
-        {
-            "en": "There, there - you'll live.",
-            "ru": "Ну-ну, будешь жить."
-        },
-        {
-            "en": "Mind that wound now.",
-            "ru": "Береги эту рану."
-        },
-        {
-            "en": "Where do I keep the herbs? We need a community chest.",
-            "ru": "Куда мне складывать травы? Нужен общинный сундук."
-        },
-        {
-            "en": "Let me see that wound.",
-            "ru": "Дай-ка посмотрю рану."
-        },
-        {
-            "en": "The herbs sleep under the snow.",
-            "ru": "Травы спят под снегом."
-        },
-        {
-            "en": "No herbs left near the village.",
-            "ru": "Возле деревни не осталось трав."
-        },
-        {
-            "en": "Fresh remedies in the chest.",
-            "ru": "В сундуке свежие снадобья."
-        },
-        {
-            "en": "I can't get to them.",
-            "ru": "Не могу до них добраться."
-        },
-        {
-            "en": "Herbalist's Table",
-            "ru": "Стол травницы"
-        },
-        {
-            "en": "I need a herbalist's table to brew remedies - build me one.",
-            "ru": "Мне нужен стол травницы, чтобы варить снадобья - построй мне его."
-        },
-        {
-            "en": "I can't get to my table.",
-            "ru": "Не могу добраться до своего стола."
-        },
-        {
-            "en": "The carpenter has set up {0} in {1}'s house.",
-            "ru": "Плотник поставил «{0}» в доме: {1}."
-        },
-        {
-            "en": "Carpenter's Workbench",
-            "ru": "Верстак плотника"
-        },
-        {
-            "en": "Without a community chest I have nothing to work from.",
-            "ru": "Без общинного сундука мне не из чего работать."
-        },
-        {
-            "en": "I need my workbench - build me one.",
-            "ru": "Мне нужен верстак - построй мне его."
-        },
-        {
-            "en": "Not enough to spare for {0} - I keep a house's worth.",
-            "ru": "На «{0}» лишнего нет - запас на дом не трогаю."
-        },
-        {
-            "en": "All stocked up.",
-            "ru": "Всё в запасе."
-        },
-        {
-            "en": "I can't get to my workbench.",
-            "ru": "Не могу добраться до верстака."
-        },
-        {
-            "en": "Not enough in the chests for {0}.",
-            "ru": "В сундуках не хватает на: {0}."
-        },
-        {
-            "en": "Dried Meat",
-            "ru": "Вяленое мясо"
-        },
-        {
-            "en": "Dried Meat x2",
-            "ru": "Вяленое мясо x2"
-        },
-        {
-            "en": "Strips of meat dried over smoke. Lighter fare than a roast, but it lasts much longer.",
-            "ru": "Полоски мяса, вяленные на дыму. Не так сытно, как жаркое, зато надолго."
-        },
-        {
-            "en": "Drying Rack",
-            "ru": "Вешала для мяса"
-        },
-        {
-            "en": "I need a drying rack for the meat - build me one.",
-            "ru": "Мне нужны вешала для мяса - построй мне их."
-        },
-        {
-            "en": "I can't get to my rack.",
-            "ru": "Не могу добраться до вешал."
-        },
-        {
-            "en": "Food's ready, in the chest.",
-            "ru": "Еда готова, в сундуке."
-        },
-        {
-            "en": "There is no village yet. Build the chief's seat under a roof to found one.",
-            "ru": "Деревни ещё нет. Построй кресло вождя под крышей, чтобы основать её."
-        },
-        {
-            "en": "Level {0} - radius {1} m - residents {2}/{3}",
-            "ru": "Уровень {0} - радиус {1} м - жителей {2}/{3}"
-        },
-        {
-            "en": "The chief's seat is gone - the village sleeps.",
-            "ru": "Кресла вождя нет - деревня спит."
-        },
-        {
-            "en": "Residents",
-            "ru": "Жители"
-        },
-        {
-            "en": "Nobody lives here yet - meet people in the world and invite them.",
-            "ru": "Здесь пока никто не живёт - встречай людей в мире и приглашай."
-        },
-        {
-            "en": "Community chests ({0})",
-            "ru": "Общинные сундуки ({0})"
-        },
-        {
-            "en": "No community chest inside the fence.",
-            "ru": "Внутри забора нет общинного сундука."
-        },
-        {
-            "en": "The chests are empty.",
-            "ru": "Сундуки пусты."
-        },
-        {
-            "en": "Down - needs help!",
-            "ru": "Лежит - нужна помощь!"
-        },
-        {
-            "en": "Sleeping.",
-            "ru": "Спит."
-        },
-        {
-            "en": "Running from a beast.",
-            "ru": "Убегает от зверя."
-        },
-        {
-            "en": "Resting.",
-            "ru": "Отдыхает."
-        },
-        {
-            "en": "Building a house.",
-            "ru": "Строит дом."
-        },
-        {
-            "en": "Working.",
-            "ru": "Работает."
-        },
-        {
-            "en": "has a home",
-            "ru": "есть дом"
-        },
-        {
-            "en": "no home",
-            "ru": "без дома"
-        },
-        {
-            "en": "health {0}/{1}",
-            "ru": "здоровье {0}/{1}"
-        },
-        {
-            "en": "Going to treat {0}.",
-            "ru": "Идёт лечить: {0}."
-        },
-        {
-            "en": "Treating {0}.",
-            "ru": "Лечит: {0}."
-        },
-        {
-            "en": "Making {0}.",
-            "ru": "Делает: {0}."
-        },
-        {
-            "en": "Back from the forest.",
-            "ru": "Вернулся из леса."
-        },
-        {
-            "en": "Back from the hunt.",
-            "ru": "Вернулся с охоты."
-        },
-        {
-            "en": "Back from the meadows.",
-            "ru": "Вернулась с лугов."
-        },
-        {
-            "en": "Brewing remedies.",
-            "ru": "Варит снадобья."
-        },
-        {
-            "en": "Butchering the kill.",
-            "ru": "Разделывает добычу."
-        },
-        {
-            "en": "Carrying herbs home.",
-            "ru": "Несёт травы домой."
-        },
-        {
-            "en": "Carrying the game home.",
-            "ru": "Несёт добычу домой."
-        },
-        {
-            "en": "Carrying wood home.",
-            "ru": "Несёт дрова домой."
-        },
-        {
-            "en": "Cooking the meat.",
-            "ru": "Готовит мясо."
-        },
-        {
-            "en": "Felling a tree.",
-            "ru": "Рубит дерево."
-        },
-        {
-            "en": "Gathering herbs.",
-            "ru": "Собирает травы."
-        },
-        {
-            "en": "Going to the drying rack.",
-            "ru": "Идёт к вешалам."
-        },
-        {
-            "en": "Going to the forest.",
-            "ru": "Идёт в лес."
-        },
-        {
-            "en": "Going to the herb table.",
-            "ru": "Идёт к столу трав."
-        },
-        {
-            "en": "Going to the kill.",
-            "ru": "Идёт за добычей."
-        },
-        {
-            "en": "Going to the next tree.",
-            "ru": "Идёт к следующему дереву."
-        },
-        {
-            "en": "Picking herbs.",
-            "ru": "Срывает траву."
-        },
-        {
-            "en": "Planting a sapling.",
-            "ru": "Сажает росток."
-        },
-        {
-            "en": "Stalking game.",
-            "ru": "Выслеживает дичь."
-        },
-        {
-            "en": "Taking aim.",
-            "ru": "Целится."
-        },
-        {
-            "en": "Uprooting the stump.",
-            "ru": "Корчует пень."
-        },
-        {
-            "en": "Waiting for work.",
-            "ru": "Ждёт работы."
-        },
-        {
-            "en": "Found a village: build the Chief's Seat under a roof. A ring on the ground shows its border while you place it.",
-            "ru": "Основай деревню: построй кресло вождя под крышей. Пока ставишь его, круг на земле показывает границу."
-        },
-        {
-            "en": "People wait out in the world - help them and invite them to live in your village.",
-            "ru": "Люди ждут в мире - помоги им и позови жить в свою деревню."
-        },
-        {
-            "en": "Build a Community Chest inside the fence: residents bring their goods there and build from it.",
-            "ru": "Поставь общинный сундук внутри забора: жители носят туда добро и строят из него."
-        },
-        {
-            "en": "Residents need a house each: talk to the carpenter, or build one yourself by a house plot post.",
-            "ru": "Каждому жителю нужен дом: поговори с плотником или построй сам у столба участка."
-        },
-        {
-            "en": "Press {0} to see your village: who lives there, what they do and what is in the chests.",
-            "ru": "Нажми {0}, чтобы посмотреть деревню: кто живёт, чем занят и что в сундуках."
-        },
-        {
-            "en": "The village has grown: room for {0} residents, and they work better.",
-            "ru": "Деревня выросла: мест для жителей теперь {0}, и работают они лучше."
-        },
-        {
-            "en": "Your village has grown too: {0} residents live there, and its fence stands wider.",
-            "ru": "Выросла и ваша деревня: жителей в ней {0}, а забор отодвинулся дальше."
-        },
-        {
-            "en": "Talk",
-            "ru": "Поговорить"
-        },
-        {
-            "en": "Stay here",
-            "ru": "Стой здесь"
-        },
-        {
-            "en": "Follow me",
-            "ru": "Иди за мной"
-        },
-        {
-            "en": "Go back to your business",
-            "ru": "Вернись к делам"
-        },
-        {
-            "en": "Get back to work",
-            "ru": "Иди работать"
-        },
-        {
-            "en": "Take a rest",
-            "ru": "Отдыхай"
-        },
-        {
-            "en": "What do you need for your work?",
-            "ru": "Что нужно для работы?"
-        },
-        {
-            "en": "Leave",
-            "ru": "Уйти"
-        },
-        {
-            "en": "Lead the way.",
-            "ru": "Веди."
-        },
-        {
-            "en": "I'll wait here.",
-            "ru": "Подожду тут."
-        },
-        {
-            "en": "A rest would do me good.",
-            "ru": "Отдохнуть не помешает."
-        },
-        {
-            "en": "Back to it, then.",
-            "ru": "Ну, за дело."
-        },
-        {
-            "en": "Walking with you.",
-            "ru": "Идёт с тобой."
-        },
-        {
-            "en": "Waiting where you told them.",
-            "ru": "Ждёт, где велено."
-        },
-        {
-            "en": "Going about their day.",
-            "ru": "Занят своими делами."
-        },
-        {
-            "en": "A village: build the Chief's Seat.",
-            "ru": "Деревня: построй кресло старосты."
-        },
-        {
-            "en": "A community chest inside the fence.",
-            "ru": "Общинный сундук внутри забора."
-        },
-        {
-            "en": "My own station: {0}.",
-            "ru": "Моё рабочее место: {0}."
-        },
-        {
-            "en": "A house with a bed.",
-            "ru": "Дом с кроватью."
-        },
-        {
-            "en": "Spring - the herbs sleep under the snow.",
-            "ru": "Весна: травы спят под снегом."
-        },
-        {
-            "en": "I have all I need.",
-            "ru": "У меня всё есть."
-        },
-        {
-            "en": "Repair",
-            "ru": "Починка"
-        },
-        {
-            "en": "Aim at a building piece",
-            "ru": "Наведите на деталь постройки"
-        },
-        {
             "en": "{0}: in good order",
             "ru": "{0}: в порядке"
         },
         {
             "en": "{0}: {1}% intact",
             "ru": "{0}: цело на {1}%"
-        },
-        {
-            "en": "Repair - LMB mends the piece you aim at, for free; it needs the same workbench nearby as building it.",
-            "ru": "Починка - ЛКМ бесплатно чинит деталь под прицелом; рядом нужен тот же верстак, что и для постройки."
-        },
-        {
-            "en": "Resting (comfort {0})",
-            "ru": "Отдых (уют {0})"
-        },
-        {
-            "en": "Comfort {0}",
-            "ru": "Уют {0}"
-        },
-        {
-            "en": "Comfort +{0} ({1})",
-            "ru": "Уют +{0} ({1})"
-        },
-        {
-            "en": "fire",
-            "ru": "огонь"
-        },
-        {
-            "en": "bed",
-            "ru": "кровать"
-        },
-        {
-            "en": "table",
-            "ru": "стол"
-        },
-        {
-            "en": "seat",
-            "ru": "сиденье"
-        },
-        {
-            "en": "storage",
-            "ru": "сундук"
-        },
-        {
-            "en": "craft",
-            "ru": "ремесло"
-        },
-        {
-            "en": "decor",
-            "ru": "резьба"
-        },
-        {
-            "en": "health regeneration",
-            "ru": "восстановления здоровья"
-        },
-        {
-            "en": "Nothing holds it up here",
-            "ru": "Здесь её ничто не держит"
-        },
-        {
-            "en": "Too far from the ground - it needs a support",
-            "ru": "Слишком далеко от земли - нужна опора"
-        },
-        {
-            "en": "Mending: {0}.",
-            "ru": "Чинит: {0}."
-        },
-        {
-            "en": "Attach by point {0} of {1}",
-            "ru": "Крепить за точку {0} из {1}"
-        },
-        {
-            "en": "Choose Attachment Point",
-            "ru": "Выбрать точку крепления"
-        },
-        {
-            "en": "Dodge Roll",
-            "ru": "Перекат"
         }
     ]
 }

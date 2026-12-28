@@ -16,3 +16,13 @@ MonoBehaviour:
   _staminaBonus: 15
   _healthRegenPerSecond: 2
   _durationSeconds: 600
+  _modifiers:
+  - _stat: 12
+    _operation: 1
+    _value: -0.12
+    _scope:
+      _weaponClasses: 
+      _tags: 0
+      _damageType: 0
+      _tools: 
+      _uncleanTargetOnly: 0

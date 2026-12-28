@@ -9254,3 +9254,15 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     were told by their green. Now `ImpostorBaker` bakes a second, leafless row for them and `NAVImpostor` goes over to it as the foliage thins.
     Seen in summer, mid and late autumn, winter; summer brightness against the near trees 0.89-0.98 on average. Their atlases are twice as large.
     Frame rate not measured again. Picture: `Screenshots/far_trees_seasons_2026-12-28.png`.
+-   **Cooking** (2026-12-28, COOKING_PLAN_v0.1.md): wild strawberries and boletus in patches of 3-4, mostly in the forests (late round 2, no id moved in 10 worlds; `BiomeResourceSpawn` Group Size/Radius), gone in autumn and winter (`SeasonalPlant`), the **Cooking
+    Rack** (таганок, `CookingStation` + `CookingRackView`: 3 places over a campfire, food from the bag with E, forgotten food burns; the campfire's
+    own spit is gone, an old save drops what hung there), five meats with a bonus each (`FoodDefinition.Modifiers`, `MeatSetup`), the **Cauldron** (a
+    station that needs an open fire under it, `WorkbenchDefinition.RequiresFire`) with four dishes - full game only. Food numbers in the tooltip and crafting window.
+    Order of the menus: NAV > Cooking > Set Up Cooking, Set Up Cooking Rack, Set Up Meats, then Build Demo Config, Collect Strings.
+-   Recipes made in a Russian editor had a Russian name stored and showed it in English: five fixed, the setup tools store the English one.
+-   **Not checked:** the demo in a build (`DemoLoopTest` has the new steps, not run), fps with the new plants, berries and mushrooms through a save and load, the windows by eye,
+    a stand-in sound for the boiling pot (a quiet stream).
+-   **Autumn kills the small plants** (developer): one rule, `SeasonSystem.PlantsGrow` (spring and summer). Herbs, berries, mushrooms, flowers,
+    toadstools, ferns and heather are gone until spring, picked ones don't grow back before it, the herbalist rests. NAV > World > Set Up Dying Plants.
+    The scenery boletus is out (it looked like the one to pick). Seen in Play Mode: 0 of 1473 plants to pick in autumn, all back in spring.
+-   Version 1.2.9.1 for the demo; NAV > Demo > Build The Demo builds it into `Builds/NAV_v<version>_Demo`.

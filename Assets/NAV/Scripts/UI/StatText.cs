@@ -60,6 +60,40 @@ namespace NAV.UI
             return string.IsNullOrEmpty(scope) ? $"{amount} {stat}" : $"{amount} {stat} ({scope})";
         }
 
+        /// <summary>What a food gives, for the tooltip: "+42 health, +18 stamina", "+3 health per second", "Lasts 20 min".</summary>
+        public static string Describe(NAV.Gameplay.Survival.FoodDefinition food)
+        {
+            var bonuses = new List<string>();
+            if (food.HealthBonus > 0f)
+            {
+                bonuses.Add(Loc.F("+{0:0.#} health", food.HealthBonus));
+            }
+
+            if (food.StaminaBonus > 0f)
+            {
+                bonuses.Add(Loc.F("+{0:0.#} stamina", food.StaminaBonus));
+            }
+
+            var lines = new List<string>();
+            if (bonuses.Count > 0)
+            {
+                lines.Add(string.Join(", ", bonuses));
+            }
+
+            if (food.HealthRegenPerSecond > 0f)
+            {
+                lines.Add(Loc.F("+{0:0.#} health per second", food.HealthRegenPerSecond));
+            }
+
+            if (food.Modifiers.Count > 0)
+            {
+                lines.Add(Describe(food.Modifiers));
+            }
+
+            lines.Add(Loc.F("Lasts {0:0.#} min", food.DurationSeconds / 60f));
+            return string.Join("\n", lines);
+        }
+
         /// <summary>Every modifier, one per line.</summary>
         public static string Describe(IEnumerable<StatModifier> modifiers)
         {

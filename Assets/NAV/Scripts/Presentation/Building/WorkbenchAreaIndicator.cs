@@ -86,6 +86,12 @@ namespace NAV.Presentation.Building
             SetLineCount(benches.Count);
             for (int i = 0; i < benches.Count; i++)
             {
+                if (!benches[i].Definition.GivesBuildArea)
+                {
+                    _lines[i].positionCount = 0; // nothing is built around a cauldron
+                    continue;
+                }
+
                 DrawCircle(_lines[i], benches[i].transform.position, benches[i].BuildRadius);
             }
         }

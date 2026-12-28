@@ -354,6 +354,20 @@ namespace NAV.UI
                 AddStatRow(NAV.Core.Localization.Loc.T("Slot"), NAV.Core.Localization.Loc.T(output.Armor.Slot.ToString()));
             }
 
+            if (output.IsEdible)
+            {
+                NAV.Gameplay.Survival.FoodDefinition food = output.Food;
+                AddStatRow(NAV.Core.Localization.Loc.T("Health"), $"+{food.HealthBonus:0.#}");
+                AddStatRow(NAV.Core.Localization.Loc.T("Stamina"), $"+{food.StaminaBonus:0.#}");
+                AddStatRow(NAV.Core.Localization.Loc.T("Health per second"), $"+{food.HealthRegenPerSecond:0.#}");
+                foreach (NAV.Gameplay.Stats.StatModifier modifier in food.Modifiers)
+                {
+                    AddStatRow(NAV.Core.Localization.Loc.T("Bonus"), StatText.Describe(modifier));
+                }
+
+                AddStatRow(NAV.Core.Localization.Loc.T("Lasts"), NAV.Core.Localization.Loc.F("{0:0.#} min", food.DurationSeconds / 60f));
+            }
+
             AddStatRow(NAV.Core.Localization.Loc.T("Weight"), $"{output.Weight:F1}");
         }
 
@@ -385,10 +399,13 @@ namespace NAV.UI
             string stationName = station != null ? station.DisplayName : NAV.Core.Localization.Loc.T("Workbench");
             int level = _selectedRecipe.RequiredWorkbenchTier;
             bool hasWorkbench = _playerCrafting.GetStationLevel(station) >= level;
-            // A station of the right level is near but has no roof - say so (Valheim-style).
-            bool needsRoof = !hasWorkbench && _playerCrafting.GetUnshelteredStationLevel(station) >= level;
+            // A station of the right level is near but has no roof (or no fire) - say so (Valheim-style).
+            bool idle = !hasWorkbench && _playerCrafting.GetIdleStationLevel(station) >= level;
+            bool needsFire = idle && station != null && station.RequiresFire;
             string levelText = level > 1 ? NAV.Core.Localization.Loc.F(" level {0}", level) : "";
-            _detailRequirement.text = needsRoof
+            _detailRequirement.text = needsFire
+                ? NAV.Core.Localization.Loc.F("Requires {0}{1} - it needs a campfire under it", stationName, levelText)
+                : idle
                 ? NAV.Core.Localization.Loc.F("Requires {0}{1} - it needs a roof", stationName, levelText)
                 : NAV.Core.Localization.Loc.F("Requires {0}{1}", stationName, levelText);
             _detailRequirement.EnableInClassList("recipe-detail__requirement--missing", !hasWorkbench);

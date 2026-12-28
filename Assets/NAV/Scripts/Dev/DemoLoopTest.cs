@@ -164,12 +164,13 @@ namespace NAV.Dev
 
             // Meat on the campfire, eaten.
             GameObject fire = Build("CampfirePiece", new Vector3(6f, 0f, 0f));
-            var spit = fire != null ? fire.GetComponentInChildren<CookingStation>() : null;
+            var spit = fire != null ? Build("CookingRackPiece", new Vector3(6f, 0f, 0f))?.GetComponentInChildren<CookingStation>() : null;
             if (spit != null)
             {
+                yield return new WaitForSeconds(1f); // it looks for the fire twice a second
                 spit.Interact(_player.gameObject);
                 Time.timeScale = 8f;
-                yield return Until(() => spit.SavedReady, 40f);
+                yield return Until(() => spit.AnyReady, 40f);
                 Time.timeScale = 1f;
                 spit.Interact(_player.gameObject);
             }
@@ -178,6 +179,31 @@ namespace NAV.Dev
             var food = _player.GetComponentInChildren<PlayerFood>();
             int slot = Slot("CookedMeat");
             Check("meat eaten", slot >= 0 && food.TryEatFromSlot(slot) && food.ActiveFoods.Count > 0, $"health up to {_health.MaxHealth:0}");
+
+            // Another beast, another meat; then what grows in the forest and the meadows.
+            yield return Hunt("WildBoar", "RawBoarMeat");
+            Check("boar meat from the hunt", _earned.Contains("RawBoarMeat"));
+            if (spit != null && _earned.Contains("RawBoarMeat"))
+            {
+                foreach (string raw in new[] { "RawMeat", "Bone" })
+                {
+                    _bag.Inventory.RemoveItem(_items.Get(raw), Count(raw)); // the spit takes what comes first in the bag
+                }
+
+                spit.Interact(_player.gameObject);
+                Time.timeScale = 8f;
+                yield return Until(() => spit.AnyReady, 40f);
+                Time.timeScale = 1f;
+                spit.Interact(_player.gameObject);
+                slot = Slot("RoastBoarMeat");
+                Check("boar roasted and eaten", slot >= 0 && food.TryEatFromSlot(slot), $"health up to {_health.MaxHealth:0}");
+            }
+
+            yield return Forage("Mushroom", "ForestBiome");
+            yield return Forage("WildStrawberry", "ForestBiome");
+            slot = Slot("WildStrawberry");
+            Check("strawberries eaten", slot >= 0 && food.TryEatFromSlot(slot) && food.ActiveFoods.Count == 3);
+            Check("no cauldron in the demo", !DemoMode.Allows(_pieces["CauldronPiece"]));
 
             yield return Sleep();
 
@@ -230,6 +256,19 @@ namespace NAV.Dev
             bool got = Count(id) > before;
             if (got) _earned.Add(id);
             Check($"picked up {id}", got, $"nearest {far:0} m from the start");
+        }
+
+        /// <summary>Goes to the biome and picks one there.</summary>
+        private IEnumerator Forage(string id, string biome)
+        {
+            Vector3 to = Nearest(biome, 40f);
+            to.y = _world.GroundHeight(to.x, to.z) + 0.3f;
+            _player.Teleport(to, Quaternion.identity);
+            yield return new WaitForSecondsRealtime(4f);
+            yield return Until(() => _world.IsSettled, 30f);
+            yield return PickUp(id);
+            _player.Teleport(_home + Vector3.up * 0.6f, Quaternion.identity);
+            yield return new WaitForSecondsRealtime(3f);
         }
 
         /// <summary>Blows with the tool on the nearest node that gives the item (a tree goes on as trunk and logs).</summary>

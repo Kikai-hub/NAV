@@ -71,6 +71,11 @@ namespace NAV.UI
                 stats += "\n" + NAV.Core.Localization.Loc.F("Damage: {0:0.#}", item.Weapon.Damage) + DamageKind(item);
             }
 
+            else if (item.IsEdible)
+            {
+                stats = StatText.Describe(item.Food) + "\n" + stats;
+            }
+
             ShowText(item.Icon, item.DisplayName, item.Description, stats, hint, slot);
         }
 

@@ -4,6 +4,7 @@ using UnityEngine;
 using NAV.Gameplay.Inventory;
 using NAV.Gameplay.Items;
 using NAV.Gameplay.Player;
+using NAV.Gameplay.Stats;
 
 namespace NAV.Gameplay.Survival
 {
@@ -45,6 +46,10 @@ namespace NAV.Gameplay.Survival
         [Tooltip("An already-active food can be eaten again once its remaining time is at or below this fraction of its duration (restarts its timer).")]
         [SerializeField, Range(0f, 1f)] private float _refreshThreshold = 0.25f;
 
+        // The foods' own modifiers; max health and stamina go through PlayerHealth/PlayerStamina.
+        private const string ModifierSource = "food.extra";
+        private PlayerStats _stats;
+
         private readonly List<ActiveFood> _activeFoods = new();
 
         public IReadOnlyList<ActiveFood> ActiveFoods => _activeFoods;
@@ -56,6 +61,7 @@ namespace NAV.Gameplay.Survival
 
         private void Awake()
         {
+            _stats = GetComponentInParent<PlayerStats>();
             if (_playerInventory == null || _health == null || _stamina == null)
             {
                 Debug.LogError($"{nameof(PlayerFood)} on '{name}' is missing a required reference (PlayerInventory/Health/Stamina).", this);
@@ -211,11 +217,18 @@ namespace NAV.Gameplay.Survival
         private void ApplyBonuses()
         {
             float health = 0f, stamina = 0f, regen = 0f;
+            var modifiers = new List<StatModifier>();
             foreach (ActiveFood food in _activeFoods)
             {
                 health += food.Food.HealthBonus;
                 stamina += food.Food.StaminaBonus;
                 regen += food.Food.HealthRegenPerSecond;
+                modifiers.AddRange(food.Food.Modifiers);
+            }
+
+            if (_stats != null)
+            {
+                _stats.SetSource(ModifierSource, modifiers);
             }
 
             _health.SetBonusMaxHealth(health);

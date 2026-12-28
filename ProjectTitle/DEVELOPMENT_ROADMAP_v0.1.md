@@ -469,7 +469,7 @@ After the vertical slice is proven:
     -   [ ] Real per-weapon stats (tiers/materials) - currently placeholder stats per class
 -   [ ] Expand armor
 -   [ ] Expand food
-    -   Cooking plan (2026-12-28, no code yet, waits for the developer's decisions): `COOKING_PLAN_v0.1.md`
+    -   Cooking (2026-12-28: berries, mushrooms, meats, cooking rack, cauldron built; waits for the playtest): `COOKING_PLAN_v0.1.md`
     -   [ ] K1: wild strawberries and mushrooms (picked, edible raw, grow back)
     -   [ ] K2: cauldron - a crafting station that works only over a fire
     -   [ ] K3: stews and drinks from several ingredients; food bonuses shown in the tooltip and crafting panel

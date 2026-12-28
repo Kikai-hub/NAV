@@ -104,6 +104,7 @@ GameObject:
   - component: {fileID: 4518466012634975987}
   - component: {fileID: 3512216578357780033}
   - component: {fileID: 8176633852632296921}
+  - component: {fileID: 4339561473092276771}
   m_Layer: 0
   m_Name: Plantain_item
   m_TagString: Untagged
@@ -209,3 +210,15 @@ LODGroup:
     - renderer: {fileID: 6462768249687288485}
   m_Enabled: 1
   m_GlobalIlluminationLOD: 0
+--- !u!114 &4339561473092276771
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4964364548141286740}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ab9c939c38fa88a4c8c1e103ffc282c7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.World.Plants.SeasonalPlant

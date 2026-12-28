@@ -14,11 +14,20 @@ namespace NAV.Gameplay.Environment
 
         [SerializeField, Min(0.5f)] private float _radius = 5f;
 
+        [Tooltip("An open fire a pot can hang over (the campfire), not one inside a furnace.")]
+        [SerializeField] private bool _open;
+
         private NAV.Gameplay.Building.BuildingPiece _piece;
+        // How far its lowest solid part is below its pivot: where the feet of a tripod over it stand.
+        private float _foot;
 
         private void Awake()
         {
             _piece = GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>();
+            if (_open && (_piece != null ? _piece.gameObject : gameObject).TryGetComponent(out BoxCollider body))
+            {
+                _foot = (body.size.y * 0.5f - body.center.y) * body.transform.lossyScale.y; // not bounds: they are empty until physics has run
+            }
         }
 
         private void OnEnable()
@@ -50,6 +59,36 @@ namespace NAV.Gameplay.Environment
                 {
                     best = sqr;
                     fire = source.transform.position;
+                    found = true;
+                }
+            }
+
+            return found;
+        }
+
+        // A pot hangs this far above its fire at most.
+        private const float PotHeight = 1.5f;
+
+        /// <summary>The nearest open fire within this distance (m, over the ground) on the same floor; foot is
+        /// the middle of its base.</summary>
+        public static bool TryNearestOpen(Vector3 position, float within, out Vector3 foot)
+        {
+            foot = default;
+            float best = within * within;
+            bool found = false;
+            foreach (HeatSource source in Active)
+            {
+                Vector3 offset = source.transform.position - position;
+                if (!source._open || Mathf.Abs(offset.y) > PotHeight || (source._piece != null && !source._piece.IsPlaced))
+                {
+                    continue;
+                }
+
+                offset.y = 0f;
+                if (offset.sqrMagnitude <= best)
+                {
+                    best = offset.sqrMagnitude;
+                    foot = source.transform.position + Vector3.down * source._foot;
                     found = true;
                 }
             }

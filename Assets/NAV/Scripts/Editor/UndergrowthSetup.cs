@@ -127,6 +127,7 @@ namespace NAV.Editor
             foreach (UndergrowthLayer layer in layers)
             {
                 layer.HiddenBySnow |= layer.Name is "Ferns" or "Forest grass" or "Herbs";
+                layer.DiesInAutumn = DyingPlantsSetup.Dies(layer);
             }
 
             EditorUtility.SetDirty(profile);

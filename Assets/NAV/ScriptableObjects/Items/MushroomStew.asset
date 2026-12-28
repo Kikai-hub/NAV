@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64578e61d1b974eb8b29e6a87e5400, type: 3}
+  m_Name: MushroomStew
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
+  _id: MushroomStew
+  _displayName: Mushroom Stew
+  _description: A thick mushroom broth. Good for a long day's work.
+  _icon: {fileID: 21300000, guid: 60adbffa1aa0af24ea92b1ca856848a7, type: 3}
+  _category: 4
+  _maxStackSize: 10
+  _weight: 0.5
+  _density: 2
+  _worldPrefab: {fileID: 7594974010521120313, guid: 2b3dc951681d4fe4a91dfef4c0d62ade, type: 3}
+  _food: {fileID: 11400000, guid: dae7cad27a8db01488d9edb2bc656c31, type: 2}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 0}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _healAmount: 0
+  _ammo: {fileID: 0}
+  _plantable: 0

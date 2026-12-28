@@ -92,7 +92,7 @@ namespace NAV.Presentation.Weather
         private void LateUpdate()
         {
             SnowCover snow = SnowCover.Instance;
-            UpdateTerrainDetails(snow != null && snow.Cover >= _hideDetailsAt);
+            UpdateTerrainDetails((snow != null && snow.Cover >= _hideDetailsAt) || !NAV.World.Seasons.SeasonSystem.PlantsGrow);
             if (snow == null || snow.Cover <= 0.001f)
             {
                 return;
@@ -111,7 +111,7 @@ namespace NAV.Presentation.Weather
             }
         }
 
-        // Detail plants off under deep snow: their draw distance to 0 (no rebuild), the old one kept per tile;
+        // Detail plants (the field flowers) off under deep snow and from autumn to spring: their draw distance to 0 (no rebuild), the old one kept per tile;
         // tiles streamed in meanwhile are hidden too.
         private void UpdateTerrainDetails(bool hide)
         {

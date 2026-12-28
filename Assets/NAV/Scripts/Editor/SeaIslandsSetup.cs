@@ -27,7 +27,6 @@ namespace NAV.Editor
         private const string IslandLayerPath = "Assets/NAV/Art/Terrain/SeaIslandsLayer.terrainlayer";
         private const string SettingsPath = "Assets/NAV/ScriptableObjects/World/DefaultWorldGenerationSettings.asset";
         private const string FoodFolder = "Assets/NAV/ScriptableObjects/Food/";
-        private const string CampfirePath = "Assets/NAV/Prefabs/Build/Campfire.prefab";
 
         [MenuItem("NAV/World/Build Sea Islands (Tier 3)")]
         private static void Build()
@@ -266,43 +265,8 @@ namespace NAV.Editor
             return material;
         }
 
-        /// <summary>The campfire spit also cooks shellfish.</summary>
-        private static void AddCampfireRecipe(ItemDefinition raw, ItemDefinition cooked)
-        {
-            GameObject root = PrefabUtility.LoadPrefabContents(CampfirePath);
-            try
-            {
-                CookingStation station = root.GetComponentInChildren<CookingStation>(true);
-                if (station == null)
-                {
-                    Debug.LogWarning("SeaIslandsSetup: the campfire has no CookingStation - shellfish recipe not added.");
-                    return;
-                }
-
-                var serialized = new SerializedObject(station);
-                SerializedProperty recipes = serialized.FindProperty("_recipes");
-                for (int i = 0; i < recipes.arraySize; i++)
-                {
-                    if (recipes.GetArrayElementAtIndex(i).FindPropertyRelative("_input").objectReferenceValue == raw)
-                    {
-                        recipes.DeleteArrayElementAtIndex(i);
-                        break;
-                    }
-                }
-
-                recipes.arraySize++;
-                SerializedProperty recipe = recipes.GetArrayElementAtIndex(recipes.arraySize - 1);
-                recipe.FindPropertyRelative("_input").objectReferenceValue = raw;
-                recipe.FindPropertyRelative("_output").objectReferenceValue = cooked;
-                recipe.FindPropertyRelative("_cookSeconds").floatValue = 8f;
-                serialized.ApplyModifiedPropertiesWithoutUndo();
-                PrefabUtility.SaveAsPrefabAsset(root, CampfirePath);
-            }
-            finally
-            {
-                PrefabUtility.UnloadPrefabContents(root);
-            }
-        }
+        /// <summary>The cooking rack also does shellfish.</summary>
+        private static void AddCampfireRecipe(ItemDefinition raw, ItemDefinition cooked) => CookingRackSetup.AddRecipe(raw, cooked, 8f);
 
         private static BiomeDefinition IslandBiome(BiomeDefinition plains)
         {

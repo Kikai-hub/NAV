@@ -12,8 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: a03c65689563f32a86fba83b1bfea7e4, type: 3}
   m_Name: DriedMeatRecipe
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Crafting.RecipeDefinition
-  _displayName: "\u0412\u044F\u043B\u0435\u043D\u043E\u0435 \u043C\u044F\u0441\u043E
-    x2"
+  _displayName: Dried Meat x2
   _ingredients:
   - _item: {fileID: 11400000, guid: 7d45b4f27efad0338397de2ad5bc9f0c, type: 2}
     _amount: 2

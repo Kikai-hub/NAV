@@ -39,6 +39,10 @@ namespace NAV.World.Biomes
         [SerializeField] private bool _late;
         [Tooltip("Late entries are placed round by round: one added after worlds with late nodes were saved gets the next round (0 = 2026-12-27, 1 = copper on the forest hills, 2026-12-28).")]
         [SerializeField, Min(0)] private int _lateRound;
+        [Tooltip("How many grow together in one place (min, max) - berries and mushrooms come in patches. (1, 1) = one by one. Density and Min Spacing are then the patches'.")]
+        [SerializeField] private Vector2Int _groupSize = Vector2Int.one;
+        [Tooltip("How far (m) from the middle of the patch the others grow.")]
+        [SerializeField, Min(0f)] private float _groupRadius = 1.5f;
 
         public GameObject Prefab => _prefab;
         public float Clearance => _clearance;
@@ -46,6 +50,15 @@ namespace NAV.World.Biomes
 
         /// <summary>When it is placed: 0 = with the first ones, 1 and on = the late rounds.</summary>
         public int Round => _late ? 1 + _lateRound : 0;
+        public float GroupRadius => _groupRadius;
+
+        /// <summary>How many grow in a patch, from a 0-1 roll.</summary>
+        public int GroupSize(float roll)
+        {
+            int min = Mathf.Max(1, _groupSize.x);
+            return Mathf.Min(min + Mathf.FloorToInt(roll * (Mathf.Max(min, _groupSize.y) - min + 1)), Mathf.Max(min, _groupSize.y));
+        }
+
         public SpawnPattern Pattern => _pattern;
         public float MinScale => Mathf.Max(0.05f, _scale.x);
         public float MaxScale => Mathf.Max(MinScale, _scale.y);
@@ -75,6 +88,8 @@ namespace NAV.World.Biomes
         [SerializeField] private float _minSpacing = 10f;
         [SerializeField] private Vector2 _scale = new(0.8f, 1.2f);
         [SerializeField] private bool _keepColliders;
+        [Tooltip("A flower or a toadstool: gone from autumn to spring.")]
+        [SerializeField] private bool _diesInAutumn;
 
         public GameObject Prefab => _prefab;
         public float Density => _density;
@@ -82,6 +97,7 @@ namespace NAV.World.Biomes
         public float MinScale => Mathf.Max(0.05f, _scale.x);
         public float MaxScale => Mathf.Max(MinScale, _scale.y);
         public bool KeepColliders => _keepColliders;
+        public bool DiesInAutumn => _diesInAutumn;
     }
 
     /// <summary>

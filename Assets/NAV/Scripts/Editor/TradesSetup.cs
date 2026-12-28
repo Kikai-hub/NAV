@@ -174,7 +174,17 @@ namespace NAV.Editor
 
             RecipeDefinition dry = Cooking("DriedMeatRecipe", dried, 2, workbench, raw, 2);
             RecipeDefinition roast = Cooking("NpcRoastMeatRecipe", cooked, 1, workbench, raw, 1);
-            hunter.EditorConfigureCooking(new List<RecipeDefinition> { dry, roast }, 4);
+            var cooking = new List<RecipeDefinition> { dry, roast };
+            foreach (string id in MeatSetup.HunterRecipes)
+            {
+                var recipe = AssetDatabase.LoadAssetAtPath<RecipeDefinition>($"Assets/NAV/ScriptableObjects/Recipes/{id}.asset");
+                if (recipe != null)
+                {
+                    cooking.Add(recipe); // the boar he shoots too
+                }
+            }
+
+            hunter.EditorConfigureCooking(cooking, 4);
 
             Material plank = AssetDatabase.LoadAssetAtPath<Material>("Assets/NAV/Materials/Building/Plank_material.mat");
             Material log = AssetDatabase.LoadAssetAtPath<Material>("Assets/NAV/Materials/Building/PineLog_material.mat") ?? plank;
@@ -227,7 +237,7 @@ namespace NAV.Editor
         {
             RecipeDefinition recipe = SmithingSetup.BuildRecipe(name, output, station, 1, (input, count));
             var serialized = new SerializedObject(recipe);
-            serialized.FindProperty("_displayName").stringValue = amount > 1 ? $"{output.DisplayName} x{amount}" : output.DisplayName;
+            serialized.FindProperty("_displayName").stringValue = amount > 1 ? $"{new SerializedObject(output).FindProperty("_displayName").stringValue} x{amount}" : string.Empty; // stored in English
             serialized.FindProperty("_outputAmount").intValue = amount;
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(recipe);

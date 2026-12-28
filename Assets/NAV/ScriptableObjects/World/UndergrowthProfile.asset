@@ -43,6 +43,7 @@ MonoBehaviour:
     DrawDistance: 40
     CastShadows: 0
     HiddenBySnow: 1
+    DiesInAutumn: 1
   - Name: Forest grass
     Meshes:
     - {fileID: 4300000, guid: ee33f54b87c5cb0429fed0d7799fa3e6, type: 2}
@@ -69,6 +70,7 @@ MonoBehaviour:
     DrawDistance: 30
     CastShadows: 0
     HiddenBySnow: 1
+    DiesInAutumn: 0
   - Name: Tall grass
     Meshes:
     - {fileID: 4300000, guid: 5960254e47a152047ad38682d39e09bb, type: 2}
@@ -97,6 +99,7 @@ MonoBehaviour:
     DrawDistance: 32
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Dry stalks
     Meshes:
     - {fileID: 4300000, guid: ea8ae3de6cbe94143bbcc6def7ad1e71, type: 2}
@@ -127,6 +130,7 @@ MonoBehaviour:
     DrawDistance: 36
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Herbs
     Meshes:
     - {fileID: 4300000, guid: 313c7238efc2e904bb45f620d166d609, type: 2}
@@ -159,6 +163,7 @@ MonoBehaviour:
     DrawDistance: 36
     CastShadows: 0
     HiddenBySnow: 1
+    DiesInAutumn: 1
   - Name: Heather
     Meshes:
     - {fileID: 4300000, guid: c47875f429f68814cb7690986075aa1a, type: 2}
@@ -187,6 +192,7 @@ MonoBehaviour:
     DrawDistance: 42
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 1
   - Name: Bushes
     Meshes:
     - {fileID: 4300000, guid: 238c39764ef4c394786f916857604148, type: 2}
@@ -215,6 +221,7 @@ MonoBehaviour:
     DrawDistance: 65
     CastShadows: 1
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Dry bushes
     Meshes:
     - {fileID: 4300000, guid: 0471975de1885bd4cbe346913493fb47, type: 2}
@@ -243,6 +250,7 @@ MonoBehaviour:
     DrawDistance: 55
     CastShadows: 1
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Dead branches
     Meshes:
     - {fileID: 4300000, guid: 74a9f09394cc2f440b5dc1ca08f33119, type: 2}
@@ -269,6 +277,7 @@ MonoBehaviour:
     DrawDistance: 32
     CastShadows: 0
     HiddenBySnow: 1
+    DiesInAutumn: 0
   - Name: Fallen logs
     Meshes:
     - {fileID: 4300000, guid: fa6eb5a2643b8ab46ab8fd755393829f, type: 2}
@@ -295,6 +304,7 @@ MonoBehaviour:
     DrawDistance: 60
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Stumps
     Meshes:
     - {fileID: 4300000, guid: 912bb7c622d34054196bb9c334682236, type: 2}
@@ -321,6 +331,7 @@ MonoBehaviour:
     DrawDistance: 60
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 0
   - Name: Mossy stones
     Meshes:
     - {fileID: 4300000, guid: a740b6e0c45e1c544aec595beba86cbd, type: 2}
@@ -349,5 +360,6 @@ MonoBehaviour:
     DrawDistance: 70
     CastShadows: 0
     HiddenBySnow: 0
+    DiesInAutumn: 0
   _pathScale: 38
   _pathWidth: 0.035

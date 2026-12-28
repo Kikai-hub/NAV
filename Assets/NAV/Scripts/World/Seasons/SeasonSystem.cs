@@ -51,6 +51,10 @@ namespace NAV.World.Seasons
         public SeasonSettings Settings => _settings;
         public bool IsReady => _evaluated;
 
+        /// <summary>Spring and summer: herbs, berries, mushrooms, flowers and ferns stand. In autumn they die and nothing of it
+        /// grows until spring (developer, 2026-12-28). True where there are no seasons (the menu).</summary>
+        public static bool PlantsGrow => Instance == null || !Instance._evaluated || Instance.CurrentSeason is Season.Spring or Season.Summer;
+
         /// <summary>0 .. DaysPerYear; 0 = the first morning of spring.</summary>
         public float DayOfYear { get; private set; }
 

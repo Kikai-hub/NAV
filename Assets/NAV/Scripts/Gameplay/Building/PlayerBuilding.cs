@@ -202,6 +202,8 @@ namespace NAV.Gameplay.Building
 
         // Water (m) a floating piece needs under it.
         private const float MinFloatDepth = 0.6f;
+        // Aimed this near (m) to a campfire, a pot goes over it.
+        private const float FireSnapReach = 1.3f;
         private bool _onWater;
 
         /// <summary>The ghost stands where the selected piece may go: anywhere for pieces that
@@ -876,6 +878,13 @@ namespace NAV.Gameplay.Building
 
             _aimPoint = hit.point;
             TryApplySnap();
+            if (SelectedPiece != null && SelectedPiece.StandsOverFire
+                && NAV.Gameplay.Environment.HeatSource.TryNearestOpen(_aimPoint, FireSnapReach, out Vector3 fire))
+            {
+                _ghostInstance.transform.position = fire + Vector3.up * _pieceHalfHeight;
+                IsSnapped = true;
+            }
+
             _occupied = IsSnapped && SameAlreadyHere();
             _ghostSupport = StructureSystem.ReadAt(SelectedPiece, _ghostInstance.transform.position, _ghostInstance.transform.rotation);
 
@@ -1169,6 +1178,13 @@ namespace NAV.Gameplay.Building
             Transform ghost = _ghostInstance.transform;
             foreach (BuildingPiece placed in BuildingPiece.AllPieces)
             {
+                // One fire holds one thing: a rack or a cauldron.
+                if (placed != null && placed.Definition != null && placed.Definition.StandsOverFire && SelectedPiece.StandsOverFire
+                    && (placed.transform.position - ghost.position).sqrMagnitude < 0.25f)
+                {
+                    return true;
+                }
+
                 if (placed != null && placed.Definition == SelectedPiece
                     && (placed.transform.position - ghost.position).sqrMagnitude < 0.0025f
                     && Quaternion.Angle(placed.transform.rotation, ghost.rotation) < 5f)

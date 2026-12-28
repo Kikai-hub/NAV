@@ -1,0 +1,35 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a64578e61d1b974eb8b29e6a87e5400, type: 3}
+  m_Name: HunterStew
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Items.ItemDefinition
+  _id: HunterStew
+  _displayName: Hunter's Stew
+  _description: Meat and mushrooms simmered with yarrow. Food for a hard fight.
+  _icon: {fileID: 21300000, guid: efc9caa8e660ade4d9a85f7af2c6cbf8, type: 3}
+  _category: 4
+  _maxStackSize: 10
+  _weight: 0.5
+  _density: 2
+  _worldPrefab: {fileID: 2229236333733934848, guid: f27d610501a1cb945be1e8d1e61da0a4, type: 3}
+  _food: {fileID: 11400000, guid: 31086d15f38b16c4589ebc59064d1e8f, type: 2}
+  _toolType: 0
+  _toolTier: 1
+  _weapon: {fileID: 0}
+  _heldPrefab: {fileID: 0}
+  _heldInLeftHand: 0
+  _armor: {fileID: 0}
+  _curesPoison: 0
+  _poisonImmunitySeconds: 0
+  _healAmount: 0
+  _ammo: {fileID: 0}
+  _plantable: 0

@@ -26,13 +26,16 @@ MonoBehaviour:
   _alwaysNoticeDistance: 3
   _eyeHeight: 0.8
   _packAlertRadius: 15
+  _hearing: 1.2
+  _fireDistance: 5
+  _fireWaitSeconds: {x: 25, y: 40}
   _faction: 2
   _hunts: 1
   _huntPauseSeconds: {x: 90, y: 200}
   _buildingDamage: 0.5
-  _hearing: 1.2
-  _fireDistance: 5
-  _fireWaitSeconds: {x: 25, y: 40}
+  _huntSightMultiplier: 2
+  _forgetSeconds: 12
+  _searchRadius: 6
   _attackDamage: 12
   _attackDamageType: 2
   _attackRange: 1.4
@@ -88,7 +91,7 @@ MonoBehaviour:
   _searchWaitSeconds: 5
   _fleeDistance: 10
   _lootDrops:
-  - _item: {fileID: 11400000, guid: 7d45b4f27efad0338397de2ad5bc9f0c, type: 2}
+  - _item: {fileID: 11400000, guid: 15c4be1686ec2a64a85a56953a3d3cbd, type: 2}
     _amount: 1
     _chance: 1
   - _item: {fileID: 11400000, guid: 5c96bdc9d48534a40ac8fd36ab5d9338, type: 2}

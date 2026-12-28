@@ -512,18 +512,7 @@ namespace NAV.Editor
             GameObject fire = Place("Assets/NAV/Prefabs/Build/Campfire.prefab", at + new Vector3(0f, 0.2f, 0f), 20f);
             if (fire != null)
             {
-                foreach (Transform t in fire.GetComponentsInChildren<Transform>(true))
-                {
-                    if (t.name == "Meat_Ready")
-                    {
-                        t.gameObject.SetActive(false);
-                    }
-
-                    if (t.name == "Meat_Cooking")
-                    {
-                        t.gameObject.SetActive(true);
-                    }
-                }
+                CookingRackSetup.HangInMenu(fire.transform);
 
                 Light light = fire.GetComponentInChildren<Light>(true);
                 if (light != null)

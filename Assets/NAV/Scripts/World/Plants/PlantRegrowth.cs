@@ -23,7 +23,7 @@ namespace NAV.World.Plants
     /// <summary>
     /// Wild herbs grow back (VILLAGE_PLAN V8, developer 2026-12-19: "травы не отрастают заново"): a world herb (one of
     /// RegrowingItems - the world generator's pickups) picked by the player or the herbalist is noted with the day; after
-    /// RegrowDays game days - not while it is winter - WorldGenerator.RegrowNode puts it back on the same spot (and takes
+    /// RegrowDays game days - not in autumn or winter - WorldGenerator.RegrowNode puts it back on the same spot (and takes
     /// it off the gathered list). The waiting ones are saved (SaveGameData.RegrowingPlants).
     /// </summary>
     public class PlantRegrowth : MonoBehaviour
@@ -32,7 +32,7 @@ namespace NAV.World.Plants
 
         [Tooltip("The items that grow back where they were picked (the herbs).")]
         [SerializeField] private List<ItemDefinition> _regrowingItems = new();
-        [Tooltip("Game days until a picked herb is back (winter days don't count - it waits for spring).")]
+        [Tooltip("Game days until a picked herb is back (nothing grows in autumn and winter - it waits for spring).")]
         [SerializeField, Min(1)] private int _regrowDays = 3;
 
         private readonly List<RegrowingPlantSaveData> _waiting = new();
@@ -107,10 +107,9 @@ namespace NAV.World.Plants
             }
 
             _nextCheck = Time.time + CheckSeconds;
-            SeasonSystem seasons = SeasonSystem.Instance;
-            if (seasons != null && seasons.IsReady && seasons.CurrentSeason == Season.Winter)
+            if (!SeasonSystem.PlantsGrow)
             {
-                return; // under the snow - they wait for spring
+                return; // dead till spring
             }
 
             for (int i = _waiting.Count - 1; i >= 0; i--)
@@ -166,9 +165,18 @@ namespace NAV.World.Plants
             }
         }
 
-        public void EditorSetItems(List<ItemDefinition> items, int days)
+        /// <summary>Adds kinds to those that grow back (each setup tool brings its own - none drops another's).</summary>
+        public void EditorAddItems(IEnumerable<ItemDefinition> items, int days)
         {
-            _regrowingItems = items;
+            _regrowingItems.RemoveAll(item => item == null);
+            foreach (ItemDefinition item in items)
+            {
+                if (!_regrowingItems.Contains(item))
+                {
+                    _regrowingItems.Add(item);
+                }
+            }
+
             _regrowDays = days;
         }
     }

@@ -41,6 +41,8 @@ namespace NAV.World.Generation.Undergrowth
         public bool CastShadows;
         [Tooltip("Low plants: gone once snow lies, like the terrain's own tufts and flowers.")]
         public bool HiddenBySnow;
+        [Tooltip("Dies in autumn, back in spring (ferns, herbs, heather).")]
+        public bool DiesInAutumn;
     }
 
     /// <summary>

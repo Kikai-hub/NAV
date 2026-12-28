@@ -33,10 +33,13 @@ MonoBehaviour:
   _recipes:
   - {fileID: 11400000, guid: f18618c65fa01894497eb3218738b61b, type: 2}
   - {fileID: 11400000, guid: e0fca84ade09f1d4f98a4c5618964c26, type: 2}
+  - {fileID: 11400000, guid: eed407206e3730547a99b0806ac78942, type: 2}
+  - {fileID: 11400000, guid: ccd2c1c175bde764483f307c2be4a206, type: 2}
   _craftsPerTrip: 4
   _treatHealth: 40
   _stock: []
   _makeSeconds: 10
+  _repairSeconds: 6
   _yieldItem: {fileID: 0}
   _yieldMin: 1
   _yieldMax: 2
