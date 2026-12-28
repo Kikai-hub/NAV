@@ -19,12 +19,15 @@ namespace NAV.World.Generation.Undergrowth
         private const float PatchSize = 16f;
         private const int BiomeCells = 4;
         private const int BuildsPerFrame = 2;
+        private const int SeveralWanted = 16;
         private const int MaxPerCall = 511;
         private const int HashOffset = 1 << 22;
         // Patches this near are drawn even behind the camera: their shadows can fall into view.
         private const float ShadowMargin = 22f;
         // The same cover at which SnowSurfaces hides the terrain's detail plants.
         private const float SnowHidesAt = 0.45f;
+        // Patches beyond this (m, to their nearest edge) draw the layer's far meshes.
+        private const float FarFrom = 14f;
 
         private sealed class Patch
         {
@@ -40,8 +43,26 @@ namespace NAV.World.Generation.Undergrowth
             public int LayerIndex;
             public Mesh Mesh;
             public RenderParams[] Params;
-            public Matrix4x4[] Batch = new Matrix4x4[256];
+            public Mesh FarMesh;
+            public readonly Batch Near = new();
+            public readonly Batch Far = new();
+        }
+
+        private sealed class Batch
+        {
+            public Matrix4x4[] Plants = new Matrix4x4[256];
             public int Count;
+
+            public void Add(Matrix4x4[] plants, int count)
+            {
+                if (Count + count > Plants.Length)
+                {
+                    Array.Resize(ref Plants, Mathf.NextPowerOfTwo(Count + count));
+                }
+
+                Array.Copy(plants, 0, Plants, Count, count);
+                Count += count;
+            }
         }
 
         private WorldGenerator _world;
@@ -60,6 +81,8 @@ namespace NAV.World.Generation.Undergrowth
         private readonly float[] _biomeDensity = new float[(BiomeCells + 1) * (BiomeCells + 1)];
         private readonly Biomes.BiomeDefinition[] _biomes = new Biomes.BiomeDefinition[(BiomeCells + 1) * (BiomeCells + 1)];
         private readonly Plane[] _frustum = new Plane[6];
+        private readonly List<(float Distance, Patch Patch)> _byDistance = new();
+        private static readonly Comparison<(float Distance, Patch Patch)> NearestFirst = (a, b) => a.Distance.CompareTo(b.Distance);
 
         /// <summary>Plants drawn in the last frame - for performance checks.</summary>
         public int DrawnCount { get; private set; }
@@ -105,8 +128,9 @@ namespace NAV.World.Generation.Undergrowth
             for (int l = 0; l < profile.Layers.Count; l++)
             {
                 UndergrowthLayer layer = profile.Layers[l];
-                foreach (Mesh mesh in layer.Meshes)
+                for (int m = 0; m < layer.Meshes.Length; m++)
                 {
+                    Mesh mesh = layer.Meshes[m];
                     if (mesh == null || layer.Materials.Length == 0 || Array.IndexOf(layer.Materials, null) >= 0)
                     {
                         Debug.LogError($"{nameof(UndergrowthRenderer)}: layer '{layer.Name}' misses a mesh or a material - skipped.", profile);
@@ -124,7 +148,7 @@ namespace NAV.World.Generation.Undergrowth
                         };
                     }
 
-                    _slots.Add(new Slot { Layer = layer, LayerIndex = l, Mesh = mesh, Params = parameters });
+                    _slots.Add(new Slot { Layer = layer, LayerIndex = l, Mesh = mesh, FarMesh = m < layer.FarMeshes.Length && layer.FarMeshes[m] != null ? layer.FarMeshes[m] : mesh, Params = parameters });
                     _reach = Mathf.Max(_reach, layer.DrawDistance);
                 }
             }
@@ -213,7 +237,8 @@ namespace NAV.World.Generation.Undergrowth
                 Patch patch = Build(key);
                 ApplyBlockers(patch);
                 _patches[key] = patch;
-                if (++built >= BuildsPerFrame)
+                // Walking, a few come into reach at a time: one a frame.
+                if (++built >= (_wanted.Count > SeveralWanted ? BuildsPerFrame : 1))
                 {
                     break;
                 }
@@ -436,16 +461,22 @@ namespace NAV.World.Generation.Undergrowth
         {
             foreach (Slot slot in _slots)
             {
-                slot.Count = 0;
+                slot.Near.Count = slot.Far.Count = 0;
             }
 
             Weather.SnowCover snow = Weather.SnowCover.Instance;
             bool snowy = snow != null && snow.Cover >= SnowHidesAt;
             GeometryUtility.CalculateFrustumPlanes(camera, _frustum);
+            // Nearest first: what they hide further back is not shaded.
+            _byDistance.Clear();
             foreach (KeyValuePair<Vector2Int, Patch> pair in _patches)
             {
-                Patch patch = pair.Value;
-                float distance = DistanceTo(pair.Key, eye);
+                _byDistance.Add((DistanceTo(pair.Key, eye), pair.Value));
+            }
+
+            _byDistance.Sort(NearestFirst);
+            foreach ((float distance, Patch patch) in _byDistance)
+            {
                 bool visible = GeometryUtility.TestPlanesAABB(_frustum, patch.Bounds);
                 if (!visible && distance > ShadowMargin)
                 {
@@ -468,13 +499,7 @@ namespace NAV.World.Generation.Undergrowth
                         continue;
                     }
 
-                    if (slot.Count + count > slot.Batch.Length)
-                    {
-                        Array.Resize(ref slot.Batch, Mathf.NextPowerOfTwo(slot.Count + count));
-                    }
-
-                    Array.Copy(patch.Shown[i], 0, slot.Batch, slot.Count, count);
-                    slot.Count += count;
+                    (distance > FarFrom ? slot.Far : slot.Near).Add(patch.Shown[i], count);
                 }
             }
 
@@ -482,15 +507,21 @@ namespace NAV.World.Generation.Undergrowth
             var bounds = new Bounds(eye, Vector3.one * (_reach + PatchSize) * 2f);
             foreach (Slot slot in _slots)
             {
-                DrawnCount += slot.Count;
+                DrawnCount += slot.Near.Count + slot.Far.Count;
                 for (int s = 0; s < slot.Params.Length; s++)
                 {
                     slot.Params[s].worldBounds = bounds;
-                    for (int start = 0; start < slot.Count; start += MaxPerCall)
-                    {
-                        Graphics.RenderMeshInstanced(slot.Params[s], slot.Mesh, s, slot.Batch, Mathf.Min(MaxPerCall, slot.Count - start), start);
-                    }
+                    DrawBatch(slot.Params[s], slot.Mesh, s, slot.Near);
+                    DrawBatch(slot.Params[s], slot.FarMesh, s, slot.Far);
                 }
+            }
+        }
+
+        private static void DrawBatch(in RenderParams parameters, Mesh mesh, int submesh, Batch batch)
+        {
+            for (int start = 0; start < batch.Count; start += MaxPerCall)
+            {
+                Graphics.RenderMeshInstanced(parameters, mesh, submesh, batch.Plants, Mathf.Min(MaxPerCall, batch.Count - start), start);
             }
         }
     }

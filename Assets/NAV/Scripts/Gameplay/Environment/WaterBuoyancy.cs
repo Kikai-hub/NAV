@@ -22,6 +22,64 @@ namespace NAV.Gameplay.Environment
         private Rigidbody _body;
         private Collider[] _colliders;
 
+        // Every pickup in the loaded world has one (1300 in the woods), nearly all of them lying still: one loop goes through
+        // them, and those at rest are looked at every RestSteps-th physics step (a wave can still reach and wake them).
+        private const int RestSteps = 16;
+        private static readonly System.Collections.Generic.List<WaterBuoyancy> All = new();
+        private static Driver _driver;
+        private int _index = -1;
+
+        private sealed class Driver : MonoBehaviour
+        {
+            private int _step;
+
+            private void FixedUpdate()
+            {
+                _step = (_step + 1) % RestSteps;
+                for (int i = All.Count - 1; i >= 0; i--)
+                {
+                    WaterBuoyancy one = All[i];
+                    if ((i + _step) % RestSteps == 0 || !one._body.IsSleeping())
+                    {
+                        one.Step();
+                    }
+                }
+            }
+        }
+
+        private void OnEnable()
+        {
+            if (_driver == null)
+            {
+                _driver = new GameObject("Water Buoyancy") { hideFlags = HideFlags.HideInHierarchy }.AddComponent<Driver>();
+            }
+
+            _index = All.Count;
+            All.Add(this);
+        }
+
+        private void OnDisable()
+        {
+            if (_index < 0)
+            {
+                return;
+            }
+
+            // The last one takes the freed place.
+            WaterBuoyancy last = All[All.Count - 1];
+            All[_index] = last;
+            last._index = _index;
+            All.RemoveAt(All.Count - 1);
+            _index = -1;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            All.Clear();
+            _driver = null;
+        }
+
         public float Density
         {
             get => _density;
@@ -37,7 +95,7 @@ namespace NAV.Gameplay.Environment
             _colliders = GetComponentsInChildren<Collider>();
         }
 
-        private void FixedUpdate()
+        private void Step()
         {
             InWater = false;
             if (_body.isKinematic || !TryGetBounds(out Bounds bounds))

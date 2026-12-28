@@ -212,7 +212,7 @@ namespace NAV.Core.Settings
                         urp.shadowDistance = 30f; urp.mainLightShadowmapResolution = 1024; urp.shadowCascadeCount = 2;
                         break;
                     case ShadowLevel.Medium:
-                        urp.shadowDistance = 50f; urp.mainLightShadowmapResolution = 2048; urp.shadowCascadeCount = 4;
+                        urp.shadowDistance = 50f; urp.mainLightShadowmapResolution = 2048; urp.shadowCascadeCount = 2; // 4 cost more than the High level
                         break;
                     default:
                         // 2048, not 4096 (2026-12-27): filling the 4096 map with needle cards took 10-12 ms on a GTX 1660,

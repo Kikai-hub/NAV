@@ -58,6 +58,14 @@ namespace NAV.World.Weather
                 return;
             }
 
+            float clearest = float.MaxValue;
+            foreach (WeatherDefinition weather in _weathers)
+            {
+                clearest = Mathf.Min(clearest, weather.FogDensity);
+            }
+
+            NAV.Core.Settings.GameSettingsData.ClearestFog = clearest;
+
             WeatherDefinition start = _initialWeather != null ? _initialWeather : _weathers[0];
             Previous = start;
             Current = start;

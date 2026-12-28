@@ -31,7 +31,8 @@ namespace NAV.Editor
         // over, before the LOD bias (x2 on PC): a 17 m spruce goes to LOD1 at ~30 m, LOD2 ~60 m,
         // impostor ~100 m; a 31 m ancient spruce at ~55 / 105 / 190 m (the first try - 40 / 80 / 160 m
         // for the spruce - left the dense forest at 45 ms in the editor; the mist there hides the swap).
-        private static readonly float[] Thresholds = { 1.0f, 0.5f, 0.28f, 0.004f };
+        // 2026-12-28: LOD2 from ~35 m on instead of ~45 (0.5 -> 0.65).
+        private static readonly float[] Thresholds = { 1.0f, 0.65f, 0.28f, 0.004f };
 
         private static readonly string[] TreePrefabNames =
         {
@@ -78,7 +79,7 @@ namespace NAV.Editor
                 GameObject root = PrefabUtility.LoadPrefabContents(path);
                 try
                 {
-                    report.Add(prefabName + ": " + BuildLods(root, prefabName, impostor));
+                    report.Add(prefabName + ": " + BuildLods(root, prefabName, impostor) + ShadowProxy(root));
                     PrefabUtility.SaveAsPrefabAsset(root, path);
                 }
                 finally
@@ -224,6 +225,106 @@ namespace NAV.Editor
             group.animateCrossFading = true;
             group.RecalculateBounds();
             return $"LOD0 {baseTriangles} tris, LOD1 {sources[1]}, LOD2 {sources[2]}, LOD3 {(impostorRenderer != null ? "impostor" : "none (culled)")}, size {group.size:F1}";
+        }
+
+        [MenuItem("NAV/World/Build Tree Shadow Proxies")]
+        private static void BuildShadowProxies()
+        {
+            var report = new List<string>();
+            foreach (string prefabName in TreePrefabNames)
+            {
+                string path = FindPrefab(prefabName);
+                if (path == null)
+                {
+                    continue;
+                }
+
+                GameObject root = PrefabUtility.LoadPrefabContents(path);
+                try
+                {
+                    string done = ShadowProxy(root);
+                    if (done.Length > 0)
+                    {
+                        PrefabUtility.SaveAsPrefabAsset(root, path);
+                        report.Add(prefabName + done);
+                    }
+                }
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(root);
+                }
+            }
+
+            AssetDatabase.SaveAssets();
+            Debug.Log("TreeLodSetup shadow proxies:\n" + string.Join("\n", report));
+        }
+
+        /// <summary>Near trees cast the shadow of their LOD2 (2026-12-28): a spruce's own 9.7 k triangles went into every shadow
+        /// cascade, and on the ground nobody can tell. Only where LOD0 or LOD1 has at least 1.6x LOD2's triangles.</summary>
+        private static string ShadowProxy(GameObject root)
+        {
+            const string proxyName = ChildPrefix + "_Shadow";
+            var group = root.GetComponent<LODGroup>();
+            if (group == null)
+            {
+                return "";
+            }
+
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child != null && child.name == proxyName)
+                {
+                    Object.DestroyImmediate(child.gameObject);
+                }
+            }
+
+            LOD[] lods = group.GetLODs();
+            for (int i = 0; i < lods.Length; i++)
+            {
+                lods[i].renderers = System.Array.FindAll(lods[i].renderers, r => r != null);
+            }
+
+            if (lods.Length < 3 || Triangles(lods[0].renderers) < Triangles(lods[2].renderers) * 1.6f)
+            {
+                return "";
+            }
+
+            var proxies = new List<Renderer>();
+            foreach (Renderer source in lods[2].renderers)
+            {
+                var child = new GameObject(proxyName);
+                child.transform.SetParent(source.transform.parent, false);
+                child.transform.localPosition = source.transform.localPosition;
+                child.transform.localRotation = source.transform.localRotation;
+                child.transform.localScale = source.transform.localScale;
+                child.layer = source.gameObject.layer;
+                child.AddComponent<MeshFilter>().sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+                var renderer = child.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = source.sharedMaterials;
+                renderer.shadowCastingMode = ShadowCastingMode.ShadowsOnly;
+                renderer.receiveShadows = false;
+                renderer.lightProbeUsage = LightProbeUsage.Off;
+                renderer.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                renderer.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
+                proxies.Add(renderer);
+            }
+
+            for (int i = 0; i < 2; i++)
+            {
+                foreach (Renderer renderer in lods[i].renderers)
+                {
+                    renderer.shadowCastingMode = ShadowCastingMode.Off;
+                }
+
+                var with = new List<Renderer>(lods[i].renderers);
+                with.AddRange(proxies);
+                lods[i].renderers = with.ToArray();
+            }
+
+            // The heavy trees go to their light model a little earlier.
+            lods[1].screenRelativeTransitionHeight = Thresholds[1];
+            group.SetLODs(lods);
+            return $", shadow of LOD2 ({Triangles(proxies.ToArray())} tris)";
         }
 
         private static long Triangles(Renderer[] renderers)

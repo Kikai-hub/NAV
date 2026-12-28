@@ -95,6 +95,9 @@ namespace NAV.World.Generation
                 _instance = NavMesh.AddNavMeshData(_data);
             }
 
+            // In the background it may have a few threads only (2026-12-28): with all of them the frame's own culling and drawing
+            // jobs waited for it, a 70-80 ms hitch every 60 m of running.
+            settings.maxJobWorkers = immediate ? 0u : (uint)Mathf.Clamp(SystemInfo.processorCount / 4, 1, 4);
             if (immediate)
             {
                 NavMeshBuilder.UpdateNavMeshData(_data, settings, _sources, bounds);

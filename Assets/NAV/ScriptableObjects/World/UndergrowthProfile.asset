@@ -18,6 +18,10 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 6752d4df1e7b5ee4f8fb8a8d575e866b, type: 2}
     - {fileID: 4300000, guid: b5bd5ff76d595b2449be8feb90e89951, type: 2}
     - {fileID: 4300000, guid: c9bd3932f81891b4caab080cd0c822ff, type: 2}
+    FarMeshes:
+    - {fileID: 4300000, guid: 3aa82ef7675937646a0a1ba549307924, type: 2}
+    - {fileID: 4300000, guid: ff30d27938afe3f42841a25eaa526765, type: 2}
+    - {fileID: 4300000, guid: a1993e493f1f11e4b982ff16bbd27416, type: 2}
     Materials:
     - {fileID: 2100000, guid: 570ee3b0d4d9dfd41aa1643d6a7edbb0, type: 2}
     Biomes:
@@ -42,6 +46,8 @@ MonoBehaviour:
   - Name: Forest grass
     Meshes:
     - {fileID: 4300000, guid: ee33f54b87c5cb0429fed0d7799fa3e6, type: 2}
+    FarMeshes:
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 915103af5e4ae4641bf6a7eb0c929e4f, type: 2}
     Biomes:
@@ -67,6 +73,9 @@ MonoBehaviour:
     Meshes:
     - {fileID: 4300000, guid: 5960254e47a152047ad38682d39e09bb, type: 2}
     - {fileID: 4300000, guid: abbd79c59f52cd2419c5e4df5bf94eb5, type: 2}
+    FarMeshes:
+    - {fileID: 4300000, guid: 04203dfb372959441a9a8c144612c6b0, type: 2}
+    - {fileID: 4300000, guid: 5ccf07e414cda5e4790a6653d8bf0d1d, type: 2}
     Materials:
     - {fileID: 2100000, guid: f745d44b48100b449b01f20205a2ee81, type: 2}
     Biomes:
@@ -93,6 +102,10 @@ MonoBehaviour:
     - {fileID: 4300000, guid: ea8ae3de6cbe94143bbcc6def7ad1e71, type: 2}
     - {fileID: 4300000, guid: ce9caa90943596c4ca5b7db87389df66, type: 2}
     - {fileID: 4300000, guid: 8762dcd0a880ac44581df8d0fcba69c6, type: 2}
+    FarMeshes:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: f095bdaed01bf1e458b375c6671c3757, type: 2}
     Biomes:
@@ -120,6 +133,11 @@ MonoBehaviour:
     - {fileID: 4300000, guid: 94720af699883cb44ba58032c2e671ee, type: 2}
     - {fileID: 4300000, guid: 959b3034a31271d4fbe42596cc2a5893, type: 2}
     - {fileID: 4300000, guid: ed4b2d7ab95c9864a83d506044a00d10, type: 2}
+    FarMeshes:
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 858d30d3a2ff15f43988b8bf27727498, type: 2}
     Biomes:
@@ -145,6 +163,9 @@ MonoBehaviour:
     Meshes:
     - {fileID: 4300000, guid: c47875f429f68814cb7690986075aa1a, type: 2}
     - {fileID: 4300000, guid: 7f1d02e11efb8ef4f9b7f66706bf05a1, type: 2}
+    FarMeshes:
+    - {fileID: 4300000, guid: 2abfafe8cb5e83942b975d613cc02c7f, type: 2}
+    - {fileID: 4300000, guid: 6dd3ae827838faa42906719bd30c9849, type: 2}
     Materials:
     - {fileID: 2100000, guid: 91e2f20f023d9c54590554fbab28b16a, type: 2}
     Biomes:
@@ -170,6 +191,9 @@ MonoBehaviour:
     Meshes:
     - {fileID: 4300000, guid: 238c39764ef4c394786f916857604148, type: 2}
     - {fileID: 4300000, guid: 6e5f7fdbc78801d459eb81d1569a2794, type: 2}
+    FarMeshes:
+    - {fileID: 4300000, guid: 91e9a08391bd7444ba3e3f4649d330d6, type: 2}
+    - {fileID: 4300000, guid: b8e93acb5a946a641b27a4ea7340c8fd, type: 2}
     Materials:
     - {fileID: 2100000, guid: 0d0424a41b6de374fbe2b4f053af95f5, type: 2}
     Biomes:
@@ -195,6 +219,9 @@ MonoBehaviour:
     Meshes:
     - {fileID: 4300000, guid: 0471975de1885bd4cbe346913493fb47, type: 2}
     - {fileID: 4300000, guid: 3b4dd28a8bda33a4598e3e92d58dd125, type: 2}
+    FarMeshes:
+    - {fileID: 4300000, guid: 2c5e9cddfecb34f4b92d27d48031fe58, type: 2}
+    - {fileID: 4300000, guid: 936b9c48cbf1f4b4da798810308255f3, type: 2}
     Materials:
     - {fileID: 2100000, guid: 2a91a6ba14707f546b596f6aacda09ef, type: 2}
     Biomes:
@@ -219,6 +246,8 @@ MonoBehaviour:
   - Name: Dead branches
     Meshes:
     - {fileID: 4300000, guid: 74a9f09394cc2f440b5dc1ca08f33119, type: 2}
+    FarMeshes:
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
     Biomes:
@@ -243,6 +272,8 @@ MonoBehaviour:
   - Name: Fallen logs
     Meshes:
     - {fileID: 4300000, guid: fa6eb5a2643b8ab46ab8fd755393829f, type: 2}
+    FarMeshes:
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
     Biomes:
@@ -267,6 +298,8 @@ MonoBehaviour:
   - Name: Stumps
     Meshes:
     - {fileID: 4300000, guid: 912bb7c622d34054196bb9c334682236, type: 2}
+    FarMeshes:
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 65adb93378cffa143807a365e97f5f3a, type: 2}
     Biomes:
@@ -292,6 +325,9 @@ MonoBehaviour:
     Meshes:
     - {fileID: 4300000, guid: a740b6e0c45e1c544aec595beba86cbd, type: 2}
     - {fileID: 4300000, guid: 1521e79349d249a4690746358aa79c9b, type: 2}
+    FarMeshes:
+    - {fileID: 0}
+    - {fileID: 0}
     Materials:
     - {fileID: 2100000, guid: 310d9722245a04746b7eb3154f3740e4, type: 2}
     Biomes:

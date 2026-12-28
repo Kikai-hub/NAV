@@ -9141,3 +9141,35 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     before; with a menu open or in a conversation it does nothing. The distance is kept in settings.json (Camera Distance), written when the
     camera is switched off (leaving the world).
 -   **Checked** in WorldGenTest by a scripted test with real wheel events (removed), 6 checks.
+
+### 2026-12-28 (Performance pass and the whole demo played by a test)
+
+-   **Measured** in release builds, GTX 1660, 1080p, the same places every time (`-navVisualShots <dir> -navPerf`, Dev/VisualShots.Perf.cs;
+    NAV > Dev > Build For Measuring). The developer's settings (Custom: MSAA 4, High shadows, view 1200 m), fps before -> after: clearing
+    68 -> 87, forest 58 -> 66, running 63 -> 76 (slowest frame 87 -> 27 ms), a night village of 198 pieces with six fires 53 -> 70, ten
+    wolves 77 -> 102, winter forest 67 -> 80. Preset High (the default): forest 61 -> 84, village 48 -> 75. After: Medium 106 / 92, Low
+    126 / 103. Travelling at 30 m/s: frames over 33 ms 38 -> 2, script memory about 80-90 MB less, first frame after loading 4.8 -> 3.5 s.
+-   **The frame is limited by the graphics card,** the main thread mostly waits. What was changed:
+    -   `NAV/Terrain Lit` = URP's terrain shader drawn after everything that stands on the ground (hidden ground is not shaded); an add pass
+        ends at once where its four layers are absent; past 200 m the ground is one baked texture (512, was 16 and 1000 m).
+        Take the three shaders again from the package after a URP update.
+    -   Near spruces, larches and cedars cast the shadow of their LOD2 (NAV > World > Build Tree Shadow Proxies); spruce LOD2 from ~35 m.
+    -   Undergrowth past 14 m has half the leaves, wider (NAV > Visual > Thin Far Undergrowth), patches are drawn nearest first.
+    -   Only the two fires nearest to the camera cast shadows. SSAO at half resolution. Medium shadows use 2 cascades (4 cost more than High).
+    -   `GameSettingsData.DrawnDistance`: terrain, far trees and the camera end where the clearest weather's fog has hidden 98 %
+        (1200 m set: 670 m). The fog itself is unchanged.
+    -   Building pieces: Mesh LODs on import (NAV > Building > Make Piece Mesh Levels); `PieceDetail` hides fire and smoke past 140 m and
+        the whole piece beyond the loaded woods (the developer's idea). No gain in the test village, meant for large bases.
+    -   The background NavMesh build has a few threads instead of all: it was the 70-80 ms hitch every 60 m of running.
+    -   `WaterBuoyancy`: one loop for all ~1300 pickups, those at rest checked every 16th physics step.
+    -   Tried, no gain: shadows cut at 60 or 45 m instead of 90.
+-   **What still costs most in the forest:** trees ~4 ms, shadows ~3.3, undergrowth ~2.7, MSAA 4 ~2.4.
+-   **The whole demo** (`-navDemoLoop`, Dev/DemoLoopTest.cs) in a release build with demo mode on: branches, hammer, cabin, workbench,
+    axe, tree, hunt, meat, a night in the bed, leather, the Leshy, pickaxe, copper, kiln, bloomery, forge, armour, the last panel,
+    save: 0 failures, no errors in the log. Each kind of material is got in the game first, the rest of the amount is handed out;
+    the player is teleported between places, no real input. Smoke test (new world, death, gravestone, load): 0 failures.
+-   **Found, not changed:** copper grows only in the dense forest, 5.2-5.9 km from the start in all 30 seeds checked (24 of them also for the
+    way there: about 7-8 km by land, in 5 a swim of 60-240 m). For a demo that is over 20 minutes of running one way. The developer's decision.
+-   **Known:** a release build made right after a development one in the same go had a corrupted globalgamemanagers.assets and
+    crashed at start; PerfBuild cleans the build cache. The crash on exit after winter did not appear in any of these runs.
+-   **Not checked:** other graphics cards, the picture by the developer's eye, a large real base, rain and swamp, multiplayer.

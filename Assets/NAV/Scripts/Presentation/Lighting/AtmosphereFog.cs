@@ -30,8 +30,7 @@ namespace NAV.Presentation.Lighting
     [DefaultExecutionOrder(100)]
     public class AtmosphereFog : MonoBehaviour
     {
-        // exp(-(d k)^2) = 0.02 at d = view distance -> k = sqrt(-ln 0.02) / d.
-        private const float EdgeDepth = 1.978f;
+        private const float EdgeDepth = GameSettingsData.FogEdgeDepth;
 
         [SerializeField] private DayNightLighting _lighting;
         [SerializeField] private WeatherSystem _weather;

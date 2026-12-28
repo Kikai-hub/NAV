@@ -24,6 +24,9 @@ namespace NAV.World.Generation
         // A sample every 2 m (the old single terrain had one every 2.5 m).
         private const int HeightResolution = 257;
         private const int GroundResolution = 256;
+        // Past this (m) the ground is one baked texture instead of every layer with its normal and mask maps.
+        private const float BasemapDistance = 200f;
+        private const int BasemapResolution = 512;
         private const int DetailPatchSize = 32;
         private const float CellSize = TileSize / (HeightResolution - 1);
         private const float GroundCellSize = TileSize / GroundResolution;
@@ -1117,6 +1120,7 @@ namespace NAV.World.Generation
             // player builds (fine in the editor).
             TerrainData data = UnityEngine.Object.Instantiate(_baseData);
             data.heightmapResolution = HeightResolution;
+            data.baseMapResolution = BasemapResolution;
             data.size = new Vector3(TileSize, HeightRange, TileSize);
             data.SetHeights(0, 0, tile.Heights01);
 
@@ -1155,7 +1159,7 @@ namespace NAV.World.Generation
             var terrain = tileObject.GetComponent<Terrain>();
             terrain.materialTemplate = _template.materialTemplate;
             terrain.heightmapPixelError = _template.heightmapPixelError;
-            terrain.basemapDistance = _template.basemapDistance;
+            terrain.basemapDistance = Mathf.Min(_template.basemapDistance, BasemapDistance);
             terrain.drawInstanced = _template.drawInstanced;
             terrain.shadowCastingMode = _template.shadowCastingMode;
             terrain.reflectionProbeUsage = _template.reflectionProbeUsage;

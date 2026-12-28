@@ -143,6 +143,7 @@ namespace NAV.Editor
             GameObject spruce = Source("UNS_Spruce_WoodNode");
             Plant(forest, spruce, SpawnPattern.ForestGroups, 0.9f, 3.6f, new Vector2(0.7f, 1.6f), 2.2f);
             Plant(plains, spruce, SpawnPattern.ForestEdge, 0.3f, 9f, new Vector2(0.35f, 1.1f), 2.5f);
+            UndergrowthThinning.Build();
             AssetDatabase.SaveAssets();
             Debug.Log($"UndergrowthSetup: {layers.Count} layers in {ProfilePath}.", profile);
         }

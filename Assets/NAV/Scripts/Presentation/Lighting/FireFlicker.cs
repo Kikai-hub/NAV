@@ -21,6 +21,10 @@ namespace NAV.Presentation.Lighting
         [SerializeField, Min(0f)] private float _shadowDistance = 35f;
         [SerializeField] private LightShadows _shadows = LightShadows.Soft;
 
+        // Only this many fires, the nearest to the camera, cast shadows at once: every one is six more views of the village.
+        private const int MaxShadowed = 2;
+        private static readonly System.Collections.Generic.List<FireFlicker> All = new();
+
         private Light _light;
         private Vector3 _home;
         private float _baseRange;
@@ -37,12 +41,37 @@ namespace NAV.Presentation.Lighting
             _light.shadowNearPlane = 0.1f;
         }
 
+        private void OnEnable() => All.Add(this);
+
         private void OnDisable()
         {
+            All.Remove(this);
             if (_light != null)
             {
                 transform.localPosition = _home;
             }
+        }
+
+        private bool CastsShadows(Vector3 eye)
+        {
+            float own = (eye - transform.position).sqrMagnitude;
+            if (own >= _shadowDistance * _shadowDistance)
+            {
+                return false;
+            }
+
+            // The one that has them gives them up only to a clearly nearer fire - two at the same distance would swap back and forth.
+            float mine = _light.shadows != LightShadows.None ? own * 0.8f : own;
+            int nearer = 0;
+            foreach (FireFlicker other in All)
+            {
+                if (other != this && other._shadows != LightShadows.None && (eye - other.transform.position).sqrMagnitude < mine && ++nearer >= MaxShadowed)
+                {
+                    return false;
+                }
+            }
+
+            return true;
         }
 
         private void Update()
@@ -65,8 +94,7 @@ namespace NAV.Presentation.Lighting
             {
                 _nextShadowCheck = Time.time + 0.5f;
                 UnityEngine.Camera camera = UnityEngine.Camera.main;
-                bool near = camera != null && (camera.transform.position - transform.position).sqrMagnitude < _shadowDistance * _shadowDistance;
-                _light.shadows = near ? _shadows : LightShadows.None;
+                _light.shadows = camera != null && CastsShadows(camera.transform.position) ? _shadows : LightShadows.None;
             }
         }
     }

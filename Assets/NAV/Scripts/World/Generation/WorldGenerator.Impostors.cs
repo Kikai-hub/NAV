@@ -41,8 +41,8 @@ namespace NAV.World.Generation
         public static float ResourceDrawDistance(GameSettingsData settings)
         {
             float objects = settings.ObjectDrawDistance > 0f
-                ? Mathf.Min(settings.ObjectDrawDistance, settings.EffectiveViewDistance)
-                : settings.EffectiveViewDistance;
+                ? Mathf.Min(settings.ObjectDrawDistance, settings.DrawnDistance)
+                : settings.DrawnDistance;
             return Mathf.Clamp(objects, MinStreamRadius, MaxStreamRadius) + ChunkSize * 0.5f + UnloadMargin + ChunkSize;
         }
 
@@ -65,7 +65,7 @@ namespace NAV.World.Generation
                 return;
             }
 
-            float view = GameSettings.Current.EffectiveViewDistance + ChunkSize;
+            float view = GameSettings.Current.DrawnDistance + ChunkSize;
             _farQueue.Clear();
             Vector2Int centre = ChunkAt(position);
             int reach = Mathf.CeilToInt(view / ChunkSize) + 1;

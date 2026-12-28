@@ -84,12 +84,18 @@ namespace NAV.Presentation.Lighting
                 requiresIntermediateTexture = true;
             }
 
+            // The mist on the sky is that of a ray as long as the view distance - not of the camera's far plane, which ends where
+            // the fog has hidden everything.
+            private static float SkyRay(UnityEngine.Camera camera) => camera.cameraType == CameraType.Game && Application.isPlaying
+                ? Mathf.Max(camera.farClipPlane, NAV.Core.Settings.GameSettings.Current.EffectiveViewDistance * 1.05f)
+                : camera.farClipPlane;
+
             public void Setup(Material material, ValleyMistVolume settings, UnityEngine.Camera camera)
             {
                 _material = material;
                 Matrix4x4 projection = GL.GetGPUProjectionMatrix(camera.projectionMatrix, true);
                 material.SetMatrix(InverseViewProjectionId, (projection * camera.worldToCameraMatrix).inverse);
-                material.SetVector(CameraId, new Vector4(camera.transform.position.x, camera.transform.position.y, camera.transform.position.z, camera.farClipPlane));
+                material.SetVector(CameraId, new Vector4(camera.transform.position.x, camera.transform.position.y, camera.transform.position.z, SkyRay(camera)));
                 material.SetVector(ParamsId, new Vector4(
                     settings.density.value * settings.intensity.value,
                     WorldGenerator.SeaLevel + settings.baseHeight.value,

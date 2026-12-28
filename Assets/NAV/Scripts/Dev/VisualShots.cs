@@ -23,7 +23,7 @@ namespace NAV.Dev
     /// called in Play Mode from the main menu. Lines in the log start with "VISUAL"; the same lines
     /// go to &lt;dir&gt;/report.txt.
     /// </summary>
-    public class VisualShots : MonoBehaviour
+    public partial class VisualShots : MonoBehaviour
     {
         private const string WorldName = "VisualShots";
         private const int Seed = 20261227;
@@ -148,7 +148,11 @@ namespace NAV.Dev
             Application.targetFrameRate = -1;
             Log($"build={!Application.isEditor} gpu={SystemInfo.graphicsDeviceName} quality={QualitySettings.names[QualitySettings.GetQualityLevel()]} seed={Seed}");
 
-            if (Environment.GetCommandLineArgs().Contains("-navVisualCosts") && !Application.isEditor)
+            if (Environment.GetCommandLineArgs().Contains("-navPerf"))
+            {
+                yield return PerfTour();
+            }
+            else if (Environment.GetCommandLineArgs().Contains("-navVisualCosts") && !Application.isEditor)
             {
                 yield return Costs();
             }

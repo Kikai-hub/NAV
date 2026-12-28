@@ -270,7 +270,7 @@ namespace NAV.Presentation.Camera
 
             // Nothing is drawn past the view distance - AtmosphereFog closes the fog in fully
             // there, so the edge is never seen. A little extra so the clip sits inside full fog.
-            float view = GameSettings.Current.EffectiveViewDistance;
+            float view = GameSettings.Current.DrawnDistance;
             camera.farClipPlane = view * 1.05f;
 
             // Trees/rocks/ore (the WorldResource layer WorldGenerator streams) exist only in the

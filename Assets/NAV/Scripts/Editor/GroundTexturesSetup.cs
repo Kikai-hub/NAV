@@ -338,9 +338,11 @@ namespace NAV.Editor
             var material = AssetDatabase.LoadAssetAtPath<Material>(MaterialPath);
             if (material == null)
             {
-                material = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")) { name = "NAV_TerrainLit" };
+                material = new Material(Shader.Find("NAV/Terrain Lit")) { name = "NAV_TerrainLit" };
                 AssetDatabase.CreateAsset(material, MaterialPath);
             }
+
+            material.shader = Shader.Find("NAV/Terrain Lit");
 
             // No height-based blend since the ground variants (2026-12-15): URP does it only on tiles with
             // up to 4 layers, and tiles now often have more - neighbouring tiles would blend differently

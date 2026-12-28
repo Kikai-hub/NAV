@@ -94,8 +94,8 @@ namespace NAV.World.Generation
             {
                 GameSettingsData settings = GameSettings.Current;
                 float objects = settings.ObjectDrawDistance > 0f
-                    ? Mathf.Min(settings.ObjectDrawDistance, settings.EffectiveViewDistance)
-                    : settings.EffectiveViewDistance;
+                    ? Mathf.Min(settings.ObjectDrawDistance, settings.DrawnDistance)
+                    : settings.DrawnDistance;
                 return Mathf.Clamp(objects, MinStreamRadius, MaxStreamRadius) + ChunkSize * 0.5f;
             }
         }
@@ -154,7 +154,7 @@ namespace NAV.World.Generation
         private static Vector3 ChunkCentre(Vector2Int c) => new((c.x + 0.5f) * ChunkSize, 0f, (c.y + 0.5f) * ChunkSize);
 
         /// <summary>How far around the player terrain tiles stand: the view distance and a tile.</summary>
-        private static float TileRadius => GameSettings.Current.EffectiveViewDistance + TerrainTiles.TileSize;
+        private static float TileRadius => GameSettings.Current.DrawnDistance + TerrainTiles.TileSize;
 
         private static float FlatDistance(Vector3 a, Vector3 b)
         {

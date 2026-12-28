@@ -20,6 +20,8 @@ namespace NAV.World.Generation.Undergrowth
         public string Name;
         [Tooltip("Variants, picked at random per plant. All use the same materials (one per submesh).")]
         public Mesh[] Meshes = new Mesh[0];
+        [Tooltip("The same variants with about half the leaves, wider ones, drawn past the near patches (NAV > Visual > Thin Far Undergrowth). Empty = the near ones.")]
+        public Mesh[] FarMeshes = new Mesh[0];
         public Material[] Materials = new Material[0];
         public UndergrowthBiome[] Biomes = new UndergrowthBiome[0];
         [Tooltip("Metres between candidate points; the density is the chance at each.")]

@@ -565,7 +565,10 @@ single-player.
 
 -   [ ] Optimization
     -   [x] Dynamic fog, chunk streaming, far-plane tree impostors, local NavMesh (2026-10-25)
-    -   [ ] Check the remaining rare 36-90 ms spikes in a build (NavMesh rebuild integration, GC); decor in far chunks; split the terrain into tiles if the world grows further
+    -   [x] The 36-90 ms spikes while running: the NavMesh build took every thread (2026-12-28)
+    -   [x] Performance pass, +14-55 % fps on a GTX 1660 (2026-12-28, numbers in PROJECT_STATE)
+    -   [ ] First frame after loading: 3.5 s
+    -   [ ] Decide: copper is 5-6 km from the start (7-8 km on foot) - too far for the demo?
 -   [ ] UI polish
     -   [x] Minimap (top right) + explored world map on M, Valheim-style fog of war (2026-11-10)
     -   [x] Developer console (` key, Settings > Controls > Developer) (2026-11-10)

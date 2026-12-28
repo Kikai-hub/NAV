@@ -94,6 +94,24 @@ namespace NAV.Core.Settings
         /// <summary>ViewDistance, or the default for settings files saved before it existed.</summary>
         public float EffectiveViewDistance => ViewDistance > 0f ? ViewDistance : DefaultViewDistance;
 
+        /// <summary>The thinnest fog any weather has (exponential squared density); WeatherSystem sets it.</summary>
+        public static float ClearestFog = 0.0028f;
+
+        /// <summary>exp(-(d k)^2) = 0.02: the fog's depth where 98 % of a thing is gone.</summary>
+        public const float FogEdgeDepth = 1.978f;
+
+        /// <summary>How far (m) there is anything to see: AtmosphereFog adds the weather's fog to the one that closes the view distance,
+        /// so even on the clearest day the land is gone well before a long view distance ends (1200 m set: about 610 m).
+        /// Terrain, far trees and the camera go this far and a little further (2026-12-28).</summary>
+        public float DrawnDistance
+        {
+            get
+            {
+                float edge = FogEdgeDepth / Mathf.Max(50f, EffectiveViewDistance);
+                return Mathf.Min(EffectiveViewDistance, 1.1f * FogEdgeDepth / Mathf.Sqrt(edge * edge + ClearestFog * ClearestFog));
+            }
+        }
+
         public float GetVolume(AudioCategory category)
         {
             switch (category)
