@@ -35,6 +35,7 @@ Material:
     - _Cutoff: 0.4
     - _Frames: 8
     - _NAVDeciduous: 1
+    - _Rows: 2
     - _SunSide: 0
     m_Colors:
     - _Size: {r: 13.135517, g: 12.166016, b: 0, a: 0}

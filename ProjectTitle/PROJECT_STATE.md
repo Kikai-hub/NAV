@@ -9250,3 +9250,7 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Stones seated on the ground** (developer: "the ruins float"): `PoiGrounding` on the ruins, shrine and boss arena prefabs. Lying stones follow the
     slope, standing ones stay upright, each goes down until its whole foot is hidden. One world, 948 stones: 506 had an open foot before, 6 after (3 cm at most).
     Old ruins on cliffs sink deep instead of hanging.
+-   **Far trees by season**: impostors of deciduous trees kept olive scraps of crown in winter and did not turn yellow, because leaves
+    were told by their green. Now `ImpostorBaker` bakes a second, leafless row for them and `NAVImpostor` goes over to it as the foliage thins.
+    Seen in summer, mid and late autumn, winter; summer brightness against the near trees 0.89-0.98 on average. Their atlases are twice as large.
+    Frame rate not measured again. Picture: `Screenshots/far_trees_seasons_2026-12-28.png`.

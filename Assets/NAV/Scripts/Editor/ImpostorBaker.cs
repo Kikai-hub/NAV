@@ -26,6 +26,9 @@ namespace NAV.Editor
         private const int Frames = 8;
         private const int FrameHeight = 256;
         private const int BakeLayer = 31;
+        private static readonly int SeasonOnId = Shader.PropertyToID("_NAV_SeasonOn");
+        private static readonly int FoliageAmountId = Shader.PropertyToID("_NAV_FoliageAmount");
+        private static readonly int FoliageTintId = Shader.PropertyToID("_NAV_FoliageTint");
         // Birch crowns are closed blobs, the others let the light through (ImpostorCompare, 2026-12-28).
         private const float BirchSunSide = 0.45f;
 
@@ -205,7 +208,18 @@ namespace NAV.Editor
                 fill.intensity = 0.3f;
                 fill.cullingMask = 1 << BakeLayer;
 
-                var atlas = new Texture2D(frameWidth * Frames, FrameHeight, TextureFormat.RGBA32, false);
+                // Trees that drop their leaves get a second row above: the same views without them, for autumn and winter.
+                bool deciduous = false;
+                foreach (Renderer renderer in instance.GetComponentsInChildren<Renderer>())
+                {
+                    foreach (Material part in renderer.sharedMaterials)
+                    {
+                        deciduous |= part != null && part.IsKeywordEnabled("_NAV_DECIDUOUS");
+                    }
+                }
+
+                int rows = deciduous ? 2 : 1;
+                var atlas = new Texture2D(frameWidth * Frames, FrameHeight * rows, TextureFormat.RGBA32, false);
                 Vector3 centre = pivot + Vector3.up * (yMin + yMax) * 0.5f;
                 var read = new Texture2D(frameWidth, FrameHeight, TextureFormat.RGBA32, false);
                 // Warm-up: the first render of a fresh instance can come out empty (the
@@ -222,15 +236,24 @@ namespace NAV.Editor
                     // Light from over the viewer's shoulder, fill from the other side.
                     keyObject.transform.rotation = Quaternion.LookRotation(-direction + Vector3.down * 0.8f);
                     fillObject.transform.rotation = Quaternion.LookRotation(direction + Vector3.down * 0.3f);
-                    camera.Render();
+                    for (int row = 0; row < rows; row++)
+                    {
+                        // The game's own way to a bare tree: winter for the leaf materials (TreeWind.hlsl).
+                        Shader.SetGlobalFloat(SeasonOnId, row);
+                        Shader.SetGlobalFloat(FoliageAmountId, 0f);
+                        Shader.SetGlobalVector(FoliageTintId, Vector4.one);
+                        camera.Render();
 
-                    RenderTexture previous = RenderTexture.active;
-                    RenderTexture.active = target;
-                    read.ReadPixels(new Rect(0, 0, frameWidth, FrameHeight), 0, 0);
-                    read.Apply();
-                    RenderTexture.active = previous;
-                    atlas.SetPixels(k * frameWidth, 0, frameWidth, FrameHeight, read.GetPixels());
+                        RenderTexture previous = RenderTexture.active;
+                        RenderTexture.active = target;
+                        read.ReadPixels(new Rect(0, 0, frameWidth, FrameHeight), 0, 0);
+                        read.Apply();
+                        RenderTexture.active = previous;
+                        atlas.SetPixels(k * frameWidth, row * FrameHeight, frameWidth, FrameHeight, read.GetPixels());
+                    }
                 }
+
+                Shader.SetGlobalFloat(SeasonOnId, 0f);
 
                 Object.DestroyImmediate(read);
                 target.Release();
@@ -264,6 +287,7 @@ namespace NAV.Editor
                 material.shader = shader;
                 material.SetTexture("_Atlas", AssetDatabase.LoadAssetAtPath<Texture2D>(atlasPath));
                 material.SetFloat("_Frames", Frames);
+                material.SetFloat("_Rows", rows);
                 material.SetVector("_Size", new Vector4(radius * 2f, height, 0f, 0f));
                 material.SetFloat("_BaseY", yMin);
                 material.SetFloat("_SunSide", prefab.name.StartsWith("Birch") ? BirchSunSide : 0f);

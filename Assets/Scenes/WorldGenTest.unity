@@ -3497,6 +3497,7 @@ MonoBehaviour:
   _leashDistance: 115
   _checkInterval: 5
   _placementAttempts: 20
+  _refillSeconds: 45
 --- !u!1 &1051169302
 GameObject:
   m_ObjectHideFlags: 0

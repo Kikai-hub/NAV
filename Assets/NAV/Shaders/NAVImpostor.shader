@@ -5,14 +5,15 @@
 // ambient (the atlas holds evenly lit colour), fogged like everything else, no shadows.
 // 2026-12-04: DepthOnly and DepthNormals passes (the screen-space snow read the ground through far trees and
 // painted them over - "some trees disappear"), and the seasons for deciduous trees (_NAV_DECIDUOUS, set by
-// NAV > World > Set Up Season Foliage): their leaves - the green texels of the baked picture - thin out
-// from autumn and are gone in winter, the rest tinted like the near crowns (TreeWind.hlsl).
+// NAV > World > Set Up Season Foliage): their leaves thin out
+// from autumn to the leafless second row of the atlas, the rest tinted like the near crowns (TreeWind.hlsl).
 Shader "NAV/Impostor"
 {
     Properties
     {
         _Atlas ("Atlas", 2D) = "white" {}
         _Frames ("Frames", Float) = 8
+        _Rows ("Rows (2 = with a leafless one above)", Float) = 1
         _Size ("Size (width, height) m", Vector) = (8, 12, 0, 0)
         _BaseY ("Bottom (m below pivot)", Float) = 0
         _Cutoff ("Alpha Cutoff", Range(0, 1)) = 0.4
@@ -30,6 +31,7 @@ Shader "NAV/Impostor"
     CBUFFER_START(UnityPerMaterial)
         float4 _Atlas_ST;
         float _Frames;
+        float _Rows;
         float4 _Size;
         float _BaseY;
         float _Cutoff;
@@ -107,28 +109,38 @@ Shader "NAV/Impostor"
                     lerp(ImpHash(i + float2(0, 1)), ImpHash(i + float2(1, 1)), f.x), f.y);
     }
 
-    // The atlas texel, clipped by alpha and - deciduous trees - by the season: green (leaf) texels go
-    // as the foliage thins; bark and branches stay.
+    // The atlas texel, clipped by alpha. Deciduous trees have a second row above, the same view without leaves: as the
+    // foliage thins, clumps of the first row give way to the second, and in winter only that one is left (2026-12-28;
+    // leaves used to be told by their green, which olive and shaded ones don't have).
     half4 SampleTree(Varyings input)
     {
-        half4 colour = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, input.uv);
-        clip(colour.a - _Cutoff);
+        float2 uv = float2(input.uv.x, input.uv.y / _Rows);
+        half4 colour = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, uv);
     #if defined(_NAV_DECIDUOUS)
-        if (_NAV_SeasonOn > 0.5)
+        if (_NAV_SeasonOn > 0.5 && _Rows > 1.5)
         {
-            float leaf = saturate((colour.g - max(colour.r, colour.b)) * 8.0);
+            half4 bare = SAMPLE_TEXTURE2D(_Atlas, sampler_Atlas, float2(uv.x, uv.y + 0.5));
             float amount = saturate(_NAV_FoliageAmount * 1.15 - 0.05 + (input.tree - 0.5) * 0.25);
-            // Clumps, not squares, and none before a quarter of the leaves is gone: the near crowns look whole until then,
-            // the far ones stood full of holes all summer (2026-12-28).
-            amount = saturate(amount / 0.75);
+            // None before a quarter of the leaves is gone: the near crowns look whole until then.
+            amount = _NAV_FoliageAmount <= 0.02 ? -1.0 : saturate(amount / 0.75);
             float n = ImpNoise(input.uv * float2(_Frames * 14.0, 14.0) + input.tree * 17.0);
-            clip(leaf > 0.3 && amount < 0.999 ? amount - n : 1.0);
-            half3 tint = _NAV_FoliageTint.rgb;
-            half luminance = dot(colour.rgb, half3(0.3, 0.59, 0.11));
-            half3 turned = lerp(colour.rgb * tint, luminance * tint * 2.1, saturate(length(tint - 1.0) * 1.6));
-            colour.rgb = lerp(colour.rgb, turned, leaf); // as the near crowns (TreeWind.hlsl NAVSeasonLeafColor)
+            bool wood = bare.a > _Cutoff;
+            if (amount < 0.999 && n > amount)
+            {
+                colour = bare;
+            }
+            else
+            {
+                // Bark that shows between the leaves keeps its colour.
+                half leaf = wood ? saturate(length(colour.rgb - bare.rgb) * 8.0) : 1.0;
+                half3 tint = _NAV_FoliageTint.rgb;
+                half luminance = dot(colour.rgb, half3(0.3, 0.59, 0.11));
+                half3 turned = lerp(colour.rgb * tint, luminance * tint * 2.1, saturate(length(tint - 1.0) * 1.6));
+                colour.rgb = lerp(colour.rgb, turned, leaf); // as the near crowns (TreeWind.hlsl NAVSeasonLeafColor)
+            }
         }
     #endif
+        clip(colour.a - _Cutoff);
         return colour;
     }
     ENDHLSL
