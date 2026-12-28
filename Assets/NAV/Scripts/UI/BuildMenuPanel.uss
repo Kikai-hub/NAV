@@ -63,6 +63,15 @@
     -unity-background-image-tint-color: rgb(255, 180, 160);
 }
 
+/* Repair: the same slot, greened. */
+.build-slot--repair {
+    -unity-background-image-tint-color: rgb(150, 225, 140);
+}
+
+.build-slot--repair:hover {
+    -unity-background-image-tint-color: rgb(185, 245, 175);
+}
+
 .build-slot--unaffordable .build-slot__icon {
     opacity: 0.35;
 }

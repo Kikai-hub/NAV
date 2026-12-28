@@ -21,9 +21,14 @@ MonoBehaviour:
   - _item: {fileID: 11400000, guid: af90607c4ce551e4a941134f1dd1097a, type: 2}
     _amount: 4
   _prefab: {fileID: 2138941660329846183, guid: 3a9a172b779579a40b4708ab9a292769, type: 3}
+  _maxHealth: 300
+  _structureMaterial: {fileID: 11400000, guid: 00f290691e21aea4ab76b7d2e8934cb2, type: 2}
+  _comfortGroup: 0
+  _comfort: 0
   _requiresWorkbench: 1
   _requiredStation: {fileID: 11400000, guid: 88076d6efe864874a13bb414e213afdb, type: 2}
   _requiredStationLevel: 3
   _directional: 0
+  _risesTowardCentre: 0
   _floatsOnWater: 0
   _unlockItems: []

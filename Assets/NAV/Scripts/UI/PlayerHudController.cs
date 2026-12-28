@@ -75,6 +75,9 @@ namespace NAV.UI
         // Found on the health's object - optional (frost tint, "Cold" line).
         private PlayerCold _cold;
         private PlayerDrowning _drowning;
+        // Found on the health's object - optional (the rested bonus beside the food).
+        private PlayerRest _rest;
+        private const float ComfortNoticeSeconds = 4f;
         // Found on the combat's object - optional (bow draw on the crosshair, arrow count).
         private PlayerArchery _archery;
         private NAV.Gameplay.Player.PlayerTreePlanting _planting;
@@ -142,6 +145,7 @@ namespace NAV.UI
 
             _health.Changed += RefreshHealth;
             _poison = _health.GetComponent<PlayerPoison>();
+            _rest = _health.GetComponent<PlayerRest>();
             _cold = _health.GetComponent<PlayerCold>();
             _drowning = _health.GetComponent<PlayerDrowning>();
             if (_cold != null)
@@ -175,6 +179,11 @@ namespace NAV.UI
                 else
                 {
                     _food.Changed += RebuildFood;
+                    if (_rest != null)
+                    {
+                        _rest.Changed += RebuildFood;
+                    }
+
                     RebuildFood();
                 }
             }
@@ -216,6 +225,11 @@ namespace NAV.UI
             if (_food != null)
             {
                 _food.Changed -= RebuildFood;
+            }
+
+            if (_rest != null)
+            {
+                _rest.Changed -= RebuildFood;
             }
 
             if (_equipment != null)
@@ -286,6 +300,14 @@ namespace NAV.UI
             {
                 prompt = NAV.Core.Localization.Loc.T("Cold - find a fire or a warm cloak");
             }
+            else if (_rest != null && _rest.IsSettling)
+            {
+                prompt = NAV.Core.Localization.Loc.F("Resting (comfort {0})", _rest.ComfortLevel);
+            }
+            else if (_rest != null && _rest.ComfortLevel > 0 && Time.time - _rest.ComfortChangedAt < ComfortNoticeSeconds)
+            {
+                prompt = NAV.Core.Localization.Loc.F("Comfort {0}", _rest.ComfortLevel);
+            }
             else
             {
                 prompt = null;
@@ -332,8 +354,8 @@ namespace NAV.UI
             }
         }
 
-        /// <summary>Recreates one slot per active food - only on PlayerFood.Changed (eaten,
-        /// refreshed, expired), not every frame; RefreshFoodTimers updates the rings in between.</summary>
+        /// <summary>Recreates one slot per active food, and one for the rested bonus after them - only on
+        /// PlayerFood.Changed (eaten, refreshed, expired) and PlayerRest.Changed, not every frame; RefreshFoodTimers updates the rings in between.</summary>
         private void RebuildFood()
         {
             _foodContainer.Clear();
@@ -342,26 +364,36 @@ namespace NAV.UI
 
             foreach (PlayerFood.ActiveFood food in _food.ActiveFoods)
             {
-                var slot = new VisualElement { pickingMode = PickingMode.Ignore };
-                slot.AddToClassList("food-slot");
+                AddTimerSlot(food.Item.Icon);
+            }
 
-                var icon = new VisualElement { pickingMode = PickingMode.Ignore };
-                icon.AddToClassList("food-slot__icon");
-                icon.style.backgroundImage = new StyleBackground(food.Item.Icon);
-                slot.Add(icon);
-
-                int index = _foodRings.Count;
-                var ring = new VisualElement { pickingMode = PickingMode.Ignore };
-                ring.AddToClassList("food-slot__ring");
-                ring.generateVisualContent += context => DrawFoodRing(context, ring, index);
-                slot.Add(ring);
-
-                _foodContainer.Add(slot);
-                _foodRings.Add(ring);
-                _foodFractions.Add(1f);
+            if (_rest != null && _rest.IsRested)
+            {
+                AddTimerSlot(_rest.Settings.Icon);
             }
 
             RefreshFoodTimers();
+        }
+
+        private void AddTimerSlot(Sprite picture)
+        {
+            var slot = new VisualElement { pickingMode = PickingMode.Ignore };
+            slot.AddToClassList("food-slot");
+
+            var icon = new VisualElement { pickingMode = PickingMode.Ignore };
+            icon.AddToClassList("food-slot__icon");
+            icon.style.backgroundImage = new StyleBackground(picture);
+            slot.Add(icon);
+
+            int index = _foodRings.Count;
+            var ring = new VisualElement { pickingMode = PickingMode.Ignore };
+            ring.AddToClassList("food-slot__ring");
+            ring.generateVisualContent += context => DrawFoodRing(context, ring, index);
+            slot.Add(ring);
+
+            _foodContainer.Add(slot);
+            _foodRings.Add(ring);
+            _foodFractions.Add(1f);
         }
 
         private void RefreshFoodTimers()
@@ -372,10 +404,10 @@ namespace NAV.UI
             }
 
             IReadOnlyList<PlayerFood.ActiveFood> foods = _food.ActiveFoods;
-            for (int i = 0; i < _foodRings.Count && i < foods.Count; i++)
+            for (int i = 0; i < _foodRings.Count; i++)
             {
                 // Redraw only when the ring visibly changes (about one degree).
-                float fraction = foods[i].RemainingFraction;
+                float fraction = i < foods.Count ? foods[i].RemainingFraction : _rest != null ? _rest.RemainingFraction : 0f;
                 if (Mathf.Abs(fraction - _foodFractions[i]) > 0.003f)
                 {
                     _foodFractions[i] = fraction;
@@ -533,6 +565,10 @@ namespace NAV.UI
             {
                 // Demolish tool: red only while a piece is targeted (LMB would remove it).
                 state = _building.DemolishTarget != null ? "invalid" : "neutral";
+            }
+            else if (_building != null && _building.IsBuildModeActive && _building.IsRepairSelected)
+            {
+                state = _building.CanRepair ? "valid" : "neutral";
             }
             else if (_building != null && _building.IsBuildModeActive)
             {

@@ -27,6 +27,7 @@ namespace NAV.UI
             { StatId.MaxHealth, "max health" },
             { StatId.MaxStamina, "max stamina" },
             { StatId.StaminaRegen, "stamina regeneration" },
+            { StatId.HealthRegen, "health regeneration" },
             { StatId.SprintSpeed, "sprint speed" },
             { StatId.SprintStamina, "sprint stamina" },
             { StatId.JumpHeight, "jump height" },

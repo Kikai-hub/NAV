@@ -36,6 +36,9 @@ namespace NAV.Gameplay.Player
         /// <summary>Max health before any modifier (the Stats asset) - the dev console's `stat` base.</summary>
         public float BaseMaxHealth => _stats.MaxHealth;
 
+        /// <summary>Health per second before any modifier (the Stats asset + food).</summary>
+        public float BaseRegenPerSecond => _stats.BaseRegenPerSecond + _bonusRegenPerSecond;
+
         public event Action Changed;
         public event Action Died;
 
@@ -137,7 +140,7 @@ namespace NAV.Gameplay.Player
 
         private void Update()
         {
-            float regen = _stats.BaseRegenPerSecond + _bonusRegenPerSecond;
+            float regen = NAV.Gameplay.Stats.PlayerStats.Read(_playerStats, NAV.Gameplay.Stats.StatId.HealthRegen, BaseRegenPerSecond);
             if (!IsAlive || regen <= 0f || CurrentHealth >= MaxHealth)
             {
                 return;

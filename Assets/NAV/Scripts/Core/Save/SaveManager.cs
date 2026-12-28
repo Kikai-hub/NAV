@@ -523,6 +523,7 @@ namespace NAV.Core.Save
                 CurrentHealth = player.CurrentHealth,
                 InventorySlots = player.InventorySlots,
                 ActiveFoods = player.ActiveFoods,
+                RestedSeconds = player.RestedSeconds,
                 MainHandItemId = player.MainHandItemId,
                 WornArmorItemIds = player.WornArmorItemIds,
                 DiscoveredItemIds = player.DiscoveredItemIds,
@@ -550,6 +551,11 @@ namespace NAV.Core.Save
             if (state.HasState)
             {
                 ApplyFoods(state.ActiveFoods);
+                if (_playerMotor.TryGetComponent(out PlayerRest rest))
+                {
+                    rest.SetRemaining(state.RestedSeconds);
+                }
+
                 _playerHealth.SetHealth(state.CurrentHealth);
             }
 
@@ -662,6 +668,7 @@ namespace NAV.Core.Save
                 if (piece != null)
                 {
                     piece.Configure(definition);
+                    piece.RestoreDamage(saved.Damage);
                 }
 
                 var storage = instance.GetComponentInChildren<IStoredContents>(true);
@@ -824,6 +831,7 @@ namespace NAV.Core.Save
                 player.CurrentHealth = state.CurrentHealth;
                 player.InventorySlots = state.InventorySlots;
                 player.ActiveFoods = state.ActiveFoods;
+                player.RestedSeconds = state.RestedSeconds;
                 player.MainHandItemId = state.MainHandItemId;
                 player.WornArmorItemIds = state.WornArmorItemIds;
                 player.DiscoveredItemIds = state.DiscoveredItemIds;
@@ -881,6 +889,11 @@ namespace NAV.Core.Save
             {
                 // A scene without PlayerSkills can't change skills - keep the character's.
                 state.Skills = _character.State.Skills;
+            }
+
+            if (_playerMotor.TryGetComponent(out PlayerRest rest))
+            {
+                state.RestedSeconds = rest.RemainingSeconds;
             }
 
             if (_playerFood != null)
@@ -1006,6 +1019,7 @@ namespace NAV.Core.Save
                     PieceId = piece.Definition.Id,
                     Position = piece.transform.position,
                     Rotation = piece.transform.rotation,
+                    Damage = piece.DamageTaken,
                     ContainerSlots = storage != null ? BuildSlotsData(storage.Contents) : new List<InventorySlotSaveData>(),
                     CookingInputId = spit != null ? spit.SavedInputId : null,
                     CookingSeconds = spit != null ? spit.SavedSeconds : 0f,

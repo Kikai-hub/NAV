@@ -262,6 +262,9 @@ namespace NAV.Core.Save
         public List<InventorySlotSaveData> InventorySlots = new();
         public List<ActiveFoodSaveData> ActiveFoods = new();
 
+        /// <summary>Seconds of the rested bonus left (PlayerRest); 0 in older saves.</summary>
+        public float RestedSeconds;
+
         /// <summary>ItemDefinition.Id held in the main hand (PlayerEquipment), or empty. Restored
         /// after the inventory, and only if that item is actually in it.</summary>
         public string MainHandItemId;
@@ -340,6 +343,9 @@ namespace NAV.Core.Save
         /// station's loaded inputs and fuel); empty for every
         /// other piece and for saves from before chests existed.</summary>
         public List<InventorySlotSaveData> ContainerSlots = new();
+
+        /// <summary>Damage the piece has taken; 0 = intact, also in saves from before 2026-12-28.</summary>
+        public float Damage;
 
         /// <summary>The piece's own state (IPieceState - a house plot's trade, V7); empty for most pieces.</summary>
         public string State;

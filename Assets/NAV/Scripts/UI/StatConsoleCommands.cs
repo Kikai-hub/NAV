@@ -215,6 +215,7 @@ namespace NAV.UI
                 case StatId.MaxHealth:
                 case StatId.MaxStamina:
                 case StatId.StaminaRegen:
+                case StatId.HealthRegen:
                 case StatId.SprintSpeed:
                 case StatId.SprintStamina:
                 case StatId.JumpHeight:
@@ -252,6 +253,7 @@ namespace NAV.UI
                 case StatId.MaxHealth: return health != null ? health.BaseMaxHealth : 0f;
                 case StatId.MaxStamina: return stamina != null ? stamina.BaseStats.MaxStamina : 0f;
                 case StatId.StaminaRegen: return stamina != null ? stamina.BaseStats.RegenPerSecond : 0f;
+                case StatId.HealthRegen: return health != null ? health.BaseRegenPerSecond : 0f;
                 case StatId.SprintSpeed: return motor.BaseSprintSpeed;
                 case StatId.SprintStamina: return stamina != null ? stamina.BaseStats.SprintDrainPerSecond : 0f;
                 case StatId.JumpHeight: return motor.BaseJumpHeight;

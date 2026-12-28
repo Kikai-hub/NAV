@@ -191,6 +191,7 @@ namespace NAV.Presentation.Animation
             {
                 _building.PiecePlaced += HandlePiecePlaced;
                 _building.PieceDemolished += HandlePiecePlaced;
+                _building.PieceRepaired += HandlePiecePlaced;
             }
 
             if (_archery != null)
@@ -222,6 +223,7 @@ namespace NAV.Presentation.Animation
             {
                 _building.PiecePlaced -= HandlePiecePlaced;
                 _building.PieceDemolished -= HandlePiecePlaced;
+                _building.PieceRepaired -= HandlePiecePlaced;
             }
 
             if (_archery != null)

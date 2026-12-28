@@ -45,5 +45,7 @@ namespace NAV.Gameplay.Stats
         DrawTime = 20,
         /// <summary>Arrow speed at full draw.</summary>
         ProjectileSpeed = 21,
+        /// <summary>Health regeneration per second (base + food).</summary>
+        HealthRegen = 22,
     }
 }

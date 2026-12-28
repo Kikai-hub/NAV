@@ -57,6 +57,10 @@ MonoBehaviour:
     _min: 0
     _max: 3.4028235e+38
     _roundToWhole: 0
+  - _stat: 22
+    _min: 0
+    _max: 3.4028235e+38
+    _roundToWhole: 0
   - _stat: 11
     _min: 0.1
     _max: 3.4028235e+38

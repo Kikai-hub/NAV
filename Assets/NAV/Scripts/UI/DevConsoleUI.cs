@@ -263,6 +263,7 @@ namespace NAV.UI
             });
             StatConsoleCommands.Register(() => Player);
             HousingConsoleCommands.Register(() => Player);
+            BuildingConsoleCommands.Register(() => Player);
             SkillConsoleCommands.Register(() => Player);
             StoryConsoleCommands.Register(() => Player);
             EncounterConsoleCommands.Register(() => Player);

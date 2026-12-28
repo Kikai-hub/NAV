@@ -100,7 +100,11 @@ system.
 -   [x] Build menu + hammer demolish (2026-10-18): inventory key in build mode opens a Valheim-style piece grid with a Demolish tool; demolish drops the full cost on the ground as pickups (E no longer demolishes)
 -   [x] Workbench build area + roof (2026-10-18): pieces need a placed workbench within 20 m (workbench/campfire go anywhere); crafting at a workbench needs a roof over it
 -   [x] Show the workbench build radius while building - dashed circle on the ground (2026-10-18)
--   [ ] Basic structural validation
+-   [x] Basic structural validation (2026-12-28, B2 first part, not playtested by the developer yet): a piece nothing holds up can't be placed, colours show the support
+-   [ ] Collapse of what nothing holds up (B2, second part) - after the developer has tried the first; careful with old saves and the village's houses
+-   [x] Comfort and rest (2026-12-28, B3, not playtested by the developer yet): furniture makes the rested bonus last longer
+-   [x] Health and repair of building pieces (2026-12-28, B1, not playtested by the developer yet): the Leshy breaks them, the hammer repairs them for free near a workbench
+-   [ ] The carpenter (NPC) also repairs the houses and other buildings of the village (developer, 2026-12-28; not what the player builds elsewhere): between building houses he walks to damaged pieces inside the village (`BuildingPiece.IsDamaged`) and mends them (`Repair`), worst first
 -   [x] Gable (фронтон) piece, real 45-degree roof slope with an eave on the wall logs, directional snapping (2026-10-24)
 -   [ ] Wood steps / porch (крыльцо) at tier 1 (2026-10-24): on a slope the floor can stand 0.5-1.5 m above the ground at the door and the player (step offset 0.3 m) can't get in - the only stairs are the oak ones (joiner's bench). Needs a cheap wood piece snapping to a foundation edge, ~0.25 m per step
 
@@ -128,9 +132,12 @@ system.
 -   [x] Honest block and parry reward (2026-12-27, C2, not playtested by the developer yet): the guard covers the front 180 degrees of where the player looks, breaks without stamina, a parry makes the attacker reel and take more damage.
 -   [x] Creature wind-up (2026-12-27, C3, not playtested by the developer yet): ordinary creatures gather themselves 0.55-0.75 s before a bite; stepping back, sprinting aside, blocking or parrying in that time works.
 -   [x] Stagger builds up (2026-12-27, C4, not playtested by the developer yet): damage x the weapon's weight fills a bar that drains in 5 s; full = the creature reels, even out of a wind-up.
--   [x] Early attack press remembered (2026-12-27, C5, not playtested by the developer yet): a click up to 0.35 s before the weapon is ready comes out by itself. Next in `C:\dev\ValheimKnowledge\05_NAV_PLAN.md`: A2 - how beasts lose and remember their target
+-   [x] Early attack press remembered (2026-12-27, C5, not playtested by the developer yet): a click up to 0.35 s before the weapon is ready comes out by itself
 -   [x] Melee hits no longer depend on the frame rate (2026-12-27): swings are played in 1/120 s steps and the blade is tested at each; 9 of 9 hits for all ten weapon classes at 60, 30 and 20 fps
 -   [ ] Spear combo: the mirrored thrust (`AttackPolearm01_Mirror`) goes 0.75 m wide and is replaced by the plain one (`AttackCombo.PolearmOrder`); needs a proper second thrust. The slam only hits at about 1.4 m, not closer or farther
+-   [x] Beasts lose and remember their target (2026-12-28, A2, not playtested by the developer yet): they hunt by sight, run to the last known place, look around and give up
+-   [x] Several attacks per beast as data (2026-12-28, A1, not playtested by the developer yet): More Attacks in `CreatureDefinition`; the wolf leaps from 3-6 m
+-   [ ] A second attack for the other beasts (data only), the Leshy's blows moved to the same data, the leap shown on network copies
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death
 -   [x] Hit detection (2026-10-17: contact-based - the weapon/fist capsule is swept during the swing's hit window; trees/rocks take gather-hits on contact too)

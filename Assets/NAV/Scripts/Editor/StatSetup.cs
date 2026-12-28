@@ -48,6 +48,7 @@ namespace NAV.Editor
                 new(StatId.MaxHealth, 1f, none),
                 new(StatId.MaxStamina, 1f, none),
                 new(StatId.StaminaRegen, 0f, none),
+                new(StatId.HealthRegen, 0f, none),
                 new(StatId.SprintSpeed, 0.1f, none),
                 new(StatId.SprintStamina, 0f, none),
                 new(StatId.JumpHeight, 0f, none),

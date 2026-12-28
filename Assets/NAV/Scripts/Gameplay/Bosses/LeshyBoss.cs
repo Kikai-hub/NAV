@@ -61,6 +61,8 @@ namespace NAV.Gameplay.Bosses
         [SerializeField, Min(0f)] private float _sweepMaxDistance = 2.8f;
         [Tooltip("How far above/below him a target can be and still be hit (m).")]
         [SerializeField, Min(0.5f)] private float _verticalReach = 3f;
+        [Tooltip("Share of a blow's damage that building pieces in its reach take. 0 = he breaks nothing people have built.")]
+        [SerializeField, Min(0f)] private float _buildingDamage = 1f;
 
         [Header("Leap (the slam - Mixamo Jump Attack, 2026-12-18: \"прыгал на игрока\")")]
         [Tooltip("The slam's travel: clip seconds -> share of the way (0..1) - the clip's own (LeshyMutantSetup takes it out of the clip).")]
@@ -85,9 +87,10 @@ namespace NAV.Gameplay.Bosses
         [Tooltip("Enraged: he walks this much faster.")]
         [SerializeField, Min(1f)] private float _rageMoveSpeed = 1.3f;
 
-        private const int MaxOverlaps = 32;
+        private const int MaxOverlaps = 128;
         private readonly Collider[] _overlaps = new Collider[MaxOverlaps];
         private readonly HashSet<IDamageable> _struck = new();
+        private readonly HashSet<NAV.Gameplay.Building.BuildingPiece> _struckPieces = new();
 
         private Creature _creature;
         private float _busyUntil;
@@ -189,7 +192,7 @@ namespace NAV.Gameplay.Bosses
             }
 
             Transform target = _creature.TargetTransform;
-            if (target == null)
+            if (target == null || !_creature.KnowsTargetPosition)
             {
                 return;
             }
@@ -380,6 +383,7 @@ namespace NAV.Gameplay.Bosses
             Vector3 centre = transform.position + transform.forward * blow.Reach;
             int count = Physics.OverlapSphereNonAlloc(centre + Vector3.up * 1f, blow.Radius + 0.5f, _overlaps, ~0, QueryTriggerInteraction.Ignore);
             _struck.Clear();
+            _struckPieces.Clear();
             for (int i = 0; i < count; i++)
             {
                 Collider hit = _overlaps[i];
@@ -389,12 +393,15 @@ namespace NAV.Gameplay.Bosses
                 }
 
                 IDamageable target = hit.GetComponentInParent<IDamageable>();
-                if (target == null || target is Creature || !target.IsAlive || _struck.Contains(target))
+                // What people have built is in the way of his blows too.
+                var piece = target == null && _buildingDamage > 0f ? hit.GetComponentInParent<NAV.Gameplay.Building.BuildingPiece>() : null;
+                if (piece != null ? _struckPieces.Contains(piece) : target == null || target is Creature || !target.IsAlive || _struck.Contains(target))
                 {
                     continue;
                 }
 
-                Vector3 point = hit.ClosestPoint(centre);
+                // ClosestPoint can't take a hollow mesh - its bounds do for a wall.
+                Vector3 point = hit is MeshCollider mesh && !mesh.convex ? hit.ClosestPointOnBounds(centre) : hit.ClosestPoint(centre);
                 Vector3 flat = point - centre;
                 float vertical = Mathf.Abs(point.y - transform.position.y);
                 flat.y = 0f;
@@ -411,6 +418,13 @@ namespace NAV.Gameplay.Bosses
                     {
                         continue;
                     }
+                }
+
+                if (piece != null)
+                {
+                    _struckPieces.Add(piece);
+                    piece.TakeBlow(blow.Damage * _buildingDamage, point);
+                    continue;
                 }
 
                 _struck.Add(target);

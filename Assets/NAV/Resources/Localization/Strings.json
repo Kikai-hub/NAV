@@ -5739,6 +5739,78 @@
         {
             "en": "I have all I need.",
             "ru": "У меня всё есть."
+        },
+        {
+            "en": "Repair",
+            "ru": "Починка"
+        },
+        {
+            "en": "Aim at a building piece",
+            "ru": "Наведите на деталь постройки"
+        },
+        {
+            "en": "{0}: in good order",
+            "ru": "{0}: в порядке"
+        },
+        {
+            "en": "{0}: {1}% intact",
+            "ru": "{0}: цело на {1}%"
+        },
+        {
+            "en": "Repair - LMB mends the piece you aim at, for free; it needs the same workbench nearby as building it.",
+            "ru": "Починка - ЛКМ бесплатно чинит деталь под прицелом; рядом нужен тот же верстак, что и для постройки."
+        },
+        {
+            "en": "Resting (comfort {0})",
+            "ru": "Отдых (уют {0})"
+        },
+        {
+            "en": "Comfort {0}",
+            "ru": "Уют {0}"
+        },
+        {
+            "en": "Comfort +{0} ({1})",
+            "ru": "Уют +{0} ({1})"
+        },
+        {
+            "en": "fire",
+            "ru": "огонь"
+        },
+        {
+            "en": "bed",
+            "ru": "кровать"
+        },
+        {
+            "en": "table",
+            "ru": "стол"
+        },
+        {
+            "en": "seat",
+            "ru": "сиденье"
+        },
+        {
+            "en": "storage",
+            "ru": "сундук"
+        },
+        {
+            "en": "craft",
+            "ru": "ремесло"
+        },
+        {
+            "en": "decor",
+            "ru": "резьба"
+        },
+        {
+            "en": "health regeneration",
+            "ru": "восстановления здоровья"
+        },
+        {
+            "en": "Nothing holds it up here",
+            "ru": "Здесь её ничто не держит"
+        },
+        {
+            "en": "Too far from the ground - it needs a support",
+            "ru": "Слишком далеко от земли - нужна опора"
         }
     ]
 }

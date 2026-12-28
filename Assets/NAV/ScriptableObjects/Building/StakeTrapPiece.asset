@@ -21,9 +21,11 @@ MonoBehaviour:
   - _item: {fileID: 11400000, guid: 9d1a1fa9e047c36418f4d934b1c64dda, type: 2}
     _amount: 1
   _prefab: {fileID: 8715039083221413105, guid: 07000f8a15af203449d98689d8087ff0, type: 3}
+  _maxHealth: 80
   _requiresWorkbench: 1
   _requiredStation: {fileID: 11400000, guid: 88076d6efe864874a13bb414e213afdb, type: 2}
   _requiredStationLevel: 2
   _directional: 0
+  _risesTowardCentre: 0
   _floatsOnWater: 0
   _unlockItems: []

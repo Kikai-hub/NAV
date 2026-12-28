@@ -83,6 +83,8 @@ namespace NAV.Core.Characters
         public float CurrentHealth;
         public List<InventorySlotSaveData> InventorySlots = new();
         public List<ActiveFoodSaveData> ActiveFoods = new();
+        /// <summary>Seconds of the rested bonus left (PlayerRest); 0 in older profiles.</summary>
+        public float RestedSeconds;
         public string MainHandItemId;
         public List<string> WornArmorItemIds = new();
         public List<string> DiscoveredItemIds = new();

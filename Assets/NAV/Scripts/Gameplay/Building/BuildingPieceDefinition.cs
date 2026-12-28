@@ -24,6 +24,20 @@ namespace NAV.Gameplay.Building
         [Header("World")]
         [SerializeField] private GameObject _prefab;
 
+        [Header("Durability")]
+        [Tooltip("Damage it takes before it breaks. 0 = can't be damaged (what a village can't lose: the chief's seat, a house plot).")]
+        [SerializeField, Min(0f)] private float _maxHealth = 100f;
+
+        [Header("Structure")]
+        [Tooltip("What it is built of: how far from the ground it can reach (StructureSystem). Empty = furniture or a station: stands anywhere and holds nothing up.")]
+        [SerializeField] private StructureMaterial _structureMaterial;
+
+        [Header("Comfort")]
+        [Tooltip("What it is to a room; only the best piece of each group counts. None = no comfort.")]
+        [SerializeField] private ComfortGroup _comfortGroup;
+        [Tooltip("Levels of comfort it adds to the room it stands in.")]
+        [SerializeField, Min(0)] private int _comfort;
+
         [Header("Rules")]
         [Tooltip("Can only be placed inside a placed workbench's build radius (Valheim-style). Off for the workbench itself and the campfire, which can go anywhere.")]
         [SerializeField] private bool _requiresWorkbench = true;
@@ -56,6 +70,16 @@ namespace NAV.Gameplay.Building
         /// <summary>Prefab instantiated both for the placement ghost and the real built piece
         /// (must carry a BuildingPiece component - see PlayerBuilding).</summary>
         public GameObject Prefab => _prefab;
+
+        /// <summary>Damage it takes before it breaks; 0 = can't be damaged.</summary>
+        public float MaxHealth => _maxHealth;
+
+        /// <summary>What it is built of; null for furniture and stations.</summary>
+        public StructureMaterial StructureMaterial => _structureMaterial;
+
+        /// <summary>What it is to a room, and the comfort it adds (Building.Comfort).</summary>
+        public ComfortGroup ComfortGroup => _comfortGroup;
+        public int Comfort => _comfort;
 
         /// <summary>Must be placed within a placed workbench's build radius.</summary>
         public bool RequiresWorkbench => _requiresWorkbench;

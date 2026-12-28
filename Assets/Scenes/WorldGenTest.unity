@@ -3561,6 +3561,7 @@ GameObject:
   - component: {fileID: 1082341868}
   - component: {fileID: 1082341867}
   - component: {fileID: 1082341869}
+  - component: {fileID: 1082341870}
   m_Layer: 0
   m_Name: Player
   m_TagString: Untagged
@@ -3927,6 +3928,7 @@ MonoBehaviour:
   _invalidGhostMaterial: {fileID: 2100000, guid: 93020e84a2db082418ff21c2fed198ec, type: 2}
   _demolishRange: 8
   _demolishTint: {r: 1, g: 0.35, b: 0.3, a: 1}
+  _intactTint: {r: 0.45, g: 1, b: 0.5, a: 1}
   _dropScatterForce: 1.5
   _dropUpwardForce: 2
 --- !u!114 &1082341855
@@ -3966,6 +3968,10 @@ MonoBehaviour:
     m_Bits: 4294967295
   _hitboxSource: {fileID: 344207616}
   _maxAimDistance: 15
+  _livingTargetMargin: 0.1
+  _followThroughSeconds: 0.05
+  _attackBufferSeconds: 0.35
+  _blockArcDegrees: 180
   _building: {fileID: 1082341854}
 --- !u!114 &1082341857
 MonoBehaviour:
@@ -4174,6 +4180,19 @@ MonoBehaviour:
   _cameraTransform: {fileID: 330585546}
   _reach: 4.5
   _plantCooldown: 0.5
+--- !u!114 &1082341870
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1082341843}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac0678964af57a947bc89290d3beccc9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.Player.PlayerRest
+  _settings: {fileID: 11400000, guid: 118546f0bb6a162488decdf1dcc49d5e, type: 2}
 --- !u!1 &1091647343
 GameObject:
   m_ObjectHideFlags: 0

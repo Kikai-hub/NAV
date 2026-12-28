@@ -14,10 +14,11 @@ namespace NAV.Gameplay.Building
     /// nearby placed pieces' BuildingSnapPoints, and building the real piece (paying its cost)
     /// when placement is valid. "Known pieces" is the serialized catalog; the build menu only
     /// lists those already discovered - every material found (PlayerCrafting's discovery,
-    /// BuildingPieceDefinition.IsUnlocked), Valheim style (2026-10-24). Structural
-    /// validation (overlap/support checks) is its own separate Building-phase roadmap item and
-    /// is NOT implemented here; validity in this increment is just "the aim ray hit something
-    /// within range".
+    /// BuildingPieceDefinition.IsUnlocked), Valheim style (2026-10-24).
+    ///
+    /// Support (B2, 2026-12-28, StructureSystem): a piece nothing holds up can't be placed. The ghost and
+    /// the placed piece under the crosshair show how firmly they stand - blue on the ground, then
+    /// green to red. Overlaps aren't checked.
     ///
     /// Building needs the hammer (2026-10-18): build mode is only available while a Hammer
     /// tool is held in the main hand (PlayerEquipment). RMB (PlayerInputHandler.Secondary)
@@ -30,7 +31,9 @@ namespace NAV.Gameplay.Building
     /// either a piece (SelectPiece) or the Demolish tool (SelectDemolish). With Demolish the
     /// ghost is hidden, the placed piece under the crosshair is tinted red (DemolishTarget) and
     /// LMB removes it and drops its full cost as pickups where it stood (not straight into the
-    /// inventory) - Valheim-style. PieceDemolished fires for the same hammer strike.
+    /// inventory) - Valheim-style. PieceDemolished fires for the same hammer strike. The Repair tool
+    /// (SelectRepair) works the same way: the aimed piece is tinted by its health and LMB mends it,
+    /// for free, wherever that piece could be built (its workbench nearby).
     ///
     /// Build area (2026-10-18): a piece whose definition RequiresWorkbench can only be placed
     /// inside a placed workbench's BuildRadius (Workbench.AnyBuildAreaContains) - the ghost goes
@@ -68,6 +71,8 @@ namespace NAV.Gameplay.Building
         [SerializeField, Min(0.5f)] private float _demolishRange = 8f;
         [Tooltip("Tint applied to the piece that LMB would demolish.")]
         [SerializeField] private Color _demolishTint = new(1f, 0.35f, 0.3f, 1f);
+        [Tooltip("Tint of a piece in good order under the Repair tool; a damaged one is between this and the Demolish tint.")]
+        [SerializeField] private Color _intactTint = new(0.45f, 1f, 0.5f, 1f);
         [Tooltip("Sideways push on the materials dropped by a demolished piece.")]
         [SerializeField, Min(0f)] private float _dropScatterForce = 1.5f;
         [Tooltip("Upward push on the materials dropped by a demolished piece.")]
@@ -91,17 +96,19 @@ namespace NAV.Gameplay.Building
         private bool? _ghostAppliedValid;
         private float _nextPlaceTime;
         private bool _demolishSelected;
-        private BuildingPiece _demolishTarget;
-        private MaterialPropertyBlock _tintBlock;
-
-        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
-        private static readonly int LegacyColorId = Shader.PropertyToID("_Color");
+        private bool _repairSelected;
+        // The health share the Repair highlight was drawn for.
+        private float _highlightedShare;
+        private BuildingPiece _toolTarget;
 
         /// <summary>Fires after a piece is built - for the hammer strike animation/sound.</summary>
         public event Action<BuildingPieceDefinition> PiecePlaced;
 
         /// <summary>Fires after a piece is demolished with the hammer.</summary>
         public event Action<BuildingPieceDefinition> PieceDemolished;
+
+        /// <summary>Fires after a piece is mended with the hammer.</summary>
+        public event Action<BuildingPieceDefinition> PieceRepaired;
 
         /// <summary>A piece this player just built (the instance) - multiplayer builds it on the other machines.</summary>
         public event Action<BuildingPiece> PieceBuilt;
@@ -127,8 +134,16 @@ namespace NAV.Gameplay.Building
         /// <summary>The Demolish tool is selected instead of a piece.</summary>
         public bool IsDemolishSelected => _demolishSelected;
 
+        /// <summary>The Repair tool is selected instead of a piece.</summary>
+        public bool IsRepairSelected => _repairSelected;
+
+        private bool ToolSelected => _demolishSelected || _repairSelected;
+
         /// <summary>The placed piece LMB would demolish right now, or null.</summary>
-        public BuildingPiece DemolishTarget => _demolishTarget;
+        public BuildingPiece DemolishTarget => _demolishSelected ? _toolTarget : null;
+
+        /// <summary>LMB would mend the aimed piece right now.</summary>
+        public bool CanRepair => IsBuildModeActive && _repairSelected && _toolTarget != null && _toolTarget.IsDamaged && IsInAreaOf(_toolTarget);
 
         /// <summary>The green/red see-through ghost materials (planting a sapling uses the same).</summary>
         public Material ValidGhostMaterial => _validGhostMaterial;
@@ -158,8 +173,18 @@ namespace NAV.Gameplay.Building
         }
 
         public bool CanAffordSelected => SelectedPiece != null && SelectedPiece.CanAfford(_playerInventory.Inventory);
-        public bool CanPlace => IsBuildModeActive && !_demolishSelected && _hasValidHit && CanAffordSelected && IsInBuildArea
-            && (SelectedPiece == null || !SelectedPiece.FloatsOnWater || _onWater) && !_occupied;
+        public bool CanPlace => IsBuildModeActive && !ToolSelected && _hasValidHit && CanAffordSelected && IsInBuildArea
+            && (SelectedPiece == null || !SelectedPiece.FloatsOnWater || _onWater) && !_occupied && _ghostSupport.Stands;
+
+        // How the ghost would be held where it is.
+        private StructureReading _ghostSupport;
+        private Color _ghostColour;
+        private MaterialPropertyBlock _ghostBlock;
+        private int _highlightedVersion;
+        private static readonly int BaseColorId = Shader.PropertyToID("_BaseColor");
+
+        /// <summary>How the selected piece would be held where the ghost is.</summary>
+        public StructureReading GhostSupport => _ghostSupport;
 
         // The snapped spot already holds the same piece (a second roof slope on top of the first).
         private bool _occupied;
@@ -175,12 +200,45 @@ namespace NAV.Gameplay.Building
             || (_ghostInstance != null && NAV.Gameplay.Crafting.Workbench.AnyBuildAreaContains(_ghostInstance.transform.position,
                 SelectedPiece.RequiredStation, SelectedPiece.RequiredStationLevel));
 
+        /// <summary>A placed piece stands where it could be built: near the station it needs.</summary>
+        private static bool IsInAreaOf(BuildingPiece piece) => !piece.Definition.RequiresWorkbench
+            || NAV.Gameplay.Crafting.Workbench.AnyBuildAreaContains(piece.transform.position, piece.Definition.RequiredStation, piece.Definition.RequiredStationLevel);
+
+        /// <summary>Under the Repair tool: the aimed piece's health and what keeps it from being mended.</summary>
+        private string RepairHint
+        {
+            get
+            {
+                if (_toolTarget == null)
+                {
+                    return NAV.Core.Localization.Loc.T("Aim at a building piece");
+                }
+
+                if (!_toolTarget.IsDamaged)
+                {
+                    return NAV.Core.Localization.Loc.F("{0}: in good order", _toolTarget.Definition.DisplayName);
+                }
+
+                string health = NAV.Core.Localization.Loc.F("{0}: {1}% intact", _toolTarget.Definition.DisplayName, Mathf.Clamp(Mathf.RoundToInt(_toolTarget.HealthShare * 100f), 1, 99));
+                return IsInAreaOf(_toolTarget) ? health : health + "\n" + StationHint(_toolTarget.Definition);
+            }
+        }
+
+        private static string StationHint(BuildingPieceDefinition piece) => piece.RequiredStation != null
+            ? NAV.Core.Localization.Loc.F("Needs a {0} (level {1}) nearby", piece.RequiredStation.DisplayName, piece.RequiredStationLevel)
+            : NAV.Core.Localization.Loc.T("Needs a workbench nearby");
+
         /// <summary>Why the selected piece can't be placed right now (for the HUD), or null
         /// when it can (or build mode is off / Demolish is selected).</summary>
         public string PlacementHint
         {
             get
             {
+                if (IsBuildModeActive && _repairSelected)
+                {
+                    return RepairHint;
+                }
+
                 if (!IsBuildModeActive || _demolishSelected || SelectedPiece == null)
                 {
                     return null;
@@ -198,14 +256,17 @@ namespace NAV.Gameplay.Building
 
                 if (!IsInBuildArea)
                 {
-                    return SelectedPiece.RequiredStation != null
-                        ? NAV.Core.Localization.Loc.F("Needs a {0} (level {1}) nearby", SelectedPiece.RequiredStation.DisplayName, SelectedPiece.RequiredStationLevel)
-                        : NAV.Core.Localization.Loc.T("Needs a workbench nearby");
+                    return StationHint(SelectedPiece);
                 }
 
                 if (_occupied)
                 {
                     return NAV.Core.Localization.Loc.T("Already built here");
+                }
+
+                if (!_ghostSupport.Stands)
+                {
+                    return NAV.Core.Localization.Loc.T(_ghostSupport.Attached ? "Too far from the ground - it needs a support" : "Nothing holds it up here");
                 }
 
                 return CanAffordSelected ? null : NAV.Core.Localization.Loc.T("Not enough materials");
@@ -276,7 +337,7 @@ namespace NAV.Gameplay.Building
             // Keep the same piece selected - its index moves when a new one appears before it.
             int index = selected != null ? _availablePieces.IndexOf(selected) : -1;
             _selectedIndex = Mathf.Max(0, index);
-            if (index < 0 && IsBuildModeActive && !_demolishSelected)
+            if (index < 0 && IsBuildModeActive && !ToolSelected)
             {
                 if (_availablePieces.Count > 0)
                 {
@@ -339,9 +400,9 @@ namespace NAV.Gameplay.Building
                 return;
             }
 
-            if (_demolishSelected)
+            if (ToolSelected)
             {
-                UpdateDemolishTarget();
+                UpdateToolTarget();
             }
             else
             {
@@ -358,7 +419,8 @@ namespace NAV.Gameplay.Building
             }
 
             _demolishSelected = false;
-            SetDemolishTarget(null);
+            _repairSelected = false;
+            SetToolTarget(null);
             _selectedIndex = index;
             if (IsBuildModeActive)
             {
@@ -369,9 +431,16 @@ namespace NAV.Gameplay.Building
         }
 
         /// <summary>Build menu: switch to the Demolish tool.</summary>
-        public void SelectDemolish()
+        public void SelectDemolish() => SelectTool(true);
+
+        /// <summary>Build menu: switch to the Repair tool.</summary>
+        public void SelectRepair() => SelectTool(false);
+
+        private void SelectTool(bool demolish)
         {
-            _demolishSelected = true;
+            _demolishSelected = demolish;
+            _repairSelected = !demolish;
+            SetToolTarget(null);
             DestroyGhost();
             StateChanged?.Invoke();
         }
@@ -403,7 +472,7 @@ namespace NAV.Gameplay.Building
 
             IsBuildModeActive = true;
             _ghostYawOffset = 0f;
-            if (!_demolishSelected)
+            if (!ToolSelected)
             {
                 SpawnGhost();
             }
@@ -416,14 +485,14 @@ namespace NAV.Gameplay.Building
             bool wasActive = IsBuildModeActive;
             IsBuildModeActive = false;
             DestroyGhost();
-            SetDemolishTarget(null);
+            SetToolTarget(null);
             if (wasActive)
             {
                 StateChanged?.Invoke();
             }
         }
 
-        // The wheel steps through the pieces (and leaves the Demolish tool).
+        // The wheel steps through the pieces (and leaves the Demolish and Repair tools).
         private void HandleCycleNext()
         {
             if (!IsBuildModeActive || _availablePieces.Count == 0)
@@ -431,7 +500,7 @@ namespace NAV.Gameplay.Building
                 return;
             }
 
-            SelectPiece(_demolishSelected ? _selectedIndex : (_selectedIndex + 1) % _availablePieces.Count);
+            SelectPiece(ToolSelected ? _selectedIndex : (_selectedIndex + 1) % _availablePieces.Count);
         }
 
         private void HandleCyclePrevious()
@@ -441,12 +510,12 @@ namespace NAV.Gameplay.Building
                 return;
             }
 
-            SelectPiece(_demolishSelected ? _selectedIndex : (_selectedIndex - 1 + _availablePieces.Count) % _availablePieces.Count);
+            SelectPiece(ToolSelected ? _selectedIndex : (_selectedIndex - 1 + _availablePieces.Count) % _availablePieces.Count);
         }
 
         private void HandleRotate()
         {
-            if (!IsBuildModeActive || _demolishSelected)
+            if (!IsBuildModeActive || ToolSelected)
             {
                 return;
             }
@@ -459,6 +528,12 @@ namespace NAV.Gameplay.Building
             if (IsBuildModeActive && _demolishSelected)
             {
                 TryDemolishTarget();
+                return;
+            }
+
+            if (IsBuildModeActive && _repairSelected)
+            {
+                TryRepairTarget();
                 return;
             }
 
@@ -486,9 +561,9 @@ namespace NAV.Gameplay.Building
             PiecePlaced?.Invoke(piece);
         }
 
-        // --- Demolish ---
+        // --- Demolish and Repair ---
 
-        private void UpdateDemolishTarget()
+        private void UpdateToolTarget()
         {
             BuildingPiece target = null;
             if (Physics.Raycast(_cameraTransform.position, _cameraTransform.forward, out RaycastHit hit, _maxPlacementDistance, _placementLayers, QueryTriggerInteraction.Ignore)
@@ -501,99 +576,80 @@ namespace NAV.Gameplay.Building
                 }
             }
 
-            SetDemolishTarget(target);
+            SetToolTarget(target);
+            if (_toolTarget != null && _toolTarget.HealthShare != _highlightedShare)
+            {
+                HighlightToolTarget(); // struck or mended while aimed at
+            }
         }
 
-        private void TryDemolishTarget()
+        private void TryRepairTarget()
         {
-            if (_demolishTarget == null || Time.time < _nextPlaceTime)
+            if (!CanRepair || Time.time < _nextPlaceTime)
             {
                 return;
             }
 
             _nextPlaceTime = Time.time + _placeCooldown;
-            BuildingPiece piece = _demolishTarget;
+            _toolTarget.Repair();
+            HighlightToolTarget();
+            Debug.Log($"{name} repaired {_toolTarget.Definition.DisplayName}.", this);
+            PieceRepaired?.Invoke(_toolTarget.Definition);
+        }
+
+        private void TryDemolishTarget()
+        {
+            if (_toolTarget == null || Time.time < _nextPlaceTime)
+            {
+                return;
+            }
+
+            _nextPlaceTime = Time.time + _placeCooldown;
+            BuildingPiece piece = _toolTarget;
             BuildingPieceDefinition definition = piece.Definition;
-            SetDemolishTarget(null);
+            SetToolTarget(null);
             PieceDemolishing?.Invoke(piece);
 
-            Collider pieceCollider = piece.GetComponentInChildren<Collider>();
-            Bounds bounds = pieceCollider != null ? pieceCollider.bounds : new Bounds(piece.transform.position, Vector3.one);
-            // Deactivate first: Destroy only happens at the end of the frame, and the drops
-            // spawned inside the still-solid piece would be shoved out by depenetration.
-            piece.gameObject.SetActive(false);
-            Destroy(piece.gameObject);
-            DropCost(definition, bounds);
-
-            // A chest (or a station's loaded ore/fuel) spills what it held rather than deleting it.
-            // Children included, inactive included - the piece was just deactivated above.
-            var storage = piece.GetComponentInChildren<NAV.Gameplay.Inventory.IStoredContents>(true);
-            if (storage != null)
-            {
-                float scatter = Mathf.Clamp(Mathf.Min(bounds.extents.x, bounds.extents.z), 0.3f, 1.2f);
-                storage.DropContents(bounds.center, scatter, _dropScatterForce, _dropUpwardForce);
-            }
+            PieceRemoval.Remove(piece, _dropScatterForce, _dropUpwardForce);
             Debug.Log($"{name} demolished {definition.DisplayName} (materials dropped).", this);
             PieceDemolished?.Invoke(definition);
         }
 
-        /// <summary>Drops the piece's whole cost into the world as pickups (one stack per
-        /// ingredient), thrown out from where the piece stood - the player picks them up like any
-        /// other drop (same as a felled tree's yield, ResourceNode.SpawnDrops), nothing goes
-        /// straight into the inventory.</summary>
-        private void DropCost(BuildingPieceDefinition definition, Bounds pieceBounds)
+        private void SetToolTarget(BuildingPiece target)
         {
-            float scatter = Mathf.Clamp(Mathf.Min(pieceBounds.extents.x, pieceBounds.extents.z), 0.3f, 1.2f);
-            foreach (NAV.Gameplay.Crafting.RecipeIngredient ingredient in definition.Cost)
+            if (target == _toolTarget)
             {
-                if (ingredient.Item == null || ingredient.Amount <= 0)
-                {
-                    continue;
-                }
-
-                Vector2 offset = UnityEngine.Random.insideUnitCircle * scatter;
-                Vector3 outward = new Vector3(offset.x, 0f, offset.y);
-                Vector3 position = pieceBounds.center + outward;
-                Vector3 impulse = (outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.forward) * _dropScatterForce
-                    + Vector3.up * _dropUpwardForce;
-                ItemPickup.SpawnInWorld(ingredient.Item, ingredient.Amount, position, Quaternion.identity, impulse);
+                return;
             }
+
+            if (_toolTarget != null)
+            {
+                PieceTint.Apply(_toolTarget);
+            }
+
+            _toolTarget = target;
+            HighlightToolTarget();
         }
 
-        private void SetDemolishTarget(BuildingPiece target)
+        /// <summary>Demolish: red. Repair: from red (nearly broken) to green (nothing to mend). While placing: how
+        /// firmly the piece stands.</summary>
+        private void HighlightToolTarget()
         {
-            if (target == _demolishTarget)
+            if (_toolTarget == null)
             {
                 return;
             }
 
-            if (_demolishTarget != null)
+            _highlightedShare = _toolTarget.HealthShare;
+            _highlightedVersion = BuildingPiece.Version;
+            if (!ToolSelected)
             {
-                foreach (Renderer renderer in _demolishTarget.GetComponentsInChildren<Renderer>())
-                {
-                    renderer.SetPropertyBlock(null);
-                }
-            }
-
-            _demolishTarget = target;
-            if (_demolishTarget == null)
-            {
+                StructureReading reading = StructureSystem.Read(_toolTarget);
+                PieceTint.Apply(_toolTarget, reading.Matters ? StructureSystem.ColourOnWood(reading) : null);
                 return;
             }
 
-            _tintBlock ??= new MaterialPropertyBlock();
-            foreach (Renderer renderer in _demolishTarget.GetComponentsInChildren<Renderer>())
-            {
-                if (renderer is ParticleSystemRenderer)
-                {
-                    continue; // the fire keeps its colour
-                }
-
-                renderer.GetPropertyBlock(_tintBlock);
-                _tintBlock.SetColor(BaseColorId, _demolishTint);
-                _tintBlock.SetColor(LegacyColorId, _demolishTint);
-                renderer.SetPropertyBlock(_tintBlock);
-            }
+            PieceTint.Apply(_toolTarget, _demolishSelected ? _demolishTint : Color.Lerp(_demolishTint, _intactTint, _highlightedShare));
         }
 
         private void SpawnGhost()
@@ -744,6 +800,7 @@ namespace NAV.Gameplay.Building
             {
                 _ghostInstance.SetActive(false);
                 IsSnapped = false;
+                SetToolTarget(null);
                 return;
             }
 
@@ -765,12 +822,47 @@ namespace NAV.Gameplay.Building
 
             TryApplySnap();
             _occupied = IsSnapped && SameAlreadyHere();
+            _ghostSupport = StructureSystem.ReadAt(SelectedPiece, _ghostInstance.transform.position, _ghostInstance.transform.rotation);
+
+            BuildingPiece aimed = hit.collider.GetComponentInParent<BuildingPiece>();
+            SetToolTarget(aimed != null && aimed.IsPlaced ? aimed : null);
+            if (_toolTarget != null && _highlightedVersion != BuildingPiece.Version)
+            {
+                HighlightToolTarget(); // something was built or fell nearby
+            }
 
             bool canPlaceNow = CanPlace;
             if (_ghostAppliedValid != canPlaceNow)
             {
                 ApplyGhostMaterial(canPlaceNow ? _validGhostMaterial : _invalidGhostMaterial);
                 _ghostAppliedValid = canPlaceNow;
+                _ghostColour = default;
+            }
+
+            if (canPlaceNow && _ghostSupport.Matters)
+            {
+                ColourGhost(StructureSystem.ColourOf(_ghostSupport));
+            }
+        }
+
+        /// <summary>The valid ghost in the colour of its support, as see-through as its material.</summary>
+        private void ColourGhost(Color colour)
+        {
+            if (colour == _ghostColour || _validGhostMaterial == null)
+            {
+                return;
+            }
+
+            _ghostColour = colour;
+            colour.a = _validGhostMaterial.HasProperty(BaseColorId) ? _validGhostMaterial.GetColor(BaseColorId).a : 0.5f;
+            _ghostBlock ??= new MaterialPropertyBlock();
+            _ghostBlock.SetColor(BaseColorId, colour);
+            foreach (Renderer renderer in _ghostInstance.GetComponentsInChildren<Renderer>())
+            {
+                if (renderer is not ParticleSystemRenderer)
+                {
+                    renderer.SetPropertyBlock(_ghostBlock);
+                }
             }
         }
 
@@ -999,6 +1091,7 @@ namespace NAV.Gameplay.Building
                 }
 
                 renderer.sharedMaterial = material;
+                renderer.SetPropertyBlock(null); // the support colour of a valid ghost (ColourGhost)
             }
         }
     }

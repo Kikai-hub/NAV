@@ -12,7 +12,7 @@ namespace NAV.UI
     /// <summary>
     /// The hammer's build menu (Valheim-style): while build mode is on, the inventory key opens
     /// this grid instead of the inventory (InventoryUIController stays shut). Slot 1 is the
-    /// Demolish tool (hammer icon), then every known building piece. Clicking a slot selects it
+    /// Demolish tool (hammer icon), slot 2 the Repair tool (the same icon, greened), then every known building piece. Clicking a slot selects it
     /// in PlayerBuilding (SelectDemolish / SelectPiece) and closes the menu; hovering shows the
     /// piece's name and cost (red when the inventory can't pay it); unaffordable pieces are
     /// dimmed and the current selection is framed. Closes by itself when build mode ends (the
@@ -26,7 +26,9 @@ namespace NAV.UI
         private const string UnaffordableClass = "build-slot--unaffordable";
         private const string DemolishClass = "build-slot--demolish";
         private const string ShortClass = "build-info--short";
+        private const string RepairClass = "build-slot--repair";
         private const int DemolishSlot = -1;
+        private const int RepairSlot = -2;
 
         [SerializeField] private PlayerBuilding _building;
         [SerializeField] private PlayerInputHandler _inputHandler;
@@ -145,7 +147,7 @@ namespace NAV.UI
             if (visible)
             {
                 Refresh();
-                ShowInfo(_building.IsDemolishSelected ? DemolishSlot : _building.SelectedIndex);
+                ShowInfo(_building.IsDemolishSelected ? DemolishSlot : _building.IsRepairSelected ? RepairSlot : _building.SelectedIndex);
             }
         }
 
@@ -155,6 +157,7 @@ namespace NAV.UI
             _slots.Clear();
 
             AddSlot(DemolishSlot, _demolishIcon, NAV.Core.Localization.Loc.T("Demolish"));
+            AddSlot(RepairSlot, _demolishIcon, NAV.Core.Localization.Loc.T("Repair"));
             IReadOnlyList<BuildingPieceDefinition> pieces = _building.KnownPieces;
             for (int i = 0; i < pieces.Count; i++)
             {
@@ -169,6 +172,10 @@ namespace NAV.UI
             if (index == DemolishSlot)
             {
                 slot.AddToClassList(DemolishClass);
+            }
+            else if (index == RepairSlot)
+            {
+                slot.AddToClassList(RepairClass);
             }
 
             if (icon != null)
@@ -203,6 +210,10 @@ namespace NAV.UI
             {
                 _building.SelectDemolish();
             }
+            else if (index == RepairSlot)
+            {
+                _building.SelectRepair();
+            }
             else
             {
                 _building.SelectPiece(index);
@@ -223,9 +234,10 @@ namespace NAV.UI
             {
                 int index = (int)slot.userData;
                 bool selected = index == DemolishSlot ? _building.IsDemolishSelected
-                    : !_building.IsDemolishSelected && index == _building.SelectedIndex;
+                    : index == RepairSlot ? _building.IsRepairSelected
+                    : !_building.IsDemolishSelected && !_building.IsRepairSelected && index == _building.SelectedIndex;
                 slot.EnableInClassList(SelectedClass, selected);
-                bool affordable = index == DemolishSlot || pieces[index].CanAfford(_playerInventory.Inventory);
+                bool affordable = index < 0 || pieces[index].CanAfford(_playerInventory.Inventory);
                 slot.EnableInClassList(UnaffordableClass, !affordable);
             }
         }
@@ -235,6 +247,13 @@ namespace NAV.UI
             if (index == DemolishSlot)
             {
                 _infoLabel.text = NAV.Core.Localization.Loc.T("Demolish - LMB removes the piece you aim at; its materials drop on the ground.");
+                _infoLabel.RemoveFromClassList(ShortClass);
+                return;
+            }
+
+            if (index == RepairSlot)
+            {
+                _infoLabel.text = NAV.Core.Localization.Loc.T("Repair - LMB mends the piece you aim at, for free; it needs the same workbench nearby as building it.");
                 _infoLabel.RemoveFromClassList(ShortClass);
                 return;
             }
@@ -273,6 +292,11 @@ namespace NAV.UI
             else if (piece.RequiresWorkbench)
             {
                 text.Append('\n').Append(NAV.Core.Localization.Loc.T("Needs a workbench nearby"));
+            }
+
+            if (piece.ComfortGroup != ComfortGroup.None && piece.Comfort > 0)
+            {
+                text.Append('\n').Append(NAV.Core.Localization.Loc.F("Comfort +{0} ({1})", piece.Comfort, NAV.Core.Localization.Loc.T(piece.ComfortGroup.ToString().ToLowerInvariant())));
             }
 
             _infoLabel.text = text.ToString();

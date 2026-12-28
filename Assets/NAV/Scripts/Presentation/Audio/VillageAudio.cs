@@ -145,6 +145,9 @@ namespace NAV.Presentation.Audio
         {
             PiecePlacer.VillagePiecePlaced += HandlePiecePlaced;
             BuildingDoor.AnyMoved += HandleDoor;
+            BuildingPiece.AnyDamaged += HandlePieceDamaged;
+            BuildingPiece.AnyBroken += HandlePieceBroken;
+            BuildingPiece.AnyRepaired += HandlePieceRepaired;
             if (_settlement != null)
             {
                 _settlement.Founded += HandleGrown;
@@ -156,6 +159,9 @@ namespace NAV.Presentation.Audio
         {
             PiecePlacer.VillagePiecePlaced -= HandlePiecePlaced;
             BuildingDoor.AnyMoved -= HandleDoor;
+            BuildingPiece.AnyDamaged -= HandlePieceDamaged;
+            BuildingPiece.AnyBroken -= HandlePieceBroken;
+            BuildingPiece.AnyRepaired -= HandlePieceRepaired;
             if (_settlement != null)
             {
                 _settlement.Founded -= HandleGrown;
@@ -180,6 +186,23 @@ namespace NAV.Presentation.Audio
             Play(_placed, at, 0.9f);
             Impacts?.DustCloud(at, 0.9f, 6, new Color(0.62f, 0.55f, 0.43f, 0.6f));
         }
+
+        // Any building, the player's too: struck, broken, mended.
+        private void HandlePieceDamaged(BuildingPiece piece, Vector3 at)
+        {
+            Play(_chop, at, 0.9f);
+            Impacts?.Wood(at, Vector3.up, 1f);
+        }
+
+        private void HandlePieceBroken(BuildingPiece piece)
+        {
+            Vector3 at = piece.transform.position;
+            Play(_placed, at, 1f);
+            Impacts?.Wood(at, Vector3.up, 2.5f);
+            Impacts?.DustCloud(at, 1.2f, 12, new Color(0.62f, 0.55f, 0.43f, 0.7f));
+        }
+
+        private void HandlePieceRepaired(BuildingPiece piece) => Play(_knock, piece.transform.position, 0.9f);
 
         private void HandleGrown(Settlement village)
         {

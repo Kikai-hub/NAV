@@ -8937,3 +8937,91 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Checked** in WorldGenTest by a scripted test (removed), 10 checks. Clicking every 0.5 s with a sword (ready every 0.6 s) gives
     10 swings in 6 s, was 6. **Not checked:** how it feels by hand.
 -   **Git:** C1-C5 are on the branch `combat/stage1` (local, not pushed, not merged into main).
+
+### 2026-12-28 (AI A2: beasts lose and remember their target)
+
+-   **Both suspicions from `05_NAV_PLAN.md` were true:** a hunt ended the moment the target left the detection radius (wolf: 10 m), and
+    until then the creature knew the target's exact place even through walls.
+-   **Now** (`Creature.TickPerception`) a hunting creature keeps checking, five times a second, whether it still sees or hears its target:
+    all around, out to Detection Radius x Hunt Sight Multiplier (2; a crouching player half that), other creatures don't block the view.
+    Out of sight for less than 1 s it still knows (a tree trunk). Longer: it runs to where it last saw it, walks from point to point
+    within Search Radius (6 m), and gives up Forget Seconds (12) after the last sight. Seen again on the way = the chase goes on.
+    The old hard limit (40 m or 4 radii) stays. Data: `CreatureDefinition`, header Memory.
+-   **Leshy:** 90 s and 15 m - he is slow and steps out 26-40 m away, so with 12 s he would give up before he arrived. He leaps only at
+    a target he knows the place of. `IsEngaged` now includes looking for a lost target (boss bar, no despawning meanwhile).
+-   **Hits:** an unaware creature turns on `HitInfo.Attacker`. A blow from nobody: it looks 10 m back along it. Before, one shot from
+    outside its radius set off for the world's origin. Deer flee from the attacker.
+-   **Checked** by scripted tests (removed). Empty scene, 23 checks: open ground, wall, trunk, shot from 30 m, crouching, pack in a file,
+    boar calming down, dead target, deer. WorldGenTest with the real player circling among trees: a wolf knew where he was 100% of the
+    time, the Leshy 91%; the Leshy lands slam, sweep and punch on a standing player.
+-   **Consequence:** a wolf now hunts to about 20 m instead of 10, so running away in the open is harder and hiding behind something
+    works. A boar shot by the village hunter now goes for him. **Not checked:** how it feels by hand, the hunter's
+    fight with a boar, multiplayer. A creature that can't reach its target (a player on a roof) still waits below (A7).
+
+### 2026-12-28 (AI A1: several attacks per beast as data, the wolf's leap)
+
+-   **`CreatureAttack`** (Gameplay/AI) describes one attack: distance from-to, own cooldown, weight, priority, share of health (phases),
+    wind-up, tracking, recovery, leap (seconds, distance, stop short, height), damage, type, reach, arc, poison, depth of the crouch.
+    `CreatureDefinition.Attacks` = the plain bite (the old Attack fields, unchanged) + the list More Attacks. The Leshy keeps his own.
+-   **Choice** (`Creature.AttackInReach`): among the ready attacks by weight, also those that need the target closer - picked, they mean
+    "run on". Kept for 3 s: re-rolled every second, the leap won 80% of approaches; now about half. After any attack at least Attack
+    Pause Seconds (0.25). `AttackWindupStarted` now passes the attack.
+-   **Wolf's leap:** from 3-6 m, crouches 0.65 s, 0.42 s in the air, 16 damage (bite 12), stands 0.7 s afterwards, every 7 s at most. Where it
+    lands is settled at take-off. Not over anything that breaks the NavMesh. Procedural, no clip (`CreatureAnimator.TickLeap`).
+-   **Fixed on the way:** the crouch of every wind-up (C3) was invisible - setting the toes on the ground lifted the body straight back.
+-   **Checked** by scripted tests (removed), empty scene, 16 checks at 170 and at 15 fps: hit, step aside, running back, parry, heavy hit in the
+    air, fence, runner, choice, attack rate of all five beasts unchanged. WorldGenTest before the last fixes to landing and crouch: three wolves on the
+    real player, 4 leaps and 41 bites in 30 s. **Not checked:** how it feels by hand, the leap on steep slopes, multiplayer (a copy
+    only slides and lunges).
+
+### 2026-12-28 (Building B1: health and repair of pieces)
+
+-   **Health:** `BuildingPieceDefinition` Max Health: wood 100, workbenches and palisade 150, oak 200, forge and furnaces 250, bog oak and
+    gates 300, stake trap 80, campfire 60. 0 = can't be damaged: chief's seat, house plot, ladya. `BuildingPiece.TakeBlow / Repair`, static
+    events AnyDamaged, AnyBroken, AnyRepaired. A piece is **not** an `IDamageable` on purpose: creatures hunt anything that is one.
+-   **Who breaks things:** only the Leshy so far (`LeshyBoss` Building Damage, share of his blow's damage, 1; 0 = off). The player's own
+    weapons and ordinary beasts do nothing to buildings (beasts: A7). A broken piece drops its whole cost and what it held
+    (`PieceRemoval`, shared with the hammer's Demolish).
+-   **Repair:** second slot of the hammer's menu. Free, to full, where the piece could be built (its workbench nearby). The aimed
+    piece is tinted red to green by its health, the line under the crosshair says how much is left or what is missing.
+-   **Look:** below 75% and 25% of its health a piece darkens. `PieceTint` is the only place that writes property blocks on pieces.
+    Sounds and chips: `VillageAudio` (the woodcutter's chop and the hammer's knock, no new recordings).
+-   **Save:** `BuildingSaveData.Damage` = damage taken, 0 in old saves = intact. Format version unchanged.
+-   **Console:** `piece`, `piece damage 40`, `piece repair` for the piece under the crosshair.
+-   **Checked** in WorldGenTest by a scripted test (removed), 15 checks: wear, breaking, a chest spilling, the chief's seat, repair with
+    and without a workbench, Demolish, save data through JSON and back, an old save, the Leshy (6 blows, 4 walls), a wolf
+    beside a wall. **Not checked:** a real village under the Leshy, a full save file from the menu, multiplayer (damage stays on the
+    machine that ran the blow). Nothing holds up yet: a roof stays in the air when its wall is gone (B2). Residents don't repair.
+
+### 2026-12-28 (Building B3: comfort and rest)
+
+-   **Comfort** (`Comfort.Measure`): 0 outside; indoors 1 + the best piece of each group within 8 m (Fire, Bed, Table, Seat, Storage,
+    Craft, Decor). Indoors = a roof overhead and building pieces on 70% of the way round, so an open door does no harm. Given by
+    `BuildingPieceDefinition` Comfort Group / Comfort: campfire 1, bed 1, carved table 2, chief's seat 2, chests 1, loom and herb table 1,
+    carved pillar 1, carved arch 2. The most is 11.
+-   **Rest** (`PlayerRest` on the scene's player): 10 s indoors without being hurt for 10 s, or waking up in a bed, gives +25% stamina and
+    +50% health regeneration for 5 min + 1 min per comfort level above 1. Kept full while indoors. The bonus itself doesn't grow with
+    comfort. Numbers: `ScriptableObjects/Building/ComfortSettings`. New stat `HealthRegen` (22) - base + food goes through it.
+-   **Shown:** "Resting (comfort N)" under the crosshair, a slot with a ring after the food, "Comfort +N" in the hammer's menu. Console:
+    `comfort`, `comfort rest [seconds]`. The seconds left are saved with the character (0 in old saves). Gone on death.
+-   Set up by NAV > Building > Set Up Comfort (changed WorldGenTest: PlayerRest on the player). **Checked** in WorldGenTest by a scripted
+    test (removed), 12 checks in the village hut. **Not checked:** oak houses, a full save from the menu, multiplayer.
+
+### 2026-12-28 (Building B2, first part: structural support shown and required)
+
+-   **`StructureSolver`** (numbers only; NAV > Building > Run Structure Checks, also on every recompile): support starts at the
+    material's maximum on the ground and is lost per metre, less upwards than sideways; the best neighbour counts, between two
+    opposite ones their average. **`StructureSystem`** finds what touches what (prefab colliders as boxes, 6 cm) and what stands on
+    the ground (terrain, rocks; not trees), solves the building asked about and keeps it until a piece is built or removed.
+-   **Materials** (`Structure_Spruce / Oak / BogOak`): max 100 / 150 / 220, min 10, loss per metre sideways 0.2 / 0.14 / 0.1, upwards
+    0.14 / 0.1 / 0.07. In the game: 8 spruce walls or 13 oak posts on top of each other, 8 oak floors out from one post. Furniture and
+    stations have no material: they stand anywhere and hold nothing up.
+-   **In the hand** (`PlayerBuilding`): a piece nothing holds up can't be placed, the line under the crosshair says why; the ghost and the
+    placed piece aimed at are coloured - blue on the ground, then green to red. `piece` in the console tells the number.
+-   **Nothing falls yet, on purpose:** old saves with floating houses stay as they are (but nothing can be built onto a floating
+    part), and so does what stood on a wall the Leshy broke. The carpenter's building isn't checked either.
+-   **Checked** in WorldGenTest by a scripted test (removed), 12 checks: 8 village huts at different angles on slopes hold (weakest piece 33%),
+    poles, console, bridge between two posts, a pole without its foot, placing by the hammer. 596 joined pieces: 35-38 ms once after
+    each change (in the editor), the ghost 0.005 ms a frame. **Not checked:** a real old save, a big oak house built by hand, multiplayer.
+-   **Next for B2:** the collapse, separately and after the developer has built with this: a delay after loading, an exception for the
+    village's houses, falling as damage (`BuildingPiece.TakeBlow`) wave by wave.
