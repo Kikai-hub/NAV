@@ -302,6 +302,21 @@ namespace NAV.Gameplay.Settlements.Housing
             }
 
             NpcBrain brain = carpenter.GetComponent<NpcBrain>();
+            // Nothing to build the next piece from, and something in the village is broken: he mends that
+            // (his job, CarpenterJob) instead of standing here asking.
+            BuildingPieceDefinition coming = _pieces != null ? _pieces.Get(site.Blueprint.Pieces[site.NextIndex].PieceId) : null;
+            bool lacking = coming != null && !VillageStorage.Has(coming.Cost);
+            if (lacking && NAV.Gameplay.Npc.Jobs.CarpenterJob.VillageNeedsRepair)
+            {
+                if (brain.WorkPosition.HasValue)
+                {
+                    brain.WorkPosition = null;
+                    brain.StopAsking();
+                }
+
+                return;
+            }
+
             Vector3 workSpot = WorkSpot(site);
             if (!brain.WorkPosition.HasValue || (brain.WorkPosition.Value - workSpot).sqrMagnitude > 0.25f)
             {
@@ -320,8 +335,7 @@ namespace NAV.Gameplay.Settlements.Housing
             }
 
             // No materials for the next piece: no hammering - he stands and asks for them.
-            BuildingPieceDefinition coming = _pieces != null ? _pieces.Get(site.Blueprint.Pieces[site.NextIndex].PieceId) : null;
-            if (coming != null && !VillageStorage.Has(coming.Cost))
+            if (lacking)
             {
                 site.Progress = 0f;
                 string missing = MissingText(coming.Cost);

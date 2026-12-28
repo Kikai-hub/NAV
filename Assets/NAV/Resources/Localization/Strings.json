@@ -5811,6 +5811,10 @@
         {
             "en": "Too far from the ground - it needs a support",
             "ru": "Слишком далеко от земли - нужна опора"
+        },
+        {
+            "en": "Mending: {0}.",
+            "ru": "Чинит: {0}."
         }
     ]
 }

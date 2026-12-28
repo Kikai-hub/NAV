@@ -104,7 +104,7 @@ system.
 -   [ ] Collapse of what nothing holds up (B2, second part) - after the developer has tried the first; careful with old saves and the village's houses
 -   [x] Comfort and rest (2026-12-28, B3, not playtested by the developer yet): furniture makes the rested bonus last longer
 -   [x] Health and repair of building pieces (2026-12-28, B1, not playtested by the developer yet): the Leshy breaks them, the hammer repairs them for free near a workbench
--   [ ] The carpenter (NPC) also repairs the houses and other buildings of the village (developer, 2026-12-28; not what the player builds elsewhere): between building houses he walks to damaged pieces inside the village (`BuildingPiece.IsDamaged`) and mends them (`Repair`), worst first
+-   [x] The carpenter (NPC) repairs the houses and other buildings of the village (2026-12-28, not playtested by the developer yet); what the player builds elsewhere he leaves alone
 -   [x] Gable (фронтон) piece, real 45-degree roof slope with an eave on the wall logs, directional snapping (2026-10-24)
 -   [ ] Wood steps / porch (крыльцо) at tier 1 (2026-10-24): on a slope the floor can stand 0.5-1.5 m above the ground at the door and the player (step offset 0.3 m) can't get in - the only stairs are the oak ones (joiner's bench). Needs a cheap wood piece snapping to a foundation edge, ~0.25 m per step
 
@@ -137,6 +137,7 @@ system.
 -   [ ] Spear combo: the mirrored thrust (`AttackPolearm01_Mirror`) goes 0.75 m wide and is replaced by the plain one (`AttackCombo.PolearmOrder`); needs a proper second thrust. The slam only hits at about 1.4 m, not closer or farther
 -   [x] Beasts lose and remember their target (2026-12-28, A2, not playtested by the developer yet): they hunt by sight, run to the last known place, look around and give up
 -   [x] Several attacks per beast as data (2026-12-28, A1, not playtested by the developer yet): More Attacks in `CreatureDefinition`; the wolf leaps from 3-6 m
+-   [x] Packs take turns and circle between attacks (2026-12-28, A4, not playtested by the developer yet)
 -   [ ] A second attack for the other beasts (data only), the Leshy's blows moved to the same data, the leap shown on network copies
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death

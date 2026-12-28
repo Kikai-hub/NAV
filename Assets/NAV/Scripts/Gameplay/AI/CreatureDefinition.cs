@@ -29,7 +29,7 @@ namespace NAV.Gameplay.AI
         [SerializeField] private float _maxHealth = 30f;
         [SerializeField] private float _moveSpeed = 3.5f;
         [SerializeField] private float _chaseSpeedMultiplier = 1.4f;
-        [Tooltip("How fast it turns to face its target when attacking (degrees/s). 0 = at once (animals); a heavy boss turns slowly.")]
+        [Tooltip("How fast it turns to face its target when attacking (degrees/s). 0 = as quick as an animal (540); a heavy boss turns slowly.")]
         [SerializeField, Min(0f)] private float _turnSpeed;
 
         [Header("Perception")]
@@ -80,6 +80,16 @@ namespace NAV.Gameplay.AI
         [SerializeField, Min(0f)] private float _attackPauseSeconds = 0.25f;
         [Tooltip("What else it can do. Not used by bosses with their own attacks.")]
         [SerializeField] private List<CreatureAttack> _moreAttacks = new();
+
+        [Header("Between Attacks")]
+        [Tooltip("How far (m) from its target it circles between attacks. 0 = it doesn't: it stays beside the target (the boar, the bog lurker, bosses).")]
+        [SerializeField, Min(0f)] private float _circleDistance;
+        [Tooltip("Seconds it circles before it comes in again (from - to).")]
+        [SerializeField] private Vector2 _circleSeconds = new(1.5f, 3.2f);
+        [Tooltip("Chance that it backs off to circle after an attack instead of attacking on. With others of its kind waiting for their turn it always does.")]
+        [SerializeField, Range(0f, 1f)] private float _circleChance = 0.6f;
+        [Tooltip("How many of its kind go for one target at a time while the rest circle.")]
+        [SerializeField, Min(1)] private int _packAttackers = 1;
 
         [Header("Hit Reaction")]
         [Tooltip("Seconds the creature flinches (stops, can't attack) after an ordinary hit. Lighter weapons make it shorter, heavier longer. 0 = never flinches.")]
@@ -137,6 +147,10 @@ namespace NAV.Gameplay.AI
         public float AttackRange => _attackRange;
         public float AttackCooldown => _attackCooldown;
         public float AttackPauseSeconds => _attackPauseSeconds;
+        public float CircleDistance => _circleDistance;
+        public Vector2 CircleSeconds => _circleSeconds;
+        public float CircleChance => _circleChance;
+        public int PackAttackers => _packAttackers;
 
         // Put together from the fields above on first use; an edit in the Inspector drops it.
         [System.NonSerialized] private List<CreatureAttack> _attacks;

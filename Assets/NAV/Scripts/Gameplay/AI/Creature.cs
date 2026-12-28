@@ -13,7 +13,9 @@ namespace NAV.Gameplay.AI
         Search,
         Return,
         Flee,
-        Dead
+        Dead,
+        /// <summary>In a fight, going round its target until it may attack again.</summary>
+        Circle
     }
 
     /// <summary>
@@ -29,6 +31,8 @@ namespace NAV.Gameplay.AI
     /// react to TakeDamage by fleeing (GDD 17: "Neutral creatures may flee when threatened").
     /// What it can do in a fight is data (CreatureDefinition.Attacks): it picks among the attacks that
     /// are ready, by weight, and closes in for one that needs it nearer.
+    /// Between attacks some kinds circle their target (CreatureDefinition, Between Attacks), and a pack
+    /// takes turns: a few go in, the rest go round. After one who runs away they all give chase.
     /// Respawning and night-time numbers are the population manager's job
     /// (World CreaturePopulation), not this class's.
     ///
@@ -77,6 +81,43 @@ namespace NAV.Gameplay.AI
         private float _pickedUntil;
         private float[] _attackReadyAt = System.Array.Empty<float>();
         private const float PickSeconds = 3f;
+        // Its turn to attack (creatures that circle).
+        private bool _hasTurn;
+        private float _turnTakenAt;
+        private float _turnEndedAt;
+        private bool _attackDone;
+        private float _circleStart;
+        private float _circleUntil;
+        private float _circleSide = 1f;
+        private CircleMove _circleMove;
+        private float _circleMoveUntil;
+        private float _circleRadius;
+        private float _circlePace;
+        private float _nextCircleStep;
+        private float _agentAcceleration;
+        private float _runsAwaySince = -1f;
+        // Farther out than it circles by this much (m) it is still closing in, not waiting.
+        private const float CircleMargin = 2.5f;
+        // A turn not used in this long passes to the next.
+        private const float TurnSeconds = 5f;
+        private const float CircleStepSeconds = 0.25f;
+        private const float CircleStepDegrees = 50f;
+        // Going round it walks and turns softly; the chase keeps the prefab's acceleration.
+        private const float CircleAcceleration = 5f;
+        private const float WatchTurnSpeed = 160f;
+        // A step or two back isn't running away.
+        private const float RunAwaySeconds = 0.6f;
+
+        /// <summary>What it does while it waits: walks round, stands and watches, makes as if to come in.</summary>
+        private enum CircleMove
+        {
+            Round,
+            Watch,
+            Feint,
+        }
+        private const float BackOffSeconds = 2f;
+        // How fast an animal without a Turn Speed swings round to its target.
+        private const float AnimalTurnSpeed = 540f;
         private float _recoverUntil;
         private float _windupPace;
         private Vector3 _windupVelocity;
@@ -135,7 +176,9 @@ namespace NAV.Gameplay.AI
 
         /// <summary>Chasing or attacking something, or looking for a target it has just lost.</summary>
         public bool IsEngaged => IsRemoteCopy ? _remoteEngaged
-            : _state == CreatureState.Chase || _state == CreatureState.Attack || (_state == CreatureState.Search && _target != null);
+            : InFight || (_state == CreatureState.Search && _target != null);
+
+        private bool InFight => _state == CreatureState.Chase || _state == CreatureState.Attack || _state == CreatureState.Circle;
 
         private bool _remoteEngaged;
 
@@ -193,7 +236,7 @@ namespace NAV.Gameplay.AI
             IsPeaceful = true;
             _target = null;
             _targetTransform = null;
-            if (_state == CreatureState.Chase || _state == CreatureState.Attack)
+            if (InFight)
             {
                 EnterReturn();
             }
@@ -364,6 +407,7 @@ namespace NAV.Gameplay.AI
 
             _agent = GetComponent<NavMeshAgent>();
             _agent.speed = _definition.MoveSpeed;
+            _agentAcceleration = _agent.acceleration;
             _customAttack = GetComponent<ICreatureAttack>();
             _ignoresFence = GetComponent<NAV.Gameplay.Bosses.BossActor>() != null;
             if (_definition.PeacefulUntilProvoked && _definition.IsHostile)
@@ -453,11 +497,14 @@ namespace NAV.Gameplay.AI
                 CancelAttack();
             }
 
+            _agent.acceleration = _state == CreatureState.Circle ? CircleAcceleration : _agentAcceleration;
+
             switch (_state)
             {
                 case CreatureState.Patrol: TickPatrol(); break;
                 case CreatureState.Chase: TickChase(); break;
                 case CreatureState.Attack: TickAttack(); break;
+                case CreatureState.Circle: TickCircle(); break;
                 case CreatureState.Search: TickSearch(); break;
                 case CreatureState.Return: TickReturn(); break;
                 case CreatureState.Flee: TickFlee(); break;
@@ -768,6 +815,11 @@ namespace NAV.Gameplay.AI
             // the target itself it trailed just out of attack range for ever.
             _agent.SetDestination(_lastKnownTargetPosition + _targetVelocity * ChaseLeadSeconds);
 
+            if (!MayAttack())
+            {
+                return;
+            }
+
             // An attack is ready and reaches: use it. Beside the target with none ready: stop there -
             // unless they run, then keep after them.
             float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
@@ -823,6 +875,21 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
+            if (_attackDone)
+            {
+                _attackDone = false;
+                if (BacksOff())
+                {
+                    EnterCircle(Random.Range(_definition.CircleSeconds.x, _definition.CircleSeconds.y));
+                    return;
+                }
+            }
+
+            if (KnowsTargetPosition && !MayAttack())
+            {
+                return;
+            }
+
             float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
             CreatureAttack attack = _customAttack == null ? AttackInReach(distance) : null;
             if (attack == null && (!KnowsTargetPosition || distance > _definition.AttackRange))
@@ -857,6 +924,7 @@ namespace NAV.Gameplay.AI
         {
             _attack = attack;
             _picked = null;
+            _turnTakenAt = Time.time;
             _attackReadyAt[IndexOf(attack)] = Time.time + attack.Cooldown;
             _nextAttackTime = Time.time + attack.CommittedSeconds + _definition.AttackPauseSeconds;
             _windingUp = true;
@@ -867,6 +935,281 @@ namespace NAV.Gameplay.AI
             float chaseSpeed = _definition.MoveSpeed * _definition.ChaseSpeedMultiplier * SpeedMultiplier;
             _windupPace = Mathf.Min(FleeingSpeed() * WindupPaceGain, chaseSpeed);
             AttackWindupStarted?.Invoke(attack);
+        }
+
+        // ---- Circling and taking turns ----
+
+        private bool Circles => _definition.CircleDistance > 0f && _customAttack == null;
+
+        /// <summary>It may go for its target now. If others are at it, it starts to circle instead.</summary>
+        private bool MayAttack()
+        {
+            if (!Circles)
+            {
+                return true;
+            }
+
+            if (_hasTurn && Time.time - _turnTakenAt > TurnSeconds)
+            {
+                EndTurn(); // couldn't get at the target - someone else's go
+            }
+
+            // One who runs away is everybody's.
+            if (_hasTurn || RunsAway)
+            {
+                return true;
+            }
+
+            if (Vector3.Distance(transform.position, _lastKnownTargetPosition) > _definition.CircleDistance + CircleMargin)
+            {
+                return true; // still on the way
+            }
+
+            if (TryTakeTurn())
+            {
+                return true;
+            }
+
+            EnterCircle(0f);
+            return false;
+        }
+
+        private bool TryTakeTurn()
+        {
+            int attacking = 0;
+            foreach (Creature other in All)
+            {
+                if (!SharesTarget(other))
+                {
+                    continue;
+                }
+
+                if (other._hasTurn)
+                {
+                    attacking++;
+                }
+                else if (other._state == CreatureState.Circle && Time.time >= other._circleUntil && other._turnEndedAt < _turnEndedAt)
+                {
+                    return false; // has waited longer
+                }
+            }
+
+            if (attacking >= _definition.PackAttackers)
+            {
+                return false;
+            }
+
+            _hasTurn = true;
+            _turnTakenAt = Time.time;
+            return true;
+        }
+
+        private void EndTurn()
+        {
+            if (_hasTurn)
+            {
+                _hasTurn = false;
+                _turnEndedAt = Time.time;
+            }
+        }
+
+        /// <summary>Another of its kind in the same fight.</summary>
+        private bool SharesTarget(Creature other) => other != this && other != null && other.IsAlive && other.InFight
+            && other._definition == _definition && ReferenceEquals(other._target, _target);
+
+        /// <summary>After an attack: make room for the others, or just now and then.</summary>
+        private bool BacksOff()
+        {
+            if (!Circles || RunsAway)
+            {
+                return false;
+            }
+
+            int inFight = 1;
+            foreach (Creature other in All)
+            {
+                if (SharesTarget(other))
+                {
+                    inFight++;
+                }
+            }
+
+            return inFight > _definition.PackAttackers && inFight > 1 || Random.value < _definition.CircleChance;
+        }
+
+        private void EnterCircle(float seconds)
+        {
+            EndTurn();
+            _state = CreatureState.Circle;
+            _circleStart = Time.time;
+            _circleUntil = Time.time + seconds;
+            _circleSide = SideAwayFromPack();
+            GoRound();
+        }
+
+        /// <summary>The way round that leads away from the nearest of the pack, so they spread out
+        /// about the target; alone, either.</summary>
+        private float SideAwayFromPack()
+        {
+            Vector3 mine = transform.position - _lastKnownTargetPosition;
+            float nearest = 180f;
+            float side = Random.value < 0.5f ? -1f : 1f;
+            foreach (Creature other in All)
+            {
+                if (!SharesTarget(other))
+                {
+                    continue;
+                }
+
+                // How far round the ring from me to it, + clockwise.
+                Vector3 theirs = other.transform.position - _lastKnownTargetPosition;
+                float angle = Vector3.SignedAngle(new Vector3(mine.x, 0f, mine.z), new Vector3(theirs.x, 0f, theirs.z), Vector3.up);
+                if (Mathf.Abs(angle) < nearest)
+                {
+                    nearest = Mathf.Abs(angle);
+                    side = angle > 0f ? -1f : 1f;
+                }
+            }
+
+            return nearest < 100f || Random.value < 0.7f ? side : -side;
+        }
+
+        // Each stretch at its own distance and pace - no two wolves on the same ring.
+        private void GoRound()
+        {
+            _circleMove = CircleMove.Round;
+            _circleMoveUntil = Time.time + Random.Range(1.2f, 3.2f);
+            _circleRadius = _definition.CircleDistance * Random.Range(0.8f, 1.35f);
+            _circlePace = Random.Range(0.75f, 1.35f);
+            _nextCircleStep = 0f;
+        }
+
+        private void Watch(float from, float to)
+        {
+            _circleMove = CircleMove.Watch;
+            _circleMoveUntil = Time.time + Random.Range(from, to);
+            _agent.ResetPath();
+        }
+
+        /// <summary>A few quick steps at the target, as if to attack, and stops short.</summary>
+        private void Feint()
+        {
+            _circleMove = CircleMove.Feint;
+            _circleMoveUntil = Time.time + Random.Range(0.5f, 0.9f);
+            _agent.speed = _definition.MoveSpeed * 2f * SpeedMultiplier;
+            _agent.SetDestination(_lastKnownTargetPosition);
+        }
+
+        private void NextCircleMove(float distance)
+        {
+            float roll = Random.value;
+            switch (_circleMove)
+            {
+                case CircleMove.Round when roll < 0.55f:
+                    Watch(0.7f, 1.8f);
+                    break;
+                case CircleMove.Round when roll < 0.75f && distance > _definition.CircleDistance * 0.8f:
+                    Feint();
+                    break;
+                case CircleMove.Feint:
+                    Watch(0.3f, 0.8f);
+                    break;
+                default:
+                    if (Random.value < 0.4f)
+                    {
+                        _circleSide = SideAwayFromPack();
+                    }
+
+                    GoRound();
+                    break;
+            }
+        }
+
+        private void TickCircle()
+        {
+            if (TargetGone())
+            {
+                EnterSearch();
+                return;
+            }
+
+            if (!KnowsTargetPosition)
+            {
+                EnterChase();
+                return;
+            }
+
+            _lastKnownTargetPosition = _targetTransform.position;
+            TrackTarget();
+            float distance = Vector3.Distance(transform.position, _lastKnownTargetPosition);
+            if (RunsAway || distance > _definition.CircleDistance + CircleMargin + 1f)
+            {
+                EnterChase();
+                return;
+            }
+
+            // Walked up to: it doesn't wait for its turn to defend itself.
+            // (Not while it is still backing off from its own attack.)
+            bool pressed = distance <= _definition.AttackRange && Time.time >= _circleUntil && Time.time - _circleStart > BackOffSeconds;
+            if (pressed || (Time.time >= _circleUntil && TryTakeTurn()))
+            {
+                if (!_hasTurn)
+                {
+                    _hasTurn = true;
+                    _turnTakenAt = Time.time;
+                }
+
+                EnterChase();
+                return;
+            }
+
+            // Standing still is no good with the target right on it or walking off.
+            bool outOfPlace = distance < _definition.CircleDistance * 0.5f || distance > _circleRadius * 1.4f;
+            if (_circleMove == CircleMove.Watch && outOfPlace)
+            {
+                GoRound();
+            }
+            else if (Time.time >= _circleMoveUntil || (_circleMove == CircleMove.Feint && distance < _definition.CircleDistance * 0.6f))
+            {
+                NextCircleMove(distance);
+            }
+
+            if (_circleMove == CircleMove.Watch)
+            {
+                TurnTowards(_lastKnownTargetPosition, WatchTurnSpeed);
+            }
+            else if (_circleMove == CircleMove.Round && Time.time >= _nextCircleStep)
+            {
+                _nextCircleStep = Time.time + CircleStepSeconds;
+                // Brisker while it gets out of the target's reach.
+                _agent.speed = _definition.MoveSpeed * (distance < _circleRadius * 0.6f ? 1.9f : _circlePace) * SpeedMultiplier;
+                StepRound();
+            }
+        }
+
+        /// <summary>Walks on along the ring round its target; turns back where the ground ends.</summary>
+        private void StepRound()
+        {
+            Vector3 outward = transform.position - _lastKnownTargetPosition;
+            outward.y = 0f;
+            outward = outward.sqrMagnitude > 0.01f ? outward.normalized : -transform.forward;
+            // Aimed at the ring itself it would cut the corner and end up well inside; aimed this far out, it
+            // is going straight along the ring once it is on it.
+            float radius = _circleRadius / Mathf.Cos(CircleStepDegrees * Mathf.Deg2Rad);
+            for (int attempt = 0; attempt < 2; attempt++)
+            {
+                Vector3 point = _lastKnownTargetPosition
+                    + Quaternion.Euler(0f, CircleStepDegrees * _circleSide, 0f) * outward * radius;
+                if (!NavMesh.SamplePosition(point, out NavMeshHit hit, 1.5f, _agent.areaMask)
+                    || NavMesh.Raycast(transform.position, hit.position, out _, _agent.areaMask))
+                {
+                    _circleSide = -_circleSide;
+                    continue;
+                }
+
+                _agent.SetDestination(hit.position);
+                return;
+            }
         }
 
         // ---- Choosing an attack ----
@@ -998,6 +1341,7 @@ namespace NAV.Gameplay.AI
                 _leaping = false;
                 _windupVelocity = Vector3.zero;
                 _recoverUntil = Time.time + _attack.RecoverySeconds;
+                _attackDone = true;
                 Strike();
                 AttackPerformed?.Invoke();
             }
@@ -1011,6 +1355,9 @@ namespace NAV.Gameplay.AI
             float speed = Vector3.Dot(_targetVelocity, toTarget.normalized);
             return speed >= MinWindupPace ? speed : 0f;
         }
+
+        /// <summary>The target has been running from it for a moment, not just stepped back.</summary>
+        private bool RunsAway => _runsAwaySince >= 0f && Time.time - _runsAwaySince >= RunAwaySeconds;
 
         /// <summary>Keeps _targetVelocity up to date (smoothed over about a tenth of a second); a
         /// break in the tracking or a teleport starts it over.</summary>
@@ -1034,6 +1381,7 @@ namespace NAV.Gameplay.AI
 
             _trackedPosition = _lastKnownTargetPosition;
             _trackedAt = Time.time;
+            _runsAwaySince = FleeingSpeed() <= 0f ? -1f : _runsAwaySince >= 0f ? _runsAwaySince : Time.time;
         }
 
         private void CancelAttack()
@@ -1083,6 +1431,7 @@ namespace NAV.Gameplay.AI
         private void EnterSearch()
         {
             _state = CreatureState.Search;
+            EndTurn();
             _agent.speed = _definition.MoveSpeed * SpeedMultiplier;
             _agent.SetDestination(_lastKnownTargetPosition);
             _stateTimer = 0f;
@@ -1130,6 +1479,7 @@ namespace NAV.Gameplay.AI
         private void EnterReturn()
         {
             _state = CreatureState.Return;
+            EndTurn();
             // A boar that lost the one who hit it calms down again.
             if (_definition.PeacefulUntilProvoked && _definition.IsHostile && _target == null)
             {
@@ -1193,9 +1543,12 @@ namespace NAV.Gameplay.AI
 
         private const float CustomAttackFacingDegrees = 25f;
 
-        /// <summary>Turns to face a point - at once, or at the definition's TurnSpeed (a heavy
+        /// <summary>Turns to face a point - quickly, or at the definition's TurnSpeed (a heavy
         /// boss swings round slowly, so a target can get behind it).</summary>
-        private void FaceTowards(Vector3 worldPosition)
+        private void FaceTowards(Vector3 worldPosition) =>
+            TurnTowards(worldPosition, _definition.TurnSpeed > 0f ? _definition.TurnSpeed * SpeedMultiplier : AnimalTurnSpeed);
+
+        private void TurnTowards(Vector3 worldPosition, float degreesPerSecond)
         {
             Vector3 facing = worldPosition - transform.position;
             facing.y = 0f;
@@ -1205,9 +1558,7 @@ namespace NAV.Gameplay.AI
             }
 
             Quaternion look = Quaternion.LookRotation(facing);
-            transform.rotation = _definition.TurnSpeed > 0f
-                ? Quaternion.RotateTowards(transform.rotation, look, _definition.TurnSpeed * SpeedMultiplier * Time.deltaTime)
-                : look;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, look, degreesPerSecond * Time.deltaTime);
         }
 
         private bool IsFacing(Vector3 worldPosition, float degrees)
@@ -1259,7 +1610,7 @@ namespace NAV.Gameplay.AI
 
             if (Hostile)
             {
-                if (!KnowsTargetPosition || (_state != CreatureState.Chase && _state != CreatureState.Attack))
+                if (!KnowsTargetPosition || !InFight)
                 {
                     // Hit by something it hadn't noticed (from behind, from afar): it turns on it
                     // and calls the pack. Attacker unknown - whoever is in its detection range.
@@ -1324,6 +1675,7 @@ namespace NAV.Gameplay.AI
 
         private void Reel(float seconds)
         {
+            EndTurn(); // the others needn't wait for it
             _staggerBuildup = 0f;
             _reelingUntil = Time.time + seconds;
             Stagger(seconds);

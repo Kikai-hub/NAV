@@ -1,9 +1,11 @@
 using System.Collections.Generic;
+using NAV.Gameplay.Building;
 using NAV.Gameplay.Crafting;
 using NAV.Gameplay.Items;
 using NAV.Gameplay.Settlements;
 using NAV.Gameplay.Settlements.Housing;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace NAV.Gameplay.Npc.Jobs
 {
@@ -14,6 +16,10 @@ namespace NAV.Gameplay.Npc.Jobs
     /// of the trade's Stock list has fewer than its Keep in the chests - arrows, axes, hammers - one making at a time.
     /// Nothing needed: he rests; something needed but no wood for it: he says so. The materials of one house are never
     /// touched (developer, 2026-12-19: "держи запас") - only what lies over that goes into stock. Nothing is saved.
+    ///
+    /// Repairs (2026-12-28) come before the stock, and before a site that waits for materials: every damaged piece
+    /// inside the village, whoever built it - the ones beside him first, then the worst off - he walks to and mends
+    /// (BuildingPiece.Repair), for nothing, like the player's hammer. What stands outside the village is the player's.
     /// </summary>
     [RequireComponent(typeof(NpcBrain), typeof(NpcLocomotion))]
     public class CarpenterJob : MonoBehaviour, INpcJob
@@ -23,6 +29,8 @@ namespace NAV.Gameplay.Npc.Jobs
             Pick,
             ToStation,
             Make,
+            ToDamage,
+            Mend,
             Rest,
         }
 
@@ -41,6 +49,43 @@ namespace NAV.Gameplay.Npc.Jobs
         private TradeStation _station;
         private RecipeDefinition _making;
         private bool _asking;
+
+        // Pieces within this of him (flat, m) are mended before a worse one across the village.
+        private const float NearbyDamage = 5f;
+        // From how far (flat, m) he can work on a piece - a roof is mended from below.
+        private const float MendReach = 3f;
+        private const float UnreachableSeconds = 120f;
+        private const float DamageCheckSeconds = 1f;
+        private BuildingPiece _damaged;
+        private Vector3 _mendSpot;
+        private readonly Dictionary<BuildingPiece, float> _unreachable = new();
+        private static float _nextDamageCheck;
+        private static bool _needsRepair;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetDamageCheck()
+        {
+            _nextDamageCheck = 0f;
+            _needsRepair = false;
+        }
+
+        /// <summary>Some piece inside the village is damaged (looked up once a second).</summary>
+        public static bool VillageNeedsRepair
+        {
+            get
+            {
+                if (Time.time >= _nextDamageCheck)
+                {
+                    _nextDamageCheck = Time.time + DamageCheckSeconds;
+                    _needsRepair = BuildingPiece.AllPieces.Exists(IsVillageDamage);
+                }
+
+                return _needsRepair;
+            }
+        }
+
+        private static bool IsVillageDamage(BuildingPiece piece) => piece != null && piece.IsDamaged
+            && Settlement.Instance != null && Settlement.Instance.Contains(piece.transform.position);
 
         public Vector3 Anchor => _station != null ? _station.WorkSpot : NearestChestSpot();
 
@@ -61,16 +106,39 @@ namespace NAV.Gameplay.Npc.Jobs
             _asking = false;
             _brain.StopAsking();
             _making = null;
+            _damaged = null;
             _step = Step.Pick;
             _status = "Waiting for work."; // a building site, the evening, fear
             _legs.Stop();
         }
 
-        /// <summary>With a building site: a few pieces of the house. Without: one thing for the stock at his bench.</summary>
+        /// <summary>With a building site: a few pieces of the house. Without: a few repairs, or else one thing for the
+        /// stock at his bench.</summary>
         public void WorkAway()
         {
             ConstructionSystem construction = ConstructionSystem.Instance;
-            if (_trade == null || VillageStorage.ChestCount == 0)
+            if (_trade == null)
+            {
+                return;
+            }
+
+            if (!_brain.WorkPosition.HasValue)
+            {
+                int mended = 0;
+                while (mended < AwayPieces && FindDamage(false) is BuildingPiece piece)
+                {
+                    piece.Repair();
+                    mended++;
+                }
+
+                if (mended > 0)
+                {
+                    Debug.Log($"[Carpenter] {name} (away) mended {mended} piece(s).", this);
+                    return;
+                }
+            }
+
+            if (VillageStorage.ChestCount == 0)
             {
                 return;
             }
@@ -116,13 +184,15 @@ namespace NAV.Gameplay.Npc.Jobs
                 case Step.Pick: Pick(); break;
                 case Step.ToStation: ToStation(); break;
                 case Step.Make: Make(); break;
+                case Step.ToDamage: ToDamage(); break;
+                case Step.Mend: Mend(); break;
                 case Step.Rest:
                     if (_asking)
                     {
                         _brain.Ask(_status, 2f);
                     }
 
-                    if (Time.time >= _restUntil)
+                    if (Time.time >= _restUntil || (VillageNeedsRepair && FindDamage(true) != null))
                     {
                         _step = Step.Pick;
                     }
@@ -134,6 +204,11 @@ namespace NAV.Gameplay.Npc.Jobs
         private void Pick()
         {
             Settlement village = Settlement.Instance;
+            if (TryGoMend())
+            {
+                return;
+            }
+
             if (village == null || !village.IsFounded || VillageStorage.ChestCount == 0)
             {
                 Rest("Without a community chest I have nothing to work from.", _trade.RestSeconds, true);
@@ -248,6 +323,154 @@ namespace NAV.Gameplay.Npc.Jobs
             }
 
             _making = null;
+            _step = Step.Pick;
+            _brain.SetJobState(NpcBrainState.Idle);
+        }
+
+        // ---- repairs ----
+
+        /// <summary>The damaged piece to see to next: one close by, else the worst off. reachable: leaves out those he
+        /// lately found no way to.</summary>
+        private BuildingPiece FindDamage(bool reachable)
+        {
+            BuildingPiece best = null;
+            float bestScore = float.MaxValue;
+            foreach (BuildingPiece piece in BuildingPiece.AllPieces)
+            {
+                if (!IsVillageDamage(piece) || (reachable && _unreachable.TryGetValue(piece, out float until) && Time.time < until))
+                {
+                    continue;
+                }
+
+                Vector3 flat = piece.transform.position - transform.position;
+                flat.y = 0f;
+                float score = piece.HealthShare + (flat.sqrMagnitude <= NearbyDamage * NearbyDamage ? 0f : 1f);
+                if (score < bestScore)
+                {
+                    bestScore = score;
+                    best = piece;
+                }
+            }
+
+            return best;
+        }
+
+        private bool TryGoMend()
+        {
+            while (FindDamage(true) is BuildingPiece piece)
+            {
+                if (FindMendSpot(piece, out Vector3 spot) && _legs.MoveTo(spot, false))
+                {
+                    _asking = false;
+                    _brain.StopAsking();
+                    _damaged = piece;
+                    _mendSpot = spot;
+                    Go(Step.ToDamage, NAV.Core.Localization.Loc.F("Mending: {0}.", piece.Definition.DisplayName));
+                    _brain.SetJobState(NpcBrainState.Walking);
+                    return true;
+                }
+
+                GiveUpOn(piece);
+            }
+
+            return false;
+        }
+
+        private void GiveUpOn(BuildingPiece piece)
+        {
+            // The destroyed ones go with it, so the list doesn't grow.
+            foreach (BuildingPiece gone in new List<BuildingPiece>(_unreachable.Keys))
+            {
+                if (gone == null)
+                {
+                    _unreachable.Remove(gone);
+                }
+            }
+
+            _unreachable[piece] = Time.time + UnreachableSeconds;
+        }
+
+        /// <summary>Ground he can walk to beside the piece, the nearest to him of eight ways round.</summary>
+        private bool FindMendSpot(BuildingPiece piece, out Vector3 spot)
+        {
+            spot = default;
+            Vector3 middle = piece.transform.position;
+            float best = float.MaxValue;
+            var path = new NavMeshPath();
+            for (int i = 0; i < 16; i++)
+            {
+                // Round it closely, then a step farther out.
+                Vector3 probe = middle + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * (i < 8 ? 1.2f : 2.2f);
+                if (ConstructionSystem.GroundHeight(probe, out float ground))
+                {
+                    probe.y = ground;
+                }
+
+                if (!NavMesh.SamplePosition(probe, out NavMeshHit hit, 1f, NavMesh.AllAreas))
+                {
+                    continue;
+                }
+
+                Vector3 flat = hit.position - middle;
+                flat.y = 0f;
+                float distance = (hit.position - transform.position).sqrMagnitude;
+                if (distance >= best || flat.sqrMagnitude > MendReach * MendReach
+                    || !NavMesh.CalculatePath(transform.position, hit.position, NavMesh.AllAreas, path) || path.status != NavMeshPathStatus.PathComplete)
+                {
+                    continue;
+                }
+
+                best = distance;
+                spot = hit.position;
+            }
+
+            return best < float.MaxValue;
+        }
+
+        private bool DamageGone => _damaged == null || !_damaged.IsPlaced || !_damaged.IsDamaged;
+
+        private void ToDamage()
+        {
+            if (DamageGone)
+            {
+                _step = Step.Pick; // the player was quicker, or it fell
+                return;
+            }
+
+            if (!_legs.IsAt(_mendSpot, 0.8f) && (_legs.IsMoving || !_legs.IsAt(_mendSpot, 1.6f)))
+            {
+                if (Time.time - _stepStarted > WalkTimeout || (!_legs.IsMoving && !_legs.MoveTo(_mendSpot, false)))
+                {
+                    GiveUpOn(_damaged);
+                    _step = Step.Pick;
+                }
+
+                return;
+            }
+
+            _legs.Stop();
+            _done = Time.time + _trade.RepairSeconds / (1f + Settlement.WorkBonus);
+            Go(Step.Mend, _status);
+            _brain.SetJobState(NpcBrainState.Working);
+        }
+
+        private void Mend()
+        {
+            if (DamageGone)
+            {
+                _step = Step.Pick;
+                return;
+            }
+
+            _legs.FaceTowards(_damaged.transform.position, 360f);
+            if (Time.time < _done)
+            {
+                return;
+            }
+
+            _damaged.Repair();
+            Debug.Log($"[Carpenter] {name} mended {_damaged.Definition.Id} at {_damaged.transform.position:F0}.", this);
+            _damaged = null;
             _step = Step.Pick;
             _brain.SetJobState(NpcBrainState.Idle);
         }

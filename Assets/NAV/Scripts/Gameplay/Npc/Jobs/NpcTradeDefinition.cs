@@ -99,6 +99,8 @@ namespace NAV.Gameplay.Npc.Jobs
         [SerializeField] private List<NpcStockTarget> _stock = new();
         [Tooltip("Seconds at the station for one making.")]
         [SerializeField, Min(1f)] private float _makeSeconds = 10f;
+        [Tooltip("The carpenter: seconds of hammering to mend one damaged building piece.")]
+        [SerializeField, Min(0.5f)] private float _repairSeconds = 6f;
 
         [Header("Yield (into the community chests)")]
         [SerializeField] private ItemDefinition _yieldItem;
@@ -147,6 +149,7 @@ namespace NAV.Gameplay.Npc.Jobs
             _craftsPerTrip = craftsPerTrip;
         }
         public float MakeSeconds => _makeSeconds;
+        public float RepairSeconds => _repairSeconds;
 
         public void EditorConfigureStock(List<NpcStockTarget> stock, float makeSeconds)
         {

@@ -9025,3 +9025,27 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     each change (in the editor), the ghost 0.005 ms a frame. **Not checked:** a real old save, a big oak house built by hand, multiplayer.
 -   **Next for B2:** the collapse, separately and after the developer has built with this: a delay after loading, an exception for the
     village's houses, falling as damage (`BuildingPiece.TakeBlow`) wave by wave.
+
+### 2026-12-28 (The carpenter repairs the village)
+
+-   **`CarpenterJob`** mends every damaged piece inside the village (`Settlement.Contains`), whoever built it: one within 5 m of him
+    first, else the worst off. He walks to ground beside it (a roof from below, up to 3 m to the side), hammers `NpcTradeDefinition` Repair
+    Seconds (6, less with the village's work bonus) and it is whole. Free, like the player's hammer; needs no chest or workbench.
+-   **Order:** a building site first; repairs before a site that waits for materials (`ConstructionSystem` lets him go and calls him
+    back) and before making stock. A piece he finds no way to is left for 2 min. Far from the player: four pieces a round.
+-   **Checked** in WorldGenTest by a scripted test (removed): a hut with 12 damaged pieces mended in 94 s of game time, the door at 10%
+    first; a wall outside the village left alone; a site without materials; the away round. **Not checked:** a real village after the Leshy.
+
+### 2026-12-28 (AI A4: between attacks)
+
+-   **Turns** (`Creature`, data in `CreatureDefinition`, Between Attacks): wolf, volkolak and snow leopard circle their target between attacks;
+    of a pack Pack Attackers (1) goes in at a time, who has waited longest first, the rest are in the new state `Circle`. A turn not used in
+    5 s passes on; one that reels gives its turn up. Walked up to, a waiting one bites. After a target that has been running away for
+    0.6 s all of them give chase. Boar, bog lurker (Circle Distance 0) and the Leshy are as before.
+-   **What circling looks like** (reworked the same day, the developer: "не выглядит естественно"): stretches of walking at its own distance
+    (0.8-1.35 of Circle Distance) and pace, standing to watch the target, short feints, the way round chosen away from the nearest of
+    the pack. The body faces where it walks - there are no sideways clips.
+-   Animals now swing round to a target at 540 degrees/s instead of at once.
+-   **Fights are calmer:** a wolf alone attacks 10 times in 30 s (was 25), three wolves together about 19. **Checked** by scripted tests (removed):
+    empty scene, 11 checks; WorldGenTest, three wolves on the standing player: 15 attacks in 25 s, never two at once, 65% of the time circling.
+    **Known:** a man who walks sideways past them is rarely hit (3 of 13), as since C3. **Not checked:** how it looks and feels by hand.
