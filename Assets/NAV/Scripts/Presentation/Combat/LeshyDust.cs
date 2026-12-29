@@ -184,7 +184,8 @@ namespace NAV.Presentation.Combat
             _impacts.Leaves(transform.position + Vector3.up * 1.5f, 2.5f, 30, LeafDark, LeafLight);
         }
 
-        /// <summary>The ground under a point (ignoring the Leshy's own colliders), or the point.</summary>
+        /// <summary>The ground under a point, or the point. Nobody is ground: the slam comes down on the player, and
+        /// the dust used to burst at the height of their head.</summary>
         private Vector3 Ground(Vector3 point)
         {
             int count = Physics.RaycastNonAlloc(point + Vector3.up * 3f, Vector3.down, _hits, 8f, ~0, QueryTriggerInteraction.Ignore);
@@ -192,7 +193,10 @@ namespace NAV.Presentation.Combat
             Vector3 found = point;
             for (int i = 0; i < count; i++)
             {
-                if (_hits[i].collider.transform.IsChildOf(transform) || _hits[i].distance >= best)
+                Collider hit = _hits[i].collider;
+                if (hit.transform.IsChildOf(transform) || _hits[i].distance >= best || hit is CharacterController
+                    || (hit.attachedRigidbody != null && !hit.attachedRigidbody.isKinematic)
+                    || (hit is not TerrainCollider && hit.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null))
                 {
                     continue;
                 }

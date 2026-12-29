@@ -51,7 +51,9 @@ namespace NAV.Presentation.Npc
         // The model is lowered to the real ground under the root, like the creatures (CreatureAnimator);
         // FootGrounding then puts each foot on the slope (2026-12-18, "НПС летали").
         private float _groundDrop;
-        private readonly RaycastHit[] _groundHits = new RaycastHit[6];
+        // What stands higher than this (m) over where they walk is furniture, not a step: a table's top, a bench, a chest.
+        private const float StepHeight = 0.35f;
+        private readonly RaycastHit[] _groundHits = new RaycastHit[12];
 
         private void Awake()
         {
@@ -142,7 +144,8 @@ namespace NAV.Presentation.Npc
             _model.localPosition = _modelPosition + Vector3.down * _groundDrop;
         }
 
-        /// <summary>The highest solid surface (not this resident, not a body with a rigidbody, not a trigger) under a point.</summary>
+        /// <summary>The highest solid surface under a point that can be ground: the terrain, or a built floor or step no
+        /// higher than StepHeight over it. Nobody is ground (2026-12-29: the herbalist hopped onto a table she passed).</summary>
         private bool GroundHeight(Vector3 point, out float height)
         {
             height = 0f;
@@ -151,7 +154,9 @@ namespace NAV.Presentation.Npc
             for (int i = 0; i < count; i++)
             {
                 Collider hit = _groundHits[i].collider;
-                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(transform))
+                if (hit.attachedRigidbody != null || hit.transform.IsChildOf(transform)
+                    || (hit is not TerrainCollider && (_groundHits[i].point.y > point.y + StepHeight
+                        || hit.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null)))
                 {
                     continue;
                 }

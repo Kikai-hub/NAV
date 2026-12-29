@@ -179,6 +179,18 @@ namespace NAV.World.Generation
                 });
             }
 
+            // Furniture is walked round, never over: a chest is no higher than a step the agents climb, and residents and
+            // beasts went across it (2026-12-29). Floors, walls, stairs and the porch have snap points, furniture has
+            // none. Not the stake trap: it has to be walked into.
+            int notWalkable = NavMesh.GetAreaFromName("Not Walkable");
+            foreach (NAV.Gameplay.Building.BuildingPiece piece in NAV.Gameplay.Building.BuildingPiece.AllPieces)
+            {
+                if (piece != null && piece.SnapPoints.Count == 0 && !piece.TryGetComponent(out NAV.Gameplay.Building.SpikeTrap _))
+                {
+                    _markups.Add(new NavMeshBuildMarkup { root = piece.transform, overrideArea = true, area = notWalkable, applyToChildren = true });
+                }
+            }
+
             // Whoever stands about while it is built is neither ground nor a wall.
             foreach (NAV.Gameplay.AI.Creature creature in NAV.Gameplay.AI.Creature.All)
             {

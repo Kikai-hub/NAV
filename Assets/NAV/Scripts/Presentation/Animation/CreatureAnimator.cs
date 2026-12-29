@@ -144,6 +144,8 @@ namespace NAV.Presentation.Animation
         // How far the root (on the NavMesh) is above the real ground under the body - the model is lowered by it.
         private float _groundDrop;
         private readonly RaycastHit[] _groundHits = new RaycastHit[12];
+        // What stands higher than this (m) over where it walks is a thing beside it (a table, a stump), not ground.
+        private const float StepHeight = 0.45f;
 
         // 2026-12-18 ("животные ... ровно по земле"): lowering the model by the ground under its middle left the
         // deer 0.1-0.25 m in the air (their walk clips only rotate bones, so legs bent = hooves up) and sank
@@ -529,7 +531,8 @@ namespace NAV.Presentation.Animation
                 Collider hit = _groundHits[i].collider;
                 // Nobody is ground: a wolf beside another used to be lifted onto its back.
                 if (hit.attachedRigidbody != null || hit.transform.IsChildOf(_creature.transform)
-                    || (hit is not TerrainCollider && hit.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null))
+                    || (hit is not TerrainCollider && (_groundHits[i].point.y > _creature.transform.position.y + StepHeight
+                        || hit.GetComponentInParent<NAV.Gameplay.Combat.IDamageable>() != null)))
                 {
                     continue;
                 }

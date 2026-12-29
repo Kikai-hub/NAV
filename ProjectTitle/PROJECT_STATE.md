@@ -9333,3 +9333,14 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Music:** "Leshy" by Alexandr Zhelanov, **CC BY 4.0** (https://opengameart.org/content/leshy), cut to the edit, own drums and hits added. The credit on the end card
     and in the video's description must stay. The dark bed under the first 11 s is from the Asset Store pack the game uses: check its licence before publishing.
 -   **Waits for the developer's eye and ear.**
+
+### 2026-12-29 (Trailer v3, second cut; three fixes from the developer)
+
+-   **Residents hopped onto tables (game bug).** NpcAnimator took the highest collider under a resident for ground, so passing a table lifted the model onto its top.
+    Now nothing higher than a step (0.35 m) over where they walk is ground; the same in CreatureAnimator (0.45 m). Also LocalNavMesh: furniture (building pieces
+    without snap points, except the stake trap) is Not Walkable - chests were walked across. Script check, 3 residents, 40 walks among 6 pieces: feet at most 0.09 m
+    over the ground (0.68 m before the NavMesh part). A piece just placed counts only after the next NavMesh rebuild (seconds).
+-   **Leshy slam dust burst at the player head (game bug).** LeshyDust.Ground took the player for ground; bodies are skipped now.
+-   **Trailer:** edit `F:/Dev/RebonkVideo/src/trailer4/index.tsx`, score `tools/make_trailer4_music.py`, footage `p_*` (Leshy and the herbalist filmed again). Music is
+    v2 track again ("Action 5", Free 25 Fantasy RPG Tracks Vol. 1), playing from the first second with a build-up. "Leshy" by Zhelanov is no longer used, so its
+    credit is not needed. **Check the licence of the Asset Store pack before publishing.** Waits for the developer.
