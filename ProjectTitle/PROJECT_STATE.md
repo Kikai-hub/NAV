@@ -9374,3 +9374,9 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   The developer approved `F:/Dev/RebonkVideo/out/trailer/NAV_Trailer_v3_final.mp4` as the current trailer, to be reworked as the game improves. Kept for that: edit
     `src/trailer5/index.tsx` (renders picture and game sounds only), its clips in `public-trailer3/trailer/`, music and mixes in `public-trailer3/trailer/music_c/`.
     Older cuts, bundles and unused takes are deleted. Player footsteps approved by the developer.
+
+### 2026-12-29 (The boar no longer jumps forward in one frame)
+
+-   CreatureAnimator: a charge along the ground (CreatureAttack leap without height - the boar) kept the body drawn back 0.35 m to the very blow, then set it 0.4 m ahead: 0.75 m in one
+    frame. It springs over the last 40 % of the charge now. An attack broken off in the air or in the spring (a stagger) eases back too (the wolf: 0.31 m -> 0.13 m).
+    Script check: 5 full charges, at most 0.11 m a frame, the ordinary lunge. Damage, reach and timing are unchanged. The trailer is left as it is.

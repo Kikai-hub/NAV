@@ -28,6 +28,11 @@ namespace NAV.Presentation.Animation
         private static readonly int StateHash = Animator.StringToHash("State");
         // Share of the lunge spent going out; the rest is coming back.
         private const float LungeOutShare = 0.35f;
+        // Share of a charge along the ground after which the body springs forward, and how fast (m/s) a broken-off attack takes it back.
+        private const float ChargeSpringFrom = 0.6f;
+        private const float AlongReturn = 2.5f;
+        // How far (m) the wind-up, the charge or the leap holds the body ahead of (+) or behind (-) its place.
+        private float _along;
 
         [SerializeField] private Creature _creature;
         [SerializeField] private Animator _animator;
@@ -299,6 +304,7 @@ namespace NAV.Presentation.Animation
             _lungeStart = _windupStart >= 0f ? Time.time - LungeOutShare * _lungeSeconds : Time.time;
             _windupStart = -1f;
             _windup = 0f;
+            _along = 0f;
         }
 
         private void HandleWindup(CreatureAttack attack)
@@ -401,24 +407,32 @@ namespace NAV.Presentation.Animation
                 float spring = _attack.IsLeap ? 0f : Mathf.Min(LungeOutShare * _lungeSeconds, _windupSeconds * 0.4f);
                 float draw = Mathf.Max(0.01f, (_windupSeconds - spring) * 0.7f);
                 forward = spring > 0f ? 1f - Mathf.Clamp01(left / spring) : 0f;
+                if (_creature.IsLeaping)
+                {
+                    // A charge along the ground springs over its last stretch: it stayed drawn back to the very blow, and the
+                    // boar's body jumped 0.75 m forward in one frame (2026-12-29).
+                    forward = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(ChargeSpringFrom, 1f, _creature.LeapProgress));
+                }
+
                 _windup = Mathf.SmoothStep(0f, 1f, (Time.time - _windupStart) / draw) * (1f - forward);
+                _along = _lungeDistance * forward - _windupPullBack * _windup;
             }
             else
             {
                 _windupStart = -1f;
                 _windup = Mathf.MoveTowards(_windup, 0f, Time.deltaTime * 6f);
+                // Cut short, in the spring or in the air too: back from where the body is, not in one frame.
+                _along = Mathf.MoveTowards(_along, 0f, Time.deltaTime * AlongReturn);
             }
 
-            if (_windup <= 0f && forward <= 0f)
+            if (_windup <= 0f && forward <= 0f && Mathf.Approximately(_along, 0f))
             {
                 _model.localPosition += Vector3.up * _leapHeight;
                 return;
             }
 
-
-            float along = _lungeDistance * forward - _windupPullBack * _windup;
             float pitch = _lungePitch * forward + _windupPitch * _windup;
-            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.down * CrouchDrop + Vector3.up * _leapHeight;
+            _model.localPosition = GroundedBase + Vector3.forward * _along + Vector3.down * CrouchDrop + Vector3.up * _leapHeight;
             _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
         }
 
@@ -436,9 +450,9 @@ namespace NAV.Presentation.Animation
             float crouch = 1f - Mathf.Clamp01(progress * 4f);
             _windup = 0f;
             _leapHeight = 4f * _attack.LeapHeight * progress * (1f - progress);
-            float along = Mathf.Lerp(-_windupPullBack, _lungeDistance, progress);
+            _along = Mathf.Lerp(-_windupPullBack, _lungeDistance, progress);
             float pitch = Mathf.Lerp(-_leapPitch, _leapPitch, progress) * (1f - crouch) + _windupPitch * crouch;
-            _model.localPosition = GroundedBase + Vector3.forward * along + Vector3.up * _leapHeight + Vector3.down * (_windupCrouch * _attack.WindupDepth * crouch);
+            _model.localPosition = GroundedBase + Vector3.forward * _along + Vector3.up * _leapHeight + Vector3.down * (_windupCrouch * _attack.WindupDepth * crouch);
             _model.localRotation = _groundTilt * _modelBaseRotation * Quaternion.Euler(pitch, 0f, 0f);
         }
 
