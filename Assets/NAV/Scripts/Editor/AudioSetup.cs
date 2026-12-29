@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -169,7 +170,98 @@ namespace NAV.Editor
             SetClips(serialized.FindProperty("_default"), grass);
             serialized.ApplyModifiedPropertiesWithoutUndo();
             EditorUtility.SetDirty(profile);
+            TuneFootsteps();
             return profile;
+        }
+
+        /// <summary>More variants per ground out of the pack (grass 14, forest floor 13), the bare foot's thud as a second
+        /// layer, soft soles instead of street shoes on stone, all clips measured and evened out in loudness.</summary>
+        [MenuItem("NAV/Audio/Tune Footsteps")]
+        public static void TuneFootsteps()
+        {
+            var profile = AssetDatabase.LoadAssetAtPath<FootstepProfile>(ProfilePath);
+            var serialized = new SerializedObject(profile);
+            AudioClip[] grass = Steps("Foostep_Grass_").Concat(Steps("Footstep_Grass_Alternative_")).ToArray();
+            AudioClip[] floor = Steps("Footstep_Soft_Surface_").Concat(Steps("Footstep_Grass_Alternative_")).ToArray();
+            AudioClip[] sand = Steps("Footstep_Sand_");
+            var used = new HashSet<AudioClip>();
+            SerializedProperty list = serialized.FindProperty("_terrain");
+            for (int i = 0; i < list.arraySize; i++)
+            {
+                SerializedProperty clips = list.GetArrayElementAtIndex(i).FindPropertyRelative("Clips");
+                Object first = clips.arraySize > 0 ? clips.GetArrayElementAtIndex(0).objectReferenceValue : null;
+                string name = first != null ? first.name : "";
+                SetClips(clips, name.Contains("Sand") ? sand : name.Contains("Soft_Surface") ? floor : grass);
+            }
+
+            SetClips(serialized.FindProperty("_default"), grass);
+            SetClips(serialized.FindProperty("_stone"), Steps("Footstep_Sneakers_"));
+            SetClips(serialized.FindProperty("_body"), Steps("Footstep_Naked_Feet_Deep_"));
+            foreach (string set in new[] { "_default", "_stone", "_body", "_wood", "_water" })
+            {
+                SerializedProperty clips = serialized.FindProperty(set);
+                for (int i = 0; i < clips.arraySize; i++)
+                {
+                    used.Add((AudioClip)clips.GetArrayElementAtIndex(i).objectReferenceValue);
+                }
+            }
+
+            used.UnionWith(floor);
+            used.UnionWith(sand);
+            used.Remove(null);
+            foreach (AudioClip clip in used)
+            {
+                // Loaded with the world: the first step on each clip used to wait for the disk.
+                var importer = (AudioImporter)AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(clip));
+                AudioImporterSampleSettings settings = importer.defaultSampleSettings;
+                if (!settings.preloadAudioData)
+                {
+                    settings.preloadAudioData = true;
+                    importer.defaultSampleSettings = settings;
+                    importer.SaveAndReimport();
+                }
+            }
+
+            var loudness = used.ToDictionary(clip => clip, Loudness);
+            float quietest = loudness.Values.Min();
+            SerializedProperty gains = serialized.FindProperty("_gains");
+            gains.arraySize = loudness.Count;
+            int at = 0;
+            foreach (KeyValuePair<AudioClip, float> one in loudness.OrderBy(pair => pair.Key.name))
+            {
+                SerializedProperty entry = gains.GetArrayElementAtIndex(at++);
+                entry.FindPropertyRelative("Clip").objectReferenceValue = one.Key;
+                entry.FindPropertyRelative("Gain").floatValue = Mathf.Clamp01(StepLoudness / one.Value);
+            }
+
+            serialized.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(profile);
+            AssetDatabase.SaveAssetIfDirty(profile);
+            Debug.Log($"AudioSetup: {loudness.Count} footsteps evened out (quietest {quietest:0.000}, loudest {loudness.Values.Max():0.000}).");
+        }
+
+        // RMS of its loudest tenth of a second that every footstep is brought down to.
+        private const float StepLoudness = 0.08f;
+
+        private static float Loudness(AudioClip clip)
+        {
+            clip.LoadAudioData();
+            var samples = new float[clip.samples * clip.channels];
+            clip.GetData(samples, 0);
+            int window = Mathf.Min(samples.Length, clip.frequency * clip.channels / 10);
+            double sum = 0, best = 0;
+            for (int i = 0; i < samples.Length; i++)
+            {
+                sum += samples[i] * samples[i];
+                if (i >= window)
+                {
+                    sum -= samples[i - window] * samples[i - window];
+                }
+
+                best = System.Math.Max(best, sum);
+            }
+
+            return Mathf.Max(0.0001f, Mathf.Sqrt((float)(best / window)));
         }
 
         private static void SetClips(SerializedProperty array, AudioClip[] clips)

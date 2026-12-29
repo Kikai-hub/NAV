@@ -9358,3 +9358,13 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     "It's Our Battle" (CC BY 3.0) by Alexandr Zhelanov, https://soundcloud.com/alexandr-zhelanov - **his credit must be in the video description.** Edit
     `F:/Dev/RebonkVideo/src/trailer5/index.tsx`, music `tools/make_trailer_music_variants.py`, Leshy filmed again (`q_*`).
 -   **Seen, not fixed:** in `n_boar` the boar shifts about a body length in one frame after a blow (2.2 s into the clip).
+
+### 2026-12-29 (Player footsteps)
+
+-   **Walking was silent (developer: "half of them gone").** FootstepAudio judged a step by the foot height against a remembered low/high that faded faster than a step of a
+    walk lasts: 0 of 45 steps sounded walking, crouching and uphill, downhill out of time, only sprinting worked. A step is now a foot that swung and stopped over the ground:
+    79 of 79 in six gaits (script check, sound within ~30 ms before the foot stops, crouching ~85 ms).
+-   **Sound:** 13-14 variants on grass and forest floor (was 6-7), none of the last clips again, a bare foot thud (Naked_Feet_Deep) as a second layer, soft soles on rock,
+    highs softened (low-pass), clips evened out in loudness (they were peak-normalised at import), preloaded. Volumes: walk 0.36, sprint 0.5, landing 0.6 of evened clips.
+    `NAV > Audio > Tune Footsteps` rebuilds the lists and gains. Wood 5, sand 8, water 7 variants - all the pack has.
+-   Waits for the developer ear. Snow has no sound of its own.

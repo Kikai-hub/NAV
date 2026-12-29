@@ -4057,12 +4057,14 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::NAV.Presentation.Audio.FootstepAudio
   _profile: {fileID: 11400000, guid: 58cb56273373f9641a570b748c35b3ad, type: 2}
-  _liftHeight: 0.06
   _strideSeconds: 0.5
-  _volume: 0.22
-  _sprintVolume: 0.3
-  _landingVolume: 0.4
+  _volume: 0.36
+  _sprintVolume: 0.5
+  _landingVolume: 0.6
   _crouchShare: 0.45
+  _bodyShare: 0.6
+  _surfaceCutoff: 5200
+  _bodyCutoff: 1400
   _wadeDepth: 0.08
 --- !u!114 &1082341861
 MonoBehaviour:

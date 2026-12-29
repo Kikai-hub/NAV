@@ -7,40 +7,39 @@ using NAV.Gameplay.Player;
 namespace NAV.Presentation.Audio
 {
     /// <summary>
-    /// The player's footsteps, in step with the animation: a step sounds at each heel strike - a
-    /// foot bone that came down suddenly stops falling (not a fixed ground height: the rig's feet
-    /// rest at different heights, and differently when sprinting), so walking, sprinting and
-    /// turning all match what the legs do. None while swimming; a heavier one on landing. Without a humanoid
+    /// The player's footsteps, in step with the animation: a step sounds when a foot that
+    /// swung forward stops over the ground, so walking, sprinting, crouching and slopes all match what
+    /// the legs do (2026-12-29: it went by the foot's height, and a walk's low steps never counted). None while swimming; a heavier one on landing. Without a humanoid
     /// rig it falls back to a step every StrideSeconds of moving. The sound
     /// follows what is underfoot (FootstepProfile): a building piece -> wood, a rock node ->
     /// stone, shallow water -> wading, the terrain -> the clips for its strongest ground texture
-    /// there (grass on the plains, forest floor, sand on the shore). Never the same clip twice in
-    /// a row, a little pitch and volume variation, Effects volume setting.
+    /// there (grass on the plains, forest floor, sand on the shore). Two layers: the surface (grass,
+    /// sand, wood) and under it the soft thud of a bare foot. None of the last few clips again, a little
+    /// pitch and volume variation, clips evened out in loudness (FootstepProfile.GainOf), Effects volume setting.
     /// </summary>
     [RequireComponent(typeof(PlayerMotor))]
     public class FootstepAudio : MonoBehaviour
     {
         [SerializeField] private FootstepProfile _profile;
-        [Tooltip("A foot's stride must lift it at least this far (m) above its lowest point for steps to count - a shuffle isn't a step.")]
-        [SerializeField, Min(0.01f)] private float _liftHeight = 0.06f;
 
-        // Contact detection (2026-11-14, steps were out of time when running): each foot's
-        // height is tracked against its own recent lowest and highest point; the foot is "up"
-        // once it rises above ArmShare of that range and steps when it comes back down below
-        // StrikeShare of it. Works the same at any speed, on slopes and with any rig height.
-        private const float ArmShare = 0.5f;
-        private const float StrikeShare = 0.2f;
-        // How fast (m/s) the remembered lowest/highest points drift back towards the current height.
-        private const float EnvelopeDrift = 0.35f;
+        // A foot is in its swing when it moves faster than SwingShare of the player's speed, and down once it is slower
+        // than PlantShare of it: a standing foot stays where it is, whatever the gait, the slope or the rig.
+        private const float SwingShare = 1.3f;
+        private const float PlantShare = 0.8f;
         // No two steps closer together than this (s) - a foot bouncing on contact isn't a second step.
         private const float MinStepGap = 0.12f;
         [Tooltip("No humanoid rig: seconds between steps while moving.")]
         [SerializeField, Min(0.1f)] private float _strideSeconds = 0.5f;
-        [SerializeField, Range(0f, 1f)] private float _volume = 0.22f;
-        [SerializeField, Range(0f, 1f)] private float _sprintVolume = 0.3f;
-        [SerializeField, Range(0f, 1f)] private float _landingVolume = 0.4f;
+        [SerializeField, Range(0f, 1f)] private float _volume = 0.36f;
+        [SerializeField, Range(0f, 1f)] private float _sprintVolume = 0.5f;
+        [SerializeField, Range(0f, 1f)] private float _landingVolume = 0.6f;
         [Tooltip("Share of the volume while crouching (sneaking is quiet).")]
         [SerializeField, Range(0f, 1f)] private float _crouchShare = 0.45f;
+        [Tooltip("Loudness of the foot's own thud under the surface's sound.")]
+        [SerializeField, Range(0f, 1f)] private float _bodyShare = 0.6f;
+        [Tooltip("Highs above this (Hz) are softened: the pack's grass hisses.")]
+        [SerializeField, Range(1000f, 22000f)] private float _surfaceCutoff = 5200f;
+        [SerializeField, Range(200f, 22000f)] private float _bodyCutoff = 1400f;
         [Tooltip("Water deeper than this (m) at the feet counts as wading.")]
         [SerializeField, Min(0f)] private float _wadeDepth = 0.08f;
 
@@ -48,9 +47,8 @@ namespace NAV.Presentation.Audio
         {
             public Transform Bone;
             public bool Started;
-            public float Low;
-            public float High;
-            public bool Up;
+            public Vector3 Last;
+            public bool Swinging;
         }
 
         private float _lastStepTime = -1f;
@@ -61,7 +59,10 @@ namespace NAV.Presentation.Audio
         private float _sinceStep;
         private bool _wasGrounded = true;
         private float _airTime;
-        private AudioClip _lastClip;
+        private AudioSource _body;
+        // The last clips played: not again until RecentClips others were.
+        private const int RecentClips = 4;
+        private readonly System.Collections.Generic.Queue<AudioClip> _recent = new();
 
         private void Awake()
         {
@@ -73,10 +74,8 @@ namespace NAV.Presentation.Audio
                 return;
             }
 
-            _source = gameObject.AddComponent<AudioSource>();
-            _source.playOnAwake = false;
-            _source.spatialBlend = 0.5f;
-            _source.priority = 64;
+            _source = CreateSource("FootstepSurface", _surfaceCutoff);
+            _body = CreateSource("FootstepBody", _bodyCutoff);
 
             Animator animator = GetComponentInChildren<Animator>();
             if (animator != null && animator.isHuman)
@@ -127,46 +126,51 @@ namespace NAV.Presentation.Audio
                 return;
             }
 
-            float root = transform.position.y;
-            float drift = EnvelopeDrift * Time.deltaTime;
+            float speed = _motor.CurrentSpeed;
             foreach (Foot foot in _feet)
             {
-                float height = foot.Bone.position.y - root;
-                if (!foot.Started)
+                Vector3 position = foot.Bone.position;
+                Vector3 moved = position - foot.Last;
+                foot.Last = position;
+                if (!foot.Started || Time.deltaTime <= 0f)
                 {
                     foot.Started = true;
-                    foot.Low = height;
-                    foot.High = height;
                     continue;
                 }
 
-                // The remembered lowest/highest points follow the stride and slowly let go.
-                foot.Low = Mathf.Min(foot.Low + drift, height);
-                foot.High = Mathf.Max(foot.High - drift, height);
-                float range = foot.High - foot.Low;
-                if (range < _liftHeight)
+                moved.y = 0f;
+                float footSpeed = moved.magnitude / Time.deltaTime;
+                if (!moving)
                 {
-                    foot.Up = false;
-                    continue;
+                    foot.Swinging = false;
                 }
-
-                if (!foot.Up)
+                else if (footSpeed > speed * SwingShare)
                 {
-                    foot.Up = height > foot.Low + range * ArmShare;
-                    continue;
+                    foot.Swinging = true;
                 }
-
-                // Heel strike: a lifted foot is back down near its lowest point.
-                if (height < foot.Low + range * StrikeShare)
+                else if (foot.Swinging && footSpeed < speed * PlantShare)
                 {
-                    foot.Up = false;
-                    if (moving && Time.time - _lastStepTime >= MinStepGap)
+                    foot.Swinging = false;
+                    if (Time.time - _lastStepTime >= MinStepGap)
                     {
                         _lastStepTime = Time.time;
                         Play(volume);
                     }
                 }
             }
+        }
+
+        // On its own object: a low-pass filter works on every source beside it.
+        private AudioSource CreateSource(string id, float cutoff)
+        {
+            var host = new GameObject(id);
+            host.transform.SetParent(transform, false);
+            var source = host.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.spatialBlend = 0.5f;
+            source.priority = 64;
+            host.AddComponent<AudioLowPassFilter>().cutoffFrequency = cutoff;
+            return source;
         }
 
         private void Play(float volume)
@@ -177,15 +181,49 @@ namespace NAV.Presentation.Audio
                 return;
             }
 
-            AudioClip clip = clips[Random.Range(0, clips.Length)];
-            if (clip == _lastClip && clips.Length > 1)
+            float loud = volume * Random.Range(0.75f, 1f) * GameSettings.GetVolume(AudioCategory.Effects);
+            PlayLayer(_source, Pick(clips), loud, 0.9f, 1.1f);
+            if (_profile.HasBody(clips))
             {
-                clip = clips[(System.Array.IndexOf(clips, clip) + 1) % clips.Length];
+                PlayLayer(_body, Pick(_profile.Body), loud * _bodyShare, 0.85f, 1.05f);
+            }
+        }
+
+        private void PlayLayer(AudioSource source, AudioClip clip, float volume, float lowPitch, float highPitch)
+        {
+            if (clip != null)
+            {
+                source.pitch = Random.Range(lowPitch, highPitch);
+                source.PlayOneShot(clip, volume * _profile.GainOf(clip));
+            }
+        }
+
+        private AudioClip Pick(AudioClip[] clips)
+        {
+            if (clips.Length == 0)
+            {
+                return null;
             }
 
-            _lastClip = clip;
-            _source.pitch = Random.Range(0.92f, 1.08f);
-            _source.PlayOneShot(clip, volume * Random.Range(0.85f, 1f) * GameSettings.GetVolume(AudioCategory.Effects));
+            int start = Random.Range(0, clips.Length);
+            AudioClip clip = clips[start];
+            for (int i = 0; i < clips.Length; i++)
+            {
+                AudioClip next = clips[(start + i) % clips.Length];
+                if (!_recent.Contains(next))
+                {
+                    clip = next;
+                    break;
+                }
+            }
+
+            _recent.Enqueue(clip);
+            while (_recent.Count > RecentClips * 2) // both layers
+            {
+                _recent.Dequeue();
+            }
+
+            return clip;
         }
 
         private AudioClip[] SurfaceClips()
