@@ -742,6 +742,12 @@ namespace NAV.Dev
                         _foe = creature.GetComponent<Creature>();
                     }
 
+                    // rank=2|3: raised creatures (Creature.SetLevel).
+                    if (F("rank") > 1f)
+                    {
+                        creature.GetComponent<Creature>().SetLevel(Mathf.RoundToInt(F("rank")));
+                    }
+
                     if (On("calm"))
                     {
                         creature.GetComponent<Creature>().enabled = false;

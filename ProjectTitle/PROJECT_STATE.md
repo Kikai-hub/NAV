@@ -9324,3 +9324,12 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     Only creatures; trees and rocks roll as before. The count lasts for the session, it isn't saved.
 -   **Checked** by a script (removed): 20,000 draws gave 90 / 9 / 1 %, wolf 35 / 70 / 105 health, bites 12 and 24, loot 1 / 2 / 3; 100,000 kills at 50 %: 0.500, longest wait 3.
     **Not checked:** by hand - whether a raised wolf in the first days is too much for a beginner.
+
+### 2026-12-29 (Trailer v3)
+
+-   v2's structure and look, every shot filmed again after the visual rework, 1080p60, 109.6 s, no narrator. New: the seasons, "ПЕРЕЖИВИ НОЧЬ" with the upyrs, a raised
+    wolf, the spear. `F:/Dev/RebonkVideo/out/trailer/NAV_Trailer_v3.mp4`, edit `src/trailer3/index.tsx`, score `tools/make_trailer3_music.py`; render from a bundle
+    (`remotion bundle ... --public-dir=public-trailer3 --out-dir=build-t3`). Footage `n_*`, `m_*`; new capture key `rank`. Not in the README (developer).
+-   **Music:** "Leshy" by Alexandr Zhelanov, **CC BY 4.0** (https://opengameart.org/content/leshy), cut to the edit, own drums and hits added. The credit on the end card
+    and in the video's description must stay. The dark bed under the first 11 s is from the Asset Store pack the game uses: check its licence before publishing.
+-   **Waits for the developer's eye and ear.**

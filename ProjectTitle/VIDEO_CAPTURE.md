@@ -63,6 +63,7 @@ touched. Files land in `F:/Dev/RebonkVideo/public/footage/nav/<id>.mp4`.
 | `crouch` | `0` | `1` = the player holds crouch (half speed, half the creatures' notice distance) |
 | `stamina` | | Player's stamina at the clip's start, e.g. to reach drowning sooner with `mortal=1` |
 | `depth` | | With `biome=Water`: water about this deep (metres, ±0.5) instead of any 3 m+ |
+| `rank` | `1` | `2`, `3` = spawned creatures are raised (`Creature.SetLevel`) |
 | `peaceful` | `0` | `1` = spawned creatures start peaceful (`Creature.MakePeaceful`) until hit |
 | `tpose` | `0` | `1` = spawned creatures lose their animator controller (bind pose). Reconstruction of the Leshy's T-pose |
 | `noGrounding` | `0` | `1` = no foot IK on spawned creatures (the Leshy hovers ~0.2 m). Reconstruction |
