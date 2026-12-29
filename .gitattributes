@@ -175,3 +175,6 @@ LightingData.asset     binary
 *Terrain*.asset         binary
 NavMesh*.asset          binary
 *Occlusion*.asset       binary
+
+# README pictures stay out of LFS: GitHub shows them on the front page
+docs/readme/* -filter -diff -merge binary
