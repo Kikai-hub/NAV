@@ -9266,3 +9266,5 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     toadstools, ferns and heather are gone until spring, picked ones don't grow back before it, the herbalist rests. NAV > World > Set Up Dying Plants.
     The scenery boletus is out (it looked like the one to pick). Seen in Play Mode: 0 of 1473 plants to pick in autumn, all back in spring.
 -   Version 1.2.9.1 for the demo; NAV > Demo > Build The Demo builds it into `Builds/NAV_v<version>_Demo`.
+-   **Demo build 1.2.9.1 (2026-12-28):** `Builds/NAV_v1.2.9.1_Demo/NAV.exe` + zip (without the Burst debug folder), from commit 40100682: Succeeded, 0 errors.
+    Automatic playthrough of this build (-navDemoLoop): 0 fails, 0 exceptions, from the first branch to the copper armour. Not played by hand, fps not measured.
