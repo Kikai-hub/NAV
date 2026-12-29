@@ -532,6 +532,17 @@ namespace NAV.Dev
             BeginStagedClip();
             _orbitCentre = _motor.transform.position;
             _follow.enabled = S("cam", "orbit") == "follow";
+            // crowns=1: needles between the camera and the player stay (the camera is not looking at the player);
+            // clear=m: needles nearer than that are gone, the same all through the clip.
+            if ((On("crowns") || _clip.ContainsKey("clear")) && _camera.TryGetComponent(out NAV.Presentation.Camera.CanopyCameraFade canopy))
+            {
+                canopy.enabled = false;
+                if (_clip.ContainsKey("clear"))
+                {
+                    Shader.SetGlobalVector("_NAV_CameraClear", new Vector4(F("clear") * 0.6f, F("clear") * 0.9f, 0f, 1f));
+                }
+            }
+
             if (_follow.enabled)
             {
                 SetField(_follow, "_yaw", F("yaw"));

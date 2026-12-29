@@ -44,6 +44,8 @@ namespace NAV.Presentation.Animation
             [HideInInspector] public float Offset;
             [NonSerialized] public bool Hit;
             [NonSerialized] public bool Raised;
+            [NonSerialized] public Vector3 LastFoot;
+            [NonSerialized] public float GroundSpeed;
             [NonSerialized] public RaycastHit Ground;
         }
 
@@ -75,6 +77,10 @@ namespace NAV.Presentation.Animation
         // A foot counts as lifted above RaisedLift and as set down again below PlantedLift.
         private const float RaisedLift = 0.12f;
         private const float PlantedLift = 0.05f;
+        // Low is not enough: his right foot drags just over the ground for half its swing, and the step sounded 0.7 s early
+        // (2026-12-29). It is down when it has also stopped: slower than this share of his own speed, or than this (m/s, full size).
+        private const float PlantedSpeedShare = 0.6f;
+        private const float PlantedSpeed = 0.6f;
 
         /// <summary>A foot was set down on the ground (its position) - footsteps, dust.</summary>
         public event Action<Vector3> FootPlanted;
@@ -83,6 +89,20 @@ namespace NAV.Presentation.Animation
         private Transform _model;
         private Transform _owner;
         private float _bodyOffset;
+        private Vector3 _lastBody;
+        private float _plantedSpeed;
+
+        private sealed class OtherFoot
+        {
+            public Transform Foot;
+            public Vector3 Last;
+            public bool Swung;
+        }
+
+        private const float SwingSpeedShare = 1.4f;
+        private GameObject _otherModel;
+        private OtherFoot _otherLeft;
+        private OtherFoot _otherRight;
         private bool _ready;
 
         // The creature's size (LeshyForm shrinks the whole object): the sole heights and lifts
@@ -186,6 +206,26 @@ namespace NAV.Presentation.Animation
 
             _model = _animator.transform;
             _owner = transform.root;
+            // Off the screen the legs would stand still, and he would walk up behind the player without a step to be heard.
+            _animator.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+            foreach (Animator other in GetComponentsInChildren<Animator>(true))
+            {
+                if (other == _animator)
+                {
+                    continue;
+                }
+
+                var left = new OtherFoot { Foot = FindBone(other.transform, _left.Foot.name) };
+                var right = new OtherFoot { Foot = FindBone(other.transform, _right.Foot.name) };
+                if (left.Foot != null && right.Foot != null)
+                {
+                    other.cullingMode = AnimatorCullingMode.AlwaysAnimate;
+                    _otherModel = other.gameObject;
+                    _otherLeft = left;
+                    _otherRight = right;
+                    break;
+                }
+            }
         }
 
         private void LateUpdate()
@@ -200,6 +240,15 @@ namespace NAV.Presentation.Animation
             _size = Mathf.Max(0.05f, transform.lossyScale.y);
             float agentY = _model.parent != null ? _model.parent.position.y : _model.position.y;
             float baseY = _model.position.y;
+            float bodySpeed = FlatSpeed(transform.position, ref _lastBody, dt);
+            _plantedSpeed = Mathf.Max(PlantedSpeed * _size, bodySpeed * PlantedSpeedShare);
+            _left.GroundSpeed = FlatSpeed(_left.Foot.position, ref _left.LastFoot, dt);
+            _right.GroundSpeed = FlatSpeed(_right.Foot.position, ref _right.LastFoot, dt);
+            if (_otherModel != null && _otherModel.activeInHierarchy && !_model.gameObject.activeInHierarchy)
+            {
+                StepOther(_otherLeft, bodySpeed, dt);
+                StepOther(_otherRight, bodySpeed, dt);
+            }
 
             // Where each foot wants to be: its sole on the ground + the animation's own lift.
             float leftAnim = _left.Foot.position.y - baseY;
@@ -226,6 +275,42 @@ namespace NAV.Presentation.Animation
 
             Place(_left, leftWant, baseY + leftAnim, leftAnim, up, dt);
             Place(_right, rightWant, baseY + rightAnim, rightAnim, up, dt);
+        }
+
+        // The small form is another model, without the leg IK: its foot is down when it stops after a swing.
+        private void StepOther(OtherFoot foot, float bodySpeed, float dt)
+        {
+            float speed = FlatSpeed(foot.Foot.position, ref foot.Last, dt);
+            if (speed > Mathf.Max(PlantedSpeed * _size, bodySpeed) * SwingSpeedShare)
+            {
+                foot.Swung = true;
+            }
+            else if (foot.Swung && speed < _plantedSpeed)
+            {
+                foot.Swung = false;
+                FootPlanted?.Invoke(TryGround(foot.Foot.position, out RaycastHit ground) ? ground.point : foot.Foot.position);
+            }
+        }
+
+        private static Transform FindBone(Transform root, string bone)
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == bone)
+                {
+                    return child;
+                }
+            }
+
+            return null;
+        }
+
+        private static float FlatSpeed(Vector3 position, ref Vector3 last, float dt)
+        {
+            Vector3 moved = position - last;
+            last = position;
+            moved.y = 0f;
+            return dt > 0f ? moved.magnitude / dt : 0f;
         }
 
         /// <summary>How high (above the model root) the lowest point of the sole is in the animated pose.</summary>
@@ -297,7 +382,7 @@ namespace NAV.Presentation.Animation
             {
                 leg.Raised = true;
             }
-            else if (leg.Raised && lift < PlantedLift * _size)
+            else if (leg.Raised && lift < PlantedLift * _size && leg.GroundSpeed < _plantedSpeed && _model.gameObject.activeInHierarchy)
             {
                 leg.Raised = false;
                 FootPlanted?.Invoke(leg.Ground.point);

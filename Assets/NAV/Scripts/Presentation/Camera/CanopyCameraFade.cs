@@ -38,6 +38,9 @@ namespace NAV.Presentation.Camera
         // Needles are gone up to this share of the way to the player, and all there at the second one.
         private const float ClearFrom = 0.6f;
         private const float ClearTo = 0.9f;
+        // Distance (m) from the player up to which it works in full (the camera's own zoom ends at 7.5), and where it is over.
+        private const float FullUpTo = 8f;
+        private const float NoneFrom = 14f;
 
         /// <summary>Who must stay visible (the camera's target).</summary>
         public Transform Target { get; set; }
@@ -51,7 +54,9 @@ namespace NAV.Presentation.Camera
         {
             Vector3 eye = transform.position;
             float toTarget = Target != null ? Vector3.Distance(eye, Target.position) : 0f;
-            Shader.SetGlobalVector(CameraClearId, new Vector4(toTarget * ClearFrom, toTarget * ClearTo, 0f, toTarget is > 0.1f and < 12f ? 1f : 0f));
+            // Eases out with the distance: a switch at 12 m made whole crowns appear in one frame (a trailer shot, 2026-12-29).
+            float reach = toTarget * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(FullUpTo, NoneFrom, toTarget)));
+            Shader.SetGlobalVector(CameraClearId, new Vector4(reach * ClearFrom, reach * ClearTo, 0f, reach > 0.1f ? 1f : 0f));
             _insideNow.Clear();
             int count = Physics.OverlapSphereNonAlloc(eye, _searchRadius, _colliders, ~0, QueryTriggerInteraction.Ignore);
             for (int i = 0; i < count; i++)

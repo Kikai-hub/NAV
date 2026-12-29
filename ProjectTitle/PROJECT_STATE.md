@@ -9344,3 +9344,17 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   **Trailer:** edit `F:/Dev/RebonkVideo/src/trailer4/index.tsx`, score `tools/make_trailer4_music.py`, footage `p_*` (Leshy and the herbalist filmed again). Music is
     v2 track again ("Action 5", Free 25 Fantasy RPG Tracks Vol. 1), playing from the first second with a build-up. "Leshy" by Zhelanov is no longer used, so its
     credit is not needed. **Check the licence of the Asset Store pack before publishing.** Waits for the developer.
+
+### 2026-12-29 (Leshy: footsteps in step; trailer music chosen)
+
+-   **Footsteps came after the step (developer):** (1) the new recordings hit 0.7-0.85 s into the file - `Leshy_Footstep_1-3` cut to start 20 ms before the hit (a
+    replacement file must also start at its hit); (2) LegGrounding counted the right foot as down in mid-swing (it drags low), 0.74 s early - now it must also have
+    stopped; (3) the small form is another model, its feet were not watched at all - they are now; (4) off the screen his legs stood still and he was silent -
+    both models animate always. One-shot clips are preloaded. Script check: steady walk, sound within ~20 ms of the event, event within ~15 ms of the touchdown for the
+    big one, 14 of 14 steps for the small one. Not checked by ear.
+-   **Tree crowns:** CanopyCameraFade switched off at 12 m in one frame (never reached by the game camera, 7.5 m at most; seen in a trailer shot) - it eases out over
+    8-14 m now. New capture keys `crowns`, `clear`.
+-   **Trailer:** the developer rejected synthesised drums, horns and risers and chose variant C: "Dark Ambient 1" (alkakrab pack), then "Land of fearless" (CC BY 4.0) and
+    "It's Our Battle" (CC BY 3.0) by Alexandr Zhelanov, https://soundcloud.com/alexandr-zhelanov - **his credit must be in the video description.** Edit
+    `F:/Dev/RebonkVideo/src/trailer5/index.tsx`, music `tools/make_trailer_music_variants.py`, Leshy filmed again (`q_*`).
+-   **Seen, not fixed:** in `n_boar` the boar shifts about a body length in one frame after a blow (2.2 s into the clip).

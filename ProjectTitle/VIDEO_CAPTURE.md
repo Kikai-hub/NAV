@@ -64,6 +64,8 @@ touched. Files land in `F:/Dev/RebonkVideo/public/footage/nav/<id>.mp4`.
 | `stamina` | | Player's stamina at the clip's start, e.g. to reach drowning sooner with `mortal=1` |
 | `depth` | | With `biome=Water`: water about this deep (metres, ±0.5) instead of any 3 m+ |
 | `rank` | `1` | `2`, `3` = spawned creatures are raised (`Creature.SetLevel`) |
+| `crowns` | `1` | needles near the camera are not dissolved - for a shot that does not look at the player from up close |
+| `clear` | | Needles nearer to the camera than this (m) are dissolved, the same all through the clip |
 | `peaceful` | `0` | `1` = spawned creatures start peaceful (`Creature.MakePeaceful`) until hit |
 | `tpose` | `0` | `1` = spawned creatures lose their animator controller (bind pose). Reconstruction of the Leshy's T-pose |
 | `noGrounding` | `0` | `1` = no foot IK on spawned creatures (the Leshy hovers ~0.2 m). Reconstruction |
