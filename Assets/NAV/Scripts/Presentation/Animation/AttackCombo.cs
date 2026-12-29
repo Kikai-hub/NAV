@@ -9,22 +9,13 @@ namespace NAV.Presentation.Animation
     ///   Unarmed:   left jab, right jab (mirrored), left hook          (Brawler punches)
     ///   OneHanded: slash right, slash left, overhead                   (Kevin 1H R/L, 2H chop)
     ///   TwoHanded: chop, chop from the other side (mirrored)           (Kevin 2H)
-    ///   Polearm:   thrust, thrust other side (mirrored), overhead slam (Kevin polearm, 2H)
+    ///   Polearm:   thrust, quick deep thrust, overhead slam            (Kevin polearm, SpearThrustSetup, 2H)
     ///   Shield:    shield bash, right punch                            (Kevin shield, Brawler)
     /// </summary>
     public static class AttackCombo
     {
-        // The mirrored thrust drives the spear, which stays in the right hand, down to the left of
-        // the target - measured 2026-12-27: 0.75 m wide of it at every distance. The plain thrust
-        // plays in its place until that clip is fixed; its state stays in the controller.
-        private static readonly int[] PolearmOrder = { 0, 0, 2 };
-
         /// <summary>Which variant the step-th attack of a combo plays (steps count up from 0).</summary>
-        public static int VariantAt(WeaponAttackStyle style, int step)
-        {
-            int variant = step % UnityEngine.Mathf.Max(1, VariantCount(style));
-            return style == WeaponAttackStyle.Polearm ? PolearmOrder[variant] : variant;
-        }
+        public static int VariantAt(WeaponAttackStyle style, int step) => step % UnityEngine.Mathf.Max(1, VariantCount(style));
 
         public static int VariantCount(WeaponAttackStyle style)
         {

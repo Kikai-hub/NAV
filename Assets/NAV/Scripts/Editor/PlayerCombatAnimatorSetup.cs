@@ -276,6 +276,8 @@ namespace NAV.Editor
 
             EditorUtility.SetDirty(controller);
             AssetDatabase.SaveAssets();
+            // "Polearm Thrust Other Side" gets its own clip instead of the mirrored one.
+            SpearThrustSetup.Build();
             Debug.Log($"{nameof(PlayerCombatAnimatorSetup)}: rebuilt '{FullStanceLayer}', '{UpperBodyLayer}' ({Attacks.Length} attacks), '{RightHandLayer}', '{LeftHandLayer}' on {ControllerPath}.");
         }
 
