@@ -9368,3 +9368,9 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     highs softened (low-pass), clips evened out in loudness (they were peak-normalised at import), preloaded. Volumes: walk 0.36, sprint 0.5, landing 0.6 of evened clips.
     `NAV > Audio > Tune Footsteps` rebuilds the lists and gains. Wood 5, sand 8, water 7 variants - all the pack has.
 -   Waits for the developer ear. Snow has no sound of its own.
+
+### 2026-12-29 (Trailer: approved for now)
+
+-   The developer approved `F:/Dev/RebonkVideo/out/trailer/NAV_Trailer_v3_final.mp4` as the current trailer, to be reworked as the game improves. Kept for that: edit
+    `src/trailer5/index.tsx` (renders picture and game sounds only), its clips in `public-trailer3/trailer/`, music and mixes in `public-trailer3/trailer/music_c/`.
+    Older cuts, bundles and unused takes are deleted. Player footsteps approved by the developer.
