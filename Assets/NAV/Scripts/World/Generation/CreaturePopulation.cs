@@ -38,6 +38,12 @@ namespace NAV.World.Generation
         [Tooltip("An animal left behind is replaced near the player after this many seconds (or after the entry's own Respawn Seconds, if that is sooner).")]
         [SerializeField, Min(0f)] private float _refillSeconds = 45f;
 
+        [Header("Night creatures (CreatureDefinition Night Only)")]
+        [Tooltip("In the first nights of a world there are none, then one more every night, until the biome's own count. 1 = none in the first night, one in the second.")]
+        [SerializeField, Min(0)] private int _quietNights = 1;
+        [Tooltip("They don't come out of the ground nearer than this (m) to a bed under a roof - or nobody could ever sleep.")]
+        [SerializeField, Min(0f)] private float _bedDistance = 45f;
+
         private readonly Dictionary<BiomeCreatureSpawn, float> _nextRespawn = new();
         private float _nextCheck;
 
@@ -105,6 +111,10 @@ namespace NAV.World.Generation
 
             bool night = _clock != null && _clock.IsNight;
             RemoveStragglers();
+            if (!night)
+            {
+                SendNightCreaturesHome();
+            }
 
             foreach (BiomeDefinition biome in _worldGenerator.Biomes)
             {
@@ -123,8 +133,50 @@ namespace NAV.World.Generation
             }
         }
 
+        private static bool IsNightOnly(BiomeCreatureSpawn spawn) =>
+            spawn.Prefab.TryGetComponent(out Creature creature) && creature.Definition != null && creature.Definition.NightOnly;
+
+        private static void SendNightCreaturesHome()
+        {
+            for (int i = Creature.All.Count - 1; i >= 0; i--)
+            {
+                Creature creature = Creature.All[i];
+                if (creature.Definition != null && creature.Definition.NightOnly)
+                {
+                    creature.LeaveForDay();
+                }
+            }
+        }
+
+        /// <summary>How many night creatures there may be tonight: a beginner's first nights are quiet.</summary>
+        private int NightLimit()
+        {
+            // The hours after midnight still belong to the night before.
+            int nightNumber = _clock.Hour >= 12f ? _clock.Day : _clock.Day - 1;
+            return Mathf.Max(0, nightNumber - _quietNights);
+        }
+
+        private bool NearSleeper(Vector3 point)
+        {
+            foreach (NAV.Gameplay.Building.Bed bed in NAV.Gameplay.Building.Bed.All)
+            {
+                if (bed != null && bed.IsPlaced && (bed.transform.position - point).sqrMagnitude < _bedDistance * _bedDistance && bed.IsSheltered)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private void Balance(BiomeDefinition biome, BiomeCreatureSpawn spawn, int target)
         {
+            bool nightOnly = IsNightOnly(spawn);
+            if (nightOnly)
+            {
+                target = _clock != null && _clock.IsNight ? Mathf.Min(target, NightLimit()) : 0;
+            }
+
             int alive = CountAlive(spawn);
 
             if (alive > target)
@@ -150,7 +202,15 @@ namespace NAV.World.Generation
 
             // Inside the leash, so the newcomer isn't removed right away.
             float maxDistance = Mathf.Min(_maxSpawnDistance, _leashDistance - 15f);
-            if (!_worldGenerator.TryFindCreaturePointNear(biome, _player.position, Mathf.Min(_minSpawnDistance, maxDistance * 0.5f), maxDistance, _placementAttempts, out Vector3 point))
+            float minDistance = Mathf.Min(_minSpawnDistance, maxDistance * 0.5f);
+            if (spawn.SpawnDistance.y > 0f)
+            {
+                minDistance = spawn.SpawnDistance.x;
+                maxDistance = Mathf.Min(maxDistance, spawn.SpawnDistance.y);
+            }
+
+            if (!_worldGenerator.TryFindCreaturePointNear(biome, _player.position, minDistance, maxDistance, _placementAttempts, out Vector3 point)
+                || (nightOnly && NearSleeper(point)))
             {
                 return;
             }

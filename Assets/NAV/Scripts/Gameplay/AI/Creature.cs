@@ -17,7 +17,11 @@ namespace NAV.Gameplay.AI
         /// <summary>In a fight, going round its target until it may attack again.</summary>
         Circle,
         /// <summary>Breaking through a building to a target it can't get at.</summary>
-        Smash
+        Smash,
+        /// <summary>Climbing out of the ground (Rise Seconds): it can be hit, but does nothing yet.</summary>
+        Rising,
+        /// <summary>Going back into the ground at dawn; gone when it is under.</summary>
+        Sinking
     }
 
     /// <summary>
@@ -231,6 +235,80 @@ namespace NAV.Gameplay.AI
             || _state == CreatureState.Smash;
 
         private bool _remoteEngaged;
+
+        private float _groundSince;
+
+        /// <summary>Climbing out of the ground or going back into it.</summary>
+        public bool IsInGround => _state == CreatureState.Rising || _state == CreatureState.Sinking;
+
+        /// <summary>How deep it still is: 1 = under the ground, 0 = out of it.</summary>
+        public float BuriedShare
+        {
+            get
+            {
+                if (!IsInGround)
+                {
+                    return 0f;
+                }
+
+                float done = Mathf.Clamp01((Time.time - _groundSince) / Mathf.Max(0.01f, _definition.RiseSeconds));
+                return _state == CreatureState.Rising ? 1f - done : done;
+            }
+        }
+
+        /// <summary>The sun caught it in a fight: it falls to dust. Not a death: no body, no loot, no kill.</summary>
+        public event System.Action Crumbled;
+
+        /// <summary>The night is over (CreaturePopulation): a night creature goes back into the ground, one in a
+        /// fight crumbles.</summary>
+        public void LeaveForDay()
+        {
+            if (!IsAlive || IsRemoteCopy || _state == CreatureState.Sinking)
+            {
+                return;
+            }
+
+            SpawnSource = null;
+            if (InFight || IsReeling)
+            {
+                CancelAttack();
+                CurrentHealth = 0f;
+                _state = CreatureState.Dead;
+                _agent.enabled = false;
+                Crumbled?.Invoke();
+                Destroy(gameObject, CrumbleSeconds);
+                return;
+            }
+
+            // Caught half-way out it goes back from where it is.
+            float under = BuriedShare;
+            EndTurn();
+            ForgetTarget();
+            _state = CreatureState.Sinking;
+            _groundSince = Time.time - under * _definition.RiseSeconds;
+            _agent.ResetPath();
+            _agent.velocity = Vector3.zero;
+        }
+
+        // The body shrinks away inside the dust (CreatureAnimator).
+        public const float CrumbleSeconds = 0.6f;
+
+        private void TickGround()
+        {
+            float left = _state == CreatureState.Rising ? BuriedShare : 1f - BuriedShare;
+            if (left > 0f)
+            {
+                return;
+            }
+
+            if (_state == CreatureState.Sinking)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            EnterPatrol(); // whoever hit it on the way out is its target already
+        }
 
         /// <summary>A copy's health and whether it is fighting, as its owner reports them (the
         /// boss health bar on the other machines).</summary>
@@ -485,6 +563,13 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
+            if (_definition.RiseSeconds > 0f)
+            {
+                _state = CreatureState.Rising;
+                _groundSince = Time.time;
+                return;
+            }
+
             EnterPatrol();
         }
 
@@ -530,6 +615,12 @@ namespace NAV.Gameplay.AI
             if (_staggerTimer > 0f)
             {
                 TickStagger();
+                return;
+            }
+
+            if (IsInGround)
+            {
+                TickGround();
                 return;
             }
 
@@ -849,6 +940,11 @@ namespace NAV.Gameplay.AI
             _lastSensedTime = Time.time;
             _huntStarted = Time.time;
             _stuckSince = -1f;
+            if (IsInGround)
+            {
+                return; // it comes for them once it is out
+            }
+
             EnterChase();
 
             if (!alertPack || _definition.PackAlertRadius <= 0f)
@@ -1919,6 +2015,7 @@ namespace NAV.Gameplay.AI
                 return;
             }
 
+            float healthBefore = _target.CurrentHealth;
             if (_target is IRemoteProxy remotePlayer)
             {
                 // Another machine's player: its owner takes the bite (and the poison).
@@ -1935,6 +2032,12 @@ namespace NAV.Gameplay.AI
             {
                 _target.TakeHit(new HitInfo(_attack.Damage, _attack.DamageType, transform,
                     _lastKnownTargetPosition + Vector3.up * TargetChestHeight, _lastKnownTargetPosition - transform.position));
+            }
+
+            if (_attack.HealShare > 0f && IsAlive)
+            {
+                float taken = Mathf.Max(0f, healthBefore - _target.CurrentHealth);
+                CurrentHealth = Mathf.Min(MaxHealth, CurrentHealth + taken * _attack.HealShare);
             }
 
             // A poisonous bite: the poison works whether or not the hit was blocked - a
@@ -2160,7 +2263,7 @@ namespace NAV.Gameplay.AI
                     {
                         Notice(_candidate, _candidateTransform, true);
                     }
-                    else if (_target == null)
+                    else if (_target == null && !IsInGround)
                     {
                         // Nobody in sight: it goes to look where the blow came from.
                         _lastKnownTargetPosition = transform.position - hit.Direction * InvestigateDistance;
@@ -2228,7 +2331,7 @@ namespace NAV.Gameplay.AI
         {
             direction.y = 0f;
             LastHitDirection = direction.sqrMagnitude > 0.0001f ? direction.normalized : Vector3.zero;
-            if (!IsAlive || _definition.StaggerSeconds <= 0f || _windingUp)
+            if (!IsAlive || _definition.StaggerSeconds <= 0f || _windingUp || IsInGround)
             {
                 return;
             }

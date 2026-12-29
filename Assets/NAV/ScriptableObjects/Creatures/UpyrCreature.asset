@@ -1,0 +1,99 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ddbc90f4f972db56e7d88a8c4c1b2fa1, type: 3}
+  m_Name: UpyrCreature
+  m_EditorClassIdentifier: Assembly-CSharp::NAV.Gameplay.AI.CreatureDefinition
+  _displayName: Upyr
+  _isHostile: 1
+  _peacefulUntilProvoked: 0
+  _isUnclean: 1
+  _surface: 1
+  _maxHealth: 45
+  _moveSpeed: 0.9
+  _chaseSpeedMultiplier: 2.3
+  _turnSpeed: 200
+  _detectionRadius: 11
+  _viewAngle: 160
+  _alwaysNoticeDistance: 3
+  _eyeHeight: 1.6
+  _packAlertRadius: 12
+  _hearing: 1.5
+  _fireDistance: 0
+  _fireWaitSeconds: {x: 25, y: 40}
+  _faction: 4
+  _hunts: 0
+  _huntPauseSeconds: {x: 90, y: 200}
+  _buildingDamage: 0.6
+  _nightOnly: 1
+  _riseSeconds: 2.4
+  _huntSightMultiplier: 2
+  _forgetSeconds: 18
+  _searchRadius: 6
+  _attackDamage: 10
+  _attackDamageType: 3
+  _attackRange: 1.8
+  _attackCooldown: 2.2
+  _attackWindupSeconds: 0.95
+  _attackTrackingShare: 0.5
+  _attackExtraReach: 0.25
+  _attackArc: 80
+  _attackRecoverySeconds: 0.7
+  _poisonDamage: 0
+  _poisonSeconds: 8
+  _attackWeight: 1
+  _attackPauseSeconds: 0.4
+  _moreAttacks:
+  - _name: Blood Bite
+    _minDistance: 0
+    _maxDistance: 1.8
+    _cooldown: 9
+    _weight: 0.5
+    _priority: 0
+    _healthShare: {x: 0, y: 1}
+    _windupSeconds: 0.8
+    _trackingShare: 0.6
+    _recoverySeconds: 0.8
+    _leapSeconds: 0
+    _leapDistance: 0
+    _leapStopShort: 0
+    _leapHeight: 0
+    _damage: 14
+    _damageType: 2
+    _reach: 1.95
+    _arc: 60
+    _poisonDamage: 0
+    _poisonSeconds: 0
+    _healShare: 1
+    _windupDepth: 1
+  _circleDistance: 0
+  _circleSeconds: {x: 1.5, y: 3.2}
+  _circleChance: 0.6
+  _packAttackers: 1
+  _slashTaken: 1.1
+  _pierceTaken: 0.7
+  _bluntTaken: 1.25
+  _staggerSeconds: 0.35
+  _knockbackDistance: 0.5
+  _staggerThreshold: 0.6
+  _staggerDrainSeconds: 5
+  _fullStaggerSeconds: 1.2
+  _parriedStaggerSeconds: 1.5
+  _exposedSeconds: 1.5
+  _exposedDamageMultiplier: 1.5
+  _patrolRadius: 10
+  _patrolWaitSeconds: 5
+  _searchWaitSeconds: 6
+  _fleeDistance: 10
+  _lootDrops:
+  - _item: {fileID: 11400000, guid: 4f02272fd9d05d04da21fd35f0757053, type: 2}
+    _amount: 1
+    _chance: 1

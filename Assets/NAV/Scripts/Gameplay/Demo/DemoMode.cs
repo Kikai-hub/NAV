@@ -183,7 +183,25 @@ namespace NAV.Gameplay.Demo
         /// yields nothing locked.</summary>
         public static bool AllowsSpawn(NAV.World.Biomes.BiomeDefinition biome, GameObject prefab)
         {
-            return !IsActive || (!IsLockedBiome(biome) && !YieldsLocked(prefab));
+            return !IsActive || (!IsLockedBiome(biome) && !YieldsLocked(prefab) && !IsLockedCreature(prefab));
+        }
+
+        private static bool IsLockedCreature(GameObject prefab)
+        {
+            if (prefab == null || !prefab.TryGetComponent(out NAV.Gameplay.AI.Creature creature))
+            {
+                return false;
+            }
+
+            foreach (NAV.Gameplay.AI.CreatureDefinition locked in Config.LockedCreatures)
+            {
+                if (locked != null && locked == creature.Definition)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         /// <summary>Decor stays in every biome (it is the land's look) unless it can be gathered

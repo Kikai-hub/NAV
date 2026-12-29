@@ -21,6 +21,8 @@ namespace NAV.Presentation.Audio
         [SerializeField, Range(0f, 1f)] private float _volume = 0.8f;
         [Tooltip("How far away (m) it can still be heard.")]
         [SerializeField, Min(1f)] private float _hearingDistance = 25f;
+        [Tooltip("Lower = a bigger, deeper voice out of the same recordings.")]
+        [SerializeField, Range(0.4f, 1.6f)] private float _pitch = 1f;
         [SerializeField, Range(0f, 0.3f)] private float _pitchJitter = 0.06f;
         [Tooltip("Where the voice comes from: height (m) above its feet and distance ahead.")]
         [SerializeField] private Vector2 _mouth = new(0.7f, 0.5f);
@@ -73,7 +75,7 @@ namespace NAV.Presentation.Audio
             _landed = false;
             _fade = 1f;
             _source.clip = SoundFiles.Pick(_windupClips);
-            _source.pitch = 1f + Random.Range(-_pitchJitter, _pitchJitter);
+            _source.pitch = _pitch + Random.Range(-_pitchJitter, _pitchJitter);
             _source.volume = _volume * GameSettings.GetVolume(AudioCategory.Effects);
             _source.Play();
         }

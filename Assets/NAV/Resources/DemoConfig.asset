@@ -87,6 +87,8 @@ MonoBehaviour:
   - {fileID: 11400000, guid: e65ce6e89872d324b82b3912ce9186c1, type: 2}
   - {fileID: 11400000, guid: cf41d6e4dabd9ae4dbcc5983882276db, type: 2}
   - {fileID: 11400000, guid: ce772c5d04e9be241a0adac08e1cf524, type: 2}
+  _lockedCreatures:
+  - {fileID: 11400000, guid: ec380d882f96f2a4eafd0b5e333c41a7, type: 2}
   _finaleItems:
   - {fileID: 11400000, guid: b19d322f23785704fb21140ea5f912ce, type: 2}
   - {fileID: 11400000, guid: aa9d068fb00d69e44b08e4379acaa78d, type: 2}

@@ -40,6 +40,9 @@ namespace NAV.Gameplay.Demo
         [Tooltip("Biomes past the demo: no resource nodes and no creatures spawn there (decor stays, so the land still looks like itself). Anywhere else a node, pickup or creature that yields a locked item doesn't spawn either.")]
         [SerializeField] private List<NAV.World.Biomes.BiomeDefinition> _lockedBiomes = new();
 
+        [Tooltip("Creatures kept for the full game: they don't spawn in the demo at all.")]
+        [SerializeField] private List<NAV.Gameplay.AI.CreatureDefinition> _lockedCreatures = new();
+
         [Header("End of the demo")]
         [Tooltip("Crafting the last of these (all of them owned) shows the end-of-demo screen.")]
         [SerializeField] private List<ItemDefinition> _finaleItems = new();
@@ -64,6 +67,7 @@ namespace NAV.Gameplay.Demo
         public IReadOnlyList<ItemDefinition> LockedItems => _lockedItems;
         public IReadOnlyList<BuildingPieceDefinition> LockedPieces => _lockedPieces;
         public IReadOnlyList<NAV.World.Biomes.BiomeDefinition> LockedBiomes => _lockedBiomes;
+        public IReadOnlyList<NAV.Gameplay.AI.CreatureDefinition> LockedCreatures => _lockedCreatures;
         public IReadOnlyList<ItemDefinition> FinaleItems => _finaleItems;
         public string WishlistUrl => _wishlistUrl;
         public string FeedbackUrl => _feedbackUrl;

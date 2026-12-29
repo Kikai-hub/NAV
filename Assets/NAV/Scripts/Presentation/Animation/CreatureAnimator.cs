@@ -82,12 +82,40 @@ namespace NAV.Presentation.Animation
         [Tooltip("How quickly the model follows the ground height (per second) - fast, so feet don't sink or float on bumps.")]
         [SerializeField, Min(0.1f)] private float _groundRate = 15f;
 
+        [Header("Attack Clips (a body that has its own)")]
+        [Tooltip("Attacks shown by a state of the Animator instead of the lunge. Played so that the clip's blow comes when the attack lands.")]
+        [SerializeField] private AttackClip[] _attackClips = System.Array.Empty<AttackClip>();
+
+        [Header("In the Ground (creatures with Rise Seconds)")]
+        [Tooltip("How deep (m) the model is when it is under the ground.")]
+        [SerializeField, Min(0f)] private float _buriedDepth = 1.9f;
+        [Tooltip("Bent forward (degrees) while it climbs out.")]
+        [SerializeField] private float _climbPitch = 32f;
+
         [Header("Death")]
         [Tooltip("The body's ragdoll (NAV > Animation > Build Ragdolls). Empty = the old side roll.")]
         [SerializeField] private Ragdoll _ragdoll;
         [Tooltip("Speed (m/s) the killing blow pushes the corpse with, away from the attacker.")]
         [SerializeField, Min(0f)] private float _deathPush = 2.5f;
         [SerializeField, Min(0.05f)] private float _deathRollSeconds = 0.6f;
+
+        [System.Serializable]
+        private struct AttackClip
+        {
+            [Tooltip("CreatureAttack's name (the plain attack is called Bite).")]
+            public string Attack;
+            [Tooltip("State of the Animator's first layer.")]
+            public string State;
+            [Tooltip("Seconds into the clip when the blow lands.")]
+            public float HitTime;
+        }
+
+        private const float AttackFadeSeconds = 0.12f;
+        private static readonly int LocomotionHash = Animator.StringToHash("Locomotion");
+        // The clip in progress: its playback speed until the blow; 0 = none.
+        private float _clipSpeed;
+        private float _crumbleStart = -1f;
+        private Vector3 _crumbleScale;
 
         private NavMeshAgent _agent;
         private float _vert;
@@ -146,6 +174,8 @@ namespace NAV.Presentation.Animation
             _halfLength = Mathf.Max(0.2f, Mathf.Max(extents.x, extents.z) * 0.75f);
             _halfSide = Mathf.Max(0.1f, Mathf.Min(extents.x, extents.z) * 0.8f);
             FindToes();
+            // Under the ground from its first frame on, not standing on it for one.
+            TickBuried();
         }
 
         /// <summary>The toe bones (names with "toe", "hoof" or "paw") and their height above the lowest
@@ -216,6 +246,7 @@ namespace NAV.Presentation.Animation
             _creature.AttackPerformed += HandleAttack;
             _creature.AttackWindupStarted += HandleWindup;
             _creature.Died += HandleDied;
+            _creature.Crumbled += HandleCrumbled;
         }
 
         private void OnDisable()
@@ -228,10 +259,39 @@ namespace NAV.Presentation.Animation
             _creature.AttackPerformed -= HandleAttack;
             _creature.AttackWindupStarted -= HandleWindup;
             _creature.Died -= HandleDied;
+            _creature.Crumbled -= HandleCrumbled;
+        }
+
+        /// <summary>Dust, not a body: it shrinks away in the cloud (UndeadEffects).</summary>
+        private void HandleCrumbled()
+        {
+            _crumbleStart = Time.time;
+            _crumbleScale = _model.localScale;
+        }
+
+        private bool TryPlayClip(CreatureAttack attack)
+        {
+            foreach (AttackClip clip in _attackClips)
+            {
+                if (clip.Attack == attack.Name)
+                {
+                    _clipSpeed = clip.HitTime / Mathf.Max(0.1f, attack.WindupSeconds + attack.LeapSeconds);
+                    _animator.CrossFadeInFixedTime(clip.State, AttackFadeSeconds, 0, 0f);
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private void HandleAttack()
         {
+            if (_clipSpeed > 0f)
+            {
+                _clipSpeed = 0f; // the rest of the clip at its own speed
+                return;
+            }
+
             // After a wind-up the way out has been shown already (TickWindup): carry on from the
             // farthest point. Without one (a network copy) the whole lunge plays.
             _lungeStart = _windupStart >= 0f ? Time.time - LungeOutShare * _lungeSeconds : Time.time;
@@ -241,6 +301,11 @@ namespace NAV.Presentation.Animation
 
         private void HandleWindup(CreatureAttack attack)
         {
+            if (TryPlayClip(attack))
+            {
+                return;
+            }
+
             _windupStart = Time.time;
             _attack = attack;
             _windupSeconds = attack.WindupSeconds;
@@ -269,6 +334,13 @@ namespace NAV.Presentation.Animation
 
         private void Update()
         {
+            if (_crumbleStart >= 0f)
+            {
+                float gone = Mathf.Clamp01((Time.time - _crumbleStart) / Creature.CrumbleSeconds);
+                _model.localScale = Vector3.Scale(_crumbleScale, new Vector3(1f - 0.4f * gone, 1f - gone, 1f - 0.4f * gone));
+                return;
+            }
+
             if (_dead)
             {
                 if (_ragdollPending)
@@ -289,6 +361,22 @@ namespace NAV.Presentation.Animation
             TickLunge();
             TickWindup();
             TickReel();
+            TickBuried();
+        }
+
+        /// <summary>Climbs out bent forward, working itself from side to side, and straightens up at the end.</summary>
+        private void TickBuried()
+        {
+            float buried = _creature.BuriedShare;
+            if (buried <= 0f)
+            {
+                return;
+            }
+
+            float depth = Mathf.SmoothStep(0f, 1f, buried);
+            float effort = Mathf.Sin(Time.time * 5f) * Mathf.Min(1f, buried * 3f);
+            _model.localPosition += Vector3.down * (_buriedDepth * depth + 0.04f * effort);
+            _model.localRotation *= Quaternion.Euler(_climbPitch * Mathf.Min(1f, buried * 1.6f), 0f, 5f * effort);
         }
 
         /// <summary>Draws back over most of the wind-up, holds a moment, then springs forward to
@@ -405,7 +493,8 @@ namespace NAV.Presentation.Animation
             // With toes: the lowest one is set on the ground under it (the model already sits _groundDrop down).
             // Not in a leap: the feet are meant to be off the ground.
             bool airborne = Airborne || _leapHeight > 0f;
-            if (!airborne && _toes != null && LowestSoleGap(out float gap))
+            // Nor under the ground: the toes would be hauled up to it.
+            if (!airborne && !_creature.IsInGround && _toes != null && LowestSoleGap(out float gap))
             {
                 // A crouch lowers the toes on purpose - without this the body was lifted straight back up.
                 gap += CrouchDrop;
@@ -473,6 +562,19 @@ namespace NAV.Presentation.Animation
 
             // Feet match the ground: play the blended clip at the agent's speed over its own.
             float clipSpeed = Mathf.Lerp(_walkClipSpeed, _runClipSpeed, _state);
+            if (_clipSpeed > 0f)
+            {
+                if (_creature.IsWindingUp)
+                {
+                    _animator.speed = _clipSpeed;
+                    return;
+                }
+
+                // Thrown out of it (staggered) before the blow.
+                _clipSpeed = 0f;
+                _animator.CrossFadeInFixedTime(LocomotionHash, AttackFadeSeconds);
+            }
+
             _animator.speed = Airborne ? _leapPlayback : moving ? Mathf.Clamp(speed / clipSpeed, _playbackSpeedRange.x, _playbackSpeedRange.y) : 1f;
         }
 

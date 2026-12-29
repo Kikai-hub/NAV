@@ -213,6 +213,20 @@ namespace NAV.Presentation.Combat
             }
         }
 
+        /// <summary>Earth being dug up from below: clods and a low puff of dust. light = how bright the place is
+        /// (the dust is unlit, so by night it has to be given darker).</summary>
+        public void Dig(Vector3 centre, float radius, float light)
+        {
+            Vector2 at = Random.insideUnitCircle * radius * 0.5f;
+            EmitChunks(_shards, centre + new Vector3(at.x, 0.05f, at.y), Vector3.up, 5, SoilDark, SoilLight, new Vector3(0.07f, 0.06f, 0.07f), 2.6f);
+            for (int i = 0; i < 3; i++)
+            {
+                Vector2 ring = Random.insideUnitCircle * radius;
+                Emit(_dust, centre + new Vector3(ring.x, 0.05f, ring.y), new Vector3(ring.x, 0.25f, ring.y) * 0.5f,
+                    new Color(SoilDust.r * light, SoilDust.g * light, SoilDust.b * light, 0.4f), Random.Range(0.6f, 1f), Random.Range(0.8f, 1.3f));
+            }
+        }
+
         /// <summary>A small puff of dust where something heavy steps.</summary>
         public void Footfall(Vector3 point, float strength = 1f)
         {

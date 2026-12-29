@@ -58,6 +58,9 @@ namespace NAV.Gameplay.AI
         [SerializeField, Min(0f)] private float _poisonDamage;
         [SerializeField, Min(0f)] private float _poisonSeconds = 8f;
 
+        [Tooltip("Share of the health it takes from its target that it gets back itself (drinks blood). A blow that is blocked gives nothing.")]
+        [SerializeField, Range(0f, 2f)] private float _healShare;
+
         [Header("Look")]
         [Tooltip("How deep it crouches in the wind-up, against the bite's (CreatureAnimator) - so the player can tell them apart.")]
         [SerializeField, Min(0f)] private float _windupDepth = 1f;
@@ -82,6 +85,7 @@ namespace NAV.Gameplay.AI
         public float Arc => _arc;
         public float PoisonDamage => _poisonDamage;
         public float PoisonSeconds => _poisonSeconds;
+        public float HealShare => _healShare;
         public float WindupDepth => _windupDepth;
 
         /// <summary>From the start to the end of the recovery.</summary>

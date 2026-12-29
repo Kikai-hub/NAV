@@ -117,6 +117,8 @@ namespace NAV.World.Biomes
         [SerializeField] private Vector2Int _groupSize = new(1, 1);
         [Tooltip("At most one group is added back to this entry every this many seconds when below its count (killed, or night began).")]
         [SerializeField, Min(5f)] private float _respawnSeconds = 120f;
+        [Tooltip("How far (m) from the player it appears, nearest and farthest. 0 = as CreaturePopulation says (out of sight). Nearer for one that climbs out of the ground: it should be seen.")]
+        [SerializeField] private Vector2 _spawnDistance;
 
         public GameObject Prefab => _prefab;
 
@@ -133,6 +135,9 @@ namespace NAV.World.Biomes
         public int MinGroupSize => Mathf.Max(1, _groupSize.x);
         public int MaxGroupSize => Mathf.Max(MinGroupSize, _groupSize.y);
         public float RespawnSeconds => _respawnSeconds;
+
+        /// <summary>Its own nearest and farthest distance from the player; zero when it has none.</summary>
+        public Vector2 SpawnDistance => _spawnDistance;
     }
 
     /// <summary>

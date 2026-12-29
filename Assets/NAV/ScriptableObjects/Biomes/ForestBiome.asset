@@ -295,11 +295,19 @@ MonoBehaviour:
     _nightCount: 4
     _groupSize: {x: 2, y: 3}
     _respawnSeconds: 120
+    _spawnDistance: {x: 0, y: 0}
   - _prefab: {fileID: 3278574604635449654, guid: 629c4ab8949b6ef47936ac8e868c5957, type: 3}
     _count: 2
     _nightCount: 1
     _groupSize: {x: 1, y: 2}
     _respawnSeconds: 150
+    _spawnDistance: {x: 0, y: 0}
+  - _prefab: {fileID: 2794550904185337662, guid: d6c21f3c7483f194d96eaa5c49082811, type: 3}
+    _count: 0
+    _nightCount: 2
+    _groupSize: {x: 1, y: 2}
+    _respawnSeconds: 150
+    _spawnDistance: {x: 18, y: 45}
   _fogDensity: 0
   _fogColor: {r: 0.5, g: 0.5, b: 0.5, a: 0}
   _twilight: 0

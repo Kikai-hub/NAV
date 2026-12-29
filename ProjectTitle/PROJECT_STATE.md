@@ -9268,3 +9268,19 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   Version 1.2.9.1 for the demo; NAV > Demo > Build The Demo builds it into `Builds/NAV_v<version>_Demo`.
 -   **Demo build 1.2.9.1 (2026-12-28):** `Builds/NAV_v1.2.9.1_Demo/NAV.exe` + zip (without the Burst debug folder), from commit 40100682: Succeeded, 0 errors.
     Automatic playthrough of this build (-navDemoLoop): 0 fails, 0 exceptions, from the first branch to the copper armour. Not played by hand, fps not measured.
+
+### 2026-12-29 (The upyr on a stand-in body: CREATURES_LORE_PLAN L5)
+
+-   **Night enemy** (`UpyrCreature`, prefab `Upyr`; NAV > Creatures > Set Up Upyr): 45 health, a slow swing (blunt 10, wind-up 0.95 s) and now and
+    then a Blood Bite (pierce 14) that heals it by what it took - nothing if blocked. Walks 0.9, hunts at 2.1 m/s: whoever runs gets away. Hears 1.5 times
+    as far, isn't afraid of fire, silver hurts it more; slash 1.1, pierce 0.7, blunt 1.25. Drops a bone.
+-   **Climbs out of the ground** in 2.4 s, 18-45 m from the player (`BiomeCreatureSpawn` Spawn Distance), can be hit meanwhile. **At dawn** it goes back under; one in a
+    fight falls to dust - no body, no loot, no kill (`Creature.LeaveForDay`, `CreatureDefinition` Night Only, Rise Seconds).
+-   **How many:** night count plains 1, birch grove 1, forest 2, dense forest 3. A world's first night has none, the second at most one, then one more each
+    night (`CreaturePopulation` Quiet Nights). Never within 45 m of a bed under a roof, so sleeping stays possible, nor inside the village.
+-   **Not in the demo** until the developer decides: `DemoConfig` Locked Creatures (new). Take it off that list to let it in.
+-   **Stand-ins until L6:** the villager carpenter's body in dead grey with glowing eyes, the Leshy's Mixamo mutant clips, the bog lurker's voice played lower.
+-   `CreatureAnimator` can now play real attack clips (Attack Clips: the clip's blow comes when the attack lands) - the volkolak will need it too.
+-   Console: `spawn upyr`, `time 22 4`.
+-   **Checked** in Play Mode by a script (removed): none in the first night, on the fourth one came by itself 40 m away; 10 attacks in 24 s, two bites healed it 14 and 6;
+    dawn: the fighting one crumbled, the calm one sank; eight deaths, eight ragdolls. **Not checked:** by hand, sleeping with them about, balance, a build.

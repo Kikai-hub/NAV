@@ -64,6 +64,12 @@ namespace NAV.Gameplay.AI
         [Tooltip("Share of its attack's damage a building piece takes when one stands between it and its target. 0 = it doesn't break anything.")]
         [SerializeField, Min(0f)] private float _buildingDamage;
 
+        [Header("Night")]
+        [Tooltip("Lives only at night (the upyr): with the dawn it goes back into the ground, or crumbles to dust if it is in a fight.")]
+        [SerializeField] private bool _nightOnly;
+        [Tooltip("Seconds it takes to climb out of the ground where it appears (and to go back into it). It can be hit meanwhile, but does nothing. 0 = it is simply there.")]
+        [SerializeField, Min(0f)] private float _riseSeconds;
+
         [Header("Memory")]
         [Tooltip("How much farther than Detection Radius it still sees a target it is already hunting. Beyond that it loses sight of it.")]
         [SerializeField, Min(1f)] private float _huntSightMultiplier = 2f;
@@ -183,6 +189,8 @@ namespace NAV.Gameplay.AI
         public CreatureFaction Hunts => _hunts;
         public Vector2 HuntPauseSeconds => _huntPauseSeconds;
         public float BuildingDamage => _buildingDamage;
+        public bool NightOnly => _nightOnly;
+        public float RiseSeconds => _riseSeconds;
         public float FireDistance => _fireDistance;
         public Vector2 FireWaitSeconds => _fireWaitSeconds;
         public float HuntSightMultiplier => _huntSightMultiplier;
