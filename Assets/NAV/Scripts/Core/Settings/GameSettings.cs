@@ -121,6 +121,7 @@ namespace NAV.Core.Settings
             Current.VSync = defaults.VSync;
             Current.FrameRateLimit = defaults.FrameRateLimit;
             Current.FieldOfView = defaults.FieldOfView;
+            Current.InterfaceScale = defaults.InterfaceScale;
             ApplyPreset(Current, defaults.Preset);
             Apply();
         }

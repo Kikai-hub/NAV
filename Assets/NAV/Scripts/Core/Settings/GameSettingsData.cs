@@ -75,6 +75,8 @@ namespace NAV.Core.Settings
         [Tooltip("0 = unlimited (only used with VSync off).")]
         public int FrameRateLimit;
         public float FieldOfView = 60f;
+        [Tooltip("Size of the windows and the HUD, 1 = as designed (UiScale).")]
+        public float InterfaceScale = 1f;
 
         [Header("Graphics")]
         public GraphicsPreset Preset = GraphicsPreset.High;

@@ -9284,3 +9284,12 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 -   Console: `spawn upyr`, `time 22 4`.
 -   **Checked** in Play Mode by a script (removed): none in the first night, on the fourth one came by itself 40 m away; 10 attacks in 24 s, two bites healed it 14 and 6;
     dawn: the fighting one crumbled, the calm one sank; eight deaths, eight ragdolls. **Not checked:** by hand, sleeping with them about, balance, a build.
+
+### 2026-12-29 (Interface size on large and wide monitors)
+
+-   **Cause of the tester's tiny icons (32:9):** both PanelSettings were in Constant Physical Size, not Scale With Screen Size as the roadmap said - the same pixels on any
+    screen, so 1440p showed everything at 3/4 and 4K at half of its 1080p size.
+-   Now Scale With Screen Size, Expand, reference 1600 x 1080 (`UiScale`): at 1080p nothing changes, 1440p is 1.33 times that, on 21:9 and 32:9 the height decides;
+    narrower than 1600:1080 (5:4, 4:3) the width does. **Interface Size** 80-150 % in Settings > Graphics.
+-   **Checked** by screenshots in Play Mode: inventory, crafting, build menu, map, settings at 1920x1080, 5120x1440, 3440x1440, 1280x1024, settings at 150 %.
+    **Not checked:** the main menu, dialogues and the village panel at these sizes, a real ultrawide monitor, a build.

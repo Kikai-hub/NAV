@@ -421,6 +421,10 @@ namespace NAV.UI
             string[] limitNames = { "Unlimited", "30", "60", "120", "144", "240" };
             AddDropdown(page, "Frame Rate Limit (VSync off)", limitNames, Mathf.Max(0, Array.IndexOf(FrameLimits, data.FrameRateLimit)), i => data.FrameRateLimit = FrameLimits[i], false);
             AddSlider(page, "Field of View", 50f, 90f, data.FieldOfView, v => Mathf.RoundToInt(v) + "°", v => data.FieldOfView = Mathf.Round(v));
+            // A list, not a slider: the window itself changes size, a slider would run away from the mouse.
+            AddDropdown(page, "Interface Size", Array.ConvertAll(UiScale.Choices, scale => Mathf.RoundToInt(scale * 100f) + "%"),
+                Mathf.Max(0, Array.FindIndex(UiScale.Choices, scale => Mathf.Approximately(scale, data.InterfaceScale))),
+                i => data.InterfaceScale = UiScale.Choices[i], false);
 
             AddSection(page, "Quality");
             string[] presetNames = { "Low", "Medium", "High", "Ultra", "Custom" };

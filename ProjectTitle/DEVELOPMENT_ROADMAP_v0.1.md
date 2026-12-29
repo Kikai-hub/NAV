@@ -590,7 +590,7 @@ single-player.
         container. Full plan: `CHARACTER_CREATION_PLAN.md`. Assets (female body, haircuts, beards)
         still to be decided by the developer
     -   [ ] Check the fog in a build after the Fog Modes = Custom fix (2026-11-10)
-    -   [ ] **Adapt the inventory window and the HUD (and then all other windows) to screen resolutions / aspect ratios** (tester's report, 2026-12-06:
+    -   [x] (2026-12-29: `UiScale`, see PROJECT_STATE; the assets were really in Constant Physical Size) **Adapt the inventory window and the HUD (and then all other windows) to screen resolutions / aspect ratios** (tester's report, 2026-12-06:
         on a **32:9** monitor the **icon size does not change and the icons look very small** on the huge screen). Both PanelSettings
         assets (`Scripts/UI/NAV_PanelSettings.asset`, `UI Toolkit/PanelSettings.asset`) are set to Scale With Screen Size, reference 1200x800,
         match = width - the cause of the tester's case is **not found yet**. To do: reproduce at 32:9 (and 21:9, 16:10, 4K, 1080p, low res),
