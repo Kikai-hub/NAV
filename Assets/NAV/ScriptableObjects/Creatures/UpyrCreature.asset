@@ -93,6 +93,8 @@ MonoBehaviour:
   _patrolWaitSeconds: 5
   _searchWaitSeconds: 6
   _fleeDistance: 10
+  _maxLevel: 3
+  _levelChance: 0.1
   _lootDrops:
   - _item: {fileID: 11400000, guid: 4f02272fd9d05d04da21fd35f0757053, type: 2}
     _amount: 1

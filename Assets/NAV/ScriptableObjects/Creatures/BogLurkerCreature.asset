@@ -33,6 +33,8 @@ MonoBehaviour:
   _hunts: 3
   _huntPauseSeconds: {x: 90, y: 200}
   _buildingDamage: 0.8
+  _nightOnly: 0
+  _riseSeconds: 0
   _huntSightMultiplier: 2
   _forgetSeconds: 12
   _searchRadius: 6
@@ -70,6 +72,7 @@ MonoBehaviour:
     _arc: 80
     _poisonDamage: 40
     _poisonSeconds: 8
+    _healShare: 0
     _windupDepth: 2.2
   _circleDistance: 0
   _circleSeconds: {x: 1.5, y: 3.2}
@@ -90,6 +93,8 @@ MonoBehaviour:
   _patrolWaitSeconds: 3
   _searchWaitSeconds: 5
   _fleeDistance: 10
+  _maxLevel: 3
+  _levelChance: 0.1
   _lootDrops:
   - _item: {fileID: 11400000, guid: c996ad9818231d04eb43b4237f05217f, type: 2}
     _amount: 1

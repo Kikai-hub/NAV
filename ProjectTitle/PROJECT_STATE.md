@@ -9293,3 +9293,34 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
     narrower than 1600:1080 (5:4, 4:3) the width does. **Interface Size** 80-150 % in Settings > Graphics.
 -   **Checked** by screenshots in Play Mode: inventory, crafting, build menu, map, settings at 1920x1080, 5120x1440, 3440x1440, 1280x1024, settings at 150 %.
     **Not checked:** the main menu, dialogues and the village panel at these sizes, a real ultrawide monitor, a build.
+
+### 2026-12-29 (Fps with the new plants)
+
+-   **Release build of 4acace05** (GTX 1660, 1080p, the developer's settings, view 850): clearing 84, forest 66, running 78, night village 70, ten wolves 103, winter forest 81 fps -
+    the same as before berries, mushrooms, ruins and the upyr (85 / 65 / 76, and 70 / 102 / 80 of the performance pass). Slowest frame while running 26 ms.
+-   PerfBuild asks to save a changed scene and waits for the answer: save the scene before it is called from a script.
+
+### 2026-12-29 (Wood porch)
+
+-   **Wood Porch** (4 wood, workbench nearby, NAV > Building > Set Up Porch): steps for a floor that stands above the ground. Twelve 25 cm steps, 2 m wide, down to 3 m; what isn't
+    needed goes into the ground. Allowed in the demo (only wood).
+-   `BuildingPieceDefinition` Leads Out: snaps by its top to an **outer** floor edge on the player's side and turns away from the house by itself; the aim may be at the edge, at the ground
+    before the door or under the floor.
+-   **Checked** on a slope by a script (removed): floor 1.1 m above the ground at the door - without it the player can't get in, with it they walk in; four ways of aiming, four right.
+    **Not checked:** by hand, residents and beasts on it, very steep ground (floor 1.8 m up, slope 1 in 3).
+
+### 2026-12-29 (The spear's second thrust)
+
+-   `AttackPolearm02` for both bodies, made out of the first thrust (NAV > Animation > Set Up Second Spear Thrust): no wind-up from the guard, the body leans in. Combo: thrust, quick
+    thrust, slam. The mirrored clip is no longer used.
+-   **Checked** by a script (removed), one spear, male body: the second lands 0.13 s after it starts (the first 0.22), on flat ground both hit every time at 1.1-2.7 m (uphill the
+    second missed at 2.7 m). The slam never hit at 1.1 and 1.5 m, always at 1.9-2.7 m. **Not checked:** by hand, the female body in play, other spears.
+
+### 2026-12-29 (W1 and W2: creature levels, even loot)
+
+-   **Levels** (`Creature.Level`, Levels in `CreatureDefinition`): wolf, boar, bog lurker, snow leopard, volkolak and upyr are raised once with 10 % chance and twice with 1 %. Health x level, damage
+    +50 % a level, loot x level. Seen from afar: 12 % bigger a level and darker, the third with a reddish coat (`CreatureLevelLook`). Deer and the Leshy have none.
+-   **Even loot** (`LootLuck`): a drop with a chance up to 50 % falls after a wait drawn beforehand, so there are no long empty streaks; the average is the same. 50 %: at most 3 kills, 10 %: at most 19.
+    Only creatures; trees and rocks roll as before. The count lasts for the session, it isn't saved.
+-   **Checked** by a script (removed): 20,000 draws gave 90 / 9 / 1 %, wolf 35 / 70 / 105 health, bites 12 and 24, loot 1 / 2 / 3; 100,000 kills at 50 %: 0.500, longest wait 3.
+    **Not checked:** by hand - whether a raised wolf in the first days is too much for a beginner.

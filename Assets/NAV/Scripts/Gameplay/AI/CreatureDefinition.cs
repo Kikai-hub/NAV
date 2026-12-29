@@ -154,6 +154,12 @@ namespace NAV.Gameplay.AI
         [SerializeField] private float _searchWaitSeconds = 4f;
         [SerializeField] private float _fleeDistance = 10f;
 
+        [Header("Levels")]
+        [Tooltip("Strongest it can come: 1 = always ordinary (bosses, deer), 3 = up to twice raised. A level above the first: its health once more, +50 % damage, its loot once more; bigger and darker.")]
+        [SerializeField, Range(1, 3)] private int _maxLevel = 1;
+        [Tooltip("Chance of each level above the first.")]
+        [SerializeField, Range(0f, 1f)] private float _levelChance = 0.1f;
+
         [Header("Loot")]
         [SerializeField] private List<ResourceNodeDrop> _lootDrops = new();
 
@@ -238,6 +244,20 @@ namespace NAV.Gameplay.AI
         public float PatrolWaitSeconds => _patrolWaitSeconds;
         public float SearchWaitSeconds => _searchWaitSeconds;
         public float FleeDistance => _fleeDistance;
+        public int MaxLevel => _maxLevel;
+
+        /// <summary>Which level a newly spawned one is.</summary>
+        public int RollLevel()
+        {
+            int level = 1;
+            while (level < _maxLevel && Random.value < _levelChance)
+            {
+                level++;
+            }
+
+            return level;
+        }
+
         public IReadOnlyList<ResourceNodeDrop> LootDrops => _lootDrops;
 
         private void OnValidate()

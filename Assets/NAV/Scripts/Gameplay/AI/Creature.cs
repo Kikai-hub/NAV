@@ -400,7 +400,7 @@ namespace NAV.Gameplay.AI
         /// <summary>How close it is to being thrown off its feet by hits (0..1).</summary>
         public float StaggerFraction => StaggerLimit > 0f ? Mathf.Clamp01(CurrentStaggerBuildup / StaggerLimit) : 0f;
 
-        private float StaggerLimit => _definition != null ? _definition.MaxHealth * _definition.StaggerThreshold : 0f;
+        private float StaggerLimit => _definition != null ? MaxHealth * _definition.StaggerThreshold : 0f;
 
         // Drains evenly, a full one in StaggerDrainSeconds.
         private float CurrentStaggerBuildup => Mathf.Max(0f,
@@ -412,7 +412,30 @@ namespace NAV.Gameplay.AI
 
         /// <summary>Open after a parry: hits on it do ExposedDamageMultiplier more damage.</summary>
         public bool IsExposed => IsAlive && Time.time < _exposedUntil;
-        public float MaxHealth => _definition != null ? _definition.MaxHealth : 0f;
+        public float MaxHealth => _definition != null ? _definition.MaxHealth * Level : 0f;
+
+        /// <summary>1 = ordinary, 2 and 3 = raised (CreatureDefinition Levels).</summary>
+        public int Level { get; private set; } = 1;
+
+        /// <summary>A creature's level was set (CreatureLevelLook shows it).</summary>
+        public static event System.Action<Creature> AnyLevelChanged;
+
+        private const float DamagePerLevel = 0.5f;
+
+        private float LevelDamage => 1f + DamagePerLevel * (Level - 1);
+
+        /// <summary>Makes a newly spawned creature this strong, with full health (WorldGenerator).</summary>
+        public void SetLevel(int level)
+        {
+            if (!IsAlive || _definition == null)
+            {
+                return;
+            }
+
+            Level = Mathf.Clamp(level, 1, Mathf.Max(1, _definition.MaxLevel));
+            CurrentHealth = MaxHealth;
+            AnyLevelChanged?.Invoke(this);
+        }
         public bool IsAlive => CurrentHealth > 0f;
         public CreatureState State => _state;
 
@@ -2019,18 +2042,18 @@ namespace NAV.Gameplay.AI
             if (_target is IRemoteProxy remotePlayer)
             {
                 // Another machine's player: its owner takes the bite (and the poison).
-                remotePlayer.TakeCreatureDamage(_attack.Damage, _attack.PoisonDamage, _attack.PoisonSeconds);
+                remotePlayer.TakeCreatureDamage(_attack.Damage * LevelDamage, _attack.PoisonDamage, _attack.PoisonSeconds);
             }
             else if (_target is Creature game)
             {
                 // Killed by it: no loot and no quest kill for the player (KilledBy).
                 Vector3 push = _lastKnownTargetPosition - transform.position;
-                game.TakeHitFrom(new HitInfo(_attack.Damage, _attack.DamageType, transform, _lastKnownTargetPosition + Vector3.up * 0.6f, push), this);
+                game.TakeHitFrom(new HitInfo(_attack.Damage * LevelDamage, _attack.DamageType, transform, _lastKnownTargetPosition + Vector3.up * 0.6f, push), this);
                 game.ReactToHit(push);
             }
             else
             {
-                _target.TakeHit(new HitInfo(_attack.Damage, _attack.DamageType, transform,
+                _target.TakeHit(new HitInfo(_attack.Damage * LevelDamage, _attack.DamageType, transform,
                     _lastKnownTargetPosition + Vector3.up * TargetChestHeight, _lastKnownTargetPosition - transform.position));
             }
 
@@ -2429,7 +2452,7 @@ namespace NAV.Gameplay.AI
         {
             foreach (ResourceNodeDrop drop in _definition.LootDrops)
             {
-                if (drop.Item == null || Random.value > drop.Chance)
+                if (drop.Item == null || !LootLuck.Falls(_definition, drop))
                 {
                     continue;
                 }
@@ -2449,7 +2472,7 @@ namespace NAV.Gameplay.AI
                 Vector3 outward = new Vector3(offset.x, 0f, offset.y);
                 Vector3 impulse = (outward.sqrMagnitude > 0.0001f ? outward.normalized : Vector3.forward) * _lootScatterForce + Vector3.up * _lootUpwardForce;
 
-                ItemPickup.SpawnInWorld(drop.Item, drop.Amount, spawnPosition, Quaternion.identity, impulse);
+                ItemPickup.SpawnInWorld(drop.Item, drop.Amount * Level, spawnPosition, Quaternion.identity, impulse);
             }
         }
 

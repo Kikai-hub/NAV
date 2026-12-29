@@ -107,7 +107,7 @@ system.
 -   [x] Health and repair of building pieces (2026-12-28, B1, not playtested by the developer yet): the Leshy breaks them, the hammer repairs them for free near a workbench
 -   [x] The carpenter (NPC) repairs the houses and other buildings of the village (2026-12-28, not playtested by the developer yet); what the player builds elsewhere he leaves alone
 -   [x] Gable (фронтон) piece, real 45-degree roof slope with an eave on the wall logs, directional snapping (2026-10-24)
--   [ ] Wood steps / porch (крыльцо) at tier 1 (2026-10-24): on a slope the floor can stand 0.5-1.5 m above the ground at the door and the player (step offset 0.3 m) can't get in - the only stairs are the oak ones (joiner's bench). Needs a cheap wood piece snapping to a foundation edge, ~0.25 m per step
+-   [x] (2026-12-29: Wood Porch) Wood steps / porch (крыльцо) at tier 1 (2026-10-24): on a slope the floor can stand 0.5-1.5 m above the ground at the door and the player (step offset 0.3 m) can't get in - the only stairs are the oak ones (joiner's bench). Needs a cheap wood piece snapping to a foundation edge, ~0.25 m per step
 
 ------------------------------------------------------------------------
 
@@ -135,7 +135,8 @@ system.
 -   [x] Stagger builds up (2026-12-27, C4, not playtested by the developer yet): damage x the weapon's weight fills a bar that drains in 5 s; full = the creature reels, even out of a wind-up.
 -   [x] Early attack press remembered (2026-12-27, C5, not playtested by the developer yet): a click up to 0.35 s before the weapon is ready comes out by itself
 -   [x] Melee hits no longer depend on the frame rate (2026-12-27): swings are played in 1/120 s steps and the blade is tested at each; 9 of 9 hits for all ten weapon classes at 60, 30 and 20 fps
--   [ ] Spear combo: the mirrored thrust (`AttackPolearm01_Mirror`) goes 0.75 m wide and is replaced by the plain one (`AttackCombo.PolearmOrder`); needs a proper second thrust. The slam only hits at about 1.4 m, not closer or farther
+-   [x] Spear combo: a real second thrust (2026-12-29, `SpearThrustSetup`)
+-   [ ] The spear's slam seldom hits closer than 1.9 m
 -   [x] Beasts lose and remember their target (2026-12-28, A2, not playtested by the developer yet): they hunt by sight, run to the last known place, look around and give up
 -   [x] Several attacks per beast as data (2026-12-28, A1, not playtested by the developer yet): More Attacks in `CreatureDefinition`; the wolf leaps from 3-6 m
 -   [x] Packs take turns and circle between attacks (2026-12-28, A4, not playtested by the developer yet)
@@ -144,6 +145,7 @@ system.
 -   [ ] The Leshy's blows moved to the same attack data; the leap shown on network copies
 -   [x] Dodge roll on Left Alt with the developer's three clips (C6), resistances by damage type (C7) (2026-12-28, not playtested yet)
 -   [ ] Gamepad button for the dodge roll
+-   [x] Creature levels (W1) and even loot (W2) (2026-12-29, not playtested yet)
 -   [x] Camera zoom with the mouse wheel, 1.8-7.5 m, not while building (2026-12-28, not playtested yet)
 -   [x] Growls at the wind-up for wolf, bog lurker, snow leopard, boar, volkolak (2026-12-27, CC0 recordings, sources in SOUNDS_v0.1.md)
 -   [ ] More animal sounds: the bite itself, a yelp when hurt, death

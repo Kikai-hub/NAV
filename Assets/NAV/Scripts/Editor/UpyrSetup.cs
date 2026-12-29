@@ -218,7 +218,7 @@ namespace NAV.Editor
             Material skin = Material("Upyr_Body", m =>
             {
                 m.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(BodyTexture));
-                m.SetColor("_BaseColor", new Color(0.3f, 0.4f, 0.36f));
+                m.SetColor("_BaseColor", new Color(0.4f, 0.5f, 0.45f));
                 m.SetFloat("_Smoothness", 0.1f);
                 m.SetFloat("_Metallic", 0f);
             });
@@ -226,7 +226,7 @@ namespace NAV.Editor
             {
                 m.SetColor("_BaseColor", new Color(0.5f, 0.05f, 0.02f));
                 m.EnableKeyword("_EMISSION");
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive; // None would switch the emission off when the project is saved
                 m.SetColor("_EmissionColor", new Color(1f, 0.07f, 0.015f) * 14f);
             });
 

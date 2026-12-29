@@ -746,6 +746,8 @@ namespace NAV.World.Generation
                 if (instance.TryGetComponent(out Creature creature))
                 {
                     creature.SpawnSource = spawn;
+                    // Not from the world's seed: a raised one is met by chance, not at the same place after every load.
+                    creature.SetLevel(creature.Definition != null ? creature.Definition.RollLevel() : 1);
                 }
 
                 placed++;
