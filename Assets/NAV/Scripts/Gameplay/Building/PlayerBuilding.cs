@@ -101,6 +101,11 @@ namespace NAV.Gameplay.Building
         // How far the ghost's pivot sits above its bottom (solid colliders) - put on the ground
         // that far up - and above its lowest snap point - put on a building piece that far up,
         // so a roof's eave or a gable's base lands on the wall top the player aims at.
+        // The porch: how far (m) from a floor's edge and how far under it the aim may be.
+        private const float LeadsOutReach = 1.1f;
+        private const float LeadsOutHeight = 2f;
+        // A floor's edge points are this near (m) to its middle in height; a wall's are a metre off.
+        private const float FloorEdgeHeight = 0.3f;
         private float _pieceHalfHeight;
         private float _lowestSnapOffset = float.NaN;
         private bool _hasValidHit;
@@ -877,7 +882,33 @@ namespace NAV.Gameplay.Building
             _ghostInstance.transform.SetPositionAndRotation(anchoredPosition, GhostRotation());
 
             _aimPoint = hit.point;
-            TryApplySnap();
+            if (SelectedPiece != null && SelectedPiece.LeadsOut)
+            {
+                // It hangs from its top edge, and the player aims at the floor's edge, at the ground before the door
+                // or past the edge under the floor: tried at the aim, higher and higher above it, and back along the look.
+                IsSnapped = false;
+                float step = LeadsOutReach * 0.5f;
+                for (float far = 0f; far <= LeadsOutHeight && !IsSnapped; far += step)
+                {
+                    _ghostInstance.transform.SetPositionAndRotation(hit.point + Vector3.up * far, GhostRotation());
+                    TryApplySnap();
+                    if (!IsSnapped)
+                    {
+                        _ghostInstance.transform.SetPositionAndRotation(hit.point - aim.direction.normalized * far, GhostRotation());
+                        TryApplySnap();
+                    }
+                }
+
+                if (!IsSnapped)
+                {
+                    _ghostInstance.transform.SetPositionAndRotation(anchoredPosition, GhostRotation());
+                }
+            }
+            else
+            {
+                TryApplySnap();
+            }
+
             if (SelectedPiece != null && SelectedPiece.StandsOverFire
                 && NAV.Gameplay.Environment.HeatSource.TryNearestOpen(_aimPoint, FireSnapReach, out Vector3 fire))
             {
@@ -957,7 +988,8 @@ namespace NAV.Gameplay.Building
                 return;
             }
 
-            float bestScore = _snapRadius * _snapRadius;
+            float reach = SelectedPiece != null && SelectedPiece.LeadsOut ? LeadsOutReach : _snapRadius;
+            float bestScore = reach * reach;
             BuildingSnapPoint bestGhostPoint = null;
             BuildingSnapPoint bestTargetPoint = null;
             Quaternion held = _ghostInstance.transform.rotation;
@@ -978,7 +1010,7 @@ namespace NAV.Gameplay.Building
 
                 foreach (BuildingSnapPoint targetPoint in placed.SnapPoints)
                 {
-                    if (targetPoint == null)
+                    if (targetPoint == null || (SelectedPiece != null && SelectedPiece.LeadsOut && !IsOuterEdge(placed, targetPoint)))
                     {
                         continue;
                     }
@@ -1027,6 +1059,10 @@ namespace NAV.Gameplay.Building
             if (SelectedPiece != null && SelectedPiece.RisesTowardCentre)
             {
                 rotation = HighSideTowardCentre(rotation, bestTargetPoint);
+            }
+            else if (SelectedPiece != null && SelectedPiece.LeadsOut)
+            {
+                rotation = LeadingOut(rotation, bestTargetPoint);
             }
             else if (SelectedPiece != null && SelectedPiece.Directional)
             {
@@ -1111,6 +1147,54 @@ namespace NAV.Gameplay.Building
         /// point - ends up nearer the middle of the building: the average of the pieces round the
         /// target. So a slope rises to the ridge and a half gable to the apex however the player
         /// holds it (two halves of an end wall no longer both rise the same way).</summary>
+        /// <summary>A floor's edge (not a wall's foot or top) on the player's side of it, with no other floor beyond.</summary>
+        private bool IsOuterEdge(BuildingPiece owner, BuildingSnapPoint edge)
+        {
+            Vector3 outward = edge.transform.position - owner.transform.position;
+            if (Mathf.Abs(outward.y) > FloorEdgeHeight)
+            {
+                return false;
+            }
+
+            outward.y = 0f;
+            Vector3 eye = (AimOverride ?? new Ray(_cameraTransform.position, _cameraTransform.forward)).origin;
+            if (outward.sqrMagnitude < 0.01f || Vector3.Dot(eye - edge.transform.position, outward) <= 0f)
+            {
+                return false;
+            }
+
+            Vector3 beyond = owner.transform.position + 2f * outward;
+            foreach (BuildingPiece other in BuildingPiece.AllPieces)
+            {
+                if (other != null && other != owner && (other.transform.position - beyond).sqrMagnitude < 0.04f)
+                {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
+        private static Quaternion LeadingOut(Quaternion rotation, BuildingSnapPoint target)
+        {
+            Vector3 outward = target.transform.position - target.GetComponentInParent<BuildingPiece>().transform.position;
+            outward.y = 0f;
+            Quaternion best = rotation;
+            float most = float.MinValue;
+            for (int quarter = 0; quarter < 4; quarter++)
+            {
+                Quaternion turned = rotation * Quaternion.Euler(0f, 90f * quarter, 0f);
+                float along = Vector3.Dot(turned * Vector3.forward, outward);
+                if (along > most)
+                {
+                    most = along;
+                    best = turned;
+                }
+            }
+
+            return best;
+        }
+
         private Quaternion HighSideTowardCentre(Quaternion rotation, BuildingSnapPoint target)
         {
             Vector3 centre = Vector3.zero;

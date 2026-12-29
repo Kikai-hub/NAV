@@ -55,6 +55,9 @@ namespace NAV.Gameplay.Building
         [Tooltip("A roof slope or a gable: when it snaps, its high side (its highest snap point - the ridge, the gable's apex) turns towards the middle of the building it joins, whichever way the player holds it.")]
         [SerializeField] private bool _risesTowardCentre;
 
+        [Tooltip("Steps: when it snaps, its front (+Z) leads away from the piece it joins, whichever way the player holds it, and it is looked for at the height aimed at - it hangs from its top.")]
+        [SerializeField] private bool _leadsOut;
+
         [Tooltip("Placed on the water surface (its pivot at the waterline), only where the water is deep enough - a boat.")]
         [SerializeField] private bool _floatsOnWater;
 
@@ -103,6 +106,9 @@ namespace NAV.Gameplay.Building
 
         /// <summary>Snapping turns its high side towards the middle of the building (roof, gable).</summary>
         public bool RisesTowardCentre => _risesTowardCentre;
+
+        /// <summary>Snapping turns its front away from the building (the porch steps).</summary>
+        public bool LeadsOut => _leadsOut;
 
         /// <summary>Goes on the water (a boat) - see PlayerBuilding.</summary>
         public bool FloatsOnWater => _floatsOnWater;

@@ -3933,6 +3933,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 068a0af7c48f5ea4eb10589ddf318d03, type: 2}
   - {fileID: 11400000, guid: 4b3bd6c51f5bec244852517c7f08388a, type: 2}
   - {fileID: 11400000, guid: 84e34812d89b00f4aa8de19af1951f4a, type: 2}
+  - {fileID: 11400000, guid: 4b7e7134474b94b44ad81c5c3ff0dc2a, type: 2}
   _crafting: {fileID: 1082341853}
   _placeCooldown: 0.6
   _maxPlacementDistance: 15

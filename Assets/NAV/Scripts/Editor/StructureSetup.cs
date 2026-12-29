@@ -22,7 +22,7 @@ namespace NAV.Editor
 
         private static readonly Dictionary<string, string[]> Pieces = new()
         {
-            { "Spruce", new[] { "WoodFoundationPiece", "WoodWallPiece", "WoodGablePiece", "WoodRoofPiece", "WoodDoorPiece", "WoodPalisadePiece" } },
+            { "Spruce", new[] { "WoodFoundationPiece", "WoodWallPiece", "WoodGablePiece", "WoodRoofPiece", "WoodDoorPiece", "WoodPalisadePiece", "WoodPorchPiece" } },
             { "Oak", new[] { "OakBeamPiece", "OakFloorPiece", "OakGatePiece", "OakPostPiece", "OakRidgePiece", "OakStairsPiece", "OakWallPiece",
                 "OakWindowWallPiece", "CarvedArchPiece", "CarvedPillarPiece", "TentRoofPiece", "IronBoundGatePiece" } },
             { "BogOak", new[] { "BogOakWallPiece", "BlackGatePiece" } },
