@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using NAV.Gameplay.AI;
-using NAV.Gameplay.Demo;
 using NAV.Gameplay.Items;
 using NAV.Presentation.Animation;
 using NAV.Presentation.Audio;
@@ -61,7 +60,6 @@ namespace NAV.Editor
             Spawn("BirchGroveBiome", prefab, 1);
             Spawn("ForestBiome", prefab, 2);
             Spawn("DenseForestBiome", prefab, 3);
-            LockInDemo(definition);
             AddToConsole(prefab);
             AssetDatabase.SaveAssets();
             // Without this the prefab kept an import from before its animator controller existed (a T-pose in the game).
@@ -399,15 +397,6 @@ namespace NAV.Editor
             {
                 CreatureLootSetup.AddToList(new SerializedObject(console), "_creatures", prefab);
                 UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(console.gameObject.scene);
-            }
-        }
-
-        private static void LockInDemo(CreatureDefinition definition)
-        {
-            var config = AssetDatabase.LoadAssetAtPath<DemoConfig>("Assets/NAV/Resources/DemoConfig.asset");
-            if (config != null)
-            {
-                CreatureLootSetup.AddToList(new SerializedObject(config), "_lockedCreatures", definition);
             }
         }
     }

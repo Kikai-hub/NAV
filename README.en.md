@@ -9,7 +9,7 @@ Woods that hold a grudge. A winter the Leshy sleeps through. Your own log house,
 ![Unity](https://img.shields.io/badge/Unity-6000.5.2f1-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-URP-5C2D91)
 ![Platform](https://img.shields.io/badge/Platform-Windows-0078D6)
-![Version](https://img.shields.io/badge/Version-1.2.9.1-b5482a)
+![Version](https://img.shields.io/badge/Version-1.2.9.2-b5482a)
 ![Status](https://img.shields.io/badge/Status-in%20development-d9a441)
 
 [Русский](README.md) · **English**

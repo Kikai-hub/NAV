@@ -9,7 +9,7 @@
 ![Unity](https://img.shields.io/badge/Unity-6000.5.2f1-black?logo=unity)
 ![C#](https://img.shields.io/badge/C%23-URP-5C2D91)
 ![Платформа](https://img.shields.io/badge/Платформа-Windows-0078D6)
-![Версия](https://img.shields.io/badge/Версия-1.2.9.1-b5482a)
+![Версия](https://img.shields.io/badge/Версия-1.2.9.2-b5482a)
 ![Статус](https://img.shields.io/badge/Статус-в%20разработке-d9a441)
 
 **Русский** · [English](README.en.md)

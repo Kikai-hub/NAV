@@ -9384,3 +9384,10 @@ Developer: "Да, начинай V10". **Uncommitted. Checked in editor Play Mod
 ### 2026-12-29 (Decision: the upyr goes into the demo)
 
 -   **Decided by the developer.** To do: take the upyr off DemoConfig Locked Creatures, check the demo build and its balance for beginners. Not done yet.
+
+### 2026-12-31 (Demo build 1.2.9.2, the upyr is in the demo)
+
+-   The upyr is off `DemoConfig` Locked Creatures, and `UpyrSetup` no longer puts it back there. bundleVersion 1.2.9.1 -> 1.2.9.2, badges in both READMEs too.
+-   **Demo build 1.2.9.2:** `Builds/NAV_v1.2.9.2_Demo/NAV.exe` + zip (834 MB, without the Burst debug folder), from d44dbedc plus these changes: Succeeded, 0 errors.
+    Automatic playthrough of this build (-navDemoLoop): 0 fails, 0 exceptions, from the first branch to the copper armour.
+    **Not checked:** the upyr in this build, its balance for beginners, fps, play by hand.
